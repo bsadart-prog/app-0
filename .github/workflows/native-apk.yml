@@ -1,0 +1,121 @@
+name: native-apk
+# Builds the NATIVE Android app (Kotlin + Jetpack Compose, android-native/) and puts it at a public link.
+# Runs only when .github/native.trigger changes. Same id and key as the Capacitor app, so it installs OVER it (uninstall the old one first if Android refuses). Signed with the same sideload key.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/native.trigger']
+permissions: { contents: write }
+concurrency: { group: native-apk, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Font and icons
+        run: |
+          pip install --quiet fonttools brotli pillow
+          python3 android-native/tools/make_font.py
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          src = Image.open('native/icon-512.png').convert('RGBA')
+          for d, s in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+              p = 'android-native/app/src/main/res/mipmap-%s' % d; os.makedirs(p, exist_ok=True)
+              for f in ('ic_launcher.png', 'ic_launcher_round.png'): src.resize((s, s), Image.LANCZOS).save(p + '/' + f)
+          PY
+      - name: Draw the landing into a native spec
+        run: |
+          python3 landing/home/build_preview.py | tail -1
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.spec.json 412
+          WANO_THEME=light NODE_PATH=/tmp/pw/node_modules node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.light.spec.json 412
+      - name: Build the release APK
+        working-directory: android-native
+        env:
+          RUN: ${{ github.run_number }}
+          WANO_VERSION_NAME: 0.1.${{ github.run_number }}
+        run: |
+          export WANO_VERSION_CODE=$((1000 + RUN))
+          gradle assembleRelease --no-daemon --console=plain --stacktrace
+      - name: Sign
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          UNSIGNED=$(ls android-native/app/build/outputs/apk/release/*.apk | head -1)
+          $BT/zipalign -f -p 4 "$UNSIGNED" /tmp/aligned.apk
+          $BT/apksigner sign --ks native/wano-sideload.keystore --ks-pass pass:wano-sideload --key-pass pass:wano-sideload --ks-key-alias wano --out wano-native.apk /tmp/aligned.apk
+          $BT/apksigner verify --verbose wano-native.apk | head -3
+          SZ=$(stat -c %s wano-native.apk)
+          printf '{"app":"africa.wano.app","versionName":"0.1.%s","versionCode":%s,"commit":"%s","bytes":%s}\n' "${{ github.run_number }}" "$((1000 + ${{ github.run_number }}))" "${{ github.sha }}" "$SZ" | tee wano-native.json
+      - uses: actions/upload-artifact@v4
+        with: { name: wano-native-apk, path: wano-native.apk }
+      - name: Publish at a public link (R2, only when the secrets are present)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          BUCKET=wano-tiles
+          npx --yes wrangler@4 r2 object put "$BUCKET/wano-native.apk" --file wano-native.apk --content-type application/vnd.android.package-archive --remote
+          npx --yes wrangler@4 r2 object put "$BUCKET/wano-native.json" --file wano-native.json --content-type application/json --remote
+          { echo "### WANO native Android app"; echo; echo "Download on the phone: https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/wano-native.apk"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish as a release (always)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          TAG="b${{ github.run_number }}"
+          gh release create "$TAG" wano-native.apk wano-native.json --title "$TAG" --notes "build $TAG" --latest
+          gh release list -L 4 | cut -d$'\t' -f1 | tail -n +4 | xargs -r -I{} gh release delete {} --cleanup-tag -y
+          echo "APK: https://github.com/${{ github.repository }}/releases/latest/download/wano-native.apk" >> "$GITHUB_STEP_SUMMARY"
+
+  shots:   # costs about 30 minutes of the monthly allowance: only when the commit message contains [shots]
+    needs: build
+    if: contains(github.event.head_commit.message, '[shots]')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 50
+    steps:
+      - name: Free disk space (the emulator died at 92 MB free, which is why every screenshot came back empty)
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/share/powershell /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk /usr/local/share/boost /usr/lib/jvm/temurin-8* /usr/lib/jvm/temurin-11* /usr/share/swift /opt/microsoft /opt/az 2>/dev/null || true
+          sudo docker system prune -af >/dev/null 2>&1 || true
+          df -h / | tail -1
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: wano-native-apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 3072M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash android-native/tools/shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: wano-shots, path: shots }
+      - name: Publish the screenshots to a branch the agent can read
+        if: always()
+        run: |
+          rm -rf /tmp/sh && mkdir /tmp/sh && cp shots/* /tmp/sh/ 2>/dev/null || true
+          cd /tmp/sh && git init -q && git checkout -q -b native-shots && git add -A && git -c user.name=ci -c user.email=ci@wano commit -qm "shots ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" native-shots

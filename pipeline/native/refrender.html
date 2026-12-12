@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script>
+function render(spec){
+ const c=document.getElementById('c'),dpr=1;c.width=spec.w;c.height=spec.h;const g=c.getContext('2d');g.fillStyle=spec.bg;g.fillRect(0,0,spec.w,spec.h);
+ function rr(x,y,w,h,r){g.beginPath();if(!r){g.rect(x,y,w,h);return}g.moveTo(x+r[0],y);g.lineTo(x+w-r[1],y);g.arcTo(x+w,y,x+w,y+r[1],r[1]);g.lineTo(x+w,y+h-r[2]);g.arcTo(x+w,y+h,x+w-r[2],y+h,r[2]);g.lineTo(x+r[3],y+h);g.arcTo(x,y+h,x,y+h-r[3],r[3]);g.lineTo(x,y+r[0]);g.arcTo(x,y,x+r[0],y,r[0]);g.closePath()}
+ function grad(b,n){let gr;if(b.k==='lin'){const a=b.a*Math.PI/180,sx=Math.sin(a),sy=-Math.cos(a),cx=n.x+n.w/2,cy=n.y+n.h/2,L=Math.abs(n.w*sx)+Math.abs(n.h*sy);gr=g.createLinearGradient(cx-sx*L/2,cy-sy*L/2,cx+sx*L/2,cy+sy*L/2)}else{gr=g.createRadialGradient(n.x+b.cx*n.w,n.y+b.cy*n.h,0,n.x+b.cx*n.w,n.y+b.cy*n.h,Math.max(b.r,1))}b.st.forEach(s=>{try{gr.addColorStop(Math.min(1,Math.max(0,s[0])),s[1])}catch(e){}});return gr}
+ const FX=[];function draw(n,ox,pass){
+  if(n.fx&&!pass){FX.push(n);return}
+  g.save();if(n.o!=null)g.globalAlpha*=n.o;
+  if(n.sh)n.sh.forEach(s=>{if(s.i)return;g.save();g.shadowColor=s.c;g.shadowBlur=s.b;g.shadowOffsetX=s.x;g.shadowOffsetY=s.y;g.fillStyle='rgba(0,0,0,1)';rr(n.x+ox-s.s,n.y-s.s,n.w+2*s.s,n.h+2*s.s,n.r);g.globalCompositeOperation='destination-over';g.fill();g.restore()});
+  if(n.bg)n.bg.forEach(b=>{g.fillStyle=b.k==='c'?b.c:grad(b,{x:n.x+ox,y:n.y,w:n.w,h:n.h});rr(n.x+ox,n.y,n.w,n.h,n.r);g.fill()});
+  if(n.cl){rr(n.x+ox,n.y,n.w,n.h,n.r);g.clip()}
+  if(n.bd){g.lineWidth=n.bd[0];g.strokeStyle=n.bd[1];rr(n.x+ox+n.bd[0]/2,n.y+n.bd[0]/2,n.w-n.bd[0],n.h-n.bd[0],n.r&&n.r.map(v=>Math.max(0,v-n.bd[0]/2)));g.stroke()}
+  if(n.tx&&n.tx.t){g.font=(n.tx.it?'italic ':'')+n.tx.fw+' '+n.tx.fs+'px Figtree,sans-serif';g.fillStyle=n.tx.c;g.textBaseline='alphabetic';if(n.tx.ls)g.letterSpacing=n.tx.ls+'px';else g.letterSpacing='0px';g.fillText(n.tx.t,n.x+ox,n.y+n.h*0.5+n.tx.fs*0.35)}
+  if(n.s){const s=n.s;g.save();rr(n.x+ox,n.y,n.w,n.h,null);g.clip();const sc=Math.min(n.w/s.vb[2],n.h/s.vb[3]);g.translate(n.x+ox+(n.w-s.vb[2]*sc)/2,n.y+(n.h-s.vb[3]*sc)/2);g.scale(sc,sc);g.translate(-s.vb[0],-s.vb[1]);
+   s.sh.forEach(p=>{g.save();if(p.m)g.transform(...p.m);const P=new Path2D(p.d);g.globalAlpha*=p.o;if(p.f){g.globalAlpha*=p.fo;g.fillStyle=p.f;g.fill(P,p.eo?'evenodd':'nonzero')}if(p.s&&p.sw){g.globalAlpha=(n.o||1)*p.o*p.so;g.strokeStyle=p.s;g.lineWidth=p.sw;g.lineCap=p.cap;g.lineJoin=p.join;g.stroke(P)}g.restore()});g.restore()}
+  let cx=ox;if(n.hs)cx=ox; (n.ch||[]).forEach(k=>draw(k,cx,pass&&1));
+  g.restore()}
+ draw(spec.root,0);FX.forEach(n=>draw(n,0,1))}
+</script>

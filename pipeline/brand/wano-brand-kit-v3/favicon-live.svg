@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>WANO</title>
+<style>
+.rp{transform-box:fill-box;transform-origin:center;animation:rip 2.6s ease-out infinite;opacity:0}
+.rp.b{animation-delay:1.3s}
+.bd{transform-box:fill-box;transform-origin:center;animation:br 2.6s ease-in-out infinite}
+@keyframes rip{0%{transform:scale(.12);opacity:.9}100%{transform:scale(1);opacity:0}}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+</style>
+<rect width="100" height="100" rx="22" fill="#0B1F18"/>
+<ellipse class="rp" cx="50" cy="77" rx="26" ry="7.5" fill="none" stroke="#F27D6B" stroke-width="2.2"/>
+<ellipse class="rp b" cx="50" cy="77" rx="26" ry="7.5" fill="none" stroke="#F27D6B" stroke-width="2.2"/>
+<path d="M50 75 L66.77 55.24 A22 22 0 1 0 33.23 55.24 Z" fill="none" stroke="#F27D6B" stroke-width="7" stroke-linejoin="round"/>
+<circle class="bd" cx="50" cy="41" r="6.5" fill="#F27D6B"/>
+</svg>

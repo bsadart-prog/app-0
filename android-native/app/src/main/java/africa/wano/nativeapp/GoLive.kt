@@ -1,0 +1,468 @@
+package africa.wano.nativeapp
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import kotlin.math.*
+
+/* ---------------------------------------------------------------------------------------------------------------------------------------------
+ * The Go screen's own logic, ported line for line from the web (pipeline/wire/vibe/go_home.js): the fares, the greeting, the live rider count, and
+ * the To/From fields that search WANO's own locality index (home/geo/names.json: districts, villages, parishes, sub-counties) plus the backend's
+ * named places (/v1/geo/places). The look is not redrawn: it is the compiled web screen, and this file only edits the compiled tree.
+ * ------------------------------------------------------------------------------------------------------------------------------------------- */
+
+internal class GeoE(val n: String, val la: Double, val lo: Double, val d: String = "", val k: Int = 0, val t: String = "", val dist: Boolean = false, val ap: Boolean = false, val pl: Boolean = false, val lab: String = "") {
+    val nn = Geo.nz(n); val dn by lazy { Geo.nz(d) }
+    var s = 9; var dk = 0.0
+}
+
+internal object Geo {
+    @Volatile var idx: List<GeoE>? = null
+    private var loading = false
+    private val FALL = listOf(Triple("Kampala", 0.3476, 32.5825), Triple("Gayaza", 0.1583, 32.506), Triple("Entebbe", 0.0512, 32.4637), Triple("Mukono", 0.3533, 32.7553), Triple("Ntinda", 0.3536, 32.6125), Triple("Wandegeya", 0.3345, 32.5714))
+    private val acc = Regex("[\\u0300-\\u036f]"); private val pun = Regex("[\\u2019'`.,]"); private val sp = Regex("\\s+")
+    fun nz(t: String?): String {
+        val x = t ?: return ""
+        var plain = true; for (ch in x) if (ch.code > 127 || ch in 'A'..'Z' || ch == '\'' || ch == '.' || ch == ',' || ch == '`' || ch == '\u2019') { plain = false; break }
+        val base = if (plain) x else java.text.Normalizer.normalize(x.lowercase(), java.text.Normalizer.Form.NFD)
+        val sb = StringBuilder(base.length); var sp = true
+        for (ch in base) { if (ch.code in 0x300..0x36f || ch == '\'' || ch == '.' || ch == ',' || ch == '`' || ch == '\u2019') continue
+            if (ch.isWhitespace()) { if (!sp) { sb.append(' '); sp = true } } else { sb.append(ch.lowercaseChar()); sp = false } }
+        if (sb.isNotEmpty() && sb[sb.length - 1] == ' ') sb.setLength(sb.length - 1)
+        return sb.toString()
+    }
+    fun hav(a: Double, b: Double, c: Double, d: Double): Double { val p = PI / 180; val x = (c - a) * p; val y = (d - b) * p; val h = sin(x / 2) * sin(x / 2) + cos(a * p) * cos(c * p) * sin(y / 2) * sin(y / 2); return 2 * 6371 * asin(sqrt(h)) }
+    fun road(a: Double, b: Double, c: Double, d: Double) = hav(a, b, c, d) * 1.35
+    private fun dn(t0: String): String { var t = t0; if (t.length > 3 && t == t.uppercase()) t = Regex("(^|[\\s-])([a-z])").replace(t.lowercase()) { it.groupValues[1] + it.groupValues[2].uppercase() }
+        return Regex("\\b(Ii|Iii|Iv|Vi)\\b").replace(t) { it.value.uppercase() } }
+
+    /** names.json from the site, kept on the phone after the first download so the next opening needs no network. */
+    suspend fun load(ctx: android.content.Context) {
+        if (idx != null || loading) return
+        loading = true
+        withContext(Dispatchers.IO) {
+            val f = java.io.File(ctx.filesDir, "geo-names.json")
+            fun fetch(): Boolean = try {
+                val c = java.net.URL("${Cfg.SITE}/home/geo/names.json").openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 40000; c.setRequestProperty("user-agent", Cfg.UA)
+                if (c.responseCode == 200) { val tmp = java.io.File(f.path + ".tmp"); c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o, 64 * 1024) } }; tmp.renameTo(f) } else false
+            } catch (e: Exception) { false }
+            // the copy on the phone opens at once; the network only refreshes it for next time (or fills it the very first time)
+            val had = f.exists() && f.length() > 1000
+            if (!had) fetch()
+            var out: ArrayList<GeoE>? = try { if (f.exists()) parse(f) else null } catch (e: Exception) { null }
+            if (out == null || out.isEmpty()) { out = ArrayList(); FALL.forEach { out.add(GeoE(it.first, it.second, it.third, d = if (it.first == "Kampala") "" else "Kampala")) } }
+            idx = out
+            loading = false
+            if (had) fetch()
+        }
+        loading = false
+    }
+
+    /** Streams the file once instead of building a whole JSON tree: far less memory and time on a phone. */
+    private fun parse(f: java.io.File): ArrayList<GeoE> {
+        val out = ArrayList<GeoE>(80000)
+        android.util.JsonReader(java.io.InputStreamReader(java.io.BufferedInputStream(f.inputStream(), 64 * 1024), Charsets.UTF_8)).use { r ->
+            r.beginObject()
+            while (r.hasNext()) {
+                when (r.nextName()) {
+                    "d" -> { r.beginArray()
+                        while (r.hasNext()) { r.beginArray()
+                            val dnm = dn(r.nextString()); val la = r.nextDouble(); val lo = r.nextDouble(); out.add(GeoE(dnm, la, lo, dist = true))
+                            if (r.hasNext() && r.peek() == android.util.JsonToken.BEGIN_ARRAY) { r.beginArray()
+                                while (r.hasNext()) { r.beginArray(); val vn = dn(r.nextString()); val vla = r.nextDouble(); val vlo = r.nextDouble()
+                                    val ap = if (r.hasNext() && r.peek() == android.util.JsonToken.NUMBER) r.nextInt() != 0 else false
+                                    while (r.hasNext()) r.skipValue(); r.endArray(); out.add(GeoE(vn, vla, vlo, d = dnm, ap = ap)) }
+                                r.endArray() }
+                            while (r.hasNext()) r.skipValue(); r.endArray() }
+                        r.endArray() }
+                    "p" -> { r.beginArray()
+                        while (r.hasNext()) { r.beginArray()
+                            val nm = dn(r.nextString()); val k = r.nextInt(); val dd = if (r.peek() == android.util.JsonToken.STRING) dn(r.nextString()) else { r.skipValue(); "" }
+                            val la = r.nextDouble(); val lo = r.nextDouble()
+                            val t = if (r.hasNext() && r.peek() == android.util.JsonToken.STRING) r.nextString().let { if (it == "null") "" else it } else { if (r.hasNext()) r.skipValue(); "" }
+                            while (r.hasNext()) r.skipValue(); r.endArray(); out.add(GeoE(nm, la, lo, d = dd, k = k, t = t)) }
+                        r.endArray() }
+                    else -> r.skipValue()
+                }
+            }
+            r.endObject()
+        }
+        return out
+    }
+
+    private fun edl(a: String, b: String, mx: Int): Int {
+        val la = a.length; val lb = b.length; if (abs(la - lb) > mx) return mx + 1
+        var p = IntArray(lb + 1) { it }
+        for (i in 1..la) { val c = IntArray(lb + 1); c[0] = i; var best = i
+            for (j in 1..lb) { val v = min(min(p[j] + 1, c[j - 1] + 1), p[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1); c[j] = v; if (v < best) best = v }
+            if (best > mx) return mx + 1; p = c }
+        return p[lb]
+    }
+
+    @Synchronized fun search(q0: String, gla: Double, glo: Double): List<GeoE> {
+        val q = nz(q0); val ix = idx; if (ix == null || q.length < 2) return emptyList()
+        val out = ArrayList<GeoE>(); val tk = q.split(" ")
+        for (e in ix) {
+            val n = e.nn; val k = n.indexOf(q); var s = 9
+            if (k >= 0) s = if (n == q) 0 else if (k == 0) 1 else if (n.indexOf(" $q") > -1) 2 else 3
+            else if (tk.size > 1) { val h = n + " " + e.dn; var ok = true; for (t in tk) if (h.indexOf(t) < 0) { ok = false; break }; if (ok && n.indexOf(tk[0]) >= 0) s = 3 }
+            if (s == 9) continue; if (s == 3 && out.size > 400) continue
+            e.s = s; e.dk = hav(gla, glo, e.la, e.lo); out.add(e)
+        }
+        if (out.size < 5 && q.length >= 4) { val mx = if (q.length >= 8) 2 else 1
+            for (e in ix) { val n2 = e.nn; if (n2.isEmpty() || n2[0] != q[0] || abs(n2.length - q.length) > mx) continue
+                val dd = edl(q, if (n2.length > q.length + 1) n2.substring(0, q.length + 1) else n2, mx); if (dd <= mx) { e.s = 4 + dd; e.dk = hav(gla, glo, e.la, e.lo); out.add(e) } } }
+        out.sortWith(Comparator { a, b ->
+            val c1 = (if (a.s <= 2) 0 else a.s) - (if (b.s <= 2) 0 else b.s); if (c1 != 0) return@Comparator c1
+            val c2 = (if (a.dk < 40) 0 else 1) - (if (b.dk < 40) 0 else 1); if (c2 != 0) return@Comparator c2
+            val c3 = a.s - b.s; if (c3 != 0) return@Comparator c3
+            val c4 = (if (a.dist) 0 else if (a.k != 0 || a.t.isNotEmpty()) 1 else 2) - (if (b.dist) 0 else if (b.k != 0 || b.t.isNotEmpty()) 1 else 2); if (c4 != 0) return@Comparator c4
+            val c5 = (if (a.ap) 1 else 0) - (if (b.ap) 1 else 0); if (c5 != 0) return@Comparator c5
+            a.dk.compareTo(b.dk) })
+        val seen = HashSet<String>(); val r = ArrayList<GeoE>()
+        for (e in out) { if (r.size >= 8) break; val key = e.n.lowercase() + "|" + e.d + "|" + e.k + "|" + (e.la * 500).roundToInt() + "|" + (e.lo * 500).roundToInt(); if (seen.add(key)) r.add(e) }
+        return r
+    }
+
+    fun kind(e: GeoE): String = if (e.pl) (e.lab.ifBlank { "Place" }) + (if (e.d.isNotEmpty()) " · " + e.d else "") + (if (e.ap) " · area" else "") else if (e.dist) "District" else if (e.t.isNotEmpty()) e.t + " · " + e.d else if (e.k == 1) "Parish · " + e.d else if (e.k == 2) "Sub-county · " + e.d else "Village · " + e.d + (if (e.ap) " · area" else "")
+
+    /** The backend's own named places (landmarks, stages, buildings). */
+    suspend fun server(q: String, la: Double, lo: Double): List<GeoE> {
+        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(q.trim(), "UTF-8") + "&lat=$la&lng=$lo", 30_000) ?: return emptyList()
+        return try { val a = JSONObject(body).optJSONArray("places") ?: return emptyList(); (0 until a.length()).map { val p = a.getJSONObject(it); GeoE(p.optString("name"), p.optDouble("lat"), p.optDouble("lng"), d = p.optString("area", ""), pl = true, lab = p.optString("label", "")) } } catch (e: Exception) { emptyList() }
+    }
+
+    private fun title(t: String) = Regex("(^|\\s)([a-z])").replace(t) { it.groupValues[1] + it.groupValues[2].uppercase() }
+    /** "shell kawempe": the place is not known yet but its area is, so offer the name at the area (approximate). The web's areaGuess. */
+    fun areaGuess(q: String, la: Double, lo: Double): GeoE? {
+        val tk = nz(q).split(' '); if (tk.size < 2) return null
+        val raw = q.trim().split(Regex("\\s+"))
+        for (c in tk.size - 1 downTo 1) {
+            val ar = tk.drop(c).joinToString(" "); val pre = raw.take(c).joinToString(" ")
+            val h = search(ar, la, lo).firstOrNull { nz(it.n) == ar }
+            if (h != null && pre.length >= 2) return GeoE(title(pre), h.la, h.lo, d = h.n + (if (h.d.isNotEmpty()) ", " + h.d else ""), pl = true, lab = "Place", ap = true)
+        }
+        return null
+    }
+    /** Named places of the server within 6 km of the guessed area (web srvNear): same indexed endpoint, same cache headers. */
+    suspend fun near(g: GeoE, areaName: String, la: Double, lo: Double): List<GeoE> {
+        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(g.n, "UTF-8") + "&lat=${g.la}&lng=${g.lo}", 30_000) ?: return emptyList()
+        return try { val a = JSONObject(body).optJSONArray("places") ?: return emptyList()
+            (0 until a.length()).map { a.getJSONObject(it) }.filter { !it.has("km") || it.isNull("km") || it.optDouble("km") <= 6 }.take(5).map { p ->
+                GeoE(p.optString("name"), p.optDouble("lat"), p.optDouble("lng"), d = (if (!p.isNull("km") && p.has("km")) p.optString("km") + " km from " else "near ") + areaName.substringBefore(","), pl = true, lab = p.optString("label", "")) }
+        } catch (e: Exception) { emptyList() }
+    }
+
+    private val sentMiss = HashSet<String>()
+    /** Silent note of a wording the map did not know, once per wording: the same POST the web sends so the place gets added. */
+    suspend fun miss(q: String, la: Double, lo: Double, area: String) {
+        val k = nz(q); if (k.length < 4 || !sentMiss.add(k)) return
+        withContext(Dispatchers.IO) { try {
+            val c = java.net.URL(Cfg.API + "/v1/geo/miss").openConnection() as java.net.HttpURLConnection
+            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 4000; c.readTimeout = 4000; c.setRequestProperty("content-type", "application/json"); c.setRequestProperty("user-agent", Cfg.UA)
+            c.outputStream.use { it.write(JSONObject().put("q", q.trim().take(60)).put("lat", la).put("lng", lo).put("area", area).toString().toByteArray()) }; c.responseCode
+        } catch (e: Exception) { } }
+    }
+}
+
+/** Everything the Go screen keeps while it is open. */
+internal class GoLive(val greetName: String?) {
+    var mode by mutableIntStateOf(0)            // 0 GoBoda, 1 GoCab, 2 GoHitch
+    var km by mutableFloatStateOf(7f)
+    var switcher by mutableStateOf(false)
+    var barX by mutableFloatStateOf(0f)         // the 'More ways to move' row, swiped sideways
+    var cls by mutableIntStateOf(0)             // Pearl, Rwenzori, Nile
+    var hv by mutableIntStateOf(0)              // Hitch: 0 motobike, 1 car
+    var fares by mutableStateOf(Fares.DEFAULT)
+    var riders by mutableIntStateOf(6)
+    var fromTxt by mutableStateOf("My location"); var toTxt by mutableStateOf("")
+    var focus by mutableIntStateOf(0)           // 1 From, 2 To
+    var sug by mutableStateOf<List<GeoE>>(emptyList())
+    var dlNote by mutableStateOf<String?>(null)
+    var gpsName by mutableStateOf("My location"); var gpsLa = 0.3476; var gpsLo = 32.5825
+    var hereName = "My location"; var hereLa = 0.3476; var hereLo = 32.5825; var hereManual = false
+    var resume: org.json.JSONObject? = null
+    var dest by mutableStateOf<GeoE?>(null)
+    var placeholder by mutableStateOf("Type a village, stage or place")
+    var mapOpen by mutableStateOf(false)
+    var wantTo by mutableIntStateOf(0)
+    val url: String get() = Cfg.SITE + "/go/Go/go-sheet.html?m=" + listOf("boda", "cab", "hitch")[mode]
+
+    fun distKm(): Float = dest?.let { Geo.road(hereLa, hereLo, it.la, it.lo).toFloat() } ?: 0f
+    fun fit() { val d = distKm(); if (d > .4f) km = (Math.round(d * 2f) / 2f).coerceIn(.5f, 25f) }
+    fun pickTo(e: GeoE) { dest = e; toTxt = e.n; sug = emptyList(); dlNote = null; focus = 0; fit(); mapOpen = true }
+    fun pickFrom(e: GeoE?) { if (e == null) { hereName = gpsName; hereLa = gpsLa; hereLo = gpsLo; hereManual = false; fromTxt = gpsName } else { hereName = e.n; hereLa = e.la; hereLo = e.lo; hereManual = true; fromTxt = e.n }; sug = emptyList(); dlNote = null; focus = 0; if (dest != null) fit() }
+    fun setHere(name: String, la: Double, lo: Double) { gpsName = name; gpsLa = la; gpsLo = lo; if (!hereManual) { hereName = name; hereLa = la; hereLo = lo; fromTxt = name } }
+
+    fun kmTxt() = if (km % 1f != 0f) "%.1f".format(km) + " km" else km.toInt().toString() + " km"
+    private fun rnd(x: Float, s: Float) = Math.floor((x / s + .5f).toDouble()).toFloat() * s
+    private fun fmt(n: Float) = java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(n.toLong())
+    fun fare(): String = fareAt(km, 0)
+    /** the same fare the web's fareFor gives for a trip of d km (the map sheet uses the true distance, not the slider's half-km step) */
+    fun fareAt(d: Float, tip: Int): String {
+        val f = fares
+        if (mode == 2) { val b = f.of(if (hv == 1) 1 else 0, d); return fmt(rnd(b * .4f, 100f)) + "–" + fmt(rnd(b * .6f, 100f)) }
+        val m = floatArrayOf(1f, 1.5f, 1.75f)
+        return fmt(rnd(if (mode == 0) f.of(0, d) else f.of(1, d) * m[cls], 100f) + tip)
+    }
+    fun mc(): Long = mcOf()
+    fun note(): String {
+        val CLN = listOf("Pearl", "Rwenzori", "Nile"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
+        return when (mode) { 0 -> "GoBoda, ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
+            1 -> "GoCab ${CLN[cls]} (${CLD[cls]}), ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
+            else -> "Hitch ${if (hv == 0) "motobike" else "car"} seat, ${kmTxt().removeSuffix(" km")} km. An estimate that moves with fuel and demand." }
+    }
+    fun greeting(): String { val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); return (if (h < 12) "Good morning" else if (h < 17) "Good afternoon" else "Good evening") + (greetName?.let { ", $it" } ?: "") }
+
+    /* ---- tree surgery: the compiled web screen, edited in place ---- */
+    var dlH by mutableFloatStateOf(0f)
+
+    private fun Node.cp(x: Float = this.x, y: Float = this.y, h: Float = this.h, w: Float = this.w, bg: List<Bg> = this.bg, bd: Pair<Float, Color>? = this.bd, tx: Tx? = this.tx, ch: List<Node> = this.ch, svg: Svg? = this.svg, r: FloatArray? = this.r) =
+        Node(id, x, y, w, h, o, fixed, fromBottom, r, bg, bd, sh, clip, hs, act, svg, img, bgImg, cv, tx, ch, eid, an, ell, rot)
+    private fun shiftY(n: Node, dy: Float): Node = n.cp(y = n.y + dy, ch = n.ch.map { shiftY(it, dy) })
+    private fun shiftX(n: Node, dx: Float): Node = n.cp(x = n.x + dx, ch = n.ch.map { shiftX(it, dx) })
+    private fun reflow(n: Node, at: Float, dy: Float): Node = if (n.fixed) n else if (n.y >= at) shiftY(n, dy) else if (n.y + n.h > at) n.cp(h = n.h + dy, ch = n.ch.map { reflow(it, at, dy) }) else n
+    private fun firstTx(n: Node): Node? = if (n.tx != null) n else n.ch.firstNotNullOfOrNull { firstTx(it) }
+    private fun txNodes(n: Node, out: MutableList<Node>) { if (n.tx != null) out.add(n); n.ch.forEach { txNodes(it, out) } }
+    private fun setTx(n: Node, text: String): Node = if (n.tx != null) n.cp(tx = Tx(text, n.tx.fs, n.tx.fw, n.tx.c, n.tx.ls, n.tx.italic, n.tx.underline)) else n.cp(ch = n.ch.map { setTx(it, text) }.let { l -> l })
+    private fun recolor(n: Node, ref: Node?): Node {
+        if (ref == null) return n
+        val tx = if (n.tx != null && ref.tx != null) Tx(n.tx.t, n.tx.fs, n.tx.fw, ref.tx.c, n.tx.ls, n.tx.italic, n.tx.underline) else n.tx
+        return n.cp(bg = ref.bg, bd = ref.bd, tx = tx, svg = if (n.svg != null && ref.svg != null) ref.svg else n.svg, ch = n.ch.mapIndexed { i, c -> recolor(c, ref.ch.getOrNull(i)) })
+    }
+    private fun rect(id: Int, x: Float, y: Float, w: Float, h: Float, c: Color) = Node(id, x, y, w, h, 1f, false, false, floatArrayOf(h / 2, h / 2, h / 2, h / 2), listOf(Bg('c', c, 1f, 0f, 0f, 0f, emptyList())), null, emptyList(), false, null, null, null, null, null, null, null, emptyList(), null)
+
+    private fun width(tm: TextMeasurer, t: Tx, s: String, px: Float): Float = tm.measure(androidx.compose.ui.text.AnnotatedString(s), TextStyle(fontFamily = Figtree, fontSize = (t.fs / px).sp, fontWeight = FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls / px).sp), softWrap = false, maxLines = 1).size.width.toFloat()
+
+    fun view(sp: Spec, tm: TextMeasurer, px: Float, light: Boolean): Spec {
+        var root = sp.root
+        val to = findEid(root, "ghTo")
+        var extra = 0f
+        if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
+        val trackCol = Color(0xFF3B3B3B)
+        val tmplOn = HashMap<String, Node>(); val tmplOff = HashMap<String, Node>()
+        for (e in listOf("ghCls", "ghHv")) findEid(root, e)?.let { g -> g.ch.getOrNull(0)?.let { tmplOn[e] = it }; g.ch.getOrNull(1)?.let { tmplOff[e] = it } }
+        fun mod(n: Node): Node {
+            var k = n
+            when (n.eid) {
+                "ghHi" -> return setTx(n, greeting())
+                "ghRiders" -> return setTx(n, (if (mode == 1) max(2, riders - 2) else riders).toString())
+                "ghKm" -> return setTx(n, kmTxt())
+                "ghNote" -> {
+                    val lines = ArrayList<Node>(); txNodes(n, lines); val t0 = lines.firstOrNull()?.tx ?: return n
+                    val words = note().split(" "); val out = ArrayList<String>(); var cur = ""
+                    for (w in words) { val tryS = if (cur.isEmpty()) w else "$cur $w"; if (cur.isNotEmpty() && width(tm, t0, tryS, px) > n.w + 1f) { out.add(cur); cur = w } else cur = tryS }
+                    if (cur.isNotEmpty()) out.add(cur)
+                    var i = 0
+                    fun rep(m: Node): Node = if (m.tx != null) { val s = out.getOrElse(i++) { "" }; m.cp(tx = Tx(s, m.tx.fs, m.tx.fw, m.tx.c, m.tx.ls, m.tx.italic, m.tx.underline)) } else m.cp(ch = m.ch.map { rep(it) })
+                    return rep(n)
+                }
+            }
+            if (n.eid == "ghBar") return n.cp(ch = n.ch.map { shiftX(it, -barX) })
+            if (n.ch.any { it.eid == "ghAmt" }) {
+                val a = n.ch.first { it.eid == "ghAmt" }; val at = firstTx(a)?.tx; val txt = fare()
+                val dx = if (at != null) width(tm, at, txt, px) - width(tm, at, at.t, px) else 0f
+                var past = false
+                return n.cp(ch = n.ch.map { c -> if (c === a) { past = true; setTx(c, txt).cp(w = c.w + dx) } else if (past) shiftX(c, dx) else c })
+            }
+            if (n.eid == "ghCls" || n.eid == "ghHv") {
+                val sel = if (n.eid == "ghCls") cls else hv
+                return n.cp(ch = n.ch.mapIndexed { i, c -> recolor(c, if (i == sel) tmplOn[n.eid] else tmplOff[n.eid]) })
+            }
+            // the distance slider: the web's native range input (8 px dark track, coral fill, round coral thumb), drawn at the value
+            if (n.w in 343f..345f && n.h in 20f..32f && n.bg.isNotEmpty() && n.ch.isEmpty() && n.y > (findEid(root, "ghKm")?.y ?: 1e9f)) {
+                val mc = Color(sp.let { mcOf() }); val cy = n.y + n.h / 2f; val x0 = n.x + 7.5f; val x1 = n.x + n.w - 7.5f; val fx = x0 + (km - .5f) / 24.5f * (x1 - x0)
+                return n.cp(bg = emptyList(), ch = listOf(rect(910001, n.x, cy - 4f, n.w, 8f, trackCol), rect(910002, n.x, cy - 4f, fx - n.x, 8f, mc), rect(910003, fx - 7.5f, cy - 7.5f, 15f, 15f, mc)))
+            }
+            return n.cp(ch = n.ch.map { mod(it) })
+        }
+        val r2 = mod(root)
+        return Spec(sp.w, sp.vh, sp.h + extra, sp.bg, r2, sp.tkY, sp.tkH)
+    }
+    fun barMax(sp: Spec): Float { val b = findEid(sp.root, "ghBar") ?: return 0f; val end = b.ch.maxOfOrNull { it.x + it.w } ?: return 0f; return (end - (b.x + b.w)).coerceAtLeast(0f) }
+    fun mcOf(): Long = when (mode) { 0 -> 0xFFFF7A59; 1 -> 0xFFFFB84C; else -> 0xFF2DD6C1 }
+
+
+    fun kmAtX(r: FloatArray, x: Float): Float { val x0 = r[0] + 7.5f; val x1 = r[0] + r[2] - 7.5f; return (Math.round((.5f + ((x - x0) / (x1 - x0)).coerceIn(0f, 1f) * 24.5f) * 2f) / 2f).coerceIn(.5f, 25f) }
+    private fun txAt(n: Node, t: String): Node? = if (n.tx?.t == t) n else n.ch.firstNotNullOfOrNull { txAt(it, t) }
+    /** A tap on the compiled screen, in page units. True when it was one of the Go screen's own controls. */
+    fun tap(sp: Spec, x: Float, y: Float): Boolean {
+        val r = sp.root
+        for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) { val t = txAt(r, nm) ?: continue
+            if (y >= t.y + t.h / 2f - 24f && y <= t.y + t.h / 2f + 24f && x >= 34f && x <= 378f) { val third = if (x < 148f) 0 else if (x < 266f) 1 else 2; if (third == i) { mode = i; return true } } }
+        findEid(r, "ghCls")?.let { g -> if (y >= g.y - 4f && y <= g.y + g.h + 4f) { g.ch.forEachIndexed { i, c -> if (x >= c.x && x <= c.x + c.w) { cls = i; return true } } } }
+        findEid(r, "ghHv")?.let { g -> if (y >= g.y - 4f && y <= g.y + g.h + 4f) { g.ch.forEachIndexed { i, c -> if (x >= c.x && x <= c.x + c.w) { hv = i; return true } } } }
+        sliderRect(sp)?.let { sr -> if (y >= sr[1] - 10f && y <= sr[1] + sr[3] + 10f && x >= 30f && x <= 382f) { km = kmAtX(sr, x); return true } }
+        findEid(r, "ghGo")?.let { g -> if (x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h) { if (dest != null) mapOpen = true else wantTo++; return true } }
+        for (nm in listOf("Home", "Work", "+ Save a place")) { val t = txAt(r, nm) ?: continue
+            if (x >= t.x - 13f && x <= t.x + t.w + 13f && y >= t.y - 8f && y <= t.y + t.h + 8f) { placeholder = if (nm == "+ Save a place") "Type a village, stage or place" else "Search for your ${nm.lowercase()} place"; wantTo++; return true } }
+        return false
+    }
+
+    /* ---- the slider, in page units ---- */
+    fun sliderRect(sp: Spec): FloatArray? {
+        val ky = findEid(sp.root, "ghKm")?.y ?: return null
+        var out: FloatArray? = null
+        fun walk(n: Node) { if (out == null && n.w in 343f..345f && n.h in 20f..32f && n.y > ky && n.y < ky + 60f && n.ch.size == 3) out = floatArrayOf(n.x, n.y, n.w, n.h); n.ch.forEach { walk(it) } }
+        walk(sp.root); return out
+    }
+}
+
+/** Typing, results and taps for the Go screen, laid over the compiled screen in page units. */
+@Composable
+internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: () -> Unit) {
+    val d = LocalDensity.current; val ctx = androidx.compose.ui.platform.LocalContext.current; val c = LocalWano.current
+    val from = findEid(sp.root, "ghFrom"); val to = findEid(sp.root, "ghTo") ?: return
+    val fReq = remember { FocusRequester() }; val tReq = remember { FocusRequester() }
+    val ink = if (dark) Color(0xFFEEF7F4) else Color(0xFF1B1812); val faint = c.muted
+    fun px(v: Float) = with(d) { (v * s).toDp() }
+    fun sz(v: Float) = with(d) { (v * s).toSp() }
+    // places load once, the first time a field is touched
+    LaunchedEffect(live.focus) { if (live.focus != 0) Geo.load(ctx) }
+    // search as the person types: the local index at once, the server's named places after a short pause, a silent note when neither knows the wording
+    val q = if (live.focus == 2) live.toTxt else if (live.focus == 1) live.fromTxt else ""
+    val withMine = live.focus == 1 && (!live.hereManual || q == live.hereName) && (q.isEmpty() || q == live.hereName || q == live.gpsName)
+    var srv by remember { mutableStateOf<Pair<String, List<GeoE>>?>(null) }
+    var nearR by remember { mutableStateOf<Pair<String, List<GeoE>>?>(null) }
+    LaunchedEffect(q, live.focus, Geo.idx, srv, nearR) {
+        if (live.focus == 0) { live.sug = emptyList(); live.dlNote = null; return@LaunchedEffect }
+        val qq = q.trim()
+        if (Geo.idx == null) { live.sug = emptyList(); live.dlNote = "Loading places"; return@LaunchedEffect }
+        var r = if (qq.length < 2 || (withMine && (qq == live.gpsName))) emptyList() else { if (srv == null) delay(90); withContext(Dispatchers.Default) { Geo.search(qq, live.gpsLa, live.gpsLo) } }
+        val sv = srv?.takeIf { it.first == Geo.nz(qq) }?.second
+        if (sv != null && sv.isNotEmpty()) r = (sv + r.filter { e -> sv.none { x -> Geo.nz(x.n) == Geo.nz(e.n) && abs(x.la - e.la) < .002 } }).take(8)
+        // "shell kawempe": the name is unknown but its area is
+        val g = if (qq.length >= 3 && (sv == null || sv.isEmpty()) && r.none { it.s in 0..2 }) withContext(Dispatchers.Default) { Geo.areaGuess(qq, live.gpsLa, live.gpsLo) } else null
+        val gk = g?.let { Geo.nz(it.n) + "|" + it.la.toString().take(7) + "," + it.lo.toString().take(7) }
+        val nr = if (gk != null) nearR?.takeIf { it.first == gk }?.second else null
+        if (g != null && nr != null && nr.isNotEmpty()) r = (nr + r).take(8)
+        else if (g != null) r = (r + g).sortedBy { if (it.pl && it.ap) 1 else 0 }.take(8)
+        live.sug = r; live.dlNote = null
+        if (g != null && gk != null && nearR?.first != gk) { delay(260); nearR = gk to Geo.near(g, g.d, live.gpsLa, live.gpsLo); return@LaunchedEffect }
+        if (qq.length >= 3 && sv == null) {
+            delay(220)
+            val got = Geo.server(qq, live.gpsLa, live.gpsLo); srv = Geo.nz(qq) to got; return@LaunchedEffect
+        } else if (qq.length >= 4 && sv != null && sv.isEmpty() && (r.isEmpty() || (g != null && (nr == null || nr.isEmpty())))) {
+            delay(1500); Geo.miss(qq, live.gpsLa, live.gpsLo, "")
+        }
+        if (r.isEmpty() && qq.length >= 3 && sv == null) live.dlNote = "Looking"
+        if (r.isEmpty() && qq.length >= 3 && sv != null && sv.isEmpty()) live.dlNote = "Not in our map yet. We noted “${qq.replace(Regex("[<>&]"), "")}” so it gets added. For now, pick the nearest parish or town."
+    }
+    // the dropdown is part of the page flow, so the page grows by its height (the web does the same)
+    val rows = live.sug.size + if (withMine) 1 else 0
+    val noteOn = live.dlNote != null && rows == 0
+    LaunchedEffect(rows, noteOn, live.focus) { live.dlH = if (live.focus == 0) 0f else if (rows > 0) rows * 55f else if (noteOn) (if (live.dlNote!!.startsWith("Not")) 74f else 41f) else 0f }
+    val ps = if (dark) 255 else 20; val dlBg = Color(if (dark) 0x0FFFFFFF else 0x0F14100A)
+    val sep = if (dark) Color(0x0FFFFFFF) else Color(0x0F14100A)
+    // From input
+    if (from != null) Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((from.y + (from.h - 20f) / 2f) * s).roundToInt()) }.size(px(219f), px(20f)), contentAlignment = Alignment.CenterStart) {
+        BasicTextField(live.fromTxt, { live.fromTxt = it; live.hereManual = true }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(15f), fontWeight = FontWeight.SemiBold, color = ink),
+            cursorBrush = SolidColor(c.teal), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search, autoCorrect = false),
+            keyboardActions = KeyboardActions(onSearch = { live.sug.firstOrNull()?.let { live.pickFrom(it) } }),
+            modifier = Modifier.fillMaxWidth().focusRequester(fReq).onFocusChanged { if (it.isFocused) { live.focus = 1; if (!live.hereManual || live.fromTxt == live.hereName) live.fromTxt = live.fromTxt } else if (live.focus == 1) live.focus = 0 })
+    }
+    // To input
+    Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((to.y + (to.h - 20f) / 2f) * s).roundToInt()) }.size(px(270f), px(20f)), contentAlignment = Alignment.CenterStart) {
+        if (live.toTxt.isEmpty()) Text(live.placeholder, style = TextStyle(fontFamily = Figtree, fontSize = sz(16.5f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1)
+        BasicTextField(live.toTxt, { live.toTxt = it; live.dest = null }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(16.5f), fontWeight = FontWeight.Bold, color = ink),
+            cursorBrush = SolidColor(c.teal), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Go, autoCorrect = false),
+            keyboardActions = KeyboardActions(onGo = { live.sug.firstOrNull()?.let { live.pickTo(it) } }),
+            modifier = Modifier.fillMaxWidth().focusRequester(tReq).onFocusChanged { if (it.isFocused) live.focus = 2 else if (live.focus == 2) live.focus = 0 })
+    }
+    // taps on the field boxes focus them, and the "Home / Work" chips focus To the way the web's do
+    Box(Modifier.offset { IntOffset((to.x * s).roundToInt(), (to.y * s).roundToInt()) }.size(px(to.w), px(to.h)).clickable(remember { MutableInteractionSource() }, null) { tReq.requestFocus() })
+    if (from != null) Box(Modifier.offset { IntOffset((from.x * s).roundToInt(), (from.y * s).roundToInt()) }.size(px(from.w - 60f), px(from.h)).clickable(remember { MutableInteractionSource() }, null) { fReq.requestFocus() })
+    // the dropdown under the field being typed in
+    val anchor = if (live.focus == 1 && from != null) from else to
+    if (live.focus != 0 && (rows > 0 || noteOn)) {
+        Column(Modifier.offset { IntOffset((34f * s).roundToInt(), ((anchor.y + anchor.h + 6f) * s).roundToInt()) }.width(px(344f)).clip(RoundedCornerShape(px(16f))).background(dlBg)) {
+            var idx = 0
+            if (withMine) { Row(Modifier.fillMaxWidth().height(px(55f)).clickable { live.pickFrom(null) }.padding(horizontal = px(14f)), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text("My location", style = TextStyle(fontFamily = Figtree, fontSize = sz(14.5f), fontWeight = FontWeight.SemiBold, color = ink)); Text(live.gpsName, style = TextStyle(fontFamily = Figtree, fontSize = sz(11.5f), color = faint)) }
+                Text("GPS", style = TextStyle(fontFamily = Figtree, fontSize = sz(12f), fontWeight = FontWeight.Medium, color = faint)) }; idx++ }
+            live.sug.forEach { e ->
+                if (idx > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(sep))
+                val km = Geo.road(live.gpsLa, live.gpsLo, e.la, e.lo)
+                Row(Modifier.fillMaxWidth().height(px(55f)).clickable { if (live.focus == 1) live.pickFrom(e) else live.pickTo(e) }.padding(horizontal = px(14f)), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text(e.n, style = TextStyle(fontFamily = Figtree, fontSize = sz(14.5f), fontWeight = FontWeight.SemiBold, color = ink), maxLines = 1); Text(Geo.kind(e), style = TextStyle(fontFamily = Figtree, fontSize = sz(11.5f), color = faint), maxLines = 1) }
+                    Text((if (e.ap || e.k != 0 || e.dist) "~" else "") + (if (km < 10) "%.1f".format(km) else Math.round(km).toString()) + " km", style = TextStyle(fontFamily = Figtree, fontSize = sz(12f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1) }
+                idx++ }
+            if (rows == 0 && noteOn) { if (live.dlNote == "Loading places" || live.dlNote == "Looking") Box(Modifier.fillMaxWidth().padding(px(8f)), contentAlignment = Alignment.Center) { WanoLoader(size = 28.dp) } else Text(live.dlNote!!, style = TextStyle(fontFamily = Figtree, fontSize = sz(12.5f), color = faint), modifier = Modifier.padding(px(14f))) }
+        }
+    }
+    LaunchedEffect(live.wantTo) { if (live.wantTo > 0) try { tReq.requestFocus() } catch (e: Exception) { } }
+    live.sliderRect(sp)?.let { sr ->
+        Box(Modifier.offset { IntOffset((sr[0] * s).roundToInt(), ((sr[1] - 10f) * s).roundToInt()) }.size(px(sr[2]), px(sr[3] + 20f)).pointerInput(sp) {
+            awaitEachGesture { val down = awaitFirstDown(); live.km = live.kmAtX(sr, down.position.x / s + sr[0]); down.consume()
+                do { val ev = awaitPointerEvent(); val ch = ev.changes.firstOrNull() ?: break; if (ch.pressed) { live.km = live.kmAtX(sr, ch.position.x / s + sr[0]); ch.consume() } } while (ch.pressed) } })
+    }
+    LaunchedEffect(live.mapOpen) { if (live.mapOpen) { onMap(); live.mapOpen = false } }
+    LaunchedEffect(live.focus) { }
+    // the home / work chips and the Go button reach here through taps handled by the page; see PageScreen
+}
+
+/** The Go screen: the web's own Go screen (compiled), opened from the Go button, with the web's logic running on it. */
+@Composable
+internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String) -> Unit, onClose: () -> Unit) {
+    val p by androidx.compose.animation.core.animateFloatAsState(if (visible) 1f else 0f, androidx.compose.animation.core.tween(if (visible) 170 else 130), label = "go")
+    if (!visible && p <= 0.001f) return
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val name = Auth.user?.optString("name")?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() }
+    val live = remember { GoLive(name) }
+    LaunchedEffect(Unit) { Geo.load(ctx) }
+    LaunchedEffect(Unit) { live.fares = Fares.load() }
+    LaunchedEffect(village) { if (village != null) { val l = Locate.last(ctx); live.setHere(village, l?.latitude ?: 0.3476, l?.longitude ?: 32.5825) } }
+    LaunchedEffect(Unit) { while (true) { delay(7000); live.riders = (live.riders + if (Math.random() < .5) -1 else 1).coerceIn(3, 9) } }
+    val dk = LocalWano.current.dark
+    LaunchedEffect(dk) { for (m in listOf("boda", "cab", "hitch")) Pages.load(Cfg.SITE + "/go/Go/go-sheet.html?m=$m", dk) }
+    var showMap by remember { mutableStateOf(false) }
+    // a ride still running from before the app was closed: open straight back into it (the web's resume())
+    LaunchedEffect(Unit) {
+        if (Auth.token.isNullOrBlank()) return@LaunchedEffect
+        val (code, js) = Auth.api("GET", "/v1/go/active"); val t = js?.optJSONObject("trip") ?: return@LaunchedEffect
+        if (code !in 200..299 || t.optString("role") != "rider") return@LaunchedEffect
+        val to = t.optJSONObject("to") ?: return@LaunchedEffect; val fr = t.optJSONObject("from")
+        live.mode = if (t.optString("mode") == "cab") 1 else 0
+        live.dest = GeoE(to.optString("label"), to.optDouble("lat"), to.optDouble("lng"), d = "")
+        if (fr != null) { live.hereLa = fr.optDouble("lat"); live.hereLo = fr.optDouble("lng") }
+        live.resume = t; showMap = true
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - p) * size.height; alpha = .2f + .8f * p }) {
+        PageScreen(live.url, "Go", onOpen, live, onMap = { showMap = true }, onBack = onClose)
+        ModSheet(live, onOpen)
+        if (showMap) MapSheet(live, dk, onOpen) { showMap = false }
+    }
+}

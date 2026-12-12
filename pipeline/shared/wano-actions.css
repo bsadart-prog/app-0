@@ -1,0 +1,282 @@
+/* WANO action sheets: ONE look for every business action (landing and every hub). Host sets --ca (r,g,b) for the accent. */
+.wa-ov{--wa-rgb:var(--ca,60,220,190);--wa-bg:var(--bg-mid,var(--hm-card,#0b1712));--wa-ink:var(--ink,#eef7f4);--wa-dim:var(--ink-dim,rgba(238,247,244,.64));--wa-g1:var(--hg1,rgba(255,255,255,.07));--wa-g2:var(--hg2,rgba(255,255,255,.03));--wa-ln:var(--hln,rgba(255,255,255,.12));
+ position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:92px 12px calc(132px + env(safe-area-inset-bottom,0px));background:rgba(3,7,5,.55);animation:waFade .25s both;color:var(--wa-ink);-webkit-user-select:none;user-select:none}
+html[data-theme=light] .wa-ov{--wa-bg:#fcfbf8}
+.wa-ov input,.wa-ov textarea{-webkit-user-select:text;user-select:text}
+@keyframes waFade{from{opacity:0}}@keyframes waUp{from{transform:translateY(40px);opacity:0}}
+.wa-p{width:100%;max-width:406px;max-height:100%;overflow:auto;overscroll-behavior:contain;border-radius:30px;padding:24px 16px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:waUp .4s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .25s,filter .25s;background:linear-gradient(180deg,rgba(var(--wa-rgb),.16),transparent 130px),var(--wa-bg)}
+.wa-hd{display:flex;align-items:center;gap:8px;margin-bottom:16px}.wa-hd b{flex:1;min-width:0;font-size:19px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.wa-ic{width:36px;height:36px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:19px;color:var(--wa-dim);background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln)}
+.wa-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wa-tag{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--wa-dim);padding:4px 9px;border-radius:99px;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2))}
+.wa-cs{display:grid;gap:4px;margin:8px 0 16px}.wa-line{font-size:15px;font-weight:400}.wa-meta,.wa-sub{font-size:13px;font-weight:400;color:var(--wa-dim);margin:0}.wa-sub{margin:0 0 16px}
+.wa-main{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.wa-hero,.wa-pri,.wa-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:16px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;border:1px solid rgb(var(--wa-rgb));padding:0 12px}
+.wa-hero,.wa-go{background:rgb(var(--wa-rgb));color:#14100a}.wa-go{width:100%;margin-top:16px}.wa-go[disabled]{opacity:.4;cursor:default}
+.wa-pri{background:rgba(var(--wa-rgb),.14);color:var(--wa-ink)}
+.wa-hero svg,.wa-pri svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wa-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.wa-ab{display:grid;justify-items:center;gap:6px;padding:12px 2px;border-radius:16px;border:0;font:inherit;color:inherit;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln);font-size:11.5px;font-weight:500;cursor:pointer;text-align:center}
+.wa-ab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wa-ab.on{color:rgb(var(--wa-rgb))}.wa-ab.on svg{fill:currentColor}
+.wa-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.wa-row button{min-height:40px;padding:0 14px;border-radius:99px;border:0;font:inherit;font-size:13.5px;font-weight:500;color:inherit;cursor:pointer;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln)}
+.wa-row button.on{background:rgba(var(--wa-rgb),.22);box-shadow:inset 0 0 0 1px rgb(var(--wa-rgb))}
+.wa-lab{margin:0 0 8px;font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--wa-dim)}
+.wa-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wa-two button{display:grid;justify-items:center;gap:8px;padding:20px 8px;border-radius:20px;border:0;font:inherit;font-size:15px;font-weight:500;color:inherit;cursor:pointer;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln)}
+.wa-two svg{width:26px;height:26px;fill:none;stroke:rgb(var(--wa-rgb));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wa-list{display:grid;gap:10px}.wa-list button{display:grid;gap:3px;text-align:left;padding:15px 16px;border-radius:20px;border:0;font:inherit;color:inherit;cursor:pointer;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln)}.wa-list b{font-size:15px;font-weight:500}.wa-list small{font-size:12.5px;font-weight:400;color:var(--wa-dim)}
+.wa-p textarea,.wa-p input[type=text]{width:100%;box-sizing:border-box;min-height:46px;padding:12px 14px;margin:0 0 12px;border-radius:16px;border:1px solid var(--wa-ln);background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));color:var(--wa-ink);font:inherit;font-size:15px;font-weight:400;resize:none}
+.wa-p textarea:focus,.wa-p input[type=text]:focus{outline:none;border-color:rgb(var(--wa-rgb));box-shadow:0 0 0 3px rgba(var(--wa-rgb),.2)}
+.wa-it{display:flex;align-items:center;gap:10px;padding:11px 0;box-shadow:0 1px 0 var(--wa-ln);font-size:14px}.wa-it b{flex:1;min-width:0;font-weight:400}.wa-it small{display:block;font-size:12px;color:var(--wa-dim)}
+.wa-q{display:flex;align-items:center;gap:10px;flex:none}.wa-q button{width:32px;height:32px;border-radius:50%;border:0;font:inherit;font-size:18px;color:inherit;cursor:pointer;background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));box-shadow:inset 0 0 0 1px var(--wa-ln)}.wa-q span{min-width:18px;text-align:center;font-weight:500}
+.wa-tot{display:flex;justify-content:space-between;margin:12px 0 0;font-size:15px;font-weight:500}
+.wa-st{text-align:center;padding:16px 0 4px}.wa-st b{display:block;font-size:18px;font-weight:500;margin-bottom:6px}.wa-st span{font-size:13.5px;color:var(--wa-dim)}
+.wa-dots{margin-top:14px}.wa-dots i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:rgb(var(--wa-rgb));animation:waDot 1.1s ease-in-out infinite}.wa-dots i:nth-child(2){animation-delay:.18s}.wa-dots i:nth-child(3){animation-delay:.36s}
+@keyframes waDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.wa-chk{display:flex;gap:10px;align-items:flex-start;margin:2px 0 4px;font-size:13.5px;font-weight:400;cursor:pointer}.wa-chk input{width:20px;height:20px;margin:1px 0 0;accent-color:rgb(var(--wa-rgb));flex:none}
+.wa-file{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;margin:0 0 12px;border-radius:16px;border:1px dashed var(--wa-ln);font-size:14px;font-weight:400;color:var(--wa-dim);cursor:pointer}.wa-file input{display:none}.wa-file.has{color:var(--wa-ink);border-style:solid;border-color:rgb(var(--wa-rgb))}
+.wa-two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.wa-two2 .wa-go{margin:0}.wa-ghost{background:linear-gradient(160deg,var(--wa-g1),var(--wa-g2));color:var(--wa-ink);border-color:var(--wa-ln)}
+.wa-warn{margin:0 0 12px;font-size:14px;font-weight:400;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.wa-ov,.wa-p,.wa-dots i{animation:none!important}}
+
+/* Explore is the hero: full width, tallest, brightest */
+.wa-hero{width:100%;min-height:60px;font-size:16.5px;font-weight:600;border-radius:18px;box-shadow:0 8px 22px rgba(var(--wa-rgb),.32)}
+.wa-hero svg{width:22px;height:22px}
+.wa-acts{margin-top:8px}
+.wa-row{margin-bottom:16px}.wa-p textarea{margin-bottom:16px}.wa-file{margin-bottom:16px}
+/* call / video: compact pair, not slabs */
+.wa-two{gap:8px}.wa-two button{display:flex;justify-content:center;align-items:center;gap:8px;padding:0 12px;min-height:44px;border-radius:14px;font-size:14px}
+.wa-two svg{width:18px;height:18px}
+/* flip faces: icon + name; tapping plays the flip on that one button only */
+.wa-hero,.wa-pri{perspective:400px}
+.wa-fi{display:inline-grid;place-items:center;flex:none;font-style:normal}.wa-fi svg{display:block}
+.wa-fl{display:inline-block;backface-visibility:hidden}
+.wa-ab .wa-fi{margin-bottom:6px}.wa-ab{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fl .wa-fl{animation:waFlipName .62s cubic-bezier(.4,0,.2,1)}
+.fl .wa-fi{animation:var(--wm,waPop) .62s cubic-bezier(.4,0,.2,1)}
+.fl[data-a=explore] .wa-fi{--wm:waSweep}.fl[data-a=call] .wa-fi{--wm:waShake}.fl[data-a=msg] .wa-fi{--wm:waHop}.fl[data-a=dir] .wa-fi{--wm:waDrop}.fl[data-a=fav] .wa-fi{--wm:waBeat}
+@keyframes waFlipName{0%{transform:rotateX(0);opacity:1}30%{transform:rotateX(90deg);opacity:0}70%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
+@keyframes waPop{0%,100%{transform:scale(1) rotate(0)}40%,60%{transform:scale(1.45) rotate(-8deg)}}
+@keyframes waSweep{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-40deg) scale(1.5)}60%{transform:rotate(50deg) scale(1.5)}}
+@keyframes waShake{0%,100%{transform:rotate(0) scale(1)}20%,60%{transform:rotate(-16deg) scale(1.4)}40%,80%{transform:rotate(16deg) scale(1.4)}}
+@keyframes waHop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.4)}65%{transform:translateY(0) scale(1.4)}}
+@keyframes waDrop{0%{transform:translateY(-10px) scale(1.3)}45%{transform:translateY(2px) scale(1.5)}100%{transform:translateY(0) scale(1)}}
+@keyframes waBeat{0%,100%{transform:scale(1)}30%{transform:scale(1.6)}55%{transform:scale(1.2)}75%{transform:scale(1.5)}}
+/* stacked sheets: the one underneath steps back, the top one is the only one that takes taps */
+.wa-ov.wa-under .wa-p{transform:scale(.96) translateY(-8px);filter:brightness(.75);pointer-events:none}
+.wa-ov+.wa-ov{background:rgba(3,7,5,.3)}
+@media (prefers-reduced-motion:reduce){.fl .wa-fl,.fl .wa-fi{animation:none!important}}
+
+.wa-alt{background:transparent!important;color:inherit!important;box-shadow:inset 0 0 0 1.5px rgba(var(--wa-rgb),.6)!important;margin-top:8px!important}
+
+.wa-art{position:relative;height:132px;border-radius:20px;overflow:hidden;margin:0 0 16px;display:grid;place-items:center;isolation:isolate}
+.wa-mo{display:grid;place-items:center;width:100%;height:100%;animation:moFloat 4.2s ease-in-out infinite}.wa-mo .mo{width:96px;height:96px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.wa-chips{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:6px;overflow:hidden;flex-wrap:nowrap}.wa-chips span{flex:none;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.42);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.wa-chips .on{background:rgba(88,224,142,.85);color:#04140f}
+
+/* tap feel: no tap flash, no double-tap zoom, instant press, no layout jump while the glyph plays */
+.wa-hero,.wa-pri,.wa-ab,.wa-go,.wa-ic{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s ease}
+.wa-hero:active,.wa-pri:active,.wa-ab:active,.wa-go:active{transform:scale(.965)}
+.wa-fi{width:22px;height:22px;will-change:transform}.wa-fl{will-change:transform,opacity}
+.wa-fi svg{overflow:visible}
+.wa-p{transition:none}.wa-ov.wa-under .wa-p{transition:transform .25s,filter .25s}
+.fl .wa-fi{animation:var(--wm,waPop) .62s cubic-bezier(.4,0,.2,1)!important}
+@keyframes waPop{0%,100%{transform:scale(1) rotate(0)}40%,60%{transform:scale(1.28) rotate(-8deg)}}
+@keyframes waSweep{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-30deg) scale(1.25)}60%{transform:rotate(40deg) scale(1.25)}}
+@keyframes waShake{0%,100%{transform:rotate(0) scale(1)}20%,60%{transform:rotate(-14deg) scale(1.25)}40%,80%{transform:rotate(14deg) scale(1.25)}}
+@keyframes waHop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-5px) scale(1.25)}65%{transform:translateY(0) scale(1.25)}}
+@keyframes waDrop{0%{transform:translateY(-8px) scale(1.2)}45%{transform:translateY(2px) scale(1.3)}100%{transform:translateY(0) scale(1)}}
+@keyframes waBeat{0%,100%{transform:scale(1)}30%{transform:scale(1.4)}55%{transform:scale(1.15)}75%{transform:scale(1.3)}}
+/* live glyphs: idle motion that says what the button does */
+.wa-lg *{transform-box:fill-box;transform-origin:center}
+.wa-lg .d{fill:currentColor;stroke:none}.wa-lg .rec{fill:#ff5a5a;stroke:none}.wa-lg .it{fill:currentColor;stroke:none}.wa-lg .rg{fill:currentColor;stroke:none;opacity:.35}
+.wa-lg .ck{stroke-dasharray:14;stroke-dashoffset:14}
+.wa-lg .ln{stroke-dasharray:10;stroke-dashoffset:0}
+.wa-lg .it{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .wa-lg{--dl:0s}
+ .wa-acts .wa-ab:nth-child(2) .wa-lg{--dl:.5s}.wa-acts .wa-ab:nth-child(3) .wa-lg{--dl:1s}.wa-acts .wa-ab:nth-child(4) .wa-lg{--dl:1.5s}
+ .wa-lg .ph{animation:lgRing 3.4s ease-in-out var(--dl) infinite;transform-origin:30% 70%}
+ .wa-lg .r1,.wa-lg .r2{animation:lgWave 3.4s ease-in-out var(--dl) infinite;opacity:0}.wa-lg .r2{animation-delay:calc(var(--dl) + .12s)}
+ .wa-lg .d{animation:lgDot 1.5s ease-in-out infinite}.wa-lg .d2{animation-delay:.18s}.wa-lg .d3{animation-delay:.36s}
+ .wa-lg .pn{animation:lgHop 2.6s ease-in-out var(--dl) infinite}.wa-lg .rg{animation:lgRg 2.6s ease-in-out var(--dl) infinite}
+ .wa-lg .hr{animation:lgBeat 2.2s ease-in-out var(--dl) infinite}
+ .wa-lg .nd{animation:lgNeedle 4s ease-in-out var(--dl) infinite}
+ .wa-lg .ck{animation:lgCheck 3s ease-in-out var(--dl) infinite}
+ .wa-lg .it{animation:lgDrop 2.6s ease-in var(--dl) infinite}
+ .wa-lg .bm{animation:lgHop 2.8s ease-in-out var(--dl) infinite}
+ .wa-lg .ln{animation:lgLine 3s ease-in-out var(--dl) infinite}.wa-lg .l2{animation-delay:.25s}.wa-lg .l3{animation-delay:.5s}
+ .wa-lg .rec{animation:lgBlink 1.4s steps(2,jump-none) infinite}
+}
+@keyframes lgRing{0%,60%,100%{transform:rotate(0)}6%,18%,30%{transform:rotate(-14deg)}12%,24%,36%{transform:rotate(12deg)}}
+@keyframes lgWave{0%,6%{opacity:0}14%{opacity:1}40%,100%{opacity:0}}
+@keyframes lgDot{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-2.4px);opacity:1}}
+@keyframes lgHop{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-2.6px)}40%{transform:translateY(0)}}
+@keyframes lgRg{0%,55%,100%{transform:scale(1);opacity:.35}25%{transform:scale(.6);opacity:.15}}
+@keyframes lgBeat{0%,50%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.12)}}
+@keyframes lgNeedle{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(38deg)}}
+@keyframes lgCheck{0%,15%{stroke-dashoffset:14}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-14}}
+@keyframes lgDrop{0%,10%{transform:translateY(0);opacity:0}25%{opacity:1}60%{transform:translateY(9px);opacity:1}70%,100%{transform:translateY(10px);opacity:0}}
+@keyframes lgLine{0%,10%{stroke-dashoffset:10}40%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-10}}
+@keyframes lgBlink{0%{opacity:1}100%{opacity:.15}}
+.wa-chips span:nth-child(n+4){display:none}
+
+/* ---- Artistry pass (Nov 14): the sheet, Explore, the main action and the four tiles share the FAB's logic. The top edge carries the theme colour,
+   the bottom edge a contrasting one (--wa-b, a hue turn away from the theme; coral where the browser cannot compute it), with inner gradients, a lit top rim and a soft glow. ---- */
+.wa-ov{--wa-b:rgb(255,124,104);--wa-hi:rgba(255,255,255,.16)}
+@supports (color:hsl(from red h s l)){.wa-ov{--wa-b:hsl(from rgb(var(--wa-rgb)) calc(h + 150) calc(s * .92) calc(l + 4))}}
+html[data-theme=light] .wa-ov{--wa-hi:rgba(255,255,255,.9)}
+.wa-ov .wa-p{background:
+  radial-gradient(120% 62% at 0% 0%,rgba(var(--wa-rgb),.30),transparent 62%),
+  radial-gradient(95% 58% at 100% 100%,color-mix(in srgb,var(--wa-b) 22%,transparent),transparent 66%),
+  linear-gradient(180deg,rgba(var(--wa-rgb),.10),transparent 38%),var(--wa-bg);
+  box-shadow:0 28px 64px rgba(0,0,0,.5),inset 0 1px 0 var(--wa-hi)}
+/* Explore: the hero capsule */
+.wa-ov .wa-hero{min-height:62px;border-radius:999px;border:3px solid transparent;color:var(--wa-ink);font-weight:600;letter-spacing:.01em;gap:12px;position:relative;overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(var(--wa-rgb),.44) 0%,rgba(var(--wa-rgb),.15) 46%,color-mix(in srgb,var(--wa-b) 34%,transparent) 100%) padding-box,
+    linear-gradient(var(--wa-bg),var(--wa-bg)) padding-box,
+    linear-gradient(180deg,rgb(var(--wa-rgb)) 0%,rgb(var(--wa-rgb)) 36%,var(--wa-b) 64%,var(--wa-b) 100%) border-box;
+  box-shadow:inset 0 1px 0 var(--wa-hi),inset 0 -10px 16px -12px color-mix(in srgb,var(--wa-b) 80%,transparent),0 12px 24px -12px rgba(var(--wa-rgb),.8),0 -3px 16px -10px rgba(var(--wa-rgb),.5)}
+.wa-ov .wa-hero::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-50%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent);transform:skewX(-18deg);animation:waSheen 5.2s ease-in-out infinite}
+@keyframes waSheen{0%,60%{left:-50%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.wa-ov .wa-hero::after{animation:none}}
+.wa-ov .wa-hero .wa-fi{width:36px;height:36px;border-radius:50%;background:linear-gradient(150deg,rgba(var(--wa-rgb),.75),color-mix(in srgb,var(--wa-b) 60%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px -4px rgba(var(--wa-rgb),.8)}
+.wa-ov .wa-hero svg{width:21px;height:21px;stroke:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html[data-theme=light] .wa-ov .wa-hero svg{stroke:#14100a;filter:none}
+/* main action (Book, Order...): same edges, quieter */
+.wa-ov .wa-pri{min-height:54px;border-radius:999px;border:2px solid transparent;color:var(--wa-ink);font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:
+    linear-gradient(180deg,rgba(var(--wa-rgb),.20),rgba(var(--wa-rgb),.06) 55%,color-mix(in srgb,var(--wa-b) 16%,transparent)) padding-box,
+    linear-gradient(var(--wa-bg),var(--wa-bg)) padding-box,
+    linear-gradient(180deg,rgba(var(--wa-rgb),.95),rgba(var(--wa-rgb),.95) 36%,var(--wa-b) 64%,var(--wa-b)) border-box;
+  box-shadow:inset 0 1px 0 var(--wa-hi),0 8px 18px -12px rgba(var(--wa-rgb),.7)}
+.wa-ov .wa-pri svg{stroke:rgb(var(--wa-rgb))}
+/* the four tiles */
+.wa-ov .wa-ab{border-radius:20px;background:linear-gradient(170deg,rgba(var(--wa-rgb),.18),rgba(var(--wa-rgb),.05) 58%,color-mix(in srgb,var(--wa-b) 14%,transparent));box-shadow:inset 0 1px 0 var(--wa-hi),0 8px 16px -12px rgba(0,0,0,.6)}
+.wa-ov .wa-ab svg{width:20px;height:20px;padding:9px;border-radius:50%;color:var(--wa-ink);background:linear-gradient(150deg,rgba(var(--wa-rgb),.6),color-mix(in srgb,var(--wa-b) 42%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -5px rgba(var(--wa-rgb),.8)}
+.wa-ov .wa-ab.on svg{background:linear-gradient(150deg,rgb(var(--wa-rgb)),var(--wa-b));color:#fff;box-shadow:0 0 16px rgba(var(--wa-rgb),.55)}
+.wa-ov .wa-ic{background:linear-gradient(160deg,rgba(var(--wa-rgb),.22),color-mix(in srgb,var(--wa-b) 14%,transparent));box-shadow:inset 0 1px 0 var(--wa-hi)}
+.wa-ov .wa-tag{background:linear-gradient(160deg,rgba(var(--wa-rgb),.20),color-mix(in srgb,var(--wa-b) 14%,transparent))}
+
+/* ===== v3: the card is about the product. Swipeable media first (photos and one video), our buttons as supplements. ===== */
+.wa-ov{--wa-solid:#f4f8f6;--wa-solid-ink:#0c1a14}
+html[data-theme=light] .wa-ov{--wa-solid:#15231c;--wa-solid-ink:#f7fbf9}
+.wa-md{position:relative;margin:2px 0 12px;border-radius:24px;overflow:hidden;isolation:isolate;background:rgba(var(--wa-rgb),.12)}
+.wa-tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;aspect-ratio:4/3.1}
+.wa-tr::-webkit-scrollbar{display:none}
+.wa-sl{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden}
+.wa-sl>img{width:100%;height:100%;object-fit:cover;display:block}
+.wa-sl .wa-art{height:100%;width:100%;margin:0;border-radius:0}
+.wa-sl .wa-chips{display:none}
+.wa-yt{cursor:pointer;background:linear-gradient(150deg,#1b2a24,#0b1410)}
+.wa-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wa-pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(10,16,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.wa-pl svg{width:28px;height:28px;fill:#fff;margin-left:3px}
+.wa-vl{position:absolute;left:12px;top:12px;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:99px;color:#fff;background:rgba(10,16,13,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.wa-md .wa-chips{position:absolute;left:12px;right:12px;bottom:12px;pointer-events:none}
+.wa-md .wa-chips.up{bottom:46px}
+.wa-ct{position:absolute;right:12px;top:12px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:99px;color:#fff;background:rgba(10,16,13,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
+.wa-md .wa-tag{position:absolute;left:12px;top:12px;z-index:2;color:#fff;background:rgba(10,16,13,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
+.wa-md.hasv .wa-tag{top:12px;left:auto;right:64px;display:none}
+.wa-dt{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.wa-dt i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .2s,background .2s}.wa-dt i.on{width:18px;border-radius:99px;background:#fff}
+.wa-cap{display:grid;gap:2px;margin:0 2px 14px}.wa-cap b{font-size:16px;font-weight:500}.wa-cap span{font-size:13px;color:var(--wa-dim)}
+
+/* the buttons: Explore is a solid pill with a short band of light travelling around its edge (no fixed outline); Order is a soft tonal fill */
+@property --wa-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes waOrbit{to{--wa-ang:360deg}}
+.wa-ov .wa-hero{min-height:60px;border:0;border-radius:999px;position:relative;overflow:visible;isolation:isolate;background:var(--wa-solid);color:var(--wa-solid-ink);font-weight:500;font-size:16.5px;gap:10px;margin-top:4px;box-shadow:0 10px 26px -14px rgba(0,0,0,.6)}
+.wa-ov .wa-hero::before,.wa-ov .wa-hero::after{content:"";position:absolute;inset:-2px;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--wa-ang),transparent 0deg 232deg,rgb(var(--wa-rgb)) 276deg,#f4d86b 316deg,#ff8fb4 346deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:waOrbit 3.6s linear infinite}
+.wa-ov .wa-hero::after{inset:-4px;padding:4px;filter:blur(9px);opacity:.7;width:auto;top:-4px;bottom:-4px;left:-4px;transform:none}
+.wa-ov .wa-hero .wa-fi{width:28px;height:28px;background:none;box-shadow:none}
+.wa-ov .wa-hero svg,html[data-theme=light] .wa-ov .wa-hero svg{stroke:var(--wa-solid-ink);filter:none;width:22px;height:22px}
+.wa-ov .wa-pri{border:0;min-height:54px;background:linear-gradient(180deg,rgba(var(--wa-rgb),.30),rgba(var(--wa-rgb),.14));box-shadow:inset 0 1px 0 var(--wa-hi)}
+@media(prefers-reduced-motion:reduce){.wa-ov .wa-hero::before,.wa-ov .wa-hero::after{animation:none}}
+
+/* v4: product-first card. Icons centred in their wrapper; compact action row; expandable details */
+.wa-ov .wa-ab .wa-fi{width:38px;height:38px;display:grid;place-items:center;margin-bottom:6px}
+.wa-ov .wa-ab svg{box-sizing:border-box;width:38px;height:38px;padding:9px;margin:0;display:block}
+.wa-ov .wa-fi svg{overflow:visible}
+.wa-two{display:flex;gap:10px;margin:10px 0 0}
+.wa-two>button{flex:1 1 0;min-width:0;min-height:54px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;font:600 15px var(--wa-f,inherit);color:var(--wa-ink);background:linear-gradient(180deg,rgba(var(--wa-rgb),.30),rgba(var(--wa-rgb),.14));box-shadow:inset 0 1px 0 var(--wa-hi);cursor:pointer;text-align:center}
+.wa-two>button.q{background:rgba(var(--wa-rgb),.12)}
+.wa-two .wa-fi{width:22px;height:22px;display:grid;place-items:center;flex:none}.wa-two .wa-fi svg{width:22px;height:22px;stroke:rgb(var(--wa-rgb))}
+.wa-two .wa-fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-sim{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;min-height:46px;border:0;border-radius:999px;background:transparent;color:var(--wa-ink);font:600 14.5px var(--wa-f,inherit);cursor:pointer;opacity:.92}
+.wa-sim b{font-weight:600;border-bottom:1.5px solid rgba(var(--wa-rgb),.6);padding-bottom:1px}
+.wa-dx{margin-top:6px}
+.wa-dxb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:0;background:none;color:var(--wa-ink);font:600 15px var(--wa-f,inherit);padding:0 2px;cursor:pointer}
+.wa-dxb i{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s;opacity:.7;margin-right:4px}
+.wa-dx.open .wa-dxb i{transform:rotate(-135deg)}
+.wa-dxc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}.wa-dx.open .wa-dxc{grid-template-rows:1fr}
+.wa-dxc>div{overflow:hidden;min-height:0}
+.wa-dxs{font-size:14.5px;line-height:1.5;opacity:.82;margin:2px 2px 10px}
+.wa-kv{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;font-size:14px}.wa-kv span{opacity:.62}.wa-kv b{font-weight:500;text-align:right}
+.wa-kv+.wa-kv{box-shadow:0 -1px 0 rgba(var(--wa-rgb),.12)}
+.wa-sub3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.wa-sub3 button{border:0;border-radius:16px;min-height:50px;background:rgba(var(--wa-rgb),.1);color:var(--wa-ink);font:500 13.5px var(--wa-f,inherit);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.wa-sub3 button.on{background:rgba(var(--wa-rgb),.3)}
+.wa-sub3 .wa-fi{width:18px;height:18px;display:grid;place-items:center}.wa-sub3 svg{width:18px;height:18px;stroke:rgb(var(--wa-rgb))}
+
+.wa-msgs{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;max-height:38vh;overflow:auto}.wa-bub{margin:0;padding:10px 14px;border-radius:18px 18px 18px 6px;max-width:82%;background:rgba(var(--wa-rgb),.12);font-size:14.5px;line-height:1.4}.wa-bub.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:rgba(var(--wa-rgb),.32)}
+
+/* roulette card sheets */
+.wa-kb{font-size:34px;font-weight:600;letter-spacing:-.01em;margin:4px 0 0}.wa-ks{margin:2px 0 12px;opacity:.7;font-size:14px}
+.wa-rg{display:flex;gap:8px;margin:0 0 10px}.wa-rg button{border:0;border-radius:999px;min-height:38px;padding:0 14px;background:rgba(var(--wa-rgb),.12);color:var(--wa-ink);font:500 13.5px var(--wa-f,inherit);cursor:pointer}.wa-rg button.on{background:rgba(var(--wa-rgb),.4)}
+.wa-cw{height:130px;border-radius:18px;background:rgba(var(--wa-rgb),.07);overflow:hidden}.wa-ch{width:100%;height:100%;display:block}.wa-ch .ar{fill:rgba(var(--wa-rgb),.18)}.wa-ch .ln{fill:none;stroke:rgb(var(--wa-rgb));stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.wa-ch circle{fill:rgb(var(--wa-rgb))}
+.wa-cl{display:flex;justify-content:space-between;font-size:12px;opacity:.6;margin:6px 2px 10px}
+.wa-note{font-size:12.5px;opacity:.6;margin:10px 2px 0}
+.wa-kz{display:flex;justify-content:center;margin:8px 0}.wa-kz .kw{transform:none!important;opacity:1!important;width:100%;max-width:340px;zoom:1.12}
+.wa-kp{padding-bottom:22px}
+.wa-kp .wa-kv{padding:8px 2px}.wa-kp .wa-cw{height:112px}.wa-kp{padding-bottom:30px}
+.wa-two button{padding-inline:12px;font-size:14.5px;white-space:nowrap}
+/* quiet notes */
+.wi-b{display:inline-grid;place-items:center;width:20px;height:20px;margin:8px 0 0;padding:0;border:0;border-radius:50%;cursor:pointer;font-style:italic;font-weight:600;font-size:12px;line-height:1;font-family:inherit;color:inherit;opacity:.62;background:rgba(127,127,127,.18);-webkit-tap-highlight-color:transparent}
+.wi-b.on{opacity:1;background:rgba(127,127,127,.3)}
+.wi-n{display:none!important}.wi-n.wi-open{display:block!important;margin-top:6px}
+
+/* info buttons: they wake and glow softly when they are near the middle of the screen, and rest quietly elsewhere */
+.wi-b{opacity:.2;transition:opacity .35s ease,box-shadow .35s ease,background .35s}
+.wi-b.wi-near{opacity:1;background:rgba(45,214,193,.26);box-shadow:0 0 0 0 rgba(45,214,193,.45);animation:wiGlow 2.4s ease-in-out infinite}
+.wi-b.on{opacity:1}
+@keyframes wiGlow{0%,100%{box-shadow:0 0 0 0 rgba(45,214,193,.40)}50%{box-shadow:0 0 10px 3px rgba(45,214,193,.34)}}
+@media (prefers-reduced-motion:reduce){.wi-b.wi-near{animation:none;box-shadow:0 0 8px 2px rgba(45,214,193,.3)}}
+
+/* PRODUCT SHEET (CnB Nov 20): the picture is the sheet. Edge to edge, swipe through photos, video last; the actions are small and sit beneath it;
+   "More like this" is a second shelf inside the same sheet. */
+.wa-p.wa-pm{padding:0 16px 20px;overflow-x:hidden}
+.wa-p.wa-pm .wa-md{margin:0 -16px 12px;border-radius:0;background:rgba(var(--wa-rgb),.10)}
+.wa-p.wa-pm .wa-tr{aspect-ratio:1/1;max-height:56vh;width:100%}
+.wa-p.wa-pm .wa-sl>img{object-fit:cover}
+.wa-hd.over{position:sticky;top:0;height:0;margin:0;padding:0;z-index:12;display:block;overflow:visible}
+.wa-hd.over .wa-ic{position:absolute;top:12px;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(10,16,13,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wa-hd.over .wa-ic[data-x]{right:-4px;right:calc(-16px + 12px);font-size:22px;line-height:1}
+.wa-hd.over .wa-ic[data-a=flag]{right:calc(-16px + 58px)}
+.wa-hd.over .wa-ic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wa-p.wa-pm .wa-md .wa-ct{right:auto;left:12px;top:12px}
+.wa-p.wa-pm .wa-md .wa-tag,.wa-p.wa-pm .wa-md .wa-vl{top:auto;bottom:34px;left:12px}
+.wa-cap.big{margin:2px 2px 10px;gap:3px}.wa-cap.big strong{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.2}.wa-cap.big b{font-size:14.5px;font-weight:500}
+.wa-mini{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.wa-mini>button{height:38px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 13.5px var(--wa-f,inherit);color:var(--wa-ink);background:rgba(var(--wa-rgb),.16);cursor:pointer;padding:0 14px;-webkit-tap-highlight-color:transparent}
+.wa-mini>button.pri{flex:1;background:rgba(var(--wa-rgb),.34)}
+.wa-mini>button.ic{width:38px;padding:0;flex:none}
+.wa-mini>button.ic .wa-fl{display:none}
+.wa-mini>button.on{background:rgba(var(--wa-rgb),.4)}
+.wa-mini .wa-fi{width:18px;height:18px;display:grid;place-items:center;flex:none}.wa-mini .wa-fi svg{width:18px;height:18px;stroke:rgb(var(--wa-rgb))}
+.wa-mini .wa-fl{white-space:nowrap}
+.wa-pm .wa-dx{margin-top:2px}
+.wa-ov .wa-hero.sm{min-height:40px;font-size:14px;margin-top:8px;box-shadow:none;border-radius:999px}.wa-ov .wa-hero.sm .wa-fi{width:22px;height:22px}.wa-ov .wa-hero.sm svg{width:17px;height:17px}
+.wa-lk{margin:16px -16px 0;padding:14px 0 2px;border-top:1px solid var(--wa-ln)}
+.wa-lk .wa-lab{margin:0 16px 10px}
+.wa-lkr{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:38%;gap:12px 10px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.wa-lkr::-webkit-scrollbar{display:none}
+.wa-lc{display:grid;gap:3px;text-align:left;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;scroll-snap-align:start;min-width:0}
+.wa-la{display:block;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:rgba(var(--wa-rgb),.12)}
+.wa-la>img,.wa-la .wa-art{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.wa-lc b{font-size:12.5px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.wa-lc small{font-size:11.5px;color:var(--wa-dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wa-lkr{scroll-padding-inline:16px}
+
+/* generated sample pictures: full-bleed colour fields with a big category glyph, swipable like real photos */
+.wa-gen{overflow:hidden}.wa-gen .wa-b1,.wa-gen .wa-b2{position:absolute;border-radius:50%;pointer-events:none}.wa-gen .wa-b1{width:70%;aspect-ratio:1;left:-14%;top:-12%}.wa-gen .wa-b2{width:55%;aspect-ratio:1;right:-12%;bottom:-10%}
+.wa-gg{position:relative;width:46%;display:block;color:rgba(255,255,255,.92);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}.wa-gg{aspect-ratio:1}.wa-gg svg{width:100%!important;height:100%!important;display:block}
+.wa-gn{position:absolute;left:12px;bottom:12px;font:500 11.5px Figtree,system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.8);background:rgba(10,16,13,.4);padding:4px 9px;border-radius:99px}

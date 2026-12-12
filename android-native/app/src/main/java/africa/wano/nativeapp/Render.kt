@@ -1,0 +1,323 @@
+package africa.wano.nativeapp
+
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.size.Size as CoilSize
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.roundToInt
+
+internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
+    val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
+    var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
+    var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
+    val rep = HashMap<Int, Node>()                       // nodes swapped for another look (the hub panel of the hub in front)
+    val gaps = ArrayList<Pair<Float, Float>>()           // (y, dy): everything from y down moves by dy (hidden ticker slot, opened hub panel)
+    val tick = mutableIntStateOf(0)                      // 30 fps heartbeat for the radar
+    fun dyFor(k: Node, n: Node): Float { if (suspend) return 0f; var d = 0f; for ((gy, dy) in gaps) if (k.y >= gy && n.y < gy) d += dy; return d }
+}
+
+private fun rr(n: Node, ox: Float): RoundRect {
+    val r = n.r
+    return if (r == null) RoundRect(n.x + ox, n.y, n.x + ox + n.w, n.y + n.h, CornerRadius.Zero)
+    else RoundRect(n.x + ox, n.y, n.x + ox + n.w, n.y + n.h, CornerRadius(r[0]), CornerRadius(r[1]), CornerRadius(r[2]), CornerRadius(r[3]))
+}
+private fun path(n: Node, ox: Float) = Path().apply { addRoundRect(rr(n, ox)) }
+
+/** the colour the page really has behind the category list; the end-of-list fade melts into it instead of the web's sheet colour, so no seam shows */
+internal var fadeTo: Color? = null
+
+private fun brush(b: Bg, n: Node, ox: Float): Brush? {
+    val st = b.st.map { it.p.coerceIn(0f, 1f) to it.c }.toTypedArray()
+    val ft = fadeTo
+    if (ft != null && b.kind == 'l' && st.size == 2 && n.tx == null && n.ch.isEmpty() && n.w in 300f..400f && n.h in 30f..60f && st[0].second.alpha == 0f && st[1].second.alpha > .95f) {
+        val cx = n.x + ox + n.w / 2
+        return Brush.verticalGradient(0f to ft.copy(alpha = 0f), 1f to ft.copy(alpha = .8f), startY = n.y, endY = n.y + n.h)
+    }
+    if (st.size < 2) return null
+    return if (b.kind == 'l') {
+        val a = Math.toRadians(b.a.toDouble()); val sx = sin(a).toFloat(); val sy = -cos(a).toFloat()
+        val cx = n.x + ox + n.w / 2; val cy = n.y + n.h / 2; val l = abs(n.w * sx) + abs(n.h * sy)
+        Brush.linearGradient(colorStops = st, start = Offset(cx - sx * l / 2, cy - sy * l / 2), end = Offset(cx + sx * l / 2, cy + sy * l / 2))
+    } else Brush.radialGradient(colorStops = st, center = Offset(n.x + ox + b.cx * n.w, n.y + b.cy * n.h), radius = max(b.r, 1f))
+}
+
+private fun DrawScope.animNode(n: Node, ox: Float, a0: Float, c: Cx, fp: Boolean, i: Int) {
+    if (i >= n.an.size) { drawNode(n, ox, a0, c, fp, true); return }
+    val an = n.an[i]; val v = evalAnim(an, c.time)
+    if (v == null) { animNode(n, ox, a0, c, fp, i + 1); return }
+    val p = Offset(n.x + ox + an.ox, n.y + an.oy)
+    withTransform({ translate(v[0], v[1]); rotate(v[4], p); scale(v[2], v[3], p) }) { animNode(n, ox, a0 * animAlpha(an, v), c, fp, i + 1) }
+}
+
+internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass: Boolean, noAn: Boolean = false) {
+    if (n.fixed && !fixedPass) return
+    if (c.hideTk && n.eid == "tk") return
+    if (n.eid == "ghGo" && !c.ghIn && !c.bare) {
+        // the Go button is alive: a soft halo breathes out from it and the button itself swells a touch, so it reads as ready
+        val ph = (c.time / 1.6f) % 1f; val col = n.bg.firstOrNull { it.kind == 'c' }?.c ?: Color(0xFFFF7A59); val r0 = (n.r?.maxOrNull() ?: (n.h / 2f)).coerceAtMost(n.h / 2f)
+        val g = 16f * ph
+        drawRoundRect(col.copy(alpha = .38f * (1f - ph) * a0), Offset(n.x + ox - g, n.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(r0 + g))
+        val sc = 1f + .04f * kotlin.math.sin(c.time * 2f * Math.PI.toFloat() / 1.6f)
+        c.ghIn = true; try { withTransform({ scale(sc, sc, Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.ghIn = false }
+        return
+    }
+    if (n.eid == "localityLabel" && !c.llIn) {
+        // the village name under the logo, a tidy bit larger (1.16x), growing from its left edge so it stays under the W
+        c.llIn = true; try { withTransform({ scale(1.16f, 1.16f, Offset(n.x + ox + 3.8f, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.llIn = false }
+        return
+    }
+    if (n.eid == "obOpen" && !c.obIn && !c.bare) {
+        // the hub arrow: the button as compiled, then two chevrons cascading down (web obCh 1.3 s, the second .22 s behind). The page was compiled with the list open, where the web pauses them; here they always run.
+        val kids = n.ch.map { it.id }; c.obIn = true; c.skip.addAll(kids); try { drawNode(n, ox, a0, c, fixedPass, noAn) } finally { c.skip.removeAll(kids.toSet()); c.obIn = false }
+        val a = a0 * n.o
+        val ox0 = n.x + ox + (n.w - 24f) / 2f; val oy0 = n.y + (n.h - 24f) / 2f
+        for (k in 0..1) {
+            val ph = (((c.time - k * .22f) / 1.3f) % 1f + 1f) % 1f
+            val op = .2f + .8f * (1f - kotlin.math.abs(2f * ph - 1f)); val dy = -3f + 7f * ph
+            val ch = Path().apply { moveTo(ox0 + 6.5f, oy0 + 6.5f + 6f * k); relativeLineTo(5.5f, 5f); relativeLineTo(5.5f, -5f) }
+            withTransform({ translate(0f, dy) }) { drawPath(ch, Color(0xFF06110D).copy(alpha = op * a), style = Stroke(2.6f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)) }
+        }
+        return
+    }
+    if (n.eid == "fab" && !c.fabLayer) return          // the Go button lives on its own layer: spinning ring, beacons, pulse
+    if (c.skip.contains(n.id)) return
+    // the Go card button is a dark enamel disc in both themes: its glyph is always mint-white (the compiled light spec reads the symbol in ink colour)
+    if (n.eid == "frGoG" && c.light && c.tint == null) { c.tint = Color(0xFFEAFFF5); try { drawNode(n, ox, a0, c, fixedPass, noAn) } finally { c.tint = null }; return }
+    if (n.eid == "hdrBg" && c.hdrA <= 0.01f) return
+    if (!noAn && (c.anim || c.qdAnim) && n.an.isNotEmpty()) { animNode(n, ox, a0, c, fixedPass, 0); return }
+    if (c.bareCards && isChildCard(n)) { drawChildCard(n, ox, a0 * n.o, c, fixedPass); return }
+    if (!c.l1 && (n.eid == "bbTrack" || n.eid == "bbDots")) return      // the billboard is drawn on its own layer so swiping it does not repaint the page
+    val rp = c.rep[n.id]
+    if (rp != null) { val s0 = c.suspend; val an0 = c.anim; c.suspend = true; c.anim = true; val bc0 = c.bareCards; c.bareCards = true; drawNode(rp, ox, a0, c, fixedPass); c.bareCards = bc0; c.suspend = s0; c.anim = an0; return }   // the hub panel keeps its own motion (pointer chevrons, nudges)
+    if (n.eid == "bbRadar") { drawRadar(n, ox, a0 * n.o, c); return }
+    if (n.ell) {   // the orbit's guide ellipses: the web draws them dashed and tilted; here they stay barely visible
+        val col = n.bd?.second ?: Color.Gray
+        withTransform({ rotate(n.rot, Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f)) }) {
+            drawOval(col.copy(alpha = (col.alpha * a0 * n.o * .5f).coerceIn(0f, 1f)), Offset(n.x + ox, n.y), Size(n.w, n.h), style = androidx.compose.ui.graphics.drawscope.Stroke(1f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3f, 6f))))
+        }
+        return
+    }
+    val a = a0 * n.o * (if (n.eid == "hdrBg") c.hdrA else 1f)
+    if (n.w <= 0f && n.h <= 0f && n.tx == null) return
+    if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
+    // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
+    val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn") emptyList() else n.sh
+    for (s in shs) {
+        if (c.bare || s.inset || s.c.alpha <= 0f) continue
+        val steps = if (s.b > 2f) 5 else 1
+        for (i in steps downTo 1) {
+            val g = s.b * i / steps / 1.6f + s.s
+            val rect = RoundRect(n.x + ox + s.x - g, n.y + s.y - g, n.x + ox + s.x + n.w + g, n.y + s.y + n.h + g, CornerRadius((n.r?.maxOrNull() ?: 0f) + g))
+            drawPath(Path().apply { addRoundRect(rect) }, s.c.copy(alpha = s.c.alpha * a * (if (steps == 1) 1f else 0.5f / steps) * (if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f)))   // dark drop shadows at just over half the web strength: a hint, never a smudge
+        }
+    }
+    for (s in (if (n.eid == "menuBtn") emptyList() else n.sh)) {
+        if (c.bare || !s.inset || s.c.alpha <= 0f) continue
+        // inset shadow with no blur: the theme stripe along the top of the bottom bar
+        val outer = RoundRect(n.x + ox, n.y, n.x + ox + n.w, n.y + n.h, CornerRadius.Zero)
+        clipPath(path(n, ox)) {
+            val ring = Path().apply {
+                fillType = PathFillType.EvenOdd; addRoundRect(RoundRect(outer.left - 40f, outer.top - 40f, outer.right + 40f, outer.bottom + 40f, CornerRadius.Zero))
+                addRoundRect(RoundRect(outer.left + s.x + s.s, outer.top + s.y + s.s, outer.right + s.x - s.s, outer.bottom + s.y - s.s, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - s.s))))
+            }
+            drawPath(ring, s.c.copy(alpha = s.c.alpha * a))
+        }
+    }
+    if (!c.bare && n.eid != "menuBtn" && n.bg.isNotEmpty() && !(c.noRootBg && (n.id == c.rootId || (n.eid == "bb" && !c.l1))) ) {
+        val p = path(n, ox)
+        val sheet = c.noRootBg && !c.fixedLayerDraw && n.w >= c.pageW - 1f && n.h >= 900f   // the page sheet keeps its curved top; it is a little see-through so the background wash shows
+        val ba = if (sheet) a * .8f else a
+        for (b in n.bg) {
+            if (b.kind == 'c') { if (b.c.alpha > 0f) drawPath(p, b.c, alpha = ba) }
+            else brush(b, n, ox)?.let { drawPath(p, it, alpha = ba) }
+        }
+    }
+    n.bgImg?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
+    n.img?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
+    n.cv?.let { u -> c.imgs[u.take(80) + u.length]?.let { drawImg(it, n, ox, a, "fill") } }
+    n.bd?.let { (w, col) -> if (!c.bare && n.eid != "menuBtn" && w > 0f && col.alpha > 0f) {
+        val inner = RoundRect(n.x + ox + w / 2, n.y + w / 2, n.x + ox + n.w - w / 2, n.y + n.h - w / 2, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - w / 2)))
+        drawPath(Path().apply { addRoundRect(inner) }, col, alpha = a, style = Stroke(w))
+    } }
+    (if (n.eid == "frSC") wanoCab(n.svg) else n.svg)?.let { sv ->
+        // the menu is a bare, slightly larger glyph (24 / stroke 2) with no box around it
+        if (n.eid == "menuBtn") withTransform({ scale(1.2f, 1.2f, Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f)) }) { drawSvg(sv, n, ox, a, c) }
+        else drawSvg(sv, n, ox, if (c.bare) a * .6f else a, c)
+    }
+    n.tx?.let { drawTx(it, n, ox, a, c) }
+    if (n.eid == "bbTrack" && n.ch.isNotEmpty()) {
+        // the hero billboard morphs: neighbouring slides sit on top of each other, scale 1 -> 1.045 and cross-fade as the page index moves (same law as the web feel.js)
+        val t = (c.hs[n.id] ?: 0f) / c.pageW; val pc = max(1, c.pageCount)
+        val mx = n.x + ox + n.w / 2; val my = n.y + n.h / 2
+        val p0 = kotlin.math.floor(t).toInt()
+        clipPath(path(n, ox)) {
+            listOf(p0, p0 + 1).sortedByDescending { abs(it - t) }.forEach { p ->
+                val q = min(1f, abs(p - t)); val ci = ((p % pc) + pc) % pc
+                if (q < 1f && ci < n.ch.size) { val f = 1f + .045f * q; withTransform({ scale(f, f, Offset(mx, my)) }) { drawNode(n.ch[ci], ox - ci * c.pageW, a * min(1f, 2f * (1f - q)), c, fixedPass) } }
+            }
+        }
+        return
+    }
+    if (n.ch.isNotEmpty()) {
+        val shift = if (n.hs != null) -(c.hs[n.id] ?: 0f) else 0f
+        val track = n.eid == "bbTrack"
+        val sub: DrawScope.(Node, Int) -> Unit = { k, i ->
+            val po = if (track) i * c.pageW else 0f
+            if (n.eid == "frCard" && i > 0 && c.goLive) { }
+            else if (track && abs(po + shift) > c.pageW) { }      // a slide that is two pages away is not drawn
+            else {
+                val g = if (!fixedPass && !k.fixed) c.dyFor(k, n) else 0f
+                if (g != 0f) withTransform({ translate(0f, g) }) { drawNode(k, ox + shift + po, a, c, fixedPass) }
+                else drawNode(k, ox + shift + po, a, c, fixedPass)
+            }
+        }
+        val q0 = c.qdAnim; if (n.eid == "qd") c.qdAnim = true   // the four Quattro cards keep hopping, eager to shuffle out, like the web's qc-eager
+        if (n.clip) clipPath(path(n, ox)) { n.ch.forEachIndexed { i, k -> sub(k, i) } } else n.ch.forEachIndexed { i, k -> sub(k, i) }
+        c.qdAnim = q0
+    }
+}
+
+private fun DrawScope.drawImg(img: ImageBitmap, n: Node, ox: Float, a: Float, fit: String) {
+    val iw = img.width.toFloat(); val ih = img.height.toFloat()
+    var sx = 0f; var sy = 0f; var sw = iw; var sh = ih
+    if (fit == "cover") { val k = max(n.w / iw, n.h / ih); sw = n.w / k; sh = n.h / k; sx = (iw - sw) / 2; sy = (ih - sh) / 2 }
+    clipPath(path(n, ox)) {
+        drawImage(img, IntOffset(sx.toInt(), sy.toInt()), IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), IntOffset((n.x + ox).toInt(), n.y.toInt()), IntSize(n.w.toInt().coerceAtLeast(1), n.h.toInt().coerceAtLeast(1)), alpha = a)
+    }
+}
+
+private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
+    val vw = s.vb[2]; val vh = s.vb[3]; if (vw <= 0f || vh <= 0f) return
+    val sc = min(n.w / vw, n.h / vh)
+    withTransform({
+        translate(n.x + ox + (n.w - vw * sc) / 2, n.y + (n.h - vh * sc) / 2); scale(sc, sc, Offset.Zero); translate(-s.vb[0], -s.vb[1])
+    }) {
+        for (sh in s.shapes) {
+            val p = c.paths.getOrPut(sh.d) { try { PathParser().parsePathString(sh.d).toPath() } catch (e: Exception) { Path() } }
+            p.fillType = if (sh.evenOdd) PathFillType.EvenOdd else PathFillType.NonZero
+            val fa = if (c.anim && sh.an.isNotEmpty()) shapeAnim(sh, c.time).second else 1f
+            val draw: DrawScope.() -> Unit = {
+                (c.tint ?: sh.fill)?.let { if (it.alpha > 0f) drawPath(p, it, alpha = a * sh.o * fa) }
+                if (sh.stroke != null && sh.sw > 0f && sh.stroke.alpha > 0f) drawPath(p, sh.stroke, alpha = a * sh.o * fa, style = Stroke(sh.sw, pathEffect = sh.da?.let { d0 -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(if (d0.size % 2 == 1) d0 + d0 else d0, if (c.anim && sh.dsp != 0f) -((c.time * sh.dsp) % d0.sum().let { if (d0.size % 2 == 1) it * 2 else it }) else 0f) }, cap = if (sh.cap == "round") StrokeCap.Round else StrokeCap.Butt, join = if (sh.join == "round") StrokeJoin.Round else StrokeJoin.Miter))
+            }
+            val an = if (c.anim && sh.an.isNotEmpty()) shapeAnim(sh, c.time) else null
+            val m = an?.first ?: sh.m
+            if (m != null) {
+                val mat = Matrix(); mat.values[0] = m[0]; mat.values[1] = m[1]; mat.values[4] = m[2]; mat.values[5] = m[3]; mat.values[12] = m[4]; mat.values[13] = m[5]
+                withTransform({ transform(mat) }) { draw() }
+            } else draw()
+        }
+    }
+}
+
+private fun DrawScope.drawTx(t0: Tx, n: Node, ox: Float, a: Float, c: Cx) {
+    val ov = c.over[n.id]
+    val t = if (ov != null) Tx(ov, t0.fs, t0.fw, t0.c, t0.ls, t0.italic, t0.underline) else t0
+    val lay = c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + t.fs.hashCode()) {
+        c.tm.measure(
+            androidx.compose.ui.text.AnnotatedString(t.t),
+            TextStyle(fontFamily = Figtree, fontSize = (t.fs / c.fontScalePx).sp, fontWeight = FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls / c.fontScalePx).sp,
+                fontStyle = if (t.italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal, textDecoration = if (t.underline) TextDecoration.Underline else null),
+            softWrap = false, maxLines = 1, overflow = TextOverflow.Visible
+        )
+    }
+    val tl = Offset(n.x + ox, n.y + (n.h - lay.size.height) / 2f)
+    if (t.c.alpha == 0f) {
+        // section headings are gradient-clipped text on the web (ink with a teal shine sweeping across); the capture records them as transparent, so they are painted here
+        val ink = if (c.light) Color(0xFF10201B) else Color(0xFFEEF7F4); val teal = if (c.light) Color(0xFF0B9D8B) else Color(0xFF2DD6C1)
+        val lw = lay.size.width.toFloat().coerceAtLeast(1f); val ph = ((c.time / 3.6f) % 1f)
+        val sx = tl.x + (ph * 1.7f - .35f) * lw
+        drawText(lay, brush = Brush.horizontalGradient(listOf(ink, teal, ink), startX = sx - lw * .32f, endX = sx + lw * .32f), topLeft = tl, alpha = a)
+    } else drawText(lay, color = t.c, topLeft = tl, alpha = a)
+}
+
+internal fun collect(n: Node, out: MutableSet<String>) {
+    n.img?.let { if (it.isNotBlank()) out.add(it) }; n.bgImg?.let { if (it.isNotBlank()) out.add(it) }; n.cv?.let { out.add(it) }
+    n.ch.forEach { collect(it, out) }
+}
+internal fun hscrolls(n: Node, out: MutableList<Node>) { if (n.hs != null) out.add(n); n.ch.forEach { hscrolls(it, out) } }
+
+internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Boolean, ng: Boolean = false): Act? {
+    if (n0.fixed && !fixedPass) return null
+    val rp = c.rep[n0.id]; if (rp != null) return hit(rp, x, y, ox, c, fixedPass, true)
+    val n = n0
+    val inside = x >= n.x + ox && x <= n.x + ox + n.w && y >= n.y && y <= n.y + n.h
+    if (n.clip && !inside) return null
+    val track = n.eid == "bbTrack"
+    val shift = if (n.hs != null && !track) -(c.hs[n.id] ?: 0f) else 0f
+    val cur = if (track) (((c.hs[n.id] ?: 0f) / c.pageW).roundToInt() % max(1, c.pageCount) + max(1, c.pageCount)) % max(1, c.pageCount) else -1
+    for (i in n.ch.indices.reversed()) {
+        if (track && i != cur) continue
+        if (n.eid == "frCard" && i > 0 && c.goLive) continue
+        val k = n.ch[i]; val g = if (ng || fixedPass || k.fixed) 0f else c.dyFor(k, n); val po = if (track) -i * c.pageW else 0f
+        hit(k, x, y - g, ox + shift + po, c, fixedPass, ng)?.let { return it }
+    }
+    return if (inside) n.act else null
+}
+
+
+/** A product picture standing where the web draws a hub glyph. k = how much larger than the glyph slot, lift = share of the slot it rises. */
+internal fun DrawScope.drawIco(n: Node, im: ImageBitmap, ox: Float, a: Float, k: Float, lift: Float) {
+    val w = n.w * k; val h = n.h * k; val side = min(w / im.width, h / im.height)
+    val dw = (im.width * side).toInt().coerceAtLeast(1); val dh = (im.height * side).toInt().coerceAtLeast(1)
+    drawImage(im, dstOffset = IntOffset((n.x + ox + n.w / 2 - dw / 2f).toInt(), (n.y + n.h / 2 - dh / 2f - n.h * lift).toInt()), dstSize = androidx.compose.ui.unit.IntSize(dw, dh), alpha = a, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+}
+
+/* a category row inside the opened hub: no card, no folder tab, no tile behind the picture; the picture (or its glyph) and the name only */
+private fun isChildCard(n: Node) = n.eid == null && n.bd != null && n.bg.isNotEmpty() && n.w in 150f..230f && n.h in 44f..64f && n.ch.size >= 3
+private fun txName(n: Node): String? { n.tx?.let { return it.t }; for (k in n.ch) txName(k)?.let { return it }; return null }
+private fun DrawScope.drawChildCard(n: Node, ox: Float, a: Float, c: Cx, fp: Boolean) {
+    val tile = n.ch.firstOrNull { it.w == 36f && it.h == 36f }
+    val lab = n.ch.last()
+    val im = txName(lab)?.let { catSlug(it) }?.let { c.imgs["cat:$it"] }
+    if (tile != null) {
+        if (im != null) drawImage(im, dstOffset = IntOffset((tile.x + ox - 4f).toInt(), (tile.y - 5f).toInt()), dstSize = IntSize(44, 44), alpha = a)
+        else for (k in tile.ch) drawNode(k, ox, a, c, fp)
+    }
+    drawNode(lab, ox, a, c, fp)
+}

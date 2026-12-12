@@ -1,0 +1,46 @@
+/* Shell top bar proposal (scooped bottom edge, two rows, search + theme toggle).
+   SHELL-OWNED: this replaces the hub header only. Promoting it into pipeline/shell needs the shared-chrome approval gate.
+   Sketch from CnB: sides drop to the corners, the middle of the bottom edge rises. */
+:root{--lh-fill:rgba(5,10,8,.96);--lh-field:rgba(255,255,255,.07);--lh-field-line:rgba(255,255,255,.10)}
+[data-theme="light"]{--lh-fill:rgba(246,244,239,.97);--lh-field:rgba(10,20,16,.06);--lh-field-line:rgba(10,20,16,.12)}
+header.lh{display:block;padding:0;gap:0;background:none;border:0;transition:none}
+header.lh::after{display:none}
+.lh-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+.lh-fill{fill:var(--lh-fill)}
+.lh-edge{fill:none;stroke:url(#lhEdge);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.lh-in{position:relative;padding:12px 16px 22px;display:grid;gap:8px}
+.lh-r1{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
+.lh .brand-logo svg{width:100px;height:auto}
+.lh-right{display:flex;align-items:center;gap:8px;min-width:0}
+.lh .locality-pill{margin:0;padding:7px 10px 7px 9px;font-size:12px;gap:6px;max-width:190px;white-space:nowrap}
+.lh .locality-pill span{overflow:hidden;text-overflow:ellipsis}
+.lh .locality-pill svg{width:13px;height:13px;stroke:rgb(var(--coral))}
+.lh .locality-pill .chev{width:11px;height:11px;stroke:var(--ink-faint);flex-shrink:0}
+.lh-icon{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--lh-field);border:1px solid var(--lh-field-line);cursor:pointer;flex-shrink:0;color:var(--ink)}
+.lh-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lh-icon i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:rgb(var(--coral));border:1.5px solid var(--bg-deep)}
+.lh-sbtn{display:none}
+.lh-r2{overflow:hidden;max-height:50px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease;opacity:1}
+.lh-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-radius:22px;background:var(--lh-field);border:1px solid var(--lh-field-line)}
+.lh-search>svg{width:18px;height:18px;stroke:var(--ink-faint);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.lh-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:400 14px Figtree,system-ui,sans-serif}
+.lh-search input::placeholder{color:var(--ink-faint)}
+.lh-search:focus-within{border-color:rgba(var(--accent),.55)}
+.lh-theme{position:relative;width:34px;height:34px;border-radius:50%;border:0;background:rgba(var(--accent),.14);color:rgb(var(--accent));cursor:pointer;flex-shrink:0;display:grid;place-items:center;overflow:hidden}
+.lh-theme svg{position:absolute;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .25s}
+.lh-theme .sun{transform:rotate(-90deg) scale(.4);opacity:0}
+.lh-theme .moon{transform:none;opacity:1}
+[data-theme="light"] .lh-theme .sun{transform:none;opacity:1}
+[data-theme="light"] .lh-theme .moon{transform:rotate(90deg) scale(.4);opacity:0}
+header.lh.compact .lh-r2{max-height:0;opacity:0;margin-top:-8px;pointer-events:none}
+header.lh.compact .lh-in{padding-bottom:20px}
+header.lh.compact .lh-sbtn{display:grid}
+@media (prefers-reduced-motion:reduce){.lh-r2,.lh-theme svg{transition:none}}
+
+/* nav: active label and icon take the logo green, neon like the rest */
+.nav-item.active span{color:rgb(var(--accent));text-shadow:0 0 8px rgba(var(--accent),.95)}
+.nav-item.active svg{stroke:rgb(var(--accent));filter:drop-shadow(0 0 7px rgba(var(--accent),.9))}
+:root{--accent:32,240,160}
+[data-theme="light"]{--accent:3,150,96}
+[data-theme="light"] .nav-item.active span{text-shadow:none}
+[data-theme="light"] .nav-item.active svg{filter:none}

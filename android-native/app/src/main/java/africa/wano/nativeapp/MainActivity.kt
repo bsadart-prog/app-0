@@ -1,0 +1,176 @@
+package africa.wano.nativeapp
+
+import android.os.Bundle
+import kotlin.math.max
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import kotlinx.coroutines.launch
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        ThemePref.load(this)
+        // the locality index is fetched and read in the background as the app opens, so Go never waits on it
+        Pages.dir = java.io.File(applicationContext.filesDir, "pages").also { it.mkdirs() }
+        ThemePref.load(applicationContext); Pages.warm(Cfg.SITE, ThemePref.dark ?: ((resources.configuration.uiMode and 0x30) == 0x20))
+        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Default) { try { Geo.load(applicationContext) } catch (e: Exception) { }
+            // a ride in progress lights the Go button even before Go is opened (background activity)
+            try { Auth.load(applicationContext); if (!Auth.token.isNullOrBlank()) { val (c, j) = Auth.api("GET", "/v1/go/active"); val st = j?.optJSONObject("trip")?.optString("st"); if (c in 200..299 && st != null) FabState.set(if (st == "started") "green" else "orange") } } catch (e: Exception) { } }
+        setContent { WanoTheme { App() } }
+    }
+}
+
+/** Build 5: the landing is drawn natively from the spec the web build produces (assets/home.spec.json). Pages not yet in the spec open as web screens. */
+@Composable
+fun App() {
+    val ctx = LocalContext.current
+    remember { Auth.load(ctx); 0 }
+    val act = ctx as ComponentActivity
+    val c = LocalWano.current
+    var spec by remember { mutableStateOf<Spec?>(null) }
+    var pages by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var profile by remember { mutableStateOf(false) }
+    var orbit by remember { mutableStateOf<Orbit?>(null) }
+    var search by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var qr by remember { mutableStateOf(false) }
+    var notes by remember { mutableStateOf(false) }
+    var adv by remember { mutableStateOf(false) }
+    var goOpen by remember { mutableStateOf(false) }
+    var splash by remember { mutableStateOf(true) }
+    var navB by remember { mutableFloatStateOf(0f) }
+    var upd by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { upd = Update.newer(ctx) }
+    var stack by remember { mutableStateOf<List<Dest>>(emptyList()) }
+    val hubList = remember { Api.hubs(ctx) }
+    fun push(d: Dest) { stack = stack + d }
+    fun openUrl(url: String, label: String) {
+        val d = destFor(url, label, hubList)
+        if (d != null) push(d)
+        else if (url.startsWith(Cfg.SITE)) pages = pages + ((if (Regex("#/H\\d+-").containsMatchIn(url)) url else url.substringBefore('#')) to label)      // a WANO screen: drawn natively from its compiled spec
+        else try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
+    }
+    var hubmap by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(Unit) { hubmap = HubMap.load() }
+    // the landing is drawn from the theme the person is in: the web build writes a dark and a light copy
+    val dark = c.dark
+    // both themes are parsed once in the background (the current one first), so flipping the theme is a swap, not a load
+    val themed = remember { HashMap<Boolean, Pair<Orbit?, Spec>>() }
+    suspend fun loadTheme(dk: Boolean): Pair<Orbit?, Spec> {
+        val sfx = if (dk) "" else ".light"
+        fun read(name: String, alt: String): String = try { ctx.assets.open(name).bufferedReader().use { it.readText() } } catch (e: Exception) { ctx.assets.open(alt).bufferedReader().use { it.readText() } }
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val o = try { OrbitParser.parse(read("orbit$sfx.json", "orbit.json")) } catch (e: Exception) { null }
+            o to SpecParser.parse(read("home$sfx.spec.json", "home.spec.json"))
+        }
+    }
+    LaunchedEffect(dark) {
+        val hit = themed[dark]
+        if (hit != null) { orbit = hit.first; spec = hit.second }
+        else { val r = loadTheme(dark); themed[dark] = r; orbit = r.first; spec = r.second }
+        if (themed[!dark] == null) themed[!dark] = loadTheme(!dark)
+    }
+    // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
+    var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
+    var locTick by remember { mutableIntStateOf(0) }
+    val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
+    LaunchedEffect(locTick) {
+        if (Locate.granted(ctx)) {
+            suspend fun settle(l: android.location.Location) { Locate.village(l.latitude, l.longitude)?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
+            Locate.last(ctx)?.let { settle(it) }                                                   // instant answer from the phone's last position
+            kotlinx.coroutines.withTimeoutOrNull(15_000) { Locate.fix(ctx) }?.let { settle(it) }   // then a fresh fix
+        } else if (locTick == 0) locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+    }
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    // status-bar icons follow the screen's theme (dark icons on the light screens, light on dark), and the phone adds no grey scrim under the gesture bar
+    val sysView = androidx.compose.ui.platform.LocalView.current; val darkNow = c.dark
+    SideEffect {
+        val w = (sysView.context as? android.app.Activity)?.window ?: return@SideEffect
+        val ic = androidx.core.view.WindowCompat.getInsetsController(w, sysView)
+        ic.isAppearanceLightStatusBars = !darkNow; ic.isAppearanceLightNavigationBars = !darkNow
+        if (android.os.Build.VERSION.SDK_INT >= 29) { w.isNavigationBarContrastEnforced = false; w.isStatusBarContrastEnforced = false }
+    }
+    val top = with(d) { WindowInsets.statusBars.getTop(this) }
+    val bottom = max(with(d) { WindowInsets.navigationBars.getBottom(this) }, with(d) { 22.dp.roundToPx() })
+    Box(Modifier.fillMaxSize().background(c.bg)) {
+        spec?.let { sp ->
+            SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }) { a ->
+                val h = a.href
+                android.util.Log.d("WANO", "act label=" + a.label + " href=" + h)
+                if (goOpen && !a.label.equals("Go", true)) goOpen = false
+                when {
+                    h != null && h.startsWith("#") -> {}
+                    h == null && hubmap.containsKey(a.label) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(hubmap[a.label]!!).toString(), a.label)
+                    h != null -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), a.label.ifBlank { "WANO" })
+                    a.label.equals("Favorites", true) || a.label.equals("Favourites", true) || a.label.equals("Saved", true) -> push(Dest.DFavs)
+                    a.label.equals("Menu", true) -> menu = true
+                    a.label.equals("My QR code", true) -> qr = true
+                    a.label.equals("Notifications", true) -> notes = true
+                    a.label.equals("Advertise", true) -> adv = true
+                    a.label.equals("Go", true) -> goOpen = !goOpen
+                    a.label.equals("Profile", true) || a.label.equals("Account", true) -> profile = true
+                    else -> android.widget.Toast.makeText(ctx, "This opens in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        GoPage(goOpen, village, { u, l -> openUrl(if (u.startsWith("/")) Cfg.SITE + u else u, l) }) { goOpen = false }
+        if (search) SearchScreen(hubmap, { search = false }, { b -> search = false; push(Dest.DBiz(b)) }) { url, label -> search = false; openUrl(url, label) }
+        stack.lastOrNull()?.let { d ->
+            val back = { stack = stack.dropLast(1) }
+            val hubOf = { id: String -> hubList.firstOrNull { it.id == id } }
+            when (d) {
+                is Dest.DHub -> HubScreen(d.hub, hubmap, { push(it) }, { openUrl(d.hub.url, d.hub.name) }, back)
+                is Dest.DCat -> CategoryScreen(d, { push(Dest.DBiz(it)) }, { openUrl(d.hub.url, d.hub.name) }, back)
+                is Dest.DBiz -> BizScreen(d.biz, hubOf(d.biz.hub)?.let { androidx.compose.ui.graphics.Color(it.color or 0xFF000000L) } ?: c.teal, back)
+                is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)
+            }
+        }
+        if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f)) { }; androidx.compose.material3.Text("Back", style = t(15, 700, c.teal), modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp).clickable { profile = false }) }
+        if (menu) MenuDrawer(village, { menu = false }) { r, title ->
+            menu = false
+            when {
+                r.startsWith("@") -> NavBus.scroll.value = r
+                r == "#fav" -> push(Dest.DFavs)
+                r == "#profile" -> profile = true
+                r == "#qr" -> qr = true
+                r == "#notes" -> notes = true
+                else -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(r).toString(), title)
+            }
+        }
+        if (qr) QrScreen { qr = false }
+        if (adv) AdvertiseScreen(village) { adv = false }
+        if (notes) NotesScreen { notes = false }
+        upd?.let { v -> UpdateDialog(v) { upd = null } }
+        pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }) { pages = pages.dropLast(1) } }
+        // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
+        val cover = goOpen || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
+        val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
+        if (cover && !adminUp && !splash) spec?.let { sp ->
+            NavLayer(sp, bottom) { label ->
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false }
+                when {
+                    label.equals("Home", true) -> clear()
+                    label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }
+                    label.equals("Go", true) -> { val was = goOpen && stack.isEmpty() && pages.isEmpty() && !profile; clear(); goOpen = !was }
+                    label.equals("Profile", true) || label.equals("Account", true) -> { clear(); profile = true }
+                    else -> android.widget.Toast.makeText(ctx, "Chats open in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        if (splash) Splash(spec != null) { splash = false }
+    }
+    BackHandler(enabled = profile && pages.isEmpty()) { profile = false }
+}

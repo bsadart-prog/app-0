@@ -1,0 +1,159 @@
+{
+  "updated": "2026-10-16",
+  "title": "WANO Build Progress",
+  "rule": "Go (GoBoda) is finished and wired before any other segment starts.",
+  "tracks": [
+    {
+      "name": "Go / GoBoda logic",
+      "note": "Reference engines in Python, 190 tests passing. Peak signals now include gridlock clusters, learned rush hours and an admin event calendar, not weather alone.",
+      "items": [
+        [
+          "Fare engines (normal tiers + opt-in peak, gate, negotiation)",
+          "done"
+        ],
+        [
+          "Payment rail layer (sandbox; Yo and Pegasus wait on incorporation papers)",
+          "done"
+        ],
+        [
+          "Reports and bans workflow",
+          "done"
+        ],
+        [
+          "Ride lifecycle",
+          "done"
+        ],
+        [
+          "Admin constants with history and zone overrides",
+          "done"
+        ],
+        [
+          "Own-data market inputs (traffic, weather reports, street rate) with a no-paid-API test",
+          "done"
+        ],
+        [
+          "Service layer for the Go API contract",
+          "done"
+        ],
+        [
+          "Golden vectors for the TypeScript port",
+          "done"
+        ],
+        [
+          "Free weather feed adapter (MET Norway, cached, one poll per region)",
+          "done"
+        ],
+        [
+          "Gridlock detector (works on day one from crawl speed, clusters of jammed hexes)",
+          "done"
+        ],
+        [
+          "Learned rush hours per zone from our own history",
+          "done"
+        ],
+        [
+          "Admin event calendar (match, funeral, market day, payday, road closure)",
+          "done"
+        ],
+        [
+          "Village centroid learner (harvested pings, agreement and spread checks)",
+          "next"
+        ],
+        [
+          "TypeScript port verified against the vectors",
+          "todo"
+        ],
+        [
+          "HTTP layer and D1 storage adapters (write on novelty, batched)",
+          "todo"
+        ],
+        [
+          "Go screen patches: rain report, Peak pool toggle, switch-to-Peak offer, admin pages",
+          "todo"
+        ],
+        [
+          "Self-hosted router (Valhalla) for real distances and turn-by-turn",
+          "blocked",
+          "Needs a server decision"
+        ],
+        [
+          "Yo and Pegasus rails",
+          "blocked",
+          "Needs the incorporation papers"
+        ]
+      ]
+    },
+    {
+      "name": "Main app landing",
+      "note": "Decision: supplement the existing page, not rebuild it. The demo images are fake and all get removed. Target look: light, futuristic, scroll-driven.",
+      "items": [
+        [
+          "Audit of the existing landing file",
+          "done"
+        ],
+        [
+          "Remove every fake demo image and Google-hosted hotlink",
+          "todo"
+        ],
+        [
+          "Replace images with generated visuals and real screens as they exist",
+          "todo"
+        ],
+        [
+          "Sections that shrink and fade away as you scroll (CSS scroll-driven, with fallback)",
+          "todo"
+        ],
+        [
+          "Vertical stacks that animate on tap",
+          "todo"
+        ],
+        [
+          "Horizontal roulette: one row that swipes like a wheel",
+          "todo"
+        ],
+        [
+          "Self-host fonts, set a page-weight budget",
+          "todo"
+        ],
+        [
+          "Reduced-motion and low-end phone fallback",
+          "todo"
+        ],
+        [
+          "Preview on the wano-preview Worker only",
+          "todo"
+        ],
+        [
+          "Publish to the official domain after everything is in place",
+          "blocked",
+          "Waits for all segments"
+        ]
+      ]
+    },
+    {
+      "name": "Data and platform",
+      "note": "Village data is already self-hosted on Cloudflare. D1 free plan allows 100,000 row writes a day, index writes included, reset at 03:00 Kampala.",
+      "items": [
+        [
+          "Confirm D1 state after the 03:00 reset",
+          "next",
+          "CnB to check"
+        ],
+        [
+          "Close the gap from 64,000 to 72,000 villages by self-adoption, not paid geocoding",
+          "todo"
+        ],
+        [
+          "Decide Workers Paid if daily writes keep hitting the free cap",
+          "todo",
+          "CnB to decide"
+        ],
+        [
+          "Auth: decide whether phone OTP stays on Firebase (Uganda SMS is $0.15 each)",
+          "next",
+          "CnB to decide"
+        ]
+      ]
+    }
+  ]
+}

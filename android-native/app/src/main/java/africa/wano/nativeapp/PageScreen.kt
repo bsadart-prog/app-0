@@ -1,0 +1,201 @@
+package africa.wano.nativeapp
+
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.absoluteOffset
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.size.Size as CoilSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Where compiled screens live. CI compiles each web screen with dom2spec (the same compiler as the landing) into one JSON per screen and theme. */
+object Pages {
+    const val BASE = "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/"
+    /** "https://site/go/Go/go-sheet.html?m=boda#x" -> "go__Go__go-sheet.html@m=boda" */
+    fun key(url: String): String? = try {
+        val u = java.net.URI(url); val p = u.path.trimStart('/'); if (p.isEmpty()) null else p.replace("/", "__") + (u.rawQuery?.let { "@$it" } ?: "") + (u.rawFragment?.takeIf { it.matches(Regex("/H\\d+-.*")) }?.let { "~" + it.substring(1) } ?: "")
+    } catch (e: Exception) { null }
+    private val mem = HashMap<String, Spec>()
+    /** set once at start: compiled screens are kept on the phone, so a screen opens from disk at once and is refreshed behind the scenes */
+    @Volatile var dir: java.io.File? = null
+    private fun url(k: String, dark: Boolean) = BASE + java.net.URLEncoder.encode(k, "UTF-8").replace("+", "%20") + (if (dark) ".dark" else ".light") + ".json"
+    private fun fileOf(ck: String) = dir?.let { java.io.File(it, ck.replace(Regex("[^A-Za-z0-9._@-]"), "_") + ".json") }
+    /** downloads one screen to disk (the server sends it gzipped); true when the file is fresh */
+    private fun fetch(k: String, ck: String, dark: Boolean): String? = try {
+        val c = URL(url(k, dark)).openConnection() as HttpURLConnection
+        c.connectTimeout = 6000; c.readTimeout = 20000
+        if (c.responseCode != 200) null else c.inputStream.bufferedReader().use { it.readText() }.also { t -> fileOf(ck)?.let { f -> try { f.writeText(t) } catch (e: Exception) {} } }
+    } catch (e: Exception) { null }
+    suspend fun load(url: String, dark: Boolean): Spec? = withContext(Dispatchers.IO) {
+        val k = key(url) ?: return@withContext null; val ck = k + if (dark) ".d" else ".l"
+        synchronized(mem) { mem[ck] }?.let { return@withContext it }
+        val f = fileOf(ck)
+        if (f != null && f.exists()) {
+            val sp = try { SpecParser.parse(f.readText()) } catch (e: Exception) { null }
+            if (sp != null) {
+                synchronized(mem) { mem[ck] = sp }
+                if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
+                return@withContext sp
+            }
+        }
+        val t = fetch(k, ck, dark) ?: return@withContext null
+        val sp = try { SpecParser.parse(t) } catch (e: Exception) { null } ?: return@withContext null
+        synchronized(mem) { mem[ck] = sp }; sp
+    }
+    /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */
+    fun warm(site: String, dark: Boolean) {
+        val paths = listOf("/go/Go/go-sheet.html", "/go/Go/029-list-shopping-input.html", "/go/Go/050-browse-runners-nearby.html", "/go/Go/062-category-browse.html", "/go/Go/077-post-job.html", "/go/Go/089-search-routes.html", "/go/Go/106-post-cargo.html", "/go/Go/120-browse-charters.html", "/go/Go/134-ferry-browse.html", "/go/Go/140-speedboat-browse.html", "/go/Go/146-trackme-setup.html", "/go/GoRelay/GC-001-landing.html", "/go/GoEmergency/GE-003-goemergency-home.html")
+        kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+            for (th in listOf(dark, !dark)) for (p in paths) {
+                val k = key(site + p) ?: continue; val ck = k + if (th) ".d" else ".l"
+                val f = fileOf(ck); if (f != null && f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 3600_000L) continue
+                fetch(k, ck, th)
+            }
+        }
+    }
+}
+
+private fun fixedOf(n: Node, out: MutableList<Node>) { if (n.fixed) out.add(n) else n.ch.forEach { fixedOf(it, out) } }
+
+/** Any WANO screen, drawn natively from its compiled spec. Links go back to the host (onLink gets an absolute url); nothing here is a web view. */
+@Composable
+internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onBack: () -> Unit) {
+    val c = LocalWano.current; val ctx = LocalContext.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()
+    var spec by remember { mutableStateOf<Spec?>(null) }   // kept across a theme flip: the new theme swaps in the moment it is ready
+    var failed by remember(url) { mutableStateOf(false) }
+    var tryN by remember { mutableIntStateOf(0) }
+    LaunchedEffect(url, c.dark, tryN) { failed = false; val l = Pages.load(url, c.dark); if (l != null) { spec = l; Pages.load(url, !c.dark) } else if (spec == null) failed = true }   // the other theme is fetched behind it, so the flip is instant
+    val me = remember { Any() }
+    LaunchedEffect(spec) { val sp0 = spec; Accent.stack.removeAll { it.first === me }; if (sp0 != null) accentOf(sp0)?.let { Accent.stack.add(me to it) } }
+    DisposableEffect(Unit) { onDispose { Accent.stack.removeAll { it.first === me } } }
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
+        val base = spec
+        if (base == null) {
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                if (!failed) WanoLoader(size = 108.dp)
+                else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("This screen is not on this phone yet.", style = t(15, 700, c.text))
+                    Text("It is built from the live site; if the page is new it appears after the next screen build.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
+                    Text("Try again", style = t(14, 700, c.teal), modifier = Modifier.padding(top = 14.dp).clickable { tryN++ })
+                }
+            }
+        } else {
+            val sp = if (live == null) base else remember(base, live.mode, live.km, live.barX, live.cls, live.hv, live.riders, live.dlH, live.fares, live.dest, live.focus, c.dark) { live.view(base, tm, d.density * d.fontScale, !c.dark) }
+            val spNow by rememberUpdatedState(sp)
+            val imgs = remember(base) { mutableStateMapOf<String, ImageBitmap>() }
+            val hs = remember(base) { mutableStateMapOf<Int, Float>() }
+            val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.light = !c.dark } }
+            val fixed = ArrayList<Node>().also { fixedOf(sp.root, it) }.filter { !it.fromBottom }   // the bar and Go button are the landing's, laid over the screen by NavLayer
+            LaunchedEffect(base) {
+                val urls = HashSet<String>(); collect(base.root, urls)
+                for (u in urls) try {
+                    if (u.startsWith("data:")) { val b = Base64.decode(u.substringAfter("base64,"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { imgs[u.take(80) + u.length] = it.asImageBitmap() } }
+                    else { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(java.net.URI(url).resolve(u).toString()).allowHardware(false).size(1200).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { imgs[u] = it.asImageBitmap() } }
+                } catch (e: Exception) { }
+            }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                val wPx = with(d) { maxWidth.toPx() }; val hPx = with(d) { maxHeight.toPx() }
+                val s = wPx / sp.w; val sc = rememberScrollState()
+                fun go(x: Float, y: Float, fixedPass: Boolean) {
+                    val sp = spNow
+                    // the "WANO | Go" pill in the Go header is one button with two jobs: WANO takes you back to the category screen, Go opens the module switcher. Checked first, whatever sits under the finger.
+                    run { val px = x / s; val py = (y + (if (fixedPass) 0f else sc.value.toFloat())) / s
+                        if (live != null && py in 38f..98f && px in 108f..304f) { if (px < 232f) onBack() else live.switcher = true; return }
+                    }
+                    if (live != null && !fixedPass && live.tap(sp, x / s, (y + sc.value) / s)) return
+                    val a = if (fixedPass) fixed.asReversed().firstNotNullOfOrNull { n -> hit(n, x / s, (y / s) - (if (n.fromBottom) hPx / s - sp.vh else 0f), 0f, cx, true) }
+                            else hit(sp.root, x / s, (y + sc.value) / s, 0f, cx, false)
+                    if (a == null) {
+                        // the web draws its own round back arrow top-left and a Go button in the bar; neither carries an action in the compiled screen
+                        val fx = x / s; val fy = if (fixedPass) y / s else (y + sc.value) / s
+                        val fab = findEid(sp.root, "fab")
+                        if (fixedPass && fab != null && fx >= fab.x - 6f && fx <= fab.x + fab.w + 6f && (y / s) - (hPx / s - sp.vh) >= fab.y - 6f) { if (FabState.fired) { } else if (live != null) onBack() else onLink(java.net.URI(url).resolve("go-sheet.html").toString(), "Go") }
+                        else if (fixedPass) { go(x, y, false) }   // nothing fixed was hit: the tap belongs to the page underneath
+                        else if (live != null && fx in 105f..305f && fy in 40f..115f) live.switcher = true   // the "WAN Go" pill picks the Go module, as on the web
+                        else if (fx <= 78f && fy <= 84f) onBack()
+                        else if (fx >= sp.w - 78f && fy <= 84f && live != null) ThemePref.set(ctx, !c.dark)   // the round sun/moon button in the Go header, as on the web
+                        return
+                    }
+                    val h = a.href
+                    if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript") && !h.startsWith("tel:") && !h.startsWith("mailto:")) onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, a.label.ifBlank { title })
+                    else if (h != null && (h.startsWith("tel:") || h.startsWith("mailto:"))) try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h))) } catch (e: Exception) { }
+                }
+                Box(Modifier.fillMaxSize().verticalScroll(sc)) {
+                    // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
+                    val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
+                    Column(Modifier.fillMaxWidth().pointerInput(base) {
+                        var inBar = false
+                        if (live != null) detectHorizontalDragGestures(
+                            onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h },
+                            onDragEnd = { inBar = false }, onDragCancel = { inBar = false },
+                            onHorizontalDrag = { ch, dx -> if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
+                    }.pointerInput(base) { detectTapGestures { o -> go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
+                        for (i in 0 until nT) {
+                            val top = i * tileH; val hh = minOf(tileH, sp.h - top)
+                            Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+                                clipRect(0f, 0f, size.width, size.height) {
+                                    withTransform({ scale(s, s, Offset.Zero); translate(0f, -top) }) { drawRect(sp.bg, size = androidx.compose.ui.geometry.Size(sp.w, sp.h)); drawNode(sp.root, 0f, 1f, cx, false) }
+                                }
+                            }
+                        }
+                    }
+                    if (live != null) GoFields(live, sp, s, c.dark) { onMap() }
+                }
+                // the Go button with its animated rings, the same drawing as the landing's
+                val fabN: Node? = null
+                if (fabN != null) {
+                    val tick = remember { mutableIntStateOf(0) }
+                    LaunchedEffect(base) { while (true) { kotlinx.coroutines.delay(33); tick.intValue++ } }
+                    val fy = fabN.y + (hPx / s - sp.vh)
+                    Box(rememberFabHold().absoluteOffset { androidx.compose.ui.unit.IntOffset(((fabN.x - 6f) * s).roundToInt(), ((fy - 6f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 12f) * s).toDp() }, with(d) { ((fabN.h + 6f) * s).toDp() }))
+                    Canvas(Modifier.absoluteOffset { androidx.compose.ui.unit.IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fy - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
+                        tick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
+                        withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, cx.time) }
+                    }
+                }
+                // fixed header/nav: drawn only, it never takes touches, so the page keeps its scrolling and taps reach the page or the nav through one handler above
+                if (fixed.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
+                    withTransform({ scale(s, s, Offset.Zero) }) {
+                        run { // the web's nav-glass: content fades into the page colour behind the bar so it never fights the labels
+                            val gb = hPx / s; val gt = gb - 84f; val base = (if (c.dark) Color(0xFF060C09) else Color(0xFFF6F4EF)).copy(alpha = if (c.dark) .88f else .92f)
+                            if (false) drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to base, 1f to base, startY = gt, endY = gb), Offset(0f, gt), androidx.compose.ui.geometry.Size(sp.w, gb - gt))
+                        }
+                        fixed.forEach { n -> withTransform({ translate(0f, if (n.fromBottom) hPx / s - sp.vh else 0f) }) { drawNode(n, 0f, 1f, cx, true) } } }
+                }
+            }
+        }
+    }
+}

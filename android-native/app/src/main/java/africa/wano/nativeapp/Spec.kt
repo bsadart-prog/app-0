@@ -1,0 +1,132 @@
+package africa.wano.nativeapp
+
+import androidx.compose.ui.graphics.Color
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** The screen as the web build lays it out, turned into a tree the native renderer draws (see pipeline/native/dom2spec.js). */
+class Stop(val p: Float, val c: Color)
+class Bg(val kind: Char, val c: Color, val a: Float, val cx: Float, val cy: Float, val r: Float, val st: List<Stop>)
+class Shadow(val x: Float, val y: Float, val b: Float, val s: Float, val c: Color, val inset: Boolean)
+class Kf(val o: Float, val e: String, val v: FloatArray)   // v = tx, ty, sx, sy, rotation(deg), opacity (NaN when the keyframe leaves it alone)
+class Anim(val d: Float, val de: Float, val di: String, val fl: String, val k: List<Kf>, val hasO: Boolean, val bo: Float, val ox: Float, val oy: Float, val pm: FloatArray?, val ci: FloatArray?)
+class Shape(val d: String, val m: FloatArray?, val fill: Color?, val stroke: Color?, val sw: Float, val o: Float, val cap: String, val join: String, val evenOdd: Boolean, val an: List<Anim> = emptyList(), val da: FloatArray? = null, val dsp: Float = 0f)
+class Svg(val vb: FloatArray, val shapes: List<Shape>)
+
+/** WANO's own cab glyph: a car under the WANO location pin. It replaces the stock taxi icon everywhere the Go card shows GoCab. */
+const val WANO_CAB_D = "M12 .6a3.2 3.2 0 0 1 3.2 3.2c0 2.2-3.2 4.6-3.2 4.6S8.8 6 8.8 3.8A3.2 3.2 0 0 1 12 .6zm0 2.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM5.6 11.1c.3-.8 1-1.3 1.8-1.3h9.2c.8 0 1.5.5 1.8 1.3l.6 1.6c1.2.2 2 1.2 2 2.4v3.2a.9.9 0 0 1-.9.9h-1.2a2.6 2.6 0 0 1-5.2 0H9.3a2.6 2.6 0 0 1-5.2 0H2.9a.9.9 0 0 1-.9-.9v-3.2c0-1.2.8-2.2 2-2.4zM8 11.4l-.9 2.1h9.8L16 11.4zM6.7 17.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm10.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"
+fun wanoCab(orig: Svg?): Svg? { val o = orig?.shapes?.firstOrNull() ?: return orig; return Svg(floatArrayOf(0f, 0f, 24f, 24f), listOf(Shape(WANO_CAB_D, null, o.fill ?: o.stroke, null, 0f, o.o, "butt", "miter", true))) }
+class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float, val italic: Boolean, val underline: Boolean)
+class Act(val href: String?, val id: String?, val label: String)
+
+class Node(
+    val id: Int, val x: Float, val y: Float, val w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
+    val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
+    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f
+)
+class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float)
+
+object Css {
+    fun color(s: String?): Color {
+        if (s == null) return Color.Transparent
+        val t = s.trim()
+        if (t == "transparent" || t.isEmpty()) return Color.Transparent
+        if (t.startsWith("#")) {
+            val h = t.substring(1)
+            return when (h.length) {
+                3 -> Color(("ff" + h.map { "$it$it" }.joinToString("")).toLong(16) or 0L)
+                6 -> Color(("ff$h").toLong(16))
+                8 -> { val v = h.toLong(16); Color(((v and 0xFF) shl 24) or (v ushr 8)) }
+                else -> Color.Transparent
+            }
+        }
+        val cm = Regex("color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*/\\s*([\\d.]+%?))?\\)").find(t)
+        if (cm != null) {
+            val g = cm.groupValues; val al = if (g[4].isEmpty()) 1f else if (g[4].endsWith("%")) g[4].dropLast(1).toFloat() / 100f else g[4].toFloat()
+            return Color(g[1].toFloat().coerceIn(0f, 1f), g[2].toFloat().coerceIn(0f, 1f), g[3].toFloat().coerceIn(0f, 1f), al.coerceIn(0f, 1f))
+        }
+        val m = Regex("rgba?\\(([^)]*)\\)").find(t) ?: return Color.Transparent
+        val p = m.groupValues[1].split(Regex("[,/\\s]+")).filter { it.isNotEmpty() }.map { if (it.endsWith("%")) it.dropLast(1).toFloat() / 100f else it.toFloat() }
+        val a = if (p.size > 3) p[3].coerceIn(0f, 1f) else 1f
+        return Color((p[0] / 255f).coerceIn(0f, 1f), (p[1] / 255f).coerceIn(0f, 1f), (p[2] / 255f).coerceIn(0f, 1f), a)
+    }
+}
+
+object SpecParser {
+    private fun f(j: JSONObject, k: String, d: Float = 0f) = if (j.has(k)) j.optDouble(k, d.toDouble()).toFloat() else d
+    // CSS blends gradients premultiplied: a transparent stop takes the colour of its neighbour so a fade to "transparent" never greys
+    private fun stops(a: JSONArray?): List<Stop> {
+        if (a == null) return emptyList()
+        val l = (0 until a.length()).map { i -> val s = a.getJSONArray(i); Stop(s.optDouble(0, 0.0).toFloat(), Css.color(s.optString(1))) }.toMutableList()
+        for (i in l.indices) if (l[i].c.alpha == 0f) {
+            val nb = l.getOrNull(i + 1)?.takeIf { it.c.alpha > 0f } ?: l.getOrNull(i - 1)?.takeIf { it.c.alpha > 0f }
+            if (nb != null) l[i] = Stop(l[i].p, nb.c.copy(alpha = 0f))
+        }
+        return l.sortedBy { it.p }
+    }
+
+    private fun fa(a: JSONArray?): FloatArray? = if (a == null) null else FloatArray(a.length()) { a.optDouble(it).toFloat() }
+    fun anims(a: JSONArray?): List<Anim> = if (a == null) emptyList() else (0 until a.length()).map { i ->
+        val o = a.getJSONObject(i); val ks = o.getJSONArray("k")
+        Anim(f(o, "d", 1f), f(o, "de"), o.optString("di", "normal"), o.optString("fl", "none"),
+            (0 until ks.length()).map { q -> val k = ks.getJSONObject(q)
+                Kf(f(k, "o"), k.optString("e", "linear"), floatArrayOf(f(k, "tx"), f(k, "ty"), f(k, "sx", 1f), f(k, "sy", 1f), f(k, "r"), if (k.has("op")) f(k, "op") else Float.NaN)) },
+            o.optBoolean("hasO"), f(o, "bo", 1f), f(o, "ox"), f(o, "oy"), fa(o.optJSONArray("pm")), fa(o.optJSONArray("ci")))
+    }
+
+    fun parse(text: String): Spec {
+        val j = JSONObject(text)
+        return Spec(f(j, "w", 412f), f(j, "vh", 900f), f(j, "h", 900f), Css.color(j.optString("bg")), node(j.getJSONObject("root")), f(j, "tkY", -1f), f(j, "tkH", 0f))
+    }
+
+    fun node(j: JSONObject): Node {
+        val bgA = j.optJSONArray("bg")
+        val bgs = if (bgA == null) emptyList() else (0 until bgA.length()).map { i ->
+            val b = bgA.getJSONObject(i)
+            when (b.optString("k")) {
+                "c" -> Bg('c', Css.color(b.optString("c")), 0f, 0f, 0f, 0f, emptyList())
+                "lin" -> Bg('l', Color.Transparent, f(b, "a", 180f), 0f, 0f, 0f, stops(b.optJSONArray("st")))
+                else -> Bg('r', Color.Transparent, 0f, f(b, "cx", .5f), f(b, "cy", .5f), f(b, "r", 100f), stops(b.optJSONArray("st")))
+            }
+        }
+        val rA = j.optJSONArray("r"); val r = if (rA != null) FloatArray(4) { rA.optDouble(it, 0.0).toFloat() } else null
+        val bdA = j.optJSONArray("bd"); val bd = if (bdA != null) bdA.optDouble(0).toFloat() to Css.color(bdA.optString(1)) else null
+        val shA = j.optJSONArray("sh")
+        val sh = if (shA == null) emptyList() else (0 until shA.length()).map { i -> val s = shA.getJSONObject(i); Shadow(f(s, "x"), f(s, "y"), f(s, "b"), f(s, "s"), Css.color(s.optString("c")), s.optInt("i") == 1) }
+        val a = j.optJSONObject("a")
+        val act = if (a != null) Act(if (a.isNull("h")) null else a.optString("h"), if (a.isNull("id")) null else a.optString("id"), a.optString("tx")) else null
+        val sj = j.optJSONObject("s")
+        val svg = if (sj != null) {
+            val vb = sj.getJSONArray("vb"); val shp = sj.getJSONArray("sh")
+            Svg(FloatArray(4) { vb.optDouble(it).toFloat() }, (0 until shp.length()).map { i ->
+                val s = shp.getJSONObject(i); val m = s.optJSONArray("m")
+                val fill = if (s.isNull("f")) null else Css.color(s.optString("f")).let { c -> c.copy(alpha = c.alpha * f(s, "fo", 1f)) }
+                val stroke = if (s.isNull("s")) null else Css.color(s.optString("s")).let { c -> c.copy(alpha = c.alpha * f(s, "so", 1f)) }
+                Shape(s.getString("d"), if (m != null) FloatArray(6) { m.optDouble(it).toFloat() } else null, fill, stroke, f(s, "sw"), f(s, "o", 1f), s.optString("cap"), s.optString("join"), s.optInt("eo") == 1, anims(s.optJSONArray("an")), s.optJSONArray("da")?.let { a -> FloatArray(a.length()) { a.optDouble(it).toFloat() }.takeIf { it.size >= 2 } }, s.optDouble("dsp", 0.0).toFloat())
+            })
+        } else null
+        val t = j.optJSONObject("tx")
+        val tx = if (t != null && t.has("t")) Tx(t.getString("t"), f(t, "fs", 14f), t.optInt("fw", 400), Css.color(t.optString("c")), f(t, "ls"), t.optInt("it") == 1, t.optInt("td") == 1) else null
+        val cA = j.optJSONArray("ch")
+        val ch = if (cA == null) emptyList() else (0 until cA.length()).map { node(cA.getJSONObject(it)) }
+        return Node(
+            j.optInt("id"), f(j, "x"), f(j, "y"), f(j, "w"), f(j, "h"), f(j, "o", 1f), j.optInt("fx") == 1, j.optInt("fb") == 1 || (j.optInt("fx") == 1 && f(j, "y") + f(j, "h") / 2f > 450f), r, bgs, bd, sh,
+            j.optInt("cl") == 1, j.optJSONObject("hs")?.optDouble("cw")?.toFloat(), act, svg, j.optJSONObject("im")?.optString("u"),
+            j.optJSONObject("bi")?.optString("u"), j.optString("cv").ifEmpty { null }, tx, ch, j.optString("eid").ifEmpty { null }, anims(j.optJSONArray("an")), j.optInt("ell") == 1, f(j, "rot")
+        )
+    }
+}
+
+/** The hub orbit: every folder in its three looks, and each hub's category panel closed and open (see dom2spec.js). */
+class Orbit(val n: Int, val nodes: List<Map<String, Node>>, val panels: List<Pair<Node, Node>?>, val tools: Pair<Node, Node>? = null, val hdrC: Node? = null)
+object OrbitParser {
+    fun parse(text: String): Orbit {
+        val j = JSONObject(text); val n = j.getInt("N"); val na = j.getJSONArray("nodes"); val pa = j.getJSONArray("panels")
+        val nodes = (0 until n).map { i -> val o = na.getJSONObject(i); mapOf("front" to SpecParser.node(o.getJSONObject("front")), "lab" to SpecParser.node(o.getJSONObject("lab")), "plain" to SpecParser.node(o.getJSONObject("plain"))) }
+        val panels = (0 until n).map { i -> val o = pa.optJSONObject(i); if (o == null) null else SpecParser.node(o.getJSONObject("closed")) to SpecParser.node(o.getJSONObject("open")) }
+        val to = j.optJSONObject("tools")
+        val tools = if (to == null || !to.has("closed") || to.isNull("closed")) null else SpecParser.node(to.getJSONObject("closed")) to SpecParser.node(to.getJSONObject("open"))
+        val hc = j.optJSONObject("hdrC")?.let { try { SpecParser.node(it) } catch (e: Exception) { null } }
+        return Orbit(n, nodes, panels, tools, hc)
+    }
+}

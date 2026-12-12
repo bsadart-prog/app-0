@@ -1,0 +1,1647 @@
+<!-- WANO Home screen body. Screen-owned content only: no header, bottom nav, FAB, :root or .phone wrapper (the shell owns those).
+     Grounded in the repo deliberations: V-Stack Skeleton (Hub Stacks + categories), Quattro Deep Pass (Faith/Sports/State of Affairs/UID),
+     HEXA Deep Pass (Barter, MealShare, Civic, Free Stuff, News, Classifieds), Go fare tiers (GoBoda / GoCab).
+     No images, no libraries: every visual is SVG/canvas/CSS. All place names below are SAMPLE data; the real app reads them from WANO's own village data. -->
+<style>
+.hm{--hm-coral:rgb(var(--coral));--hm-teal:rgb(var(--teal));--hm-card:var(--glass-bg);--hm-line:var(--glass-border);--hm-solid:var(--bg-mid,#0b1712);
+  --c-boda:#FF7A59;--c-cab:#2DD6C1;--sheet:#0a1411;display:block;min-width:0;font-family:var(--ff);font-weight:400}
+.hm-sheet{position:relative;z-index:2;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--sheet);border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -14px 30px rgba(0,0,0,.4);padding:26px 0 132px;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;min-width:0}
+:root[data-theme="light"] .hm{--sheet:#fcfbf8}
+:root[data-theme="light"] .hm-sheet{--hm-teal:#0b7d70;--hm-coral:#d4412a}
+:root[data-theme="light"] .bc-art .gl{filter:brightness(.78)}
+:root[data-theme="light"] .rs-read b,:root[data-theme="light"] .rs-top h2,:root[data-theme="light"] .rs-stops button[aria-current="true"]{text-shadow:none}
+:root[data-theme="light"] .qc-go{box-shadow:inset 0 0 0 1px rgba(16,32,27,.22)}
+:root[data-theme="light"] .hm-sheet{border-top-color:rgba(10,20,16,.08);box-shadow:0 -12px 26px rgba(16,32,27,.14)}
+:root[data-theme="light"] .hm{--c-boda:#E2543B;--c-cab:#0E9F8E}
+.hm *{box-sizing:border-box}
+.hm button{font-family:inherit;color:inherit}
+.hm-sec{min-width:0;animation:hm-away linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+@keyframes hm-away{0%{opacity:.45;transform:translateY(30px) scale(.96)}12%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:.3;transform:translateY(-24px) scale(.95)}}
+@keyframes hm-in{0%{opacity:.45;transform:translateY(30px) scale(.96)}12%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+.hm-sec:first-child{animation:none}.hm-sec:last-child{animation-name:hm-in}
+@supports not (animation-timeline:view()){.hm-sec{animation:none}}
+.hm-pad{padding-inline:16px}
+.hm h2{margin:0;font-size:19px;line-height:1.18;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+.hm-eyebrow{font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.hm-head{display:grid;gap:4px;padding-inline:16px;margin-bottom:14px}
+.hm-sub{margin:0;font-size:14px;color:var(--ink-dim);line-height:1.45}
+.hm-chip{display:inline-block;border-radius:999px;border:1px solid var(--hm-line);padding:6px 11px;font-size:12.5px;font-weight:500;color:var(--ink);background:transparent;white-space:nowrap}
+
+/* ---------- billboard ---------- */
+.bb{--bb1:#1b3a31;--bb2:#0d1c17;--bb3:#06100c;--bb4:#14281f;position:relative;height:420px;margin-top:calc(-1 * var(--hdr-h,134px));overflow:hidden;background:#06100c}
+.bb-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.bb-track::-webkit-scrollbar{display:none}
+.bb-slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;overflow:hidden}
+.bb-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bb::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,8,6,0) 0%,rgba(3,8,6,0) 80%,rgba(3,8,6,.5) 100%)}
+.bb::before{content:"";position:absolute;left:0;right:0;top:0;height:128px;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,8,6,.66) 0%,rgba(3,8,6,.42) 55%,rgba(3,8,6,0) 100%)}
+.bb-copy{position:absolute;left:18px;right:18px;bottom:62px;display:grid;gap:8px;z-index:2;color:#eef7f4}
+.bb-tag{justify-self:start;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
+.bb-tag.ad{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#eef7f4}
+.bb-copy h1{margin:0;font-size:27px;line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.bb-copy p{margin:0;font-size:13px;line-height:1.45;color:rgba(238,247,244,.8);max-width:32ch}
+.bb-dots{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;gap:6px;z-index:3}
+.bb-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.35);transition:transform .3s,background .3s,width .3s}
+.bb-dots i.on{width:20px;background:#fff}
+.bb-cta{justify-self:start;margin-top:4px;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:9px 16px;font-weight:500;font-size:12.5px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+
+/* ---------- reach slider ---------- */
+.rs-card{font-family:var(--ff-label);margin-inline:16px;border-radius:26px;border:1px solid var(--hm-line);background:var(--hm-card);overflow:hidden}
+.rs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 0}
+.rs-top h2{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 10px rgba(var(--teal),.45)}
+.inf{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--hm-line);background:transparent;display:inline-grid;place-items:center;color:var(--ink-dim);cursor:pointer;padding:0;vertical-align:middle}
+.inf .wg{width:17px;height:17px}
+.inf[aria-expanded="true"]{color:var(--hm-teal);border-color:var(--hm-teal);background:rgba(var(--teal),.1)}
+.inf-note{margin:0;padding:10px 14px;font-family:var(--ff);font-size:13px;line-height:1.5;color:var(--ink-dim);background:rgba(var(--teal),.07);border-radius:14px}
+.inf-note[hidden]{display:none}
+.rs-card .inf-note{margin:10px 16px 0}
+.fr-card .inf-note{margin:0}
+.rs-map{display:block;width:100%;height:auto;margin-top:6px}
+.rs-map .road{fill:none;stroke:var(--ink-faint);stroke-width:1;opacity:.38}
+.rs-map .road.maj{stroke-width:2.6;vector-effect:non-scaling-stroke;opacity:.7}
+.rs-map .blk{fill:rgba(var(--teal),.13);stroke:none}
+.rs-map .park{fill:rgba(123,216,143,.24);stroke:none}
+.rs-map .water{fill:none;stroke:rgba(143,184,255,.34);stroke-width:30;stroke-linecap:round}
+.rs-map .lake{fill:rgba(143,184,255,.3)}
+.rs-map .vd{fill:var(--hm-teal);stroke:none}
+#rsMapG{transform-origin:180px 100px;will-change:transform}
+.rs-ring2{fill:none;stroke:rgba(var(--teal),.22);stroke-width:7;transform-origin:180px 100px;animation:rs-pulse 2.6s ease-in-out infinite}
+.rs-ring{fill:rgba(var(--teal),.08);stroke:var(--hm-teal);stroke-width:1.6;transform-origin:180px 100px;animation:rs-pulse 2.6s ease-in-out infinite}
+@keyframes rs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.rs-read{display:flex;align-items:baseline;gap:8px;padding:0 18px;min-height:30px}
+.rs-read small{font-size:11.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+.rs-read b{font-size:16px;font-weight:600;letter-spacing:.06em;color:var(--hm-teal);text-shadow:0 0 12px rgba(var(--teal),.6);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-ctl{padding:8px 18px 4px}
+.rs-ctl input{width:100%;height:36px;accent-color:var(--hm-teal);margin:0}
+.rs-stops{display:grid;grid-template-columns:repeat(5,1fr);padding:0 10px 14px}
+.rs-stops button{border:0;background:none;font:500 11px var(--ff-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:6px 2px;line-height:1.2;cursor:pointer;text-align:center}
+.rs-stops button[aria-current="true"]{color:var(--hm-teal);text-shadow:0 0 9px rgba(var(--teal),.8)}
+.rs-stops button[aria-current="true"] .gi{filter:drop-shadow(0 0 5px rgba(var(--teal),.9))}
+.rs-cover .hm-chip{font:500 11.5px var(--ff-label);letter-spacing:.04em;border-color:rgba(var(--teal),.38);color:var(--ink);box-shadow:0 0 12px -4px rgba(var(--teal),.7)}
+.rs-cover{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 14px;min-height:42px}
+.rs-card{padding-bottom:2px}
+
+/* ---------- hub stacks orbit ---------- */
+@property --hc{syntax:"<color>";inherits:true;initial-value:#2DD6C1}
+.ob-stage{position:relative;z-index:1;height:236px;margin-inline:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.ob-ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed var(--hm-line);transform:rotate(-7deg);pointer-events:none}
+.ob-ring.b{opacity:.55}
+.ob-core{display:none;position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-52px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,rgba(var(--teal),.26),transparent 70%)}
+/* the open hub is the front icon's light: no box, no border, just a glow that fades down out of the orbit and carries the categories */
+.ob-panel{position:relative;z-index:0;margin:-24px 0 0;padding:32px 16px 4px;display:grid;gap:12px;border:0;background:none;transition:--hc .45s ease}
+.ob-panel::before{content:"";position:absolute;left:0;right:0;top:-150px;height:500px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 90px);mask-image:linear-gradient(180deg,transparent 0,#000 90px);
+  background:radial-gradient(ellipse 24% 150px at calc(50% + var(--xo,0px)) 150px,color-mix(in srgb,var(--hc) 46%,transparent),transparent),radial-gradient(ellipse 80% 62% at calc(50% + var(--xo,0px)) 150px,color-mix(in srgb,var(--hc) 24%,transparent),transparent 74%)}
+:root[data-theme="light"] .ob-panel::before{background:radial-gradient(ellipse 24% 150px at calc(50% + var(--xo,0px)) 150px,color-mix(in srgb,var(--hc) 40%,transparent),transparent),radial-gradient(ellipse 80% 62% at calc(50% + var(--xo,0px)) 150px,color-mix(in srgb,var(--hc) 20%,transparent),transparent 74%)}
+.ob-panel>*{position:relative}
+.ob-panel h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.ob-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ob-count{font-size:13px;color:var(--ink-dim)}
+.ob-hl{display:inline-flex;align-items:center;min-height:30px;margin-left:8px;padding:0 12px;border-radius:99px;background:color-mix(in srgb,var(--hc) 20%,transparent);color:var(--hc);font-weight:500;text-decoration:none}
+.ob-open{border:0;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;background:var(--hc,var(--hm-teal));color:#06110d;cursor:pointer;box-shadow:0 0 0 0 var(--hc,var(--hm-teal));animation:obNudge 2.6s ease-in-out infinite}.ob-open svg{transition:transform .35s cubic-bezier(.2,.9,.3,1)}.ob-open[aria-expanded=true] svg{transform:rotate(180deg)}.ob-open[aria-expanded=true]{animation:none}@keyframes obNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.ob-open{animation:none}}
+.ob-subs{display:grid;gap:12px;max-height:226px;overflow:hidden;position:relative;transition:max-height .5s cubic-bezier(.2,.9,.25,1)}
+.ob-panel[data-open="true"] .ob-subs{max-height:2600px}
+.ob-subs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,transparent,var(--sheet));pointer-events:none;transition:opacity .3s}
+.ob-panel[data-open="true"] .ob-subs::after{opacity:0}
+.ob-sub b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
+/* category cards: the Hexa card's warmth (glass card, tinted glyph tile, bold name), smaller */
+.ob-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ob-card{--i:0;--fx:0px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-height:52px;padding:8px 10px 8px 8px;border-radius:16px;border:1px solid var(--hm-line);background:var(--hm-card);color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.9,.25,1);animation:ob-roll .5s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i)*28ms)}
+.ob-card:active{transform:scale(.97)}
+.ob-ct{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--hc);background:color-mix(in srgb,var(--hc) 15%,transparent)}
+.ob-ct .wg{width:22px;height:22px}
+:root[data-theme="light"] .ob-ct{filter:brightness(.8)}
+.ob-cn{font-size:13px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+@keyframes ob-roll{0%{opacity:0;transform:translate(var(--fx),-52px) scale(.55)}100%{opacity:1;transform:none}}
+.qc-chips{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}
+.qc-chips .hm-chip{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px 6px 9px;white-space:normal;line-height:1.2;text-align:left;font-size:13px;font-weight:500;border-radius:14px;min-width:0}
+.qc-chips .hm-chip .gi{width:19px;height:19px}
+.qc-chips .hm-chip{cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;border-color:transparent;background:rgba(var(--a),.14)}
+.qc-chips .hm-chip:active,.qc-chips .hm-chip.is-on{background:rgba(var(--a),.42);transform:scale(.97);box-shadow:inset 0 0 0 2px rgba(var(--a),.55)}
+.qc-go{transition:transform .15s,opacity .15s}.qc-go:active{transform:scale(.97);opacity:.8}
+.qc-chips[style*="--cols:2"] .hm-chip:last-child:nth-child(odd){grid-column:1/-1}
+/* Quattro deck */
+.qd{position:relative;margin-inline:16px;transition:height .55s cubic-bezier(.34,1.4,.64,1)}
+.qc{position:absolute;left:0;right:0;border-radius:24px;border:1px solid var(--hm-line);background:var(--hm-solid);padding:0;text-align:left;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:top .6s cubic-bezier(.34,1.5,.64,1),height .6s cubic-bezier(.34,1.5,.64,1),box-shadow .3s;box-shadow:0 -6px 18px rgba(0,0,0,.22)}
+.qc::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(var(--a),.24),transparent 62%);pointer-events:none}
+.qc-head{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 16px;min-height:48px}
+.qc-head b{font-size:17px;font-weight:600}
+.qc-head small{grid-column:1;font-size:13px;color:var(--ink-dim);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qc-head svg{grid-column:2;grid-row:1 / span 2;width:44px;height:44px;overflow:visible}
+.qc-body{position:relative;padding:2px 16px 16px;display:grid;gap:10px;opacity:0;transition:opacity .25s}
+.qc[aria-expanded="true"] .qc-body{opacity:1;transition-delay:.18s}
+.qc-body p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-dim)}
+.qc-go{justify-self:start;border:0;border-radius:99px;padding:9px 16px;font-weight:500;font-size:12.5px;background:rgb(var(--a));color:#06110d}
+.qc.pop{animation:qc-pop .62s cubic-bezier(.34,1.56,.64,1)}
+@keyframes qc-pop{0%{transform:scale(.95) translateY(10px)}55%{transform:scale(1.035) translateY(-6px)}100%{transform:none}}
+.qd:not(.open) .qc{animation:qc-eager 5s ease-in-out infinite}
+.qd:not(.open) .qc:nth-child(2){animation-delay:.25s}.qd:not(.open) .qc:nth-child(3){animation-delay:.5s}.qd:not(.open) .qc:nth-child(4){animation-delay:.75s}
+@keyframes qc-eager{0%,86%,100%{transform:none}91%{transform:translateY(-5px)}96%{transform:translateY(0)}}
+
+/* ---------- HEXA ---------- */
+.hx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-inline:16px}
+.hx-c{position:relative;border-radius:20px;border:1px solid var(--hm-line);background:var(--hm-card);padding:12px 12px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;cursor:pointer;min-height:84px;transition:transform .25s cubic-bezier(.2,.9,.25,1);-webkit-tap-highlight-color:transparent}
+.hx-c:active{transform:scale(.97)}
+.hx-g{grid-row:1 / span 2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--a),.14)}
+.hx-g svg{width:28px;height:28px;overflow:visible}
+.hx-c b{font-size:14px;font-weight:600;line-height:1.15;align-self:end}
+.hx-c small{font-size:12.5px;color:var(--ink-dim);line-height:1.3;align-self:start}
+
+/* ---------- Fairer Rides: one trip, one fare ---------- */
+.fr-card{--gc:var(--c-boda);margin-inline:16px;border-radius:26px;border:1px solid var(--hm-line);background:var(--hm-card);padding:14px 14px 16px;display:grid;gap:12px}
+.fr-card[data-m="cab"]{--gc:var(--c-cab)}
+.fr-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;border:1px solid var(--hm-line)}
+.fr-seg button{--bc:var(--c-boda);border:1.5px solid transparent;background:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;border-radius:99px;font:500 14px var(--ff);color:var(--ink-dim);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.fr-seg button[data-m="cab"]{--bc:var(--c-cab)}
+.fr-seg .gi{width:22px;height:22px;font-size:22px;color:var(--bc)}
+.fr-seg button[aria-selected="true"]{color:var(--ink);font-weight:600;border-color:var(--bc);background:color-mix(in srgb,var(--bc) 15%,transparent)}
+.fr-chart{position:relative;width:100%}
+.fr-chart>svg{display:block;width:100%;height:auto;overflow:visible}
+.fr-base{fill:none;stroke:var(--ink-faint);stroke-width:1.2;stroke-dasharray:.5 6;stroke-linecap:round;opacity:.75}
+.fr-line{fill:none;stroke:var(--gc);stroke-width:1.5;stroke-linecap:round;transition:stroke .3s}
+.fr-flow{fill:none;stroke:var(--gc);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:.05 .95;animation:fr-flow 3.2s linear infinite;transition:stroke .3s}
+@keyframes fr-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+.fr-dot{stroke:var(--gc);stroke-width:2.2;transition:stroke .3s}
+.fr-dota{fill:var(--hm-solid)}.fr-dotb{fill:var(--gc);transition:fill .3s}
+.fr-pulse{fill:none;stroke:var(--gc);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:fr-pulse 2.2s ease-out infinite}
+@keyframes fr-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.fr-lab{font-size:11.5px;font-weight:500;fill:var(--ink-dim);font-family:inherit}
+.fr-g{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:grid;place-items:center;background:var(--hm-solid);border:2px solid var(--gc);box-shadow:0 0 14px -2px var(--gc);will-change:left,top;transition:border-color .3s,box-shadow .3s}
+.fr-g .gm{font-size:18px;color:var(--gc)}
+.fr-g .material-symbols-outlined{font-size:1em !important;color:var(--gc);filter:none !important;animation:none !important;line-height:1;font-variation-settings:"FILL" 1,"wght" 500}
+.fr-g .gm-fb{width:100%;height:100%}
+.fr-tag{position:absolute;z-index:2;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:1px;padding:6px 14px 7px;border-radius:16px;background:var(--hm-solid);border:1.5px solid var(--gc);box-shadow:0 0 22px -6px var(--gc);line-height:1.1;white-space:nowrap;transition:border-color .3s,box-shadow .3s}
+.fr-tag small{font-size:11.5px;font-weight:500;color:var(--ink-dim)}
+.fr-tag b{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fr-tag b i{font-style:normal;font-size:12px;font-weight:500;color:var(--ink-dim);margin-left:5px;letter-spacing:0}
+.fr-km{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-dim)}
+.fr-km>span{display:inline-flex;align-items:center;gap:8px}
+.fr-km b{font-size:15px;color:var(--ink);font-weight:600}
+.fr-card input[type=range]{width:100%;height:34px;accent-color:var(--gc);margin:0}
+
+/* ---------- glyph helpers ---------- */
+.gi{display:inline-block;width:15px;height:15px;flex:none;vertical-align:-3px;color:var(--gc,var(--hm-teal))}
+.gi .wg{width:100%;height:100%}
+.hm-chip.has-g{display:inline-flex;align-items:center;gap:6px;padding-left:8px}
+.hm-chip.has-g .gi{vertical-align:0}
+
+/* ---------- hero fun: floating glyphs, cash rain, big 100% coin ---------- */
+.bb-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.fx{position:absolute;color:var(--fc,#9ff3e6);opacity:.28;animation:fx-bob var(--fd,5s) ease-in-out var(--fl,0s) infinite;will-change:transform}
+.fx .wg{width:100%;height:100%}
+@keyframes fx-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+.rain .fx{opacity:.6;top:72px;animation:fx-fall var(--fd,5s) linear var(--fl,0s) infinite}
+.rain .fx.coin .wg{fill:rgba(255,200,87,.25)}.rain .fx.cash .wg{fill:rgba(123,216,143,.22)}
+@keyframes fx-fall{0%{transform:translateY(0) rotate(0) scale(.9);opacity:0}10%{opacity:.95}55%{opacity:.9}100%{transform:translateY(170px) rotate(var(--fr,320deg)) scale(1.05);opacity:0}}
+.bb-slide:not(.cur) .fx{animation-play-state:paused}
+.bigcoin{position:absolute;right:20px;top:164px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;text-align:center;color:#3a2a08;font-weight:600;font-size:19px;letter-spacing:-.03em;background:radial-gradient(circle at 32% 28%,#f3dca0,#d6a83e 55%,#b4841f);box-shadow:0 0 0 3px rgba(255,217,138,.22),0 8px 20px rgba(0,0,0,.4);animation:bigcoin 6s ease-in-out infinite;z-index:1}
+.bigcoin::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(90,55,0,.4)}
+.bigcoin small{display:block;font-size:8.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-top:-1px}
+@keyframes bigcoin{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.bb-foot{font-size:10.5px;color:rgba(238,247,244,.6);margin-top:-2px}
+.bb-wave{position:absolute;border-radius:50%;border:1.5px solid #9ff3e6;animation:bb-wave 2.8s ease-out infinite;opacity:0}
+@keyframes bb-wave{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.bb-mega{position:absolute;color:#9ff3e6;z-index:1;animation:fx-bob 3.2s ease-in-out infinite}
+.bb-mega .wg{width:100%;height:100%;fill:rgba(159,243,230,.14)}
+
+/* reach stops with glyphs */
+.rs-stops button .gi{display:block;width:20px;height:20px;margin:0 auto 3px;color:var(--ink-faint)}
+.rs-stops button[aria-current="true"] .gi{color:var(--hm-teal)}
+.rs-read b .gi{width:17px;height:17px;color:var(--hm-coral);margin-right:6px;filter:drop-shadow(0 0 5px rgba(255,124,104,.7))}
+.rs-map .lm circle{fill:var(--hm-solid);stroke:currentColor;stroke-width:1.4}
+.rs-map .lm g{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rs-map .lm circle.halo{fill:currentColor;stroke:none;opacity:.16}
+
+/* ---------- Fairer Rides: go hint ---------- */
+.fr-go{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 14px;background:rgba(var(--coral),.1);border:1px solid rgba(var(--coral),.35);font-weight:500;font-size:13px;line-height:1.25}
+.fr-go em{font-style:normal;color:var(--hm-coral)}
+.fr-go .gi{width:34px;height:34px;font-size:30px;color:var(--hm-coral);animation:fr-hop 1.1s cubic-bezier(.3,.9,.4,1) infinite}
+@keyframes fr-hop{0%,100%{transform:translateY(-3px)}50%{transform:translateY(7px)}}
+.fr-go .dn{margin-left:auto;display:grid;gap:0;color:var(--hm-coral)}
+.fr-go .dn i{display:block;width:18px;height:18px;animation:fr-chev 1.1s ease-in-out infinite;opacity:0}
+.fr-go .dn i:nth-child(2){animation-delay:.18s}.fr-go .dn i:nth-child(3){animation-delay:.36s}
+.fr-go .dn i .wg{width:100%;height:100%}
+@keyframes fr-chev{0%{opacity:0;transform:translateY(-6px)}40%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+.nav-fab.wano-nudge{animation:fab-nudge 1.3s ease-in-out infinite}
+@keyframes fab-nudge{0%,100%{transform:scale(1)}40%{transform:scale(1.14)}60%{transform:scale(.97)}}
+.fr-r small{display:flex;align-items:center;gap:6px}
+.fr-r small .gi{width:16px;height:16px;font-size:16px;color:var(--gc)}
+
+/* ---------- business: moats carousel ---------- */
+.sec-h{display:grid;gap:3px;padding-inline:16px;margin-bottom:12px}
+.pk-wrap{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-left:16px}
+.pk-wrap::-webkit-scrollbar{display:none}
+.pk{--pc:var(--teal);flex:0 0 min(70%,244px);scroll-snap-align:start;display:grid;gap:10px;align-content:start;padding:14px;border-radius:20px;border:1px solid rgba(var(--pc),.32);background:linear-gradient(160deg,rgba(var(--pc),.14),rgba(var(--pc),.03) 70%)}
+.pk.c{--pc:var(--coral)}
+.pk-g{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:rgb(var(--pc));background:rgba(var(--pc),.14);border:1px solid rgba(var(--pc),.35);animation:pk-breathe 3.6s ease-in-out infinite;animation-delay:var(--sd,0s)}
+.pk-g .wg{width:21px;height:21px}
+@keyframes pk-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.pk-t{display:grid;gap:4px;min-width:0}
+.pk-t b{font-size:15px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.pk-t b i{font-style:normal;color:rgb(var(--pc))}
+:root[data-theme="light"] .pk-t b i{filter:brightness(.8)}
+.pk-t span{font-size:13.5px;line-height:1.45;color:var(--ink-dim)}
+.pk-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 0}
+.pk-dots i{width:6px;height:6px;border-radius:99px;background:var(--ink-faint);opacity:.5;transition:width .3s,opacity .3s,background .3s}
+.pk-dots i.on{width:20px;opacity:1;background:var(--hm-teal)}
+.pk-fine{margin:8px 20px 0;font-size:12px;color:var(--ink-faint);line-height:1.45}
+
+/* ---------- business feed: two lanes that keep growing ---------- */
+.bf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-inline:16px;align-items:start}
+.bf-lane{display:grid;gap:10px;min-width:0}
+.bf-lane+.bf-lane{margin-top:22px}
+.bc{position:relative;border-radius:18px;border:1px solid var(--hm-line);background:var(--hm-card);overflow:hidden;animation:bc-in .4s cubic-bezier(.3,1.2,.5,1) both;animation-delay:var(--bd,0s);display:grid;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;content-visibility:auto;contain-intrinsic-size:auto 220px}
+@keyframes bc-in{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+.bc:active{transform:scale(.98)}
+.bc-art{position:relative;height:var(--ah,100px);display:grid;place-items:center;color:var(--bc);background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--bc) 30%,transparent),transparent 70%),color-mix(in srgb,var(--bc) 8%,transparent);overflow:hidden}
+.bc-art::before{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 60%,color-mix(in srgb,var(--bc) 10%,transparent) 0 8deg,transparent 8deg 20deg);opacity:.6}
+.bc-art .gl{position:relative;width:38px;height:38px}
+.bc-art .gl .wg{width:100%;height:100%;stroke-width:1.6}
+.bc-tag{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;gap:4px}
+.bc-tag .gi{width:11px;height:11px;color:inherit}
+.bc-s{position:absolute;right:8px;bottom:6px;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.bc-b{padding:10px 12px 12px;display:grid;gap:4px}
+.bc-b b{font-size:14.5px;line-height:1.2;font-weight:600}
+.bc-c{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-dim)}
+.bc-c .gi{width:14px;height:14px;color:var(--bc)}
+.bc-m{font-size:12px;color:var(--ink-faint)}
+.bc-pill{justify-self:start;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;background:rgba(var(--teal),.1);color:var(--hm-teal);border:1px solid rgba(var(--teal),.3)}
+:root[data-theme="light"] .bc-pill{color:#0b7d70}
+.bf-end{grid-column:1 / -1;text-align:center;font-size:13px;color:var(--ink-dim);padding:8px 20px 0;line-height:1.5}
+.bf-more{display:flex;justify-content:center;gap:6px;padding:14px 0 2px}
+.bf-more i{width:7px;height:7px;border-radius:50%;background:var(--hm-teal);animation:bf-dot 1s ease-in-out infinite}
+.bf-more i:nth-child(2){animation-delay:.15s}.bf-more i:nth-child(3){animation-delay:.3s}
+@keyframes bf-dot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+
+/* ---------- closing card: quiet ---------- */
+.cta{margin-inline:16px;border-radius:22px;padding:20px 20px 20px;border:1px solid var(--hm-line);background:linear-gradient(180deg,rgba(var(--teal),.06),transparent 60%),var(--hm-card);display:grid;gap:10px;justify-items:start}
+.cta .gi{width:22px;height:22px;color:var(--hm-teal);opacity:.8}
+.cta h2{font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.01em;max-width:24ch}
+.cta p{margin:0;font-size:13px;color:var(--ink-dim)}
+.cta-btn{margin-top:4px;border:1px solid rgba(var(--teal),.5);border-radius:14px;padding:11px 18px;font-weight:600;font-size:14px;background:rgba(var(--teal),.1);color:var(--ink);cursor:pointer}
+.cta-btn:active{background:rgba(var(--teal),.2)}
+.hm-sec.nofade{animation:none}
+.hm-sec.off *,.hm-sec.off{animation-play-state:paused!important}
+/* Go glyph from the one-icon font, with a drawn fallback; sized by its parent */
+.gm .material-symbols-outlined{font-size:1em!important;line-height:1;color:inherit;filter:none!important;animation:none!important;font-variation-settings:"FILL" 1,"wght" 400;display:block}
+.gm{font-size:inherit;width:1em;height:1em}
+.gm-fb{width:100%;height:100%}
+:root[data-theme="light"] .bb{--bb1:#bfe3da;--bb2:#dcefea;--bb3:#f1f7f5;--bb4:#cfe8e1;background:#f1f7f5}
+:root[data-theme="light"] .bb::after{background:linear-gradient(180deg,rgba(246,244,239,0) 0%,rgba(246,244,239,0) 80%,rgba(246,244,239,.55) 100%)}
+:root[data-theme="light"] .bb::before{background:linear-gradient(180deg,rgba(246,244,239,.85) 0%,rgba(246,244,239,.55) 55%,rgba(246,244,239,0) 100%)}
+:root[data-theme="light"] .hdr2:not(.compact):not(.searching) .brand-logo{filter:none}
+:root[data-theme="light"] .bb-copy{color:#10201b}
+:root[data-theme="light"] .bb-copy p{color:rgba(16,32,27,.84)}
+:root[data-theme="light"] .bb-tag,:root[data-theme="light"] .bb-tag.ad{background:rgba(16,32,27,.08);border-color:rgba(16,32,27,.28);color:#10201b}
+:root[data-theme="light"] .bb-foot{color:rgba(16,32,27,.72)}
+:root[data-theme="light"] .bb-dots i{background:rgba(16,32,27,.3)}
+:root[data-theme="light"] .bb-dots i.on{background:#10201b}
+:root[data-theme="light"] .bb-cta{background:rgba(16,32,27,.08);border-color:rgba(16,32,27,.4);color:#10201b}
+:root[data-theme="light"] .bb-art [stroke="#9ff3e6"]{stroke:#0b7d70}
+:root[data-theme="light"] .bb-wave{border-color:#0b7d70}
+:root[data-theme="light"] .bb-mega{color:#0b7d70}
+:root[data-theme="light"] .bb-mega .wg{fill:rgba(11,125,112,.14)}
+:root[data-theme="light"] #fxHome{filter:brightness(.55) saturate(1.4)}
+/* ---------- live ticker ---------- */
+.tk{display:flex;align-items:center;gap:10px;margin-inline:16px;padding:8px 12px 8px 10px;min-height:64px;border-radius:18px;border:1px solid var(--hm-line);background:var(--hm-card);overflow:hidden}
+.tk-live{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--hm-coral);padding:5px 9px;border-radius:99px;background:rgba(var(--coral),.12);border:1px solid rgba(var(--coral),.4)}
+.tk-live i{width:7px;height:7px;border-radius:50%;background:var(--hm-coral);animation:tk-blink 1.4s ease-in-out infinite}
+@keyframes tk-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.tk-view{flex:1;min-width:0;overflow:hidden}
+.tk-it{display:grid;gap:1px;min-width:0}
+.tk-it.in{animation:tk-in .5s cubic-bezier(.2,.9,.25,1)}
+@keyframes tk-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tk-c{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--gc)}
+.tk-c .gi{width:14px;height:14px}
+:root[data-theme="light"] .tk-c{filter:brightness(.78)}
+.tk-t{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk-s{flex:none;font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+/* ---------- business type shortcuts ---------- */
+.caps{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 14px;scrollbar-width:none;scroll-padding-inline:16px}
+.caps::-webkit-scrollbar{display:none}
+.cap{--cc:var(--hm-teal);flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px 8px 10px;border-radius:99px;border:1.5px solid var(--hm-line);background:var(--hm-card);font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,transform .15s}
+.cap:active{transform:scale(.96)}
+.cap svg{width:20px;height:20px;flex:none;color:var(--cc);stroke:var(--cc)}
+.cap .wg{stroke:var(--cc)}
+.cap[aria-pressed="true"]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,transparent)}
+:root[data-theme="light"] .cap svg{filter:brightness(.8)}
+@media (prefers-reduced-motion:reduce){.tk-live i,.fr-pulse{animation:none!important}.hm-sec,.bc{animation:none!important}.qc,.qd,.ob-subs{transition:none!important}.qd .qc{animation:none!important}.rs-ring,.rs-ring2,.fx,.bigcoin,.bb-wave,.bb-mega,.pk-g,.bf-more i,.fr-go .gi,.fr-go .dn i{animation:none!important}.rain{display:none}}
+
+/* ---------- billboard: the rent ad ---------- */
+.bb-kick{margin:0;font-size:15px;font-weight:500;line-height:1.3;color:rgba(238,247,244,.9)}
+.bb-only{font-size:42px!important;font-weight:700!important;line-height:1!important;letter-spacing:-.03em!important;background:linear-gradient(100deg,#eef7f4 0 38%,#9ff3e6 50%,#eef7f4 62% 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:bb-shine 3.4s linear infinite;padding-bottom:3px}
+@keyframes bb-shine{from{background-position:130% 0}to{background-position:-30% 0}}
+.rn-pf{fill:rgba(10,20,16,.6)}
+.rn-shop path{stroke-dasharray:1;animation:rn-draw 6s ease-in-out infinite}
+@keyframes rn-draw{0%{stroke-dashoffset:1}24%,86%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.rn-flow path{transform-box:fill-box;animation:rn-chev 6s ease-in-out infinite}
+.rn-flow path:nth-child(2){animation-delay:.14s}.rn-flow path:nth-child(3){animation-delay:.28s}
+@keyframes rn-chev{0%,24%{opacity:0;transform:translateX(-9px)}34%{opacity:1;transform:none}56%{opacity:1;transform:translateX(3px)}68%,100%{opacity:0;transform:translateX(11px)}}
+.rn-phone{transform-box:fill-box;transform-origin:50% 60%;animation:rn-pop 6s cubic-bezier(.3,1.4,.5,1) infinite;filter:drop-shadow(0 0 12px rgba(45,214,193,.55))}
+@keyframes rn-pop{0%,26%{transform:scale(.84);opacity:.25}40%{transform:scale(1.05);opacity:1}48%,92%{transform:none;opacity:1}100%{transform:scale(.9);opacity:.25}}
+.rn-tick{transform-box:fill-box;transform-origin:center;animation:rn-tick 6s ease-out infinite}
+@keyframes rn-tick{0%,42%{transform:scale(0)}52%{transform:scale(1.25)}58%,92%{transform:none}100%{transform:scale(0)}}
+.rn-sp{transform-box:fill-box;transform-origin:center;animation:rn-tw 2.4s ease-in-out var(--d,0s) infinite}
+@keyframes rn-tw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.bb-slide:not(.cur) .rn-shop path,.bb-slide:not(.cur) .rn-flow path,.bb-slide:not(.cur) .rn-phone,.bb-slide:not(.cur) .rn-tick,.bb-slide:not(.cur) .rn-sp,.bb-slide:not(.cur) .bb-only,.bb-slide:not(.cur) .bb-sign,.bb-slide:not(.cur) .bb-sign-in::after{animation-play-state:paused}
+.bb-sign{position:absolute;right:12px;top:172px;width:104px;z-index:2;transform-origin:50% -30px;animation:bb-swing 3.6s ease-in-out infinite;pointer-events:none}
+.bb-sign::before,.bb-sign::after{content:"";position:absolute;top:-30px;height:34px;width:1.5px;background:rgba(238,247,244,.55);transform-origin:50% 100%}
+.bb-sign::before{left:50%;transform:translateX(-24px) rotate(28deg)}.bb-sign::after{left:50%;transform:translateX(22px) rotate(-28deg)}
+@keyframes bb-swing{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
+.bb-sign-in{position:relative;display:grid;justify-items:center;gap:0;padding:9px 8px 10px;border-radius:18px;background:linear-gradient(160deg,#ffe0a0,#f3b04a 58%,#e68f2b);color:#3a2205;line-height:1.05;box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.bb-sign-in::before{content:"";position:absolute;left:50%;top:6px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#7a4a0c;opacity:.55}
+.bb-sign-in::after{content:"";position:absolute;inset:-3px;border-radius:21px;border:2px solid rgba(255,208,120,.8);animation:bb-ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes bb-ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.22);opacity:0}}
+.bb-sign-in small{font-size:11.5px;font-weight:500;letter-spacing:.04em}.bb-sign-in small:first-child{margin-top:8px}
+.bb-sign-in b{font-size:25px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+:root[data-theme="light"] .bb-kick{color:rgba(16,32,27,.88)}
+:root[data-theme="light"] .bb-only{background:linear-gradient(100deg,#10201b 0 38%,#0b9d8b 50%,#10201b 62% 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text}
+:root[data-theme="light"] .rn-pf{fill:rgba(255,255,255,.78)}
+:root[data-theme="light"] .rn-sp,:root[data-theme="light"] .bb-art g[fill="#fff"]{fill:#0b7d70}
+:root[data-theme="light"] .bb-sign::before,:root[data-theme="light"] .bb-sign::after{background:rgba(16,32,27,.5)}
+/* ---------- condensing sections ---------- */
+.hm-sec{position:relative}
+.cd-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.2,.9,.25,1)}
+.cd-wrap.shut{grid-template-rows:0fr}.cd-wrap.nt{transition:none}
+.cd-inner{min-height:0;min-width:0}
+.cd-wrap.shut .cd-inner,.cd-wrap.moving .cd-inner{overflow:hidden}
+.cd-bar{display:none;width:calc(100% - 32px);margin-inline:16px;align-items:center;gap:12px;padding:10px 14px 10px 10px;min-height:60px;border-radius:18px;border:1px solid var(--hm-line);background:var(--hm-card);color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm-sec.is-shut .cd-bar{display:flex;animation:ob-roll .4s cubic-bezier(.2,.9,.25,1) both;--fx:0px}
+.cd-g{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--hm-teal);background:rgba(var(--teal),.12)}.cd-g .wg{width:22px;height:22px}
+.cd-t{display:grid;gap:1px;min-width:0;flex:1}.cd-t b{font-size:15px;font-weight:600}.cd-t small{font-size:12.5px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-c{flex:none;width:22px;height:22px;color:var(--ink-dim)}.cd-c .wg{width:100%;height:100%}
+.cd-x{position:absolute;right:16px;top:0;z-index:3;width:32px;height:32px;border-radius:50%;border:1px solid var(--hm-line);background:var(--hm-card);color:var(--ink-dim);display:grid;place-items:center;padding:0;cursor:pointer}
+.cd-x .wg{width:16px;height:16px;transform:rotate(180deg)}.cd-x.rs{right:70px;top:16px}
+.hm-sec.is-shut .cd-x{display:none}
+@media (prefers-reduced-motion:reduce){.bb-only,.bb-sign,.bb-sign-in::after,.rn-shop path,.rn-flow path,.rn-phone,.rn-tick,.rn-sp,.cd-bar{animation:none!important}.rn-shop path{stroke-dashoffset:0}.cd-wrap{transition:none}}
+
+
+
+/* ================= v12 ================= */
+/* vicinity hierarchy: each level has its own colour; nothing re-flows while the thumb moves inside a level */
+.rs-card{--lc:#2DD6C1}
+.rs-ring{stroke:var(--lc);fill:color-mix(in srgb,var(--lc) 10%,transparent);transition:stroke .3s,fill .3s}.rs-ring2{stroke:color-mix(in srgb,var(--lc) 26%,transparent)}
+.rs-read b{color:var(--lc);text-shadow:0 0 12px color-mix(in srgb,var(--lc) 55%,transparent);transition:color .3s}
+.rs-stops button[aria-current="true"]{color:var(--lc);text-shadow:0 0 9px color-mix(in srgb,var(--lc) 70%,transparent)}
+.rs-stops button[aria-current="true"] .gi{color:var(--lc);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lc) 80%,transparent))}
+.rs-cover{display:grid;gap:6px;align-content:start}
+.rt-done{display:flex;flex-wrap:wrap;gap:5px}
+.rt-sum{display:inline-flex;align-items:center;height:20px;padding:0 9px;border-radius:99px;font:500 10px var(--ff-label);letter-spacing:.1em;text-transform:uppercase;color:var(--tc);background:color-mix(in srgb,var(--tc) 11%,transparent);border:1px solid color-mix(in srgb,var(--tc) 36%,transparent);opacity:.8}
+.rt-act{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent);box-shadow:0 0 20px -8px var(--tc);animation:rt-in .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes rt-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rt-act .hm-chip{font-size:var(--cs,11px);padding:4px 8px;letter-spacing:.1em;border-color:color-mix(in srgb,var(--tc) 40%,transparent);box-shadow:none;color:var(--ink)}
+.rt-act .hm-chip.more{opacity:.6;border-style:dashed}
+/* ticker: the word hugs its glyph, only the description drifts */
+.tk{gap:8px}
+.tk-tag{flex:none;font:500 11px var(--ff);letter-spacing:.08em;text-transform:uppercase}
+.tk-mq{font-weight:300}
+/* ghost-light search suggestions and ticker */
+.tk-mq,.tk-t{font-weight:300;letter-spacing:.005em}
+/* ================= v11 type: the recruitment app's scale ================= */
+/* 700 titles, 600 things you tap, 400 for reading; wide spacing only on small capitals; nothing under 11px. Numbers use the village-label face. */
+.nm{font-family:var(--ff);font-weight:500;font-variant-numeric:tabular-nums}
+.hm h2{font-weight:600;letter-spacing:-.01em}
+.hm-eyebrow,.ob-sub b,.hm-chip{letter-spacing:.08em}
+.hm-eyebrow{font-weight:500;font-size:11px}
+.tk-mq{font-weight:400}
+.tk-mq b,.tk-c{font-weight:500;font-size:11px;letter-spacing:.08em}
+.tk-t{font-weight:500}.tk-s{font-weight:500;font-size:11px}
+.tk-live i{box-shadow:0 0 0 0 rgba(var(--coral),.5)}
+.bc-tag,.bc-s,.bb-tag{font-size:11px;font-weight:500;letter-spacing:.08em}
+.fr-tag b{font-weight:600}.bb-sign-in b{font-weight:600}
+.cd-t b,.hx-c b,.pk-t b,.bc-b b,.ob-cn,.qc-head b{font-weight:600}
+.hx-c small,.pk-t span,.cd-t small,.qc-head small{font-weight:400}
+.ob-open,.qc-go,.cta-btn,.bb-cta{font-weight:500}
+.hm-chip,.cap,.bc-pill{font-weight:500}
+/* ================= v10 ================= */
+.fr-intro{display:grid;gap:4px;padding:2px 2px 6px}.fr-intro .hm-sub{margin:0;padding:0}.fr-intro .hm-eyebrow,.fr-intro h2{margin:0;padding:0}
+.hx-c{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;justify-items:start}
+.hx-c .hx-g{grid-row:auto;width:40px;height:40px;border-radius:12px;margin-bottom:2px}
+.hx-c b,.hx-c small{min-width:0;max-width:100%;overflow-wrap:break-word}
+.hx-c b{align-self:auto}
+.pk-wrap{padding-inline:16px;scroll-padding-inline:16px}
+.pk{flex:0 0 min(calc(100vw - 80px),244px);scroll-snap-align:start}
+
+/* the Reach rail is the only section drawn open by hand: it wears the same tinted call-to-action bar as the Fairer Rides "Go" prompt */
+.cd-bar.rsgo{background:rgba(var(--teal),.1);border-color:rgba(var(--teal),.38)}
+.cd-bar.rsgo .cd-g{animation:fr-hop 1.1s cubic-bezier(.3,.9,.4,1) infinite}
+.cd-bar.rsgo .cd-t b{color:var(--hm-teal)}
+.cd-bar.rsgo .cd-t small{white-space:normal}
+.cd-c.dn{display:grid;gap:0;width:18px;height:auto;color:var(--hm-teal)}
+.cd-c.dn i{display:block;width:18px;height:18px;animation:fr-chev 1.1s ease-in-out infinite;opacity:0}
+.cd-c.dn i:nth-child(2){animation-delay:.18s}.cd-c.dn i:nth-child(3){animation-delay:.36s}
+.cd-c.dn i .wg{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.cd-bar.rsgo .cd-g,.cd-c.dn i{animation:none!important;opacity:1}}
+/* type: lighter and airy, firm by size. Titles lose their negative tracking; small pills never borrow billboard weight */
+.hm h2{font-size:20px;line-height:1.25;font-weight:500;letter-spacing:.002em}
+.hm-eyebrow{font-weight:500;letter-spacing:.14em}
+.hm-chip,.cap,.qc-go,.ob-open,.cta-btn,.bc-pill,.tk-live{font-weight:500}
+.cap{font-size:13px}
+.ob-panel h3,.cta h2,.cd-t b,.qc-head b,.bc-b b,.hx-c b,.pk-t b,.ob-cn{font-weight:500;letter-spacing:.005em}
+.qc-head b{font-size:17px}.hx-c b{font-size:14.5px}.pk-t b{font-size:15.5px;line-height:1.3}.bc-b b{font-size:14.5px}
+.fr-seg button[aria-selected="true"]{font-weight:500}
+.ob-sub b{font-weight:500;letter-spacing:.12em}
+.sec-h h2,.hm-head h2{letter-spacing:.002em}
+/* billboard ads: kicker + big shining line, all in the rent ad's voice */
+.bb-only{font-size:clamp(26px,8.6vw,34px)!important;letter-spacing:.012em!important}
+.bb-only.bb-sm{font-size:clamp(22px,7.4vw,29px)!important}
+.bb-kick{font-size:16px}
+.bb-copy .bb-foot{margin-top:0}
+.hg-fig{transform-box:fill-box;transform-origin:50% 100%;animation:hg-bob 1.6s ease-in-out infinite}
+@keyframes hg-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(1.015,.985)}}
+.hg-sack{transform-box:fill-box;transform-origin:50% 62%;animation:hg-sq 1.6s ease-in-out infinite}
+@keyframes hg-sq{0%,100%{transform:scale(1,1)}50%{transform:scale(1.045,.965)}}
+.hg-c{transform-box:fill-box;transform-origin:center;opacity:0;animation:hg-pop 2.6s ease-out var(--d,0s) infinite}
+@keyframes hg-pop{0%{transform:translate(0,6px) scale(.3);opacity:0}14%{opacity:1}100%{transform:translate(var(--dx,0),-78px) rotate(var(--r,200deg)) scale(1);opacity:0}}
+.hg-bill{transform-box:fill-box;transform-origin:center;animation:hg-fl 3.4s ease-in-out var(--d,0s) infinite}
+@keyframes hg-fl{0%,100%{transform:translateY(0) rotate(var(--r0,-10deg))}50%{transform:translateY(-12px) rotate(calc(var(--r0,-10deg) * -1))}}
+.hg-arm{transform-box:fill-box;transform-origin:50% 50%;animation:hg-hug 1.6s ease-in-out infinite}
+@keyframes hg-hug{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.bb-slide:not(.cur) .hg-fig,.bb-slide:not(.cur) .hg-sack,.bb-slide:not(.cur) .hg-c,.bb-slide:not(.cur) .hg-bill,.bb-slide:not(.cur) .hg-arm{animation-play-state:paused}
+:root[data-theme="light"] .bb-art .hg-fig path[stroke="#9ff3e6"]{stroke:#0b7d70}
+@media (prefers-reduced-motion:reduce){.hg-fig,.hg-sack,.hg-c,.hg-bill,.hg-arm{animation:none!important}.hg-c{opacity:0}}
+/* ticker: one steady capsule */
+.tk{display:flex;align-items:center;gap:10px;height:46px;min-height:0;padding:0 14px 0 7px;border-radius:99px;border:1px solid var(--hm-line);background:var(--hm-card);overflow:hidden}
+.tk-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--gc,var(--hm-teal));background:color-mix(in srgb,var(--gc,#2DD6C1) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc,#2DD6C1) 40%,transparent)}
+.tk-ic .wg{width:18px;height:18px}
+:root[data-theme="light"] .tk-ic{filter:brightness(.8)}
+.tk-view{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent)}
+.tk-mq{display:inline-block;padding-left:10px;font-size:13.5px;font-weight:500;color:var(--ink);will-change:transform}
+.tk-mq b{font-weight:500;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-right:8px}
+@keyframes tk-fade{from{opacity:0}to{opacity:1}}
+@keyframes tk-drift{0%,14%{transform:translateX(0)}86%,100%{transform:translateX(var(--mv,0px))}}
+.tk-live{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;color:var(--ink-dim);padding:0;background:none;border:0}
+.tk-live i{width:7px;height:7px;border-radius:50%;background:var(--hm-coral);animation:tk-blink 1.4s ease-in-out infinite}
+/* reach slider: the village-name type, a fixed window that gives the map up to the names */
+.rs-top h2{font-size:13.5px;font-weight:500;letter-spacing:.24em;text-shadow:0 0 10px rgba(var(--teal),.35)}
+.rs-top .hm-eyebrow{font-family:var(--ff-label);font-size:10px;letter-spacing:.3em}
+.rs-read small{font-size:10px;font-weight:500;letter-spacing:.28em}
+.rs-read b{font-size:13.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+.rs-stops button{font-size:10px;letter-spacing:.08em;font-weight:500}
+.rs-cover .hm-chip{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:5px 10px}
+.rs-mapw{position:relative;overflow:hidden;margin-top:6px;height:var(--mh,236px);transition:height .4s cubic-bezier(.2,.9,.25,1)}
+.rs-map{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;height:auto}
+.rs-coverw{height:var(--ch,0px);overflow:hidden;transition:height .4s cubic-bezier(.2,.9,.25,1)}
+.rs-cover{min-height:0;padding-top:2px}
+@media (prefers-reduced-motion:reduce){.rs-mapw,.rs-coverw{transition:none}}
+/* orbit: standing folders. The one in front opens; the rest stay closed, soft glass */
+.ob-node{position:absolute;left:50%;top:50%;width:64px;height:58px;margin:-29px 0 0 -32px;padding:0;border:0;background:none;display:block;cursor:pointer;overflow:visible;will-change:transform,opacity;-webkit-tap-highlight-color:transparent}
+.fd-bk{position:absolute;inset:0;display:block}.fd-bk svg{display:block;width:100%;height:100%;overflow:visible}
+.fd-p{fill:color-mix(in srgb,var(--hc) 20%,rgba(12,24,19,.62));stroke:color-mix(in srgb,var(--hc) 55%,transparent);stroke-width:1.1;transition:fill .4s}
+.fd-pp{position:absolute;left:9px;right:9px;top:10px;height:30px;border-radius:5px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);opacity:0;transform:translateY(10px);transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s}
+.fd-in{position:absolute;left:0;right:0;top:7px;height:34px;display:grid;place-items:center;transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.fd-in{color:var(--hc)}
+.fd-in svg{width:28px;height:28px;overflow:visible;opacity:.72;transition:opacity .3s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--hc) 40%,transparent))}
+.fd-fl{position:absolute;left:0;right:0;bottom:0;height:40px;border-radius:6px 6px 8px 8px;background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 24%,rgba(255,255,255,.1)),color-mix(in srgb,var(--hc) 9%,rgba(255,255,255,.03)));border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 12px rgba(0,0,0,.18);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
+.fd-gl{position:absolute;inset:0;pointer-events:none;overflow:hidden;clip-path:path("M3 9a5 5 0 0 1 5-5h15l5 5h28a5 5 0 0 1 5 5v35a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z");display:none}
+.fd-gl::before{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:46%;transform:translateX(-160%) skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28) 34%,rgba(255,255,255,.98) 50%,rgba(255,255,255,.28) 66%,transparent)}
+.fd-sp{position:absolute;right:6px;top:3px;width:20px;height:20px;display:none;background:#fff;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);opacity:0}
+.fd-lb{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font-size:10.5px;font-weight:500;letter-spacing:.01em;color:var(--ink);opacity:0;transition:opacity .25s;pointer-events:none}
+.ob-node.lab .fd-lb{opacity:1}
+.ob-node.front .fd-p{fill:color-mix(in srgb,var(--hc) 30%,rgba(12,24,19,.6));stroke:color-mix(in srgb,var(--hc) 85%,transparent);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--hc) 55%,transparent))}
+.ob-node.front .fd-pp{opacity:1;transform:translateY(-6px)}
+.ob-node.front .fd-in{transform:translateY(-9px) scale(1.14)}
+.ob-node.front .fd-in svg{opacity:1}
+.ob-node.front .fd-fl{transform:scaleY(.6)}
+.ob-node.front .fd-gl{display:block}.ob-node.front .fd-sp{display:block}
+.ob-node.front .fd-gl::before{animation:fd-glint 3s cubic-bezier(.45,.05,.3,1) infinite}
+.ob-node.front .fd-sp{animation:fd-twk 3s ease-out infinite}
+@keyframes fd-glint{0%,12%{transform:translateX(-160%) skewX(-18deg)}46%,100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes fd-twk{0%,26%{transform:scale(0) rotate(0);opacity:0}34%{transform:scale(1.35) rotate(25deg);opacity:1}46%{transform:scale(.2) rotate(70deg);opacity:0}100%{opacity:0}}
+:root[data-theme="light"] .fd-p{fill:color-mix(in srgb,var(--hc) 20%,#fff);stroke:color-mix(in srgb,var(--hc) 65%,transparent)}
+:root[data-theme="light"] .ob-node.front .fd-p{fill:color-mix(in srgb,var(--hc) 28%,#fff)}
+:root[data-theme="light"] .fd-fl{background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 30%,rgba(255,255,255,.55)),color-mix(in srgb,var(--hc) 12%,rgba(255,255,255,.4)));border-color:rgba(16,32,27,.14)}
+:root[data-theme="light"] .fd-pp{background:#fff;border-color:rgba(16,32,27,.14)}
+:root[data-theme="light"] .fd-in svg{filter:brightness(.85)}
+@media (prefers-reduced-motion:reduce){.ob-node.front .fd-gl::before,.ob-node.front .fd-sp{animation:none}}
+/* category folders: tabbed cards, hub colour, soft glass */
+.ob-cards{row-gap:15px}
+.ob-card{position:relative;margin-top:7px;border-radius:5px 15px 15px 15px;border-color:color-mix(in srgb,var(--hc) 36%,var(--hm-line));background:linear-gradient(160deg,color-mix(in srgb,var(--hc) 17%,var(--sheet)),color-mix(in srgb,var(--hc) 7%,var(--sheet)));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.ob-card::before{content:"";position:absolute;left:-1px;top:-8px;width:40%;height:9px;border:1px solid color-mix(in srgb,var(--hc) 36%,var(--hm-line));border-bottom:0;border-radius:7px 10px 0 0;background:color-mix(in srgb,var(--hc) 17%,var(--sheet))}
+.ob-cn{font-size:13px}
+@media (prefers-reduced-motion:reduce){.ob-card{animation:none}}
+/* fare glyphs: our own scooter and cab, with the coins the fare is made of */
+.fr-seg .gi{width:24px;height:24px;font-size:0}
+.frh{display:flex;align-items:center;gap:10px}.frh .gi{width:38px;height:26px;color:var(--hm-coral);vertical-align:0}
+.fr-seg .gi svg.fg,.fr-g svg.fg{display:block;width:100%;height:100%}
+.fg-c{stroke:#e0b24a}
+.fr-g{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%}
+.fr-g .fg{width:20px;height:20px}
+.fr-seg button{font-weight:500;letter-spacing:.01em}
+
+/* v15: insurance and relay billboards */
+.bb-warm .bb-copy,.bb-warm .bb-kick{color:#fff!important}
+.bb-warm .bb-foot{color:rgba(255,255,255,.78)!important}
+.bb-warm .bb-only{background:linear-gradient(100deg,#fff 0 38%,#ffe3b0 50%,#fff 62% 100%) 0 0/260% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+.bb-warm .bb-cta{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
+.in-orb{position:absolute;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(2px);animation:fx-bob 4.2s ease-in-out infinite;z-index:1}
+.in-orb svg{width:32px;height:32px}
+.in-s{left:238px;top:134px;width:84px;height:84px;background:rgba(255,255,255,.22);animation-duration:5s}.in-s svg{width:44px;height:44px}
+.in-h{left:112px;top:166px;animation-delay:-1.4s;width:56px;height:56px}.in-p{left:30px;top:140px;animation-delay:-2.6s;width:56px;height:56px}
+.in-ring circle{transform-origin:270px 170px;animation:in-pulse 3.6s ease-out infinite}
+.in-ring circle:nth-child(2){animation-delay:1.2s}.in-ring circle:nth-child(3){animation-delay:2.4s}
+@keyframes in-pulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+.bb-slide:not(.cur) .in-ring circle,.bb-slide:not(.cur) .in-orb{animation-play-state:paused}
+.ry-route{animation:ry-flow 1.6s linear infinite}@keyframes ry-flow{to{stroke-dashoffset:-20}}
+.ry-a{left:34px;top:150px;width:56px;height:56px}.ry-b{left:300px;top:150px;width:56px;height:56px;animation-delay:-2s}
+.ry-qr rect{fill:#fff}.ry-qr rect.qf{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.55)}.ry-qr .ry-scan{fill:#2DD6C1;opacity:.85;animation:ry-sc 2.2s ease-in-out infinite}
+.ry-qr{animation:ryGl 2.6s ease-in-out infinite;transform-box:fill-box}.ry-qr rect:not(.qf){animation:ryCl 3.2s ease-in-out infinite}.ry-qr rect:nth-child(3n){animation-delay:-.7s}.ry-qr rect:nth-child(4n){animation-delay:-1.5s}.ry-qr rect:nth-child(5n){animation-delay:-2.2s}@keyframes ryCl{0%,100%{fill:#fff}40%{fill:#2DD6C1}70%{fill:#FF9A3C}}@keyframes ryGl{0%,100%{filter:drop-shadow(0 0 2px rgba(45,214,193,.35))}50%{filter:drop-shadow(0 0 9px rgba(255,154,60,.85))}}
+@keyframes ry-sc{0%,100%{transform:translateY(0)}50%{transform:translateY(84px)}}
+@media (prefers-reduced-motion:reduce){.in-orb,.in-ring circle,.ry-route,.ry-scan,.ry-qr,.ry-qr rect{animation:none!important}}
+
+/* v16: WANO Target with wheels */
+.tg-card{--tc:#4DB8FF;margin-inline:16px;border-radius:26px;border:1px solid var(--hm-line);background:radial-gradient(120% 80% at 80% 0,color-mix(in srgb,var(--tc) 16%,transparent),transparent 60%),var(--hm-card);padding:12px 12px 14px;display:grid;gap:12px;font-family:var(--ff);transition:background .5s}
+.tg-map{position:relative;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--tc) 6%,transparent);border:1px solid color-mix(in srgb,var(--tc) 22%,transparent)}
+#tgSvg{display:block;width:100%;height:auto}
+#tgSvg text{font:400 9.5px var(--ff);fill:var(--ink,#eef7f4);paint-order:stroke;stroke:var(--hm-card);stroke-width:3px;stroke-linejoin:round}
+#tgSvg .home-l{font-weight:500;font-size:10.5px}
+.tg-arc{fill:none;stroke:var(--tc);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.tg-t.on .tg-arc{stroke-dashoffset:0}
+.tg-t{opacity:0;transition:opacity .45s}.tg-t.on{opacity:1}
+.tg-t circle.d{fill:var(--tc)}
+.tg-t circle.p{fill:none;stroke:var(--tc);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:tg-p 2.4s ease-out infinite}
+@keyframes tg-p{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.tg-home circle.p{fill:none;stroke:var(--hm-teal,#2DD6C1);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:tg-p 2.8s ease-out infinite}
+.tg-home circle.d{fill:#FF7A59}
+.tg-ring{fill:none;stroke:var(--tc);opacity:.12;stroke-dasharray:2 5}
+.tg-grid{stroke:var(--tc);opacity:.07}
+.tg-water{fill:var(--tc);opacity:.13}
+.tg-slot{fill:none;stroke:var(--tc);stroke-width:1;stroke-dasharray:2 3;opacity:.4}
+.tg-live{position:absolute;left:10px;bottom:8px;font:400 11.5px var(--ff);padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--hm-card) 85%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);backdrop-filter:blur(6px);color:var(--ink,inherit)}
+.tg-live b{font-weight:500;color:var(--tc)}
+.tg-blk{display:grid;gap:6px}
+.tg-lab{font:400 12.5px var(--ff);color:var(--ink-faint);display:flex;justify-content:space-between;align-items:baseline}
+.tg-lab b{font-weight:400;color:var(--tc)}
+.tg-cols{display:grid;grid-template-columns:1fr 1.15fr 1fr;text-align:center;font:400 11.5px var(--ff);color:var(--ink-faint)}
+.wh{position:relative;display:grid;height:114px;border-radius:18px;background:color-mix(in srgb,var(--tc) 5%,transparent);border:1px solid var(--hm-line);overflow:hidden}
+.wh.one{grid-template-columns:1fr}.wh.tri{grid-template-columns:1fr 1.15fr 1fr}
+.wcol{height:114px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding-block:38px;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.wcol::-webkit-scrollbar{display:none}
+.wcol>div{height:38px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font:300 15px/1.1 var(--ff);color:var(--ink);padding:0 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcol>div.on{font-weight:400;font-size:15.5px}
+.wband{position:absolute;left:10px;right:10px;top:37px;height:38px;border-block:1px solid color-mix(in srgb,var(--tc) 50%,transparent);pointer-events:none}
+.wh-g{position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px;--gc:var(--tc);z-index:1;pointer-events:none}
+.tg-org{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--hm-mute,#9aa8a2)}.tg-org #tgOrg{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--tc,#2DD6C1);background:color-mix(in srgb,var(--tc,#2DD6C1) 14%,transparent);color:var(--ink,inherit);border-radius:99px;padding:7px 12px;font:600 14px var(--ff);cursor:pointer}.tg-org #tgOrg i{font:500 11.5px var(--ff);font-style:normal;opacity:.75;text-decoration:underline}.tg-orgl{width:100%;display:flex;flex-wrap:wrap;gap:6px}.tg-orgl[hidden]{display:none}.tg-orgl button{border:1px solid var(--hm-line);background:transparent;color:inherit;border-radius:99px;padding:7px 12px;font:500 13px var(--ff);cursor:pointer}.tg-orgl input{flex:1 1 140px;border:1px solid var(--hm-line);background:transparent;color:inherit;border-radius:99px;padding:7px 12px;font:500 13px var(--ff)}
+.tg-actw{margin:12px 0 4px}.tg-act{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--tc,#2DD6C1);background:color-mix(in srgb,var(--tc,#2DD6C1) 18%,transparent);color:var(--ink,inherit);border-radius:14px;padding:12px;font:600 14px var(--ff);cursor:pointer}.tg-act i{width:9px;height:9px;border-radius:50%;background:var(--tc,#2DD6C1);animation:tgPu 1.5s infinite}.tg-act[aria-pressed=true]{background:var(--tc,#2DD6C1);color:#06110d}.tg-act[aria-pressed=true] i{background:#06110d;animation:none}@keyframes tgPu{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tc,#2DD6C1) 70%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.wh[data-act=off] .wcol{pointer-events:none;overflow-y:hidden;touch-action:pan-y}.wh[data-act=off]{opacity:.62}.wh[data-act=on]{box-shadow:0 0 0 2px var(--tc,#2DD6C1)}
+@media (prefers-reduced-motion:reduce){.tg-act i{animation:none}}
+.tg-add{border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--ink,inherit);border-radius:99px;padding:10px 14px;font:500 13.5px var(--ff);cursor:pointer;transition:opacity .3s}
+.tg-add:disabled{opacity:.45;border-color:var(--hm-line);background:transparent;cursor:default}
+.tg-sel{display:grid;gap:7px}
+.tg-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.tg-chips .nil{font:400 12.5px var(--ff);color:var(--ink-faint);padding:7px 2px}
+.tg-chips button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--ink,inherit);border-radius:99px;padding:6px 8px 6px 12px;font:400 13px/1 var(--ff);cursor:pointer;animation:tg-drop .45s cubic-bezier(.2,.9,.25,1.2)}
+.tg-chips button small{font:400 11px var(--ff);color:var(--ink-faint)}
+.tg-chips button i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 28%,transparent);font-size:12px;line-height:1}
+@keyframes tg-drop{0%{transform:translateY(-14px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.tg-via{display:flex;align-items:center;gap:9px;border-radius:16px;padding:9px 11px;background:color-mix(in srgb,var(--tc) 9%,transparent);font:400 12.5px/1.35 var(--ff);color:var(--ink,inherit)}
+.tg-via b{font-weight:500}.tg-via .gi{width:22px;height:22px;--gc:var(--tc)}
+.tg-fine{margin:0 4px;font:400 11px/1.45 var(--ff);color:var(--ink-faint)}
+@media (prefers-reduced-motion:reduce){.tg-arc{transition:none}.tg-t circle.p,.tg-home circle.p,.tg-chips button{animation:none}}
+
+/* v16: lowercase everywhere (the village label in the header keeps its own face), ticker and slider in the suggestion face */
+:root .hm-eyebrow,:root .rs-top h2,:root .rs-read small,:root .rs-read b,:root .rs-stops button,:root .rs-cover .hm-chip,:root .ob-sub b,:root .bc-tag,:root .bc-s,:root .tk-c,:root .tk-s,:root .tk-tag,:root .tk-mq b,:root .rt-sum,:root .sg h4,:root .bb-tag,:root .bigcoin small,:root .bb-only{text-transform:none!important;letter-spacing:.01em!important}
+:root .bb-only{font-weight:600!important;letter-spacing:-.01em!important}
+:root .hm-eyebrow{font-size:12.5px;font-weight:400}
+.rs-card,.rs-card *:not(.material-symbols-outlined){font-family:var(--ff)!important}
+.rs-card .rs-top h2,.rs-card .rs-read b{font-weight:400;font-size:15px}
+.rs-card .rs-top .hm-eyebrow{font-size:12px;font-weight:400}
+.rs-card .rs-stops button{font-weight:400;font-size:12.5px}
+.rs-card .rs-cover .hm-chip,.rs-card .rt-sum{font-weight:400;font-size:12px}
+.rs-card .rs-read small{font-weight:400;font-size:12px}
+.tk .tk-mq{font-family:var(--ff);font-weight:400;font-size:13px;letter-spacing:.005em}
+.tk .tk-mq b,.tk .tk-tag{font-family:var(--ff);font-weight:400;font-size:13px}
+.tk .nm{font-family:var(--ff);font-weight:inherit}
+/* v17: no wide tracking left on sentence-case text, chips included */
+:root .hm-chip,:root .rt-act .hm-chip,:root .rs-cover .hm-chip,:root .sg-clear,:root .tk-live,:root .bb-sign-in small{letter-spacing:.01em!important}
+:root .hm-chip{font-weight:400}
+
+/* merged shops + riders slide, and the Faith + Civic slide */
+.mg-shop{animation:mg-pop 5.5s ease-in-out infinite;transform-origin:50% 100%}@keyframes mg-pop{0%,100%{opacity:.7}50%{opacity:1}}
+.cm-rays{transform-origin:100px 190px;animation:cm-spin 46s linear infinite}@keyframes cm-spin{to{transform:rotate(360deg)}}
+.cm-faith{animation:fx-bob 6s ease-in-out infinite}
+.cm-ring{animation:cm-dash 6s linear infinite;transform-origin:168px 184px;transform:rotate(-90deg)}@keyframes cm-dash{0%{stroke-dashoffset:107}100%{stroke-dashoffset:0}}
+.cm-hand{transform-origin:168px 184px;animation:cm-spin 6s linear infinite}
+.cm-drop{animation:cm-fall 3.4s ease-in infinite}@keyframes cm-fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{transform:translateY(46px);opacity:1}100%{transform:translateY(54px);opacity:0}}
+.cm-rip{transform-origin:298px 196px;animation:in-pulse 3.2s ease-out infinite}.cm-rip.r2{animation-delay:1.6s}
+.cm-pin{animation:cm-hop 2.4s ease-in-out infinite}@keyframes cm-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.cm-link{stroke-dashoffset:0;animation:cm-flow 3s linear infinite}@keyframes cm-flow{to{stroke-dashoffset:-20}}
+.cm-btns{display:flex;gap:8px;margin-top:2px}
+.bb-slide:not(.cur) .cm-rays,.bb-slide:not(.cur) .cm-faith,.bb-slide:not(.cur) .cm-ring,.bb-slide:not(.cur) .cm-hand,.bb-slide:not(.cur) .cm-drop,.bb-slide:not(.cur) .cm-rip,.bb-slide:not(.cur) .cm-pin,.bb-slide:not(.cur) .cm-link,.bb-slide:not(.cur) .mg-shop{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.cm-rays,.cm-faith,.cm-ring,.cm-hand,.cm-drop,.cm-rip,.cm-pin,.cm-link,.mg-shop{animation:none!important}.cm-drop{opacity:0}}
+
+/* GoRides: the pulsing Go button cue sits beside the intro, pointing down to the real one */
+.fr-intro{position:relative;padding-right:84px}.fr-fab{position:absolute;right:2px;top:2px;display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;color:var(--hm-coral)}
+.fr-fb{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#07110d;border:1.5px solid rgba(var(--coral),.7);color:#eafff5;animation:frFab 1.8s ease-in-out infinite}
+.fr-fb svg{width:26px;height:26px;display:block}
+:root[data-theme="light"] .fr-fb,:root[data-theme="light"] .fr-fb svg,:root[data-theme="light"] .fr-fb .wg,:root[data-theme="light"] .fr-fb path{color:#eafff5!important;fill:#eafff5!important}
+.fr-ar{display:grid;gap:0;transform:translateY(2px)}.fr-ar i{display:block;width:16px;height:16px;opacity:0;animation:frAr 1.4s ease-in-out infinite}.fr-ar i:nth-child(2){animation-delay:.18s}.fr-ar i:nth-child(3){animation-delay:.36s}.fr-ar i .wg{width:100%;height:100%}
+@keyframes frFab{0%,100%{box-shadow:0 0 0 0 rgba(var(--coral),.55);transform:scale(1)}50%{box-shadow:0 0 0 11px rgba(var(--coral),0);transform:scale(1.07)}}
+@keyframes frAr{0%{opacity:0;transform:translateY(-5px)}50%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+.frh .gi{display:inline-flex;align-items:center;gap:5px;width:auto}.frh .gi .fg{width:26px;height:26px}
+/* Hub arrow: the pointer inside the button moves, two chevrons cascading down */
+.ob-open{animation:none!important}.ob-open .p1,.ob-open .p2{animation:obCh 1.3s ease-in-out infinite}.ob-open .p2{animation-delay:.22s}
+.ob-open[aria-expanded=true] .p1,.ob-open[aria-expanded=true] .p2{animation:none}
+@keyframes obCh{0%{opacity:.2;transform:translateY(-3px)}50%{opacity:1}100%{opacity:.2;transform:translateY(4px)}}
+/* glass rotation cues at the orbit edges */
+.ob-arr{position:absolute;top:50%;z-index:6;width:34px;height:52px;margin-top:-30px;border:0;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);opacity:.75;transition:opacity .2s,transform .15s}
+.ob-arr.l{left:2px}.ob-arr.r{right:2px}.ob-arr:active{transform:scale(.92);opacity:1}
+.ob-arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ob-arr.l svg{animation:obSl 1.8s ease-in-out infinite}.ob-arr.r svg{animation:obSr 1.8s ease-in-out infinite}
+@keyframes obSl{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@keyframes obSr{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+:root[data-theme="light"] .ob-arr{color:#10201b;background:rgba(255,255,255,.35);border-color:rgba(16,32,27,.16)}
+/* gradual glass under the floating nav: starts about 80% of the nav height up and thickens to the true bottom; the nav stays crisp in front */
+.nav-glass{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:40;pointer-events:none;backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);background:linear-gradient(to top,rgba(6,12,9,.8),rgba(6,12,9,0));-webkit-mask-image:linear-gradient(to top,#000 38%,transparent);mask-image:linear-gradient(to top,#000 38%,transparent)}
+:root[data-theme="light"] .nav-glass{background:linear-gradient(to top,rgba(246,244,239,.85),rgba(246,244,239,0))}
+@media (prefers-reduced-motion:reduce){.fr-fb,.fr-ar i,.ob-open .p1,.ob-open .p2,.ob-arr svg{animation:none!important}.fr-ar i{opacity:.8}}
+
+.tg-pr{display:block;font-style:normal;font-weight:500;font-size:12.5px;color:var(--tc);margin-top:2px}.tg-pr b{font-weight:600}
+.tg-save{display:grid;gap:5px;margin:2px 0 4px}.tg-save button{border:1px solid var(--tc);background:var(--tc);color:#06110d;border-radius:14px;padding:12px;font:600 14px var(--ff);cursor:pointer}.tg-save button:disabled{background:transparent;color:var(--ink-faint);border-color:var(--hm-line);cursor:default}.tg-save small{font:400 11.5px var(--ff);color:var(--ink-faint);text-align:center}
+
+.om-ring{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:2 5;opacity:.5}.om-d{fill:currentColor}.om-t{font:500 9.5px var(--ff);fill:var(--ink,#fff);paint-order:stroke;stroke:var(--hm-solid,#0a1411);stroke-width:2.6px;stroke-linejoin:round}
+
+/* business tile: one Action button that draws out the ways to act, before anyone dives into the business */
+.bc-act{justify-self:stretch;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);background:color-mix(in srgb,var(--bc) 12%,transparent);color:var(--ink);font-size:12.5px;font-weight:500;cursor:pointer}
+.bc-act svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}.bc.ax-open .bc-act svg{transform:rotate(180deg)}
+.bc-ax{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:hidden;max-height:0;opacity:0;transition:max-height .4s cubic-bezier(.2,.9,.3,1),opacity .25s,margin .3s}
+.bc.ax-open .bc-ax{max-height:190px;opacity:1;margin-top:8px}
+.bc-ax button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:12px;border:0;background:color-mix(in srgb,var(--bc) 10%,transparent);color:var(--ink);font-size:11px;font-weight:500;cursor:pointer;transform:translateY(8px) scale(.9);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .25s;transition-delay:calc(var(--k,0)*40ms)}
+.bc.ax-open .bc-ax button{transform:none;opacity:1}
+.bc-ax .gi{width:19px;height:19px;color:var(--bc)}.bc-ax button.fav.on .gi{color:#ff5a6e}
+.ft-h{display:flex;align-items:center;justify-content:space-between;padding-right:16px}.ft-pr{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.ft{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none;overscroll-behavior-x:contain}.ft::-webkit-scrollbar{display:none}
+.ft .bc{flex:0 0 min(62vw,232px);align-self:flex-start}.ft .bc{animation:none}
+
+/* Oct 28: ratings, a lively Action button, an elegant tray, a message sheet that holds its text */
+.bc-rt{display:flex;align-items:center;gap:4px;margin:3px 0 0;font-size:12px;color:var(--ink-dim)}.bc-rt svg{width:13px;height:13px;fill:#F3C969}.bc-rt b{font-weight:500;color:var(--ink);font-size:12.5px}.bc-rt small{font-size:11px;opacity:.8}
+.bc-act{position:relative;overflow:hidden;gap:8px}.bc-act::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--bc) 34%,transparent) 50%,transparent 70%);transform:translateX(-120%);animation:bcSh 5.2s ease-in-out infinite;pointer-events:none}
+@keyframes bcSh{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.bc-hint{position:relative;width:17px;height:17px;flex:none}.bc-hint>span{position:absolute;inset:0;opacity:0;transform:scale(.5) translateY(5px);animation:bcH 6s ease-in-out infinite;animation-delay:var(--hd,0s)}.bc-hint .gi{width:17px;height:17px;color:var(--bc);display:block}
+@keyframes bcH{0%{opacity:0;transform:scale(.5) translateY(5px)}5%,22%{opacity:1;transform:none}27%,100%{opacity:0;transform:scale(.5) translateY(-5px)}}
+.bc-ax{grid-template-columns:repeat(3,1fr);gap:6px;padding:0 8px;border-radius:18px;border:1px solid transparent;background:color-mix(in srgb,var(--bc) 7%,var(--hm-card,transparent));max-height:0;transition:max-height .45s cubic-bezier(.2,.9,.3,1),opacity .25s,margin .3s,padding .3s,border-color .3s}
+.bc.ax-open .bc-ax{max-height:240px;padding:9px 8px;border-color:color-mix(in srgb,var(--bc) 30%,transparent);box-shadow:0 12px 28px -16px color-mix(in srgb,var(--bc) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.06)}
+.bc-ax button{background:none;padding:6px 2px 7px;gap:5px}.bc-ax .gi{width:34px;height:34px;padding:8px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--bc) 18%,transparent);color:var(--bc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bc) 30%,transparent)}.bc-ax button:active .gi{transform:scale(.92)}
+.bc-ax button.fav.on .gi{background:rgba(255,90,110,.18);color:#ff5a6e}.bc-ax button span{font-size:11.5px;line-height:1.15;text-align:center}
+@media (prefers-reduced-motion:reduce){.bc-act::after,.bc-hint>span{animation:none}.bc-hint>span:first-child{opacity:1;transform:none}}
+
+/* Oct 28: FAB dots, section headings carry the billboard's motion colour, header gets a soft scrim so art never runs under the wordmark */
+.nav-fab .fab-dots{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:7;pointer-events:none}.nav-fab .fab-dots i{width:3.5px;height:3.5px;border-radius:50%;background:rgba(255,255,255,.6)}
+.hm-head h2,.sec-h h2{background:linear-gradient(100deg,var(--ink) 0 38%,rgb(var(--teal,45,214,193)) 50%,var(--ink) 62% 100%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:hmShine 3.6s linear infinite;padding-bottom:2px}
+@keyframes hmShine{to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.hm-head h2,.sec-h h2{animation:none;-webkit-text-fill-color:currentColor;color:var(--ink)}}
+header.hdr2,header.lh{position:fixed}header.hdr2::before,header.lh::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-16px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,var(--bg-mid,#0b1712) 0,var(--bg-mid,#0b1712) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+/* over the billboard the header has no shade at all; the dark backdrop only appears once the header goes compact or search opens */
+header.hdr2:not(.compact):not(.searching)::before,header.hdr2:not(.compact):not(.searching)::after{display:none!important}
+/* Oct 30: compact business tile: the picture takes most of the card, category + place + distance share one line, the offer chip sits on the picture, the rating lives inside the Action button */
+.bc-b{padding:8px 10px 10px;gap:3px}
+.bc-c{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bc-art .bc-pill{position:absolute;left:8px;bottom:8px;justify-self:auto;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-size:10.5px;padding:2px 7px}
+:root[data-theme="light"] .bc-art .bc-pill{color:#fff}
+.bc-art .gl{width:46px;height:46px}
+.bc-act{margin-top:4px;padding:8px 10px;gap:7px}
+.bc-act em{font-style:normal;flex:none}
+.bc-act .bc-rt{margin:0 0 0 auto;gap:3px;font-size:12px;color:inherit}.bc-act .bc-rt small{display:none}.bc-act .bc-rt svg{width:12px;height:12px;stroke:none;fill:#F3C969}
+
+/* no text-selection pop-ups on buttons, tiles, chips or labels; typing fields stay selectable */
+html{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],.sel,.sel *{-webkit-user-select:text;user-select:text}
+</style>
+
+<main class="hm" id="hm">
+
+  <!-- 1. Billboard: WANO pushes and boosted business ads -->
+  <section class="hm-sec" aria-label="Billboard">
+    <div class="bb" id="bb">
+      <div class="bb-track" id="bbTrack">
+        <div class="bb-slide cur" id="bbS0">
+          <canvas class="bb-art" id="bbRadar" aria-hidden="true"></canvas>
+          <div class="bb-fx" id="fxHome" aria-hidden="true"></div>
+          <div class="bb-copy"><span class="bb-tag">WANO</span><h1 id="bbHead">My Block. My Way.</h1><p>Shops, fundis, rides and news around you, all in one place.</p></div>
+        </div>
+        <div class="bb-slide" id="bbS1">
+          <svg class="bb-art" id="bbRide" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="bgM" cx=".75" cy=".3" r=".95"><stop offset="0" stop-color="var(--bb1)"/><stop offset=".55" stop-color="var(--bb2)"/><stop offset="1" stop-color="var(--bb3)"/></radialGradient></defs>
+            <rect width="400" height="410" fill="url(#bgM)"/>
+            <g stroke="#9ff3e6" stroke-width="1" opacity=".12"><path d="M262 170L-20 40M262 170L-20 150M262 170L-20 260M262 170L60 420M262 170L220 430M262 170L430 -20"/></g>
+            <g class="mg-shop" fill="none" stroke="#9ff3e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".6" transform="translate(14 160) scale(.46)">
+              <path d="M34 182L44 160H116L126 182"/><path d="M34 182q9.2 10 18.4 0t18.4 0t18.4 0t18.4 0t18.4 0"/><path d="M40 192V250H120V192"/><path d="M52 250V214H74V250M84 208H112V230H84Z"/><path d="M24 250H132"/>
+            </g>
+            <g fill="none" stroke-linecap="round"><path id="mgRoad" d="M-10 204C90 154 140 234 230 174S350 94 420 119" stroke="#ff7a59" stroke-width="2" opacity=".55"/><path d="M-10 232C90 182 140 262 230 202S350 122 420 147" stroke="#ff7a59" stroke-width="1.4" opacity=".28"/></g>
+            <g id="rideSprites"></g>
+          </svg>
+          <div class="bb-fx rain" id="fxCash" aria-hidden="true"></div>
+          <div class="bigcoin" aria-hidden="true"><span>0%<small>cut</small></span></div>
+          <div class="bb-copy"><p class="bb-kick">Shop owner or rider,</p><h1 class="bb-only bb-sm">Make it yours.</h1><span class="bb-foot">Rent only. No commission. Large one-off deals may carry a small service fee.</span></div>
+        </div>
+        <div class="bb-slide" id="bbRent">
+          <svg class="bb-art" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="bgR" cx=".3" cy=".36" r=".95"><stop offset="0" stop-color="var(--bb1)"/><stop offset=".6" stop-color="var(--bb2)"/><stop offset="1" stop-color="var(--bb3)"/></radialGradient></defs>
+            <rect width="400" height="410" fill="url(#bgR)"/>
+            <g stroke="#9ff3e6" stroke-width="1" opacity=".1"><path d="M60 200L-20 40M60 200L-20 150M60 200L-20 300M60 200L120 430M60 200L300 430M60 200L430 -20"/></g>
+            <g class="rn-shop" fill="none" stroke="#9ff3e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".75">
+              <path pathLength="1" d="M34 182L44 160H116L126 182"/><path pathLength="1" d="M34 182q9.2 10 18.4 0t18.4 0t18.4 0t18.4 0t18.4 0"/><path pathLength="1" d="M40 192V250H120V192"/><path pathLength="1" d="M52 250V214H74V250M84 208H112V230H84Z"/><path pathLength="1" d="M24 250H132"/>
+            </g>
+            <g class="rn-flow" fill="none" stroke="#9ff3e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M139 204l8 8-8 8"/><path d="M151 204l8 8-8 8"/><path d="M163 204l8 8-8 8"/></g>
+            <g class="rn-phone">
+              <rect class="rn-pf" x="180" y="140" width="88" height="124" rx="14" stroke="#9ff3e6" stroke-width="2"/>
+              <rect x="214" y="146" width="20" height="3.4" rx="1.7" fill="#9ff3e6" opacity=".6"/>
+              <path d="M190 182L196 164H252L258 182Z" fill="#9ff3e6" fill-opacity=".3" stroke="#9ff3e6" stroke-width="1.6" stroke-linejoin="round"/>
+              <g fill="#9ff3e6" fill-opacity=".16" stroke="#9ff3e6" stroke-width="1.4"><rect x="190" y="192" width="30" height="24" rx="6"/><rect x="228" y="192" width="30" height="24" rx="6"/><rect x="190" y="222" width="30" height="24" rx="6"/><rect x="228" y="222" width="30" height="24" rx="6"/></g>
+              <g class="rn-tick"><circle cx="268" cy="140" r="11" fill="#2DD6C1"/><path d="M262.5 140.5l4 4 7-8" fill="none" stroke="#06110d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+            </g>
+            <g fill="#fff"><path class="rn-sp" style="--d:0s" d="M286 176l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8z"/><path class="rn-sp" style="--d:.8s" d="M168 150l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/><path class="rn-sp" style="--d:1.5s" d="M274 256l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></g>
+          </svg>
+          <div class="bb-sign" aria-label="From 1,200 shillings per day"><div class="bb-sign-in"><small>from</small><b><span id="rentN">1,200</span>/-</b><small>per day</small></div></div>
+          <div class="bb-copy"><p class="bb-kick">Your business digitally Expanded</p><h1 class="bb-only">Only better!</h1><span class="bb-foot">Rent only. No cut of your sales.*</span></div>
+        </div>
+        <div class="bb-slide bb-warm" id="bbCom">
+          <svg class="bb-art" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264a"/><stop offset=".55" stop-color="#1d5b7a"/><stop offset="1" stop-color="#2dc9b6"/></linearGradient>
+            <radialGradient id="bgF2" cx=".3" cy=".3" r=".55"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></radialGradient></defs>
+            <rect width="400" height="410" fill="url(#bgF)"/><rect width="400" height="410" fill="url(#bgF2)"/>
+            <g class="cm-rays" stroke="#fff3d0" stroke-width="1.2" opacity=".28" stroke-linecap="round"><path d="M100 190V60M100 190L192 98M100 190H230M100 190L192 282M100 190V320M100 190L8 282M100 190H-30M100 190L8 98"/></g>
+            <path class="cm-link" pathLength="1" d="M122 232C170 252 240 252 282 228" fill="none" stroke="#d9fff7" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+            <g class="cm-faith"><use href="#wg-church2" x="62" y="138" width="64" height="64" style="color:#f3e6c8;opacity:.7"/><use href="#wg-mosque" x="40" y="156" width="74" height="74" style="color:#fff"/></g>
+            <circle class="cm-ring" cx="168" cy="184" r="17" fill="none" stroke="#fff3d0" stroke-width="2.2" stroke-dasharray="107" stroke-linecap="round"/>
+            <path class="cm-hand" d="M168 184V173" stroke="#fff3d0" stroke-width="2.4" stroke-linecap="round"/>
+            <g class="cm-drop"><use href="#wg-coin" x="88" y="128" width="16" height="16" style="color:#f0c860"/></g>
+            <g class="cm-civic"><circle class="cm-rip" cx="298" cy="196" r="22" fill="none" stroke="#cfe0ff" stroke-width="1.4"/><circle class="cm-rip r2" cx="298" cy="196" r="22" fill="none" stroke="#cfe0ff" stroke-width="1.4"/><use href="#wg-bank" x="270" y="170" width="56" height="56" style="color:#cfe0ff"/><use class="cm-pin" href="#wg-pin" x="284" y="138" width="28" height="28" style="color:#ff9a7d"/></g>
+          </svg>
+          <div class="bb-copy"><p class="bb-kick">Prayer times. Your leaders. Your safety.</p><h1 class="bb-only bb-sm">Faith and Civic, near you.</h1><span class="bb-foot">Give your offertory openly or anonymously.</span><div class="cm-btns"><button class="bb-cta" type="button" id="cmFaith">Faith</button><button class="bb-cta" type="button" id="cmCivic">Civic</button></div></div>
+        </div>
+        <div class="bb-slide" id="bbS3">
+          <svg class="bb-art" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="bgC" cx=".78" cy=".26" r=".9"><stop offset="0" stop-color="var(--bb1)"/><stop offset=".6" stop-color="var(--bb2)"/><stop offset="1" stop-color="var(--bb3)"/></radialGradient></defs>
+            <rect width="400" height="410" fill="url(#bgC)"/>
+            <g stroke="#9ff3e6" stroke-width="1" opacity=".14"><path d="M310 150 L-20 20M310 150 L-20 130M310 150 L-20 250M310 150 L40 410M310 150 L190 420M310 150 L420 -10"/></g>
+          </svg>
+          <div class="bb-wave" style="left:276px;top:176px;width:68px;height:68px"></div><div class="bb-wave" style="left:276px;top:176px;width:68px;height:68px;animation-delay:.9s"></div><div class="bb-wave" style="left:276px;top:176px;width:68px;height:68px;animation-delay:1.8s"></div>
+          <div class="bb-mega" id="bbMega" style="left:268px;top:168px;width:84px;height:84px"></div>
+          <div class="bb-copy"><p class="bb-kick">Get your business on the big screen</p><h1 class="bb-only bb-sm">Right here.</h1><span class="bb-foot">Ad</span><button class="bb-cta" type="button">Show my business here</button></div>
+        </div>
+        <div class="bb-slide bb-warm" id="bbIns">
+          <svg class="bb-art" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="bgI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1d4f"/><stop offset=".55" stop-color="#8a2f5e"/><stop offset="1" stop-color="#e2683f"/></linearGradient>
+            <radialGradient id="bgI2" cx=".7" cy=".28" r=".6"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+            <rect width="400" height="410" fill="url(#bgI)"/><rect width="400" height="410" fill="url(#bgI2)"/>
+            <g class="in-ring" fill="none" stroke="#ffe3b0" stroke-width="1.2"><circle cx="270" cy="170" r="48"/><circle cx="270" cy="170" r="48"/><circle cx="270" cy="170" r="48"/></g>
+          </svg>
+          <div class="in-orb in-s" aria-hidden="true"></div>
+          <div class="in-orb in-h" aria-hidden="true"></div>
+          <div class="in-orb in-p" aria-hidden="true"></div>
+          <div class="bb-copy"><p class="bb-kick">Health. Home. Everything you built.</p><h1 class="bb-only bb-sm">Cover it all.</h1><span class="bb-foot">Ad · Insurance from licensed partners. Terms apply.</span><button class="bb-cta" type="button">See cover near me</button></div>
+        </div>
+        <div class="bb-slide bb-warm" id="bbRelay">
+          <svg class="bb-art" viewBox="0 0 400 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="bgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2d52"/><stop offset=".6" stop-color="#1b5a8f"/><stop offset="1" stop-color="#2DD6C1"/></linearGradient></defs>
+            <rect width="400" height="410" fill="url(#bgY)"/>
+            <path class="ry-route" pathLength="1" d="M92 186 C130 262 262 262 304 186" fill="none" stroke="#bff7ee" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+            <g class="ry-qr" id="ryQr" transform="translate(158 134) scale(.82)"></g>
+          </svg>
+          <div class="in-orb ry-a" aria-hidden="true"></div>
+          <div class="in-orb ry-b" aria-hidden="true"></div>
+          <div class="bb-copy"><p class="bb-kick">Parcels across town, hand to hand,</p><h1 class="bb-only bb-sm">Scan. Done.</h1><span class="bb-foot">GoRelay · both sides scan a code, so nothing gets lost.</span></div>
+        </div>
+      </div>
+      <div class="bb-dots" id="bbDots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <div class="hm-sheet">
+  <!-- 1b. Live ticker (sample items until the community, sports, news and auction feeds are connected) -->
+  <section class="hm-sec nofade" aria-label="Live updates"><div class="tk" id="tk"><span class="tk-ic" id="tkIc"></span><b class="tk-tag" id="tkTag"></b><div class="tk-view"><span class="tk-mq" id="tkMq"></span></div><span class="tk-live" role="img" aria-label="Live"><i></i></span></div></section>
+
+  <!-- 2. How far do you want to look -->
+  <section class="hm-sec" aria-label="Reach" data-cond="Your area||pin">
+    <div class="rs-card">
+      <div class="rs-top"><div><div class="hm-eyebrow">Your area</div><h2 id="rsTitle">My Neighbourhood</h2></div><button class="inf" type="button" data-inf="rsInfo" aria-expanded="false" aria-label="More about this" id="rsInf"></button></div>
+      <p class="inf-note" id="rsInfo" hidden>You start in your neighbourhood every time you open WANO. Widening the view changes what you see in businesses, news and listings. Rides always start from where you are.</p>
+      <div class="rs-mapw" id="rsMapW"><svg class="rs-map" viewBox="0 -30 360 260" id="rsMap" aria-hidden="true">
+        <defs><clipPath id="rsClip"><rect y="-30" width="360" height="260"/></clipPath></defs>
+        <g clip-path="url(#rsClip)"><g id="rsMapG"></g>
+          <g id="rsOmni"></g><circle class="rs-ring2" cx="180" cy="100" r="52"/><circle class="rs-ring" cx="180" cy="100" r="52"/>
+          <g transform="translate(180 100)"><path d="M0 8C-9 -2 -10 -8 -10 -12a10 10 0 0 1 20 0c0 4 -1 10 -10 20z" transform="translate(0 -4)" fill="var(--hm-coral)"/><circle cy="-16" r="3.6" fill="#0b1f18"/></g>
+        </g>
+      </svg></div>
+      <div class="rs-read"><small>Includes</small><b><span class="gi" id="rsTickG"></span><span id="rsTick">Kijjabijo</span></b></div>
+      <div class="rs-ctl"><input id="rsRange" type="range" min="0" max="4" step="0.01" value="0" aria-label="How far to look around you"></div>
+      <div class="rs-stops" id="rsStops"></div>
+      <div class="rs-coverw" id="rsCoverW"><div class="rs-cover" id="rsCover"></div></div>
+    </div>
+  </section>
+
+  <!-- 6. Fairer Rides -->
+  <section class="hm-sec" aria-label="Hub Stacks">
+    <div class="hm-head"><div class="hm-eyebrow">Hub Stacks</div><h2>Pick your poison.</h2></div>
+    <div class="ob-stage" id="obStage" role="listbox" aria-label="Hub Stacks">
+      <div class="ob-ring"></div><div class="ob-ring b"></div><div class="ob-core"></div><button class="ob-arr l" id="obL" type="button" aria-label="Turn the hubs left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="ob-arr r" id="obR" type="button" aria-label="Turn the hubs right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="ob-panel" id="obPanel" data-open="false">
+      <div class="ob-meta"><div><h3 id="obName"></h3><div class="ob-count" id="obCount"></div></div><button class="ob-open" id="obOpen" type="button" aria-label="Expand all categories" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="p1" d="M6.5 6.5l5.5 5 5.5-5"/><path class="p2" d="M6.5 12.5l5.5 5 5.5-5"/></svg></button></div>
+      <div class="ob-subs" id="obSubs"></div>
+    </div>
+  </section>
+
+  <!-- 4. Quattro -->
+  <section class="hm-sec" aria-label="GoRides">
+    <div class="fr-card" id="frCard" data-m="boda">
+      <div class="fr-intro"><div class="hm-eyebrow">Go</div><h2 class="frh"><span class="gi" id="frHg"></span>GoRides</h2><p class="hm-sub">Pay by distance, not by guesswork. This is what your trip should cost.</p><button class="fr-fab" id="frFab" type="button" aria-label="The Go button is at the bottom of your screen"><span class="fr-ar" aria-hidden="true"><i id="frD1"></i><i id="frD2"></i><i id="frD3"></i></span><span class="fr-fb" id="frGoG"></span></button></div>
+      <div class="fr-seg" role="tablist" aria-label="Ride type"><button type="button" role="tab" data-m="boda" aria-selected="true"><span class="gi" id="frSB"></span>GoBoda</button><button type="button" role="tab" data-m="cab" aria-selected="false"><span class="gi" id="frSC"></span>GoCab</button></div>
+      <div class="fr-chart" id="frChart">
+        <svg viewBox="0 0 360 170" id="frSvg" aria-label="Your route and what it should cost">
+          <defs><linearGradient id="frAG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--gc)" stop-opacity="0"/></linearGradient><filter id="frGlow" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path id="frBase" class="fr-base"/>
+          <path id="frArea" fill="url(#frAG)"/>
+          <path id="frLine" class="fr-line" filter="url(#frGlow)"/>
+          <path id="frFlow" class="fr-flow" pathLength="1"/>
+          <circle class="fr-dot fr-dota" id="frPA" cy="138" r="4.6"/>
+          <circle class="fr-pulse" id="frPul" cy="138" r="5"/><circle class="fr-dot fr-dotb" id="frPB" cy="138" r="5.4"/>
+          <text class="fr-lab" id="frTA" y="158" text-anchor="middle">Pickup</text><text class="fr-lab" id="frTB" y="158" text-anchor="middle">Drop-off</text>
+        </svg>
+        <div class="fr-g" id="frG"></div>
+        <div class="fr-tag" id="frTag"><small id="frTagK">Boda · 7 km</small><b><span id="frTagF">4,500</span><i>UGX</i></b></div>
+      </div>
+      <div class="fr-km"><span>Trip distance <button class="inf" type="button" data-inf="frInfo" aria-expanded="false" aria-label="About these fares" id="frInf"></button></span><b id="frKmOut">7 km</b></div>
+      <p class="inf-note" id="frInfo" hidden>Starting fares, which can differ by area. In a busy hour or heavy rain you may be offered a higher price. You can always say no.</p>
+      <input id="frRange" type="range" min="0.5" max="25" step="0.5" value="7" aria-label="Trip distance in kilometres">
+    </div>
+  </section>
+
+  <!-- 3. Hub Stacks orbit -->
+  <section class="hm-sec" aria-label="Quattro">
+    <div class="hm-head"><h2>Quattro</h2></div>
+    <div class="qd" id="qd"></div>
+  </section>
+
+  <!-- 4b. Featured businesses -->
+  <section class="hm-sec nofade" aria-label="Featured businesses">
+    <div class="hm-head ft-h"><h2>Featured near you</h2><span class="ft-pr">Promoted</span></div>
+    <div class="ft" id="ft"></div>
+  </section>
+
+  <!-- 5. HEXA -->
+  <section class="hm-sec" aria-label="HEXA">
+    <div class="hm-head"><h2>HEXA</h2></div>
+    <div class="hx" id="hx"></div>
+  </section>
+
+  <!-- 7. Why businesses love it -->
+  <section class="hm-sec nofade" aria-label="Why run your business here">
+    <div class="sec-h"><div class="hm-eyebrow">For business owners</div><h2>Why run your business here</h2></div>
+    <div class="pk-wrap" id="pkWrap"></div>
+    <div class="pk-dots" id="pkDots"></div>
+    <p class="pk-fine">*Large one-off deals may carry a small service fee.</p>
+  </section>
+
+  <!-- 7b. WANO Target: audience-based cross-locality ads (sample data) -->
+  <section class="hm-sec nofade" aria-label="Reach buyers in other villages">
+    <div class="sec-h"><div class="hm-eyebrow">WANO Target</div><h2>Be seen where your buyers are</h2></div>
+    <div class="tg-card" id="tg">
+      <div class="tg-org"><span>Your business is in</span><button type="button" id="tgOrg" aria-expanded="false"><b id="tgOrgN">Your village</b><i>Change</i></button><div class="tg-orgl" id="tgOrgL" hidden></div></div>
+      <div class="tg-map"><svg id="tgSvg" viewBox="0 0 360 236" preserveAspectRatio="xMidYMid meet" aria-label="Your business and the villages your ad appears in"></svg>
+        <div class="tg-live" id="tgLive"></div></div>
+      <div class="tg-actw"><button type="button" class="tg-act" id="tgAct" aria-pressed="false"><i></i><span>Activate to pick who and where</span></button></div>
+      <div class="tg-blk"><div class="tg-lab">Who you want to reach</div>
+        <div class="wh one"><span class="wh-g gi" id="whAg"></span><div class="wcol" id="whA" role="listbox" aria-label="Who you want to reach"></div><i class="wband"></i></div></div>
+      <div class="tg-blk"><div class="tg-lab">Where they live</div>
+        <div class="tg-cols"><span>District</span><span>Sub-county</span><span>Village</span></div>
+        <div class="wh tri"><div class="wcol" data-noswap id="whD" role="listbox" aria-label="District"></div><div class="wcol" data-noswap id="whS" role="listbox" aria-label="Sub-county"></div><div class="wcol" data-noswap id="whV" role="listbox" aria-label="Village"></div><i class="wband"></i></div>
+        <button type="button" class="tg-add" id="tgAdd"></button></div>
+      <div class="tg-sel"><div class="tg-lab">Your targets <b id="tgCnt">0 of 7</b></div><div class="tg-chips" id="tgChips"></div></div>
+      <div class="tg-via" id="tgVia"></div>
+      <div class="tg-save"><button type="button" id="tgSave" disabled>Save this plan</button><small>Pay and start it from Promote in your business cockpit.</small></div>
+      <p class="tg-fine">Target ads are set up, priced and paid for in your business cockpit, by the term you choose. Each village has a daily limit, and shops from the village itself always show first. The map is a sketch, not to scale.</p>
+
+    </div>
+  </section>
+
+  <!-- 8. Local businesses feed -->
+  <section class="hm-sec nofade" aria-label="Local businesses">
+    <div class="sec-h"><div class="hm-eyebrow">Around you</div><h2>Businesses near you</h2></div>
+    <div class="caps" id="caps" role="group" aria-label="Business types"></div>
+    <div class="bf" id="bf"><div class="bf-lane" id="bfA"></div><div class="bf-lane" id="bfB"></div></div>
+    <div class="bf-more" id="bfMore"><i></i><i></i><i></i></div>
+    <div id="bfSentinel" style="height:1px"></div>
+  </section>
+
+  <!-- 9. Closing card -->
+  <section class="hm-sec nofade" aria-label="List and run your business">
+    <div class="cta">
+      <span class="gi" id="ctaPin"></span>
+      <h2>List and Run your business, company or Organization here.</h2>
+      <p>Literally.</p>
+      <button class="cta-btn" type="button">Get started</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS="http://www.w3.org/2000/svg";
+  /* Zone type decides the wording so it lands in a village and in town alike (inclusion rule). Sample zone. */
+  var ZONE={place:"Kijjabijo",urban:true};
+  $("bbHead").textContent=ZONE.urban?"My Block. My Way.":"My Village. My Way.";
+  var cssv=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+  /* glyph helpers: gi(name) is a small tinted icon, gc(categoryName) the icon for a business category */
+  var gi=function(k,c){return '<span class="gi"'+(c?' style="--gc:'+c+'"':'')+'>'+WG.svg(k)+'</span>'};
+  var gic=function(n,c){return '<span class="gi"'+(c?' style="--gc:'+c+'"':'')+'>'+WG.forCat(n)+'</span>'};
+  var put=function(id,k,c){var e=$(id);if(e){e.innerHTML=WG.svg(k);if(c)e.style.setProperty("--gc",c)}};
+  var rr=function(a,b){return a+Math.random()*(b-a)};
+  /* the real Go glyphs from the one-icon font, with a drawn fallback if the font cannot load */
+  var gmo=function(name,fb){return '<span class="gm"><span class="material-symbols-outlined">'+name+'</span><svg class="gm-fb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#wg-'+fb+'"/></svg></span>'};
+
+  /* little (i) buttons reveal the small print instead of leaving it on screen */
+  [].forEach.call(document.querySelectorAll("[data-inf]"),function(b){b.innerHTML=WG.svg("info");b.addEventListener("click",function(){var n=$(b.getAttribute("data-inf")),o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",o?"false":"true");n.hidden=o})});
+
+
+  /* ============ WANO Target: wheels pick who and where; up to seven targets (placeholder places until the localities database is attached) ============ */
+  (function(){
+    var svg=$("tgSvg"),card=$("tg");if(!svg)return;
+    var NS="http://www.w3.org/2000/svg",MAX=7,H=38,OTHERV="Other villages";
+    var AUD=[
+     {n:"Fishing",g:"fish",c:"#4DB8FF",home:"Tackle",via:"GoHeavy",vg:"cab",water:1},
+     {n:"Farming",g:"sprout",c:"#8FD66B",home:"Agro-Vet",via:"GoBoda",vg:"moped"},
+     {n:"Building",g:"hardhat",c:"#FFA94D",home:"Hardware",via:"GoHeavy",vg:"cab"},
+     {n:"Schools",g:"book",c:"#C8A8FF",home:"Books",via:"GoBoda",vg:"moped"},
+     {n:"Worship",g:"church",c:"#F3C969",home:"Supplies",via:"GoBoda",vg:"moped"},
+     {n:"Traders",g:"stall",c:"#FF9EC4",home:"Wholesale",via:"GoHeavy",vg:"cab"},
+     {n:"Health",g:"steth",c:"#FF7A59",home:"Pharma",via:"GoBoda",vg:"moped"},
+     {n:"Beauty",g:"lipstick",c:"#F59BD0",home:"Beauty",via:"GoBoda",vg:"moped"},
+     {n:"Events",g:"rings",c:"#9FE0D0",home:"Events",via:"GoHeavy",vg:"cab"},
+     {n:"Accounting & Tax Services",g:"stall",c:"#FF9EC4",home:"Accounting",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Agriculture & Farm Inputs",g:"sprout",c:"#8FD66B",home:"Agriculture",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Agro-Processing & Milling",g:"sprout",c:"#8FD66B",home:"Agro-Processing",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Aquaculture (fish Farming)",g:"fish",c:"#4DB8FF",home:"Aquaculture",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Architecture & Engineering Services",g:"hardhat",c:"#FFA94D",home:"Architecture",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Auto Parts & Spares",g:"stall",c:"#FF9EC4",home:"Auto",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Automotive Respray & Panel Beating",g:"stall",c:"#FF9EC4",home:"Automotive",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Banking",g:"stall",c:"#FF9EC4",home:"Banking",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Batteries",g:"hardhat",c:"#FFA94D",home:"Batteries",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Beekeeping & Honey",g:"sprout",c:"#8FD66B",home:"Beekeeping",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Beverages (non-Alcoholic)",g:"stall",c:"#FF9EC4",home:"Beverages",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Bicycle Shops & Repairs",g:"stall",c:"#FF9EC4",home:"Bicycle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Boda Spares (motorcycle Parts)",g:"stall",c:"#FF9EC4",home:"Boda",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Business Consultancy",g:"stall",c:"#FF9EC4",home:"Business",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Car AC Service & Repair",g:"stall",c:"#FF9EC4",home:"Car",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Car Audio & Accessories",g:"stall",c:"#FF9EC4",home:"Car",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Car Rental With Driver",g:"stall",c:"#FF9EC4",home:"Car",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Carwash & Detailing",g:"stall",c:"#FF9EC4",home:"Carwash",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Catering Services",g:"rings",c:"#9FE0D0",home:"Catering",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Chapati & Street Food",g:"rings",c:"#9FE0D0",home:"Chapati",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Clinics",g:"steth",c:"#FF7A59",home:"Clinics",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Cold Storage & Agri-Warehousing",g:"sprout",c:"#8FD66B",home:"Cold",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Computer Parts & Components",g:"stall",c:"#FF9EC4",home:"Computer",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Computers & Peripherals",g:"stall",c:"#FF9EC4",home:"Computers",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Construction",g:"hardhat",c:"#FFA94D",home:"Construction",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Cosmetics",g:"lipstick",c:"#F59BD0",home:"Cosmetics",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Courier & Delivery",g:"stall",c:"#FF9EC4",home:"Courier",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Dairy & Bakery",g:"sprout",c:"#8FD66B",home:"Dairy",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Dental Clinics",g:"steth",c:"#FF7A59",home:"Dental",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Dermatology & Skin Clinics",g:"steth",c:"#FF7A59",home:"Dermatology",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Diagnostics & Imaging Centers",g:"steth",c:"#FF7A59",home:"Diagnostics",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Diaspora, Migration & Labour Export",g:"stall",c:"#FF9EC4",home:"Diaspora,",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Driving Schools",g:"book",c:"#C8A8FF",home:"Driving",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Electronics Repair",g:"stall",c:"#FF9EC4",home:"Electronics",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Event Planning",g:"rings",c:"#9FE0D0",home:"Event",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Fabrication (aluminium, Welding & Metalworks)",g:"hardhat",c:"#FFA94D",home:"Fabrication",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Farm Machinery & Equipment Hire",g:"sprout",c:"#8FD66B",home:"Farm",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Fish & Seafood",g:"fish",c:"#4DB8FF",home:"Fish",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Fitness Centers",g:"stall",c:"#FF9EC4",home:"Fitness",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Food Additives & Ingredients",g:"sprout",c:"#8FD66B",home:"Food",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Funeral & Death Care",g:"rings",c:"#9FE0D0",home:"Funeral",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Gaming & Consoles",g:"stall",c:"#FF9EC4",home:"Gaming",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Groceries",g:"sprout",c:"#8FD66B",home:"Groceries",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Handyman",g:"hardhat",c:"#FFA94D",home:"Handyman",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Hardware",g:"hardhat",c:"#FFA94D",home:"Hardware",via:"GoBoda",vg:"moped",cat:1},
+     {n:"High-Value Export Crops",g:"sprout",c:"#8FD66B",home:"High-Value",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Home Entertainment & Audio",g:"stall",c:"#FF9EC4",home:"Home",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Home Security",g:"hardhat",c:"#FFA94D",home:"Home",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Hospital",g:"steth",c:"#FF7A59",home:"Hospital",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Household Energy",g:"hardhat",c:"#FFA94D",home:"Household",via:"GoBoda",vg:"moped",cat:1},
+     {n:"HR & Recruitment",g:"stall",c:"#FF9EC4",home:"HR",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Institutional Suppliers & Services",g:"stall",c:"#FF9EC4",home:"Institutional",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Insurance",g:"stall",c:"#FF9EC4",home:"Insurance",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Interior Design",g:"hardhat",c:"#FFA94D",home:"Interior",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Islamic Finance Mode",g:"stall",c:"#FF9EC4",home:"Islamic",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Kitchen Appliances",g:"stall",c:"#FF9EC4",home:"Kitchen",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Language Schools",g:"book",c:"#C8A8FF",home:"Language",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Legal Services",g:"stall",c:"#FF9EC4",home:"Legal",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Lubricants & Fluids",g:"stall",c:"#FF9EC4",home:"Lubricants",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Marketing & Advertising",g:"stall",c:"#FF9EC4",home:"Marketing",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Media, Journalism & Broadcasting",g:"stall",c:"#FF9EC4",home:"Media,",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Mental Health & Therapy Centers",g:"steth",c:"#FF7A59",home:"Mental",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Mining, Energy & Extractives",g:"hardhat",c:"#FFA94D",home:"Mining,",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Motorcycle Dealerships",g:"stall",c:"#FF9EC4",home:"Motorcycle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Motorcycle Repair (boda Mechanic)",g:"stall",c:"#FF9EC4",home:"Motorcycle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Nutritionists",g:"steth",c:"#FF7A59",home:"Nutritionists",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Office Electronics (printers, Copiers)",g:"stall",c:"#FF9EC4",home:"Office",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Office Electronics",g:"stall",c:"#FF9EC4",home:"Office",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Online Courses",g:"book",c:"#C8A8FF",home:"Online",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Optical Shops & Eye Clinics",g:"steth",c:"#FF7A59",home:"Optical",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Paint, Tiles, Finishes & Stone",g:"hardhat",c:"#FFA94D",home:"Paint,",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Pharmacy",g:"steth",c:"#FF7A59",home:"Pharmacy",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Phones & Accessories",g:"stall",c:"#FF9EC4",home:"Phones",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Physiotherapy & Rehabilitation",g:"steth",c:"#FF7A59",home:"Physiotherapy",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Printing & Press",g:"stall",c:"#FF9EC4",home:"Printing",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Restaurants & Dining",g:"rings",c:"#9FE0D0",home:"Restaurants",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Salons",g:"lipstick",c:"#F59BD0",home:"Salons",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Schools (nursery, Primary, Secondary)",g:"book",c:"#C8A8FF",home:"Schools",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Seeds & Nurseries",g:"sprout",c:"#8FD66B",home:"Seeds",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Solar & Power Solutions",g:"hardhat",c:"#FFA94D",home:"Solar",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Spices & Herbs",g:"sprout",c:"#8FD66B",home:"Spices",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Sports Pitches & Courts",g:"stall",c:"#FF9EC4",home:"Sports",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Stationery & Office Supplies",g:"book",c:"#C8A8FF",home:"Stationery",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Supermarkets",g:"stall",c:"#FF9EC4",home:"Supermarkets",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Tertiary Institutions",g:"book",c:"#C8A8FF",home:"Tertiary",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Tires & Wheels",g:"stall",c:"#FF9EC4",home:"Tires",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Translation Services",g:"book",c:"#C8A8FF",home:"Translation",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Tutoring Services",g:"book",c:"#C8A8FF",home:"Tutoring",via:"GoBoda",vg:"moped",cat:1},
+     {n:"TVs & Appliances",g:"stall",c:"#FF9EC4",home:"TVs",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vehicle Dealerships (new & Used Cars)",g:"stall",c:"#FF9EC4",home:"Vehicle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vehicle Hire (self-Drive)",g:"stall",c:"#FF9EC4",home:"Vehicle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vehicle Import & Export",g:"stall",c:"#FF9EC4",home:"Vehicle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vehicle Inspection & Diagnostics",g:"steth",c:"#FF7A59",home:"Vehicle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vehicle Tracking & Security",g:"hardhat",c:"#FFA94D",home:"Vehicle",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Veterinary Clinics",g:"steth",c:"#FF7A59",home:"Veterinary",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Vocational Training",g:"book",c:"#C8A8FF",home:"Vocational",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Wellness & Spa",g:"lipstick",c:"#F59BD0",home:"Wellness",via:"GoBoda",vg:"moped",cat:1},
+     {n:"Woodwork & Carpentry",g:"hardhat",c:"#FFA94D",home:"Woodwork",via:"GoBoda",vg:"moped",cat:1}
+    ];
+    var GEO0=[
+     ["Kampala",[["Kawempe",["Kanyanya","Kawempe","Mulago","Bwaise","Kazo"]],["Makindye",["Ggaba","Kansanga","Munyonyo","Luwafu","Nsambya"]],["Nakawa",["Banda","Luzira","Mbuya","Ntinda","Bugolobi"]],["Rubaga",["Lubaga","Mengo","Kasubi","Namirembe","Nateete"]]]],
+     ["Wakiso",[["Entebbe",["Kasenyi","Kigungu","Lunyo","Kitoro"]],["Katabi",["Lutembe","Katabi","Nakiwogo","Kisubi"]],["Kira",["Kijjabijo","Kira","Kimwanyi","Kirinya"]],["Nansana",["Nansana","Nabweru","Gombe","Buwambo"]],["Kasangati",["Kasangati","Gayaza","Wattuba"]]]],
+     ["Mukono",[["Mukono",["Mukono Town","Nsuube","Kauga"]],["Goma",["Seeta","Namanve","Mbalala"]],["Nakisunga",["Nakisunga","Kyetume"]]]],
+     ["Buikwe",[["Njeru",["Njeru","Nyenga"]],["Lugazi",["Lugazi","Najjembe"]]]],
+     ["Luwero",[["Luwero",["Luwero Town","Kasana"]],["Wobulenzi",["Wobulenzi","Kikyusa"]]]],
+     ["Jinja",[["Walukuba",["Walukuba","Masese"]],["Mpumudde",["Mpumudde","Lubas"]]]]
+    ];
+    var GEO=GEO0.map(function(d){return{n:d[0],subs:d[1].map(function(x){return{n:x[0],v:x[1]}})}}),live=false;
+    var SLOTS=[[196,54],[266,92],[300,166],[206,190],[146,136],[122,60],[96,198]],HOME=[58,112];
+    var T=[],aud=0,wA,wD,wS,wV,dI=0,sI=0,vI=0,staticG,dynG,ORG=(window.WanoPlace&&WanoPlace.here&&WanoPlace.here.village)||"Your village",pick=false;
+    function hn(a){return ORG==="Your village"?"Your business":ORG+" "+a.home}
+    function mk(tag,at){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);return e}
+    function wheel(el,cb){var items=[],idx=0,tm=0;
+      function paintW(i){[].forEach.call(el.children,function(c,j){var d=Math.abs(j-i);c.className=d===0?"on":"";c.style.opacity=d===0?1:d===1?.5:.2})}
+      el.addEventListener("scroll",function(){var i=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/H)));paintW(i);clearTimeout(tm);tm=setTimeout(function(){if(i!==idx){idx=i;cb(i)}},120)},{passive:true});
+      return{set:function(arr,i){items=arr;idx=i||0;el.innerHTML="";arr.forEach(function(t,j){var d=document.createElement("div");d.textContent=t;d.setAttribute("role","option");d.addEventListener("click",function(){el.scrollTo({top:j*H,behavior:reduce?"auto":"smooth"})});el.appendChild(d)});el.scrollTop=idx*H;paintW(idx)},idx:function(){return idx}}}
+    function arcD(t){var x=t[0],y=t[1],mx=(HOME[0]+x)/2,my=(HOME[1]+y)/2-Math.min(40,Math.abs(x-HOME[0])*.26+12);return"M"+HOME[0]+" "+HOME[1]+" Q"+mx+" "+my+" "+x+" "+y}
+    function buildStatic(){var a=AUD[aud],h="";
+      card.style.setProperty("--tc",a.c);
+      h+='<g class="tg-grid" style="color:var(--tc)" stroke="currentColor">';for(var x=0;x<=360;x+=40)h+='<path d="M'+x+' 0V236"/>';for(var y=0;y<=236;y+=40)h+='<path d="M0 '+y+'H360"/>';h+="</g>";
+      if(a.water)h+='<path class="tg-water" d="M150 176C170 140 236 150 292 132S350 150 360 188V236H138C132 210 138 192 150 176Z"/><text x="236" y="226" style="font-size:8.5px;letter-spacing:.12em;opacity:.7">Lake Victoria</text>';
+      [40,86,132].forEach(function(r){h+='<circle class="tg-ring" cx="'+HOME[0]+'" cy="'+HOME[1]+'" r="'+r+'"/>'});
+      SLOTS.forEach(function(s){h+='<circle class="tg-slot" cx="'+s[0]+'" cy="'+s[1]+'" r="5"/>'});
+      h+='<g class="tg-home"><circle class="p" cx="'+HOME[0]+'" cy="'+HOME[1]+'" r="7"/><circle class="d" cx="'+HOME[0]+'" cy="'+HOME[1]+'" r="5.5"/><text class="home-l" x="'+(HOME[0]-14)+'" y="'+(HOME[1]+20)+'">'+hn(a)+'</text></g>';
+      svg.innerHTML=h;dynG=mk("g",{});svg.appendChild(dynG);T.forEach(function(t){drawT(t,true)})}
+    function drawT(t,instant){var s=SLOTS[t.slot],g=mk("g",{"class":"tg-t"}),end=s[0]>250;
+      g.innerHTML='<path class="tg-arc" pathLength="1" d="'+arcD(s)+'"/><circle class="p" cx="'+s[0]+'" cy="'+s[1]+'" r="6"/><circle class="d" cx="'+s[0]+'" cy="'+s[1]+'" r="4"/><text x="'+(end?s[0]-8:s[0]+8)+'" y="'+(s[1]+3.5)+'"'+(end?' text-anchor="end"':'')+'>'+t.v+'</text>';
+      if(!reduce){var c=mk("circle",{r:"2.3",fill:"#fff"}),m=mk("animateMotion",{dur:(2.6+t.slot*.3)+"s",repeatCount:"indefinite",path:arcD(s),begin:(t.slot*.3)+"s"});c.appendChild(m);g.appendChild(c)}
+      dynG.appendChild(g);t.el=g;if(instant)g.classList.add("on");else requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add("on")})})}
+    function ui(){var a=AUD[aud],n=T.length;
+      $("tgCnt").textContent=n+" of "+MAX;
+      $("tgLive").innerHTML=n?'Your ad hits <b>'+n+'</b> target'+(n>1?'s':'')+'':'Add a village to aim your ad.';
+      var ch=$("tgChips");ch.innerHTML="";
+      if(!n)ch.innerHTML='<span class="nil">Nothing yet. Pick a village above and add it.</span>';
+      T.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Remove "+t.v);b.innerHTML=t.v+' <small>'+(t.s||t.d)+'</small><i aria-hidden="true">\u00d7</i>';b.addEventListener("click",function(){rm(i)});ch.appendChild(b)});
+      $("tgVia").innerHTML=n?'<span class="gi">'+WG.svg(a.vg)+'</span><span><b>'+a.home+'</b> needs no shop in '+(n>1?'these villages':'this village')+'. Delivery goes by <b>'+a.via+'</b>.</span>':'<span class="gi">'+WG.svg(a.vg)+'</span><span>No shop needed in the villages you pick. Delivery goes by <b>'+a.via+'</b>.</span>';
+      var d=GEO[dI],ss=d.subs&&d.subs[sI],v=ss&&vn(ss.v[vI]),has=!!v&&T.some(function(t){return t.v===v&&t.d===d.n&&t.s===ss.n}),btn=$("tgAdd");
+      $("tgSave").disabled=!n;btn.disabled=!v||has||n>=MAX;btn.textContent=!v?"Loading villages":has?v+" is already a target":n>=MAX?"You have "+MAX+" targets. Remove one to add another":"Add "+v+" as a target"}
+    function add(){var d=GEO[dI],ss=d.subs&&d.subs[sI],v=ss&&vn(ss.v[vI]);if(!v||T.length>=MAX||T.some(function(t){return t.v===v&&t.d===d.n&&t.s===ss.n}))return;
+      var used=T.map(function(t){return t.slot}),slot=0;while(used.indexOf(slot)>=0)slot++;
+      var e=ss.v[vI],t={v:v,s:ss.n===OTHERV?"":ss.n,d:d.n,slot:slot,ll:Array.isArray(e)&&e.length>2&&e[1]!=null?[e[1],e[2]]:null};T.push(t);drawT(t);ui()}
+    function rm(i){var t=T.splice(i,1)[0];if(t.el){t.el.classList.remove("on");var e=t.el;setTimeout(function(){e.remove()},480)}ui()}
+    $("tgSave").addEventListener("click",function(){try{localStorage.setItem("wano.target.draft",JSON.stringify({audience:AUD[aud].n,origin:ORG,targets:T.map(function(t){return{v:t.v,s:t.s,d:t.d}}),perTarget:1000,weeks:1,total:T.length*1000,saved:Date.now()}))}catch(e){}var m=document.querySelector(".toast");if(m){m.textContent="Plan saved: "+T.length+" target"+(T.length>1?"s":"")+", UGX "+(T.length*1000).toLocaleString("en-US")+"/- for a week";m.classList.add("show");setTimeout(function(){m.classList.remove("show")},2800)}});
+    function names(l){return l.map(function(x){return x.n})}
+    function vn(e){return Array.isArray(e)?e[0]:e}
+    function vns(l){return l.map(vn)}
+    function fill(keepS){var d=GEO[dI];
+      if(!d.subs){wS.set(["Loading"],0);wV.set(["\u2026"],0);ui();
+        fetch("geo/"+d.f+".json").then(function(x){return x.json()}).then(function(j){d.subs=j.s}).catch(function(){d.subs=[{n:"Unavailable",v:["Try again later"]}]}).then(function(){if(GEO[dI]===d)fill(0)});return}
+      sI=Math.max(0,Math.min(sI,d.subs.length-1));wS.set(names(d.subs),sI);vI=0;wV.set(vns(d.subs[sI].v),0);ui()}
+    wD=wheel($("whD"),function(i){dI=i;sI=0;vI=0;fill(0)});
+    wS=wheel($("whS"),function(i){var d=GEO[dI];if(!d.subs)return;if(!d.subs[i])return;sI=i;vI=0;wV.set(vns(d.subs[sI].v),0);ui()});
+    wV=wheel($("whV"),function(i){vI=i;ui()});
+    wA=wheel($("whA"),function(i){aud=i;$("whAg").innerHTML=WG.svg(AUD[i].g);buildStatic();ui()});
+    wA.set(AUD.map(function(a){return a.n}),0);$("whAg").innerHTML=WG.svg(AUD[0].g);
+    function start(){wD.set(names(GEO),dI);fill(0)}
+    dI=0;sI=1;start();
+    /* the real district list comes from the localities database when the preview site serves it; the placeholder list stands in otherwise */
+    try{fetch("geo/index.json").then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){if(!j||!j.d||!j.d.length)throw 0;
+      GEO=j.d.map(function(d){return{n:d.n,f:d.f,subs:null}});live=true;var k=names(GEO).indexOf("Kampala");dI=k<0?0:k;sI=0;start()}).catch(function(){})}catch(e){}
+    $("tgAdd").addEventListener("click",add);
+    function setOrg(v,manual){ORG=v;if(manual)pick=true;$("tgOrgN").textContent=v;buildStatic();ui()}
+    $("tgOrgN").textContent=ORG;
+    if(window.WanoPlace)WanoPlace.on(function(h){if(!pick&&h&&h.village&&h.village!==ORG)setOrg(h.village,false)});
+    $("tgOrg").addEventListener("click",function(){if(window.WanoPlace&&WanoPlace.picker)WanoPlace.picker(function(o){setOrg(o.village,true)},"Where is your business?");else{var n=prompt("Village");if(n)setOrg(n,true)}});
+    /* the wheels never trap a scrolling thumb: they stay still until the person activates them, and re-lock when they scroll away */
+    var act=$("tgAct"),whs=[].slice.call(card.querySelectorAll(".wh"));
+    function lock(on){act.setAttribute("aria-pressed",on?"true":"false");act.querySelector("span").textContent=on?"Wheels active. Tap here when done":"Activate to pick who and where";whs.forEach(function(w){w.setAttribute("data-act",on?"on":"off")})}
+    lock(false);act.addEventListener("click",function(){lock(act.getAttribute("aria-pressed")!=="true")});
+    try{new IntersectionObserver(function(en){if(!en[0].isIntersecting)lock(false)},{threshold:.15}).observe(card)}catch(e){}
+    buildStatic();
+    [["Kampala","","Ggaba"],["Wakiso","","Kasenyi"],["Wakiso","","Lutembe"]].forEach(function(x,i){T.push({v:x[2],s:x[1],d:x[0],slot:i});drawT(T[i],true)});
+    ui();
+  })();
+
+  /* ============ billboard ============ */
+  var track=$("bbTrack"),dots=[].slice.call($("bbDots").children),cur=0,hold=false,onScreen=true;
+  function goSlide(i){track.scrollTo({left:i*track.clientWidth,behavior:reduce?"auto":"smooth"})}
+  track.addEventListener("scroll",function(){var i=Math.round(track.scrollLeft/track.clientWidth);if(i!==cur){cur=i;dots.forEach(function(d,j){d.className=j===i?"on":""});[].forEach.call(track.children,function(s,j){s.classList.toggle("cur",j===i)});rentOn(!!track.children[i]&&track.children[i].id==='bbRent');radarOn()}},{passive:true});
+  ["pointerdown","touchstart"].forEach(function(e){track.addEventListener(e,function(){hold=true},{passive:true})});
+  ["pointerup","touchend","pointercancel"].forEach(function(e){track.addEventListener(e,function(){setTimeout(function(){hold=false},3500)},{passive:true})});
+  if(!reduce)setInterval(function(){if(!hold&&onScreen&&!document.hidden&&!document.documentElement.classList.contains('wf-scrolling'))goSlide((cur+1)%dots.length)},6500);
+  /* paid billboards and WANO's own extra slides for this village, woven in between the built-in ones. Nothing changes if there are none. */
+  (function liveAds(n){if(!window.WanoAds){if(n<30)setTimeout(function(){liveAds(n+1)},100);return}WanoAds.feed('home').then(function(sl){var off=window.WANO_ADS_OFF||[],rm=[].filter.call(track.children,function(k){return !/bb-live/.test(k.className)&&off.indexOf(k.id)>-1});if(!sl.length&&rm.length>=track.children.length)rm.pop();rm.forEach(function(k){k.remove()});if(rm.length){track.scrollLeft=0;[].forEach.call(track.children,function(s,j){s.classList.toggle('cur',j===0)})}if(!sl.length){if(rm.length){cur=0;var d0=$('bbDots');d0.innerHTML='';[].forEach.call(track.children,function(){d0.appendChild(document.createElement('i'))});dots=[].slice.call(d0.children);dots.forEach(function(d,j){d.className=j===0?'on':''})}return}WanoAds.weave(track,track.children,WanoAds.landingSlide,sl,function(){cur=Math.round(track.scrollLeft/track.clientWidth);var dd=$('bbDots');dd.innerHTML='';[].forEach.call(track.children,function(){dd.appendChild(document.createElement('i'))});dots=[].slice.call(dd.children);dots.forEach(function(d,j){d.className=j===cur?'on':''});[].forEach.call(track.children,function(s,j){s.classList.toggle('cur',j===cur)})})})})(0);
+
+
+  /* v15: orb glyphs, and the relay QR drawn from a fixed pattern */
+  (function(){
+    var o=function(sel,k){var e=document.querySelector(sel);if(e)e.innerHTML=WG.svg(k)};
+    o(".in-s","shield");o(".in-h","heartp");o(".in-p","house");o(".ry-a","box");o(".ry-b","moped");
+    var q=$("ryQr");if(!q)return;var M=["1110111","1010101","1110110","0001011","1101001","0111110","1010111"],h='<rect class="qf" x="-8" y="-8" width="100" height="100" rx="12"/>';
+    M.forEach(function(r,y){r.split("").forEach(function(c,x){if(c==="1")h+='<rect x="'+(x*12)+'" y="'+(y*12)+'" width="10" height="10" rx="2"/>'})});
+    q.innerHTML=h+'<rect class="ry-scan" x="-8" y="-2" width="100" height="3" rx="1.5"/>'})();
+
+  /* ============ hero fun: floating glyphs, cash rain, riding moped with coins, megaphone ============ */
+  (function(){
+    var home=$("fxHome"),sp=[["store","#9ff3e6",7,34,30,172],["scissors","#9ff3e6",84,30,26,160],["moped","#9ff3e6",5,62,30,196],["basket","#9ff3e6",88,58,28,206]];
+    sp.forEach(function(s,i){var d=document.createElement("span");d.className="fx";d.style.cssText="left:"+s[2]+"%;top:"+s[5]+"px;width:"+s[4]+"px;height:"+s[4]+"px;--fc:"+s[1]+";--fd:"+(4+i*.55)+"s;--fl:-"+(i*.7)+"s";d.innerHTML=WG.svg(s[0]);home.appendChild(d)});
+    var rain=$("fxCash"),k;for(k=0;k<7;k++){var c=document.createElement("span"),isCash=k===2||k===5,sz=Math.round(rr(18,28));c.className="fx "+(isCash?"cash":"coin");c.style.cssText="left:"+rr(-2,96).toFixed(1)+"%;width:"+(isCash?sz+10:sz)+"px;height:"+sz+"px;color:"+(isCash?"#8fd6a0":"#e0b24a")+";--fd:"+rr(5.5,8.5).toFixed(1)+"s;--fl:-"+rr(0,7).toFixed(1)+"s;--fr:"+Math.round(rr(-420,420))+"deg";c.innerHTML=WG.svg(isCash?"cash":"coin");rain.appendChild(c)}
+    var mg=$("bbMega");mg.innerHTML=WG.svg("mega","",1.5);
+    /* rider on the road with a few coins ahead (static, so it costs nothing to run) */
+    var g=$("rideSprites");function sprite(k,col,size,x,y){var q=el("svg",{x:x-size/2,y:y-size/2,width:size,height:size,viewBox:"0 0 24 24",fill:"currentColor",style:"color:"+col});q.innerHTML='<use href="#wg-'+k+'" width="24" height="24"/>';g.appendChild(q)}
+    
+    var rg=document.createElementNS("http://www.w3.org/2000/svg","g");rg.innerHTML='<use href="#wg-moped" x="-27" y="-40" width="54" height="54" style="color:#ff9a7d"/>'+(reduce?'':'<animateMotion dur="7.5s" repeatCount="indefinite" calcMode="linear"><mpath href="#mgRoad"/></animateMotion>');if(reduce)rg.setAttribute("transform","translate(84 176)");g.appendChild(rg);
+    [["coin",150,196],["coin",222,168],["cash",300,128],["coin",352,102]].forEach(function(c){sprite(c[0],c[0]==="cash"?"#8fd6a0":"#e0b24a",20,c[1],c[2]-16)});
+
+    $("ctaPin").innerHTML=WG.svg("pin");
+    var ctaB=document.querySelector(".cta-btn"); if(ctaB) ctaB.addEventListener("click",function(){ if(window.WanoAccount) WanoAccount.ensure(function(){ WanoAccount.openOwner() }) });   // Get started: sign in if needed, then the list-your-business screen
+  })();
+  function rideSvg(){}
+  /* Faith and Civic slide: each button takes the person to the real thing */
+  (function(){function go(el,after){if(!el)return;el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});if(after)setTimeout(after,reduce?0:700)}
+    $("cmFaith").addEventListener("click",function(){go($("qd"),function(){var f=qd.querySelector(".qc");if(f&&f.getAttribute("aria-expanded")!=="true")f.click()})});
+    $("cmCivic").addEventListener("click",function(){go($("hx"),function(){var c=$("hx").children[2];if(c){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}})})})();
+  /* the price on the shop sign counts up each time its slide arrives */
+  var rentT=0;function rentOn(on){var n=$("rentN");cancelAnimationFrame(rentT);if(!on||reduce){n.textContent="1,200";return}var t0=performance.now();(function f(now){var p=Math.min(1,(now-t0)/1100),e=1-Math.pow(1-p,3),v=Math.round(1200*e/100)*100;n.textContent=(p<1?v:1200).toLocaleString("en-US");if(p<1)rentT=requestAnimationFrame(f)})(t0)}
+
+  /* radar (slide 1 only): 30 fps cap, paused off-screen, in background tabs and on other slides */
+  var LT=document.documentElement.getAttribute("data-theme")==="light";new MutationObserver(function(){LT=document.documentElement.getAttribute("data-theme")==="light"}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  var cv=$("bbRadar"),ctx=cv.getContext("2d"),W=0,H=0,dpr=Math.min(devicePixelRatio||1,2),run=false,last=0,t0=performance.now(),RV=0;
+  var COLS=["#2DD6C1","#5fe6d4","#9ff3e6","#2DD6C1","#7be0d2","#9ff3e6"];
+  var DOTS=[];for(var i=0;i<30;i++)DOTS.push({a:Math.random()*6.283,r:.14+Math.random()*.84,s:(Math.random()*.5+.15)*(Math.random()<.5?-1:1),c:COLS[i%6],z:Math.random()});
+  function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function frame(now){
+    if(!run)return;requestAnimationFrame(frame);if(now-last<33)return;last=now;
+    var t=(now-t0)/1000,cx=W*.5,cy=H*.44,R=Math.min(W*.56,H*.5),n=Math.round(10+RV/4*20);
+    ctx.clearRect(0,0,W,H);
+    for(var k=0;k<4;k++){var p=((t*.2+k/4)%1);ctx.beginPath();ctx.ellipse(cx,cy,R*p,R*p*.5,0,0,6.283);ctx.strokeStyle=(LT?"rgba(11,125,112,":"rgba(45,214,193,")+(0.55*(1-p))+")";ctx.lineWidth=1.4;ctx.stroke()}
+    ctx.strokeStyle=LT?"rgba(16,32,27,.18)":"rgba(238,247,244,.12)";ctx.lineWidth=1;[.33,.66,1].forEach(function(f){ctx.beginPath();ctx.ellipse(cx,cy,R*f,R*f*.5,0,0,6.283);ctx.stroke()});
+    var sw=t*.9;ctx.save();ctx.translate(cx,cy);ctx.scale(1,.5);var g=ctx.createConicGradient?ctx.createConicGradient(sw,0,0):null;
+    if(g){var c0=LT?"11,125,112":"45,214,193";g.addColorStop(0,"rgba("+c0+",.34)");g.addColorStop(.12,"rgba("+c0+",0)");g.addColorStop(1,"rgba("+c0+",0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill()}ctx.restore();
+    for(var i=0;i<n;i++){var d=DOTS[i],a=d.a+t*d.s*.25,x=cx+Math.cos(a)*R*d.r,y=cy+Math.sin(a)*R*d.r*.5,near=Math.abs(((a-sw)%6.283+6.283)%6.283),gl=near<.5?1-near/.5:0;
+      ctx.beginPath();ctx.arc(x,y,2.4+d.z*1.8+gl*2.6,0,6.283);ctx.fillStyle=LT?"#0b7d70":d.c;ctx.globalAlpha=.5+gl*.5;ctx.fill();ctx.globalAlpha=1}
+    ctx.beginPath();ctx.arc(cx,cy-16,10,0,6.283);ctx.fillStyle="#FF7A59";ctx.fill();ctx.beginPath();ctx.moveTo(cx-9,cy-10);ctx.lineTo(cx,cy+5);ctx.lineTo(cx+9,cy-10);ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy-16,3.6,0,6.283);ctx.fillStyle="#0B1F18";ctx.fill();
+  }
+  function radarOn(){var want=onScreen&&!document.hidden&&cur===0&&!reduce;if(want&&!run){run=true;requestAnimationFrame(frame)}else if(!want)run=false}
+  size();addEventListener("resize",size);
+  if(reduce){RV=0;run=true;size();frame(1000);run=false}
+  new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;radarOn()},{threshold:.05}).observe($("bb"));
+  document.addEventListener("visibilitychange",radarOn);
+
+  /* ============ reach slider (sample names; real ones come from WANO's own village data) ============ */
+  var STOPS=[{t:"My Neighbourhood",l:"Neighbourhood",g:"pin"},{t:"My Parish",l:"Parish",g:"flag"},{t:ZONE.urban?"My Town Council":"My Sub-county",l:ZONE.urban?"Town council":"Sub-county",g:"building"},{t:"My District",l:"District",g:"tower"},{t:"All of Uganda",l:"Uganda",g:"uganda"}];
+  $("rsTickG").innerHTML=WG.svg("pin");
+  var TRANS=[["Kirinya","Kimwanyi","Kito","Kyaliwajjala","Mulawa"],["Kira","Bukerere","Namugongo","Bweyogerere","Kasangati"],["Nansana","Entebbe","Ssabagabo","Busukuma","Mukono"],["Kampala","Mukono","Mpigi","Luwero","Jinja"]];
+  var COVER=[["Kijjabijo"],TRANS[0],TRANS[1],TRANS[2],["Gulu","Mbarara","Arua","Mbale","Kabale"]];
+  var SC=[1,.62,.4,.24,.13];
+  /* seeded street map */
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var g=$("rsMapG");function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
+  var buildMap=function(){
+    var CX=180,CY=100,S=46,N=34,W=1650,i,j,x,y,st="",mj="",bl="",pk="",rw=el("g",{transform:"rotate(-14 180 100)"});
+    /* a planned neighbourhood: one street grid, wider avenues every sixth street, parks, a river further out */
+    function parkCell(a,b){return (a===-3&&(b===-1||b===0))||(a===2&&(b===2||b===3))||(a===-1&&b===-4)||(a===5&&b===-3)||(a===-5&&b===3)}
+    rw.appendChild(el("path",{d:"M-1700 "+(CY+372)+"C-900 "+(CY+300)+" -300 "+(CY+430)+" 300 "+(CY+360)+"S 1000 "+(CY+290)+" 1750 "+(CY+390),"class":"water"}));
+    rw.appendChild(el("ellipse",{cx:CX+560,cy:CY-330,rx:110,ry:62,"class":"lake"}));
+    for(i=-34;i<=34;i++){x=CX+i*S;if(((i-3)%6+6)%6===0)mj+="M"+x+" "+(CY-W)+"V"+(CY+W);else if(rnd()>.16)st+="M"+x+" "+(CY-W)+"V"+(CY+W);
+      y=CY+i*S;if(((i-2)%6+6)%6===0)mj+="M"+(CX-W)+" "+y+"H"+(CX+W);else if(rnd()>.16)st+="M"+(CX-W)+" "+y+"H"+(CX+W)}
+    /* two diagonal avenues cross the grid */
+    mj+="M"+(CX-1500)+" "+(CY-520)+"L"+(CX+1500)+" "+(CY+640)+"M"+(CX-1400)+" "+(CY+700)+"L"+(CX+1500)+" "+(CY-480);
+    for(i=-20;i<=20;i++)for(j=-20;j<=20;j++){
+      var cx0=CX+i*S+5,cy0=CY+j*S+5,near=Math.abs(i)<=7&&Math.abs(j)<=7;
+      if(parkCell(i,j)){pk+="M"+(cx0-2)+" "+(cy0-2)+"h"+(S-6)+"v"+(S-6)+"h-"+(S-6)+"z";continue}
+      if(near){var q,w,h;for(q=0;q<4;q++){if(rnd()<.14)continue;w=10+rnd()*9;h=10+rnd()*9;bl+="M"+(cx0+(q%2)*18+rnd()*3).toFixed(0)+" "+(cy0+(q>>1)*18+rnd()*3).toFixed(0)+"h"+w.toFixed(0)+"v"+h.toFixed(0)+"h-"+w.toFixed(0)+"z"}}
+      else if(rnd()<.8){bl+="M"+cx0+" "+cy0+"h"+(28+rnd()*8).toFixed(0)+"v"+(28+rnd()*8).toFixed(0)+"h-"+(30).toFixed(0)+"z"}}
+    rw.appendChild(el("path",{d:pk,"class":"park"}));rw.appendChild(el("path",{d:bl,"class":"blk"}));rw.appendChild(el("path",{d:st,"class":"road"}));rw.appendChild(el("path",{d:mj,"class":"road maj"}));
+    g.appendChild(rw);
+    var vg=el("g",{id:"rsVill",opacity:0}),vd="";for(var v=0;v<260;v++){var vx=-1300+rnd()*2960,vy=-760+rnd()*1720;vd+="M"+vx.toFixed(0)+" "+vy.toFixed(0)+"m-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0"}
+    vg.appendChild(el("path",{d:vd,"class":"vd"}));g.appendChild(vg);
+    /* landmarks near you; they shrink away as the view widens */
+    var LM=[["hospital","#FF7A59",-96,-52],["book","#C8A8FF",96,-46],["basket","#7BD88F",-60,48],["scissors","#FF9EC4",70,58],["fork","#F3C969",-128,6],["pill","#2DD6C1",132,10],["moped","#8FB8FF",8,-72],["solar","#F3C969",-20,70],["phone","#8FB8FF",50,-18]];
+    var lg=el("g",{id:"rsLm"});LM.forEach(function(m,i){var w=el("g",{"class":"lm",style:"color:"+m[1]+";animation-delay:-"+(i*.4)+"s",transform:"translate("+(180+m[2])+" "+(100+m[3])+")"});w.appendChild(el("circle",{r:16,"class":"halo"}));w.appendChild(el("circle",{r:11}));var s=el("g",{transform:"translate(-7.5 -7.5) scale(.625)"});s.innerHTML='<use href="#wg-'+m[0]+'" width="24" height="24"/>';w.appendChild(s);lg.appendChild(w)});g.appendChild(lg)
+  };
+  var range=$("rsRange"),tick=$("rsTick"),title=$("rsTitle"),cover=$("rsCover"),stopsEl=$("rsStops"),shown=-1,lastName="";
+  STOPS.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.innerHTML=gi(s.g)+s.l;b.addEventListener("click",function(){anim(i)});stopsEl.appendChild(b)});
+  function fitCover(i){var w=$("rsMapW"),cw=$("rsCoverW"),nat=Math.round(w.clientWidth*260/360),ch=i===0?0:cover.offsetHeight;cw.style.setProperty("--ch",ch+"px");w.style.setProperty("--mh",Math.max(118,nat-ch)+"px")}
+  var LC=["#2DD6C1","#8FA6FF","#C8A8FF","#FFA94D","#FF7A59"],SUMT=["Your village","5 villages","5 parishes","5 town councils","All of Uganda"];
+  /* the hierarchy: lower levels you have passed fold into small tags in one row (they never move again), the level you are on sits in its own coloured wrapper and its chips shrink as the list grows */
+  function setCover(i){cover.innerHTML="";var card=cover.closest(".rs-card");card.style.setProperty("--lc",LC[i]);
+    if(i===0){fitCover(0);return}
+    var row=document.createElement("div");row.className="rt-done";for(var k=0;k<i;k++){var t=document.createElement("span");t.className="rt-sum";t.style.setProperty("--tc",LC[k]);t.textContent=STOPS[k].l;row.appendChild(t)}cover.appendChild(row);
+    var act=document.createElement("div");act.className="rt-act";act.style.setProperty("--tc",LC[i]);var n=COVER[i].length+(i<4?1:0);act.style.setProperty("--cs",(n>5?10:11)+"px");
+    COVER[i].forEach(function(nm){var c=document.createElement("span");c.className="hm-chip";c.textContent=nm;act.appendChild(c)});
+    if(i<4){var m=document.createElement("span");m.className="hm-chip more";m.textContent="+ more";act.appendChild(m)}cover.appendChild(act);fitCover(i)}
+  addEventListener("resize",function(){fitCover(shown<0?0:shown)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitCover(shown<0?0:shown)});
+  /* names in every direction: each level is a ring around you, names spread over the full circle, rings open one after another as the slider widens */
+  var omni=$("rsOmni"),oSig="",RR=[44,66,88,108];
+  function omniBuild(){var sig=[COVER[0][0]].concat(TRANS[0],TRANS[1],TRANS[2],TRANS[3]).join("|");if(sig===oSig||!omni)return;oSig=sig;omni.innerHTML="";
+    for(var L=0;L<4;L++){var gl=el("g",{"class":"om","data-l":L,opacity:0}),ring=el("ellipse",{cx:180,cy:100,rx:RR[L],ry:RR[L]*.82,"class":"om-ring",style:"color:"+LC[L+1]});gl.appendChild(ring);
+      var names=TRANS[L]||[],n=names.length||1;
+      names.forEach(function(nm,k){var a=(k/n)*Math.PI*2+L*.62-1.2,x=180+Math.cos(a)*RR[L],y=100+Math.sin(a)*RR[L]*.82,left=Math.cos(a)<-.25,right=Math.cos(a)>.25,t=el("g",{transform:"translate("+x.toFixed(1)+" "+y.toFixed(1)+")",style:"color:"+LC[L+1]});
+        t.appendChild(el("circle",{r:2.6,"class":"om-d"}));var tx=el("text",{x:left?-6:right?6:0,y:left||right?3:(Math.sin(a)>0?12:-6),"text-anchor":left?"end":right?"start":"middle","class":"om-t"});tx.textContent=nm;t.appendChild(tx);gl.appendChild(t)});
+      omni.appendChild(gl)}}
+  function omniShow(v){if(!omni)return;omniBuild();[].forEach.call(omni.children,function(gl){var L=+gl.getAttribute("data-l"),o=Math.max(0,Math.min(1,(v-L-.05)*1.6));gl.setAttribute("opacity",(v>L+.05&&v<L+2.05?o*(v>L+1.2?Math.max(.35,1-(v-L-1.2)*.8):1):0).toFixed(2))})}
+  function upd(v){omniShow(v);
+    var i=Math.min(3,Math.floor(v)),f=v-i,near=Math.round(v),s0=SC[i],s1=SC[Math.min(4,i+1)],sc=s0*Math.pow(s1/s0,f);
+    g.style.transform="scale("+sc.toFixed(4)+")";var vv=$("rsVill"),lm=$("rsLm");if(vv)vv.setAttribute("opacity",Math.max(0,Math.min(1,(v-2.6)/1.2)).toFixed(2));if(lm)lm.setAttribute("opacity",Math.max(0,Math.min(1,1.6-v)).toFixed(2));
+    RV=v;
+    var name=(v>=3.995)?COVER[4][0]:(v<=.005?COVER[0][0]:TRANS[i][Math.min(4,Math.floor(f*5))]);
+    
+    if(near!==shown){shown=near;title.textContent=STOPS[near].t;tick.textContent=SUMT[near];setCover(near);[].forEach.call(stopsEl.children,function(b,j){if(j===near)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})}
+  }
+  var raf=0;function anim(to){cancelAnimationFrame(raf);var from=parseFloat(range.value);if(reduce){range.value=to;upd(to);return}var t0=performance.now(),dur=Math.max(220,Math.abs(to-from)*260);(function s(now){var p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),v=from+(to-from)*e;range.value=v;upd(v);if(p<1)raf=requestAnimationFrame(s)})(t0)}
+  range.addEventListener("input",function(){cancelAnimationFrame(raf);upd(parseFloat(range.value))});
+  range.addEventListener("change",function(){anim(Math.round(parseFloat(range.value)))});
+  upd(0);
+  (window.requestIdleCallback||function(f){setTimeout(f,60)})(function(){buildMap();upd(parseFloat(range.value))});
+
+  /* ============ Hub Stacks orbit ============ */
+  var HUBS=[
+   {n:"Home & Construction",s:"Home & Build",c:"#F3C969",k:"homeb",
+    sub:[["Build & buy",["Real Estate","Construction","Hardware","Fabrication & Welding","Woodwork & Carpentry","Paint, Tiles & Stone","Masonry, Bricks & Blocks"]],["Inside & around",["Interior Design","Home Security","Landscaping & Paving","Handyman","Plumbing, Electrical & Water"]]]},
+   {n:"Health & Wellness",s:"Health",c:"#FF6F7D",k:"heartp",
+    sub:[["Care",["Hospitals","Clinics","Pharmacy","Dental","Eye Care","Skin Clinics","Diagnostics & Imaging"]],["Therapy & wellbeing",["Physiotherapy","Mental Health","Nutritionists","Fitness"]]]},
+   {n:"Food & Groceries",s:"Food",c:"#FFA94D",k:"fork",
+    sub:[["Shop & eat",["Groceries","Restaurants","Butcher & Poultry","Dairy & Bakery","Street Food","Fish & Seafood","Beverages","Catering"]],["Cook with",["Spices & Herbs","Food Ingredients"]]]},
+   {n:"Farming & Production",s:"Farming",c:"#7BD88F",k:"wheat",
+    sub:[["Grow & raise",["Farm Inputs","Machinery Hire","Seeds & Nurseries","Export Crops","Fish Farming","Beekeeping","Animal Feed"]],["Process & store",["Milling & Processing","Cold Storage"]]]},
+   {n:"Mobility & Auto",s:"Mobility",c:"#8FA6FF",k:"car",
+    sub:[["Vehicles & roads",["Go rides","Roadside help","Car dealers","Motorcycle dealers","Bicycles","Vehicle hire","Car rental with driver","Driving schools","Fuel stations","Import & export"]],["Parts & services",["Auto parts","Boda spares","Tyres & wheels","Batteries","Lubricants","Auto glass","Car audio","Tracking & security","Car wash","Panel beating","Inspection","Boda mechanics"]]]},
+   {n:"Electronics",s:"Electronics",c:"#4FD1E8",k:"phone",
+    sub:[["Devices",["Phones","Computers","Computer parts","TVs & appliances","Home audio","Gaming","Office electronics"]],["Fix & power",["Electronics repair","Solar & power"]]]},
+   {n:"Professional & Financial Services",s:"Work & Money",c:"#C8A8FF",k:"briefcase",
+    sub:[["Money",["SACCOs & Loans","Agent Banking","Insurance","Forex & Transfers","Investments","Cooperatives","Auctions"]],["Professionals",["Legal","Accounting & Tax","Consultancy","Architecture & Engineering","Marketing","Recruitment","Translation"]]]},
+   {n:"Education & Support",s:"Learning",c:"#2DD6C1",k:"cap",
+    sub:[["Learning",["Schools","Vocational Training","Colleges & Universities","Online Courses","Tutoring","Language Schools"]],["Support",["Printing","Stationery","Courier"]]]},
+   {n:"Fashion & Beauty",s:"Fashion",c:"#FF7ACB",k:"hanger",
+    sub:[["Style",["Boutiques","Tailoring","Shoes","Jewellery","Watches"]],["Beauty & care",["Cosmetics","Salons","Wellness & Spa"]]]},
+   {n:"Events & Entertainment",s:"Events",c:"#FFB04A",k:"party",
+    sub:[["Events",["Event Planning","Wedding Planners","Party Rentals","Bands & DJs","Photography & Video","Luxury Car Hire"]],["Entertainment",["Cinemas","Gaming & Arcades","Music","Art Galleries","Travel & Tours","Sports Pitches"]]]},
+   {n:"Home Care",s:"Home Care",c:"#5ED6B6",k:"broom",
+    sub:[["Home care",["Laundry","Home Cleaning","Pest Control","Pool Care","Domestic Staff"]]]},
+   {n:"Pets & Animals",s:"Pets",c:"#D9A066",k:"paw",
+    sub:[["Pet care",["Pet Shops","Grooming & Boarding","Pet Training","Veterinary"]]]}
+  ];
+  var N=HUBS.length,STEP=360/N,stage=$("obStage"),panel=$("obPanel"),nodes=[],ang=-2*STEP,tgt=-2*STEP,orun=false,frontI=-1;
+  var RX=168,RY=68,YOFF=70,XO=8,TILT=-7*Math.PI/180,CT=Math.cos(TILT),ST=Math.sin(TILT);
+  var rA=stage.querySelector(".ob-ring"),rB=stage.querySelector(".ob-ring.b");
+  /* a real orbit: ten folders on one tilted ellipse, nudged right so the tilt never lets the left edge clip and nothing is cut at the right */
+  function geom(){var w=stage.clientWidth||400,h;XO=Math.round(Math.min(10,w*.026));RX=Math.min(172,w/2-XO-36);RY=Math.round(RX*.44);h=2*RY+66+30;stage.style.height=h+"px";YOFF=h/2-50-14;panel.style.setProperty("--xo",XO+"px");
+    [[rA,1],[rB,.62]].forEach(function(r){var W2=2*RX*r[1]+30,H2=2*RY*r[1]+26;r[0].style.width=W2+"px";r[0].style.height=H2+"px";r[0].style.margin=(YOFF-RY*r[1]-H2/2)+"px 0 0 "+(XO-W2/2)+"px"})}
+  HUBS.forEach(function(h,i){
+    var b=document.createElement("button");b.className="ob-node";b.type="button";b.setAttribute("role","option");b.setAttribute("aria-label",h.n);b.style.setProperty("--hc",h.c);
+    b.innerHTML='<span class="fd-bk"><svg viewBox="0 0 64 58" aria-hidden="true"><path class="fd-p" d="M3 9a5 5 0 0 1 5-5h15l5 5h28a5 5 0 0 1 5 5v35a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/></svg></span><span class="fd-pp"></span>'+
+      '<span class="fd-in">'+WG.svg(h.k)+'</span><span class="fd-fl"></span><span class="fd-gl"></span><span class="fd-sp"></span><span class="fd-lb">'+h.s+'</span>';
+    stage.appendChild(b);nodes.push(b);h.cnt=h.sub.reduce(function(a,s){return a+s[1].length},0)
+  });
+  function place(){
+    var front=0,bestD=-2;
+    nodes.forEach(function(b,i){
+      var th=((i*STEP+ang)%360+360)%360,r=th*Math.PI/180,d=Math.cos(r),x0=Math.sin(r)*RX,y0=-(1-d)*RY,x=x0*CT-y0*ST+XO,y=x0*ST+y0*CT+YOFF,k=(d+1)/2,s=.5+k*.5+.2*Math.pow(k,6);
+      b.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+s.toFixed(3)+")";b.style.opacity=(.4+.6*k).toFixed(2);b.style.zIndex=Math.round(k*100);b.classList.toggle("lab",k>.84);
+      if(d>bestD){bestD=d;front=i}
+    });
+    if(front!==frontI){if(frontI>=0&&window.WanoFeel)WanoFeel.tick(20);frontI=front;nodes.forEach(function(b,i){b.classList.toggle("front",i===front);b.setAttribute("aria-selected",i===front)});show(front)}
+  }
+  function show(i){
+    var h=HUBS[i];panel.setAttribute("data-open","false");try{obState(false)}catch(e){}panel.style.setProperty("--hc",h.c);$("obName").textContent=h.n;var hl=(window.WANO_HUBMAP||{})["hub:"+h.n];$("obCount").innerHTML=h.cnt+" categories"+(hl?' <a class="ob-hl" href="'+hl+'">Open hub</a>':"");
+    var subs=$("obSubs"),ix=0;subs.innerHTML="";subs.style.setProperty("--hc",h.c);h.sub.forEach(function(s){var d=document.createElement("div");d.className="ob-sub";d.innerHTML="<b>"+s[0]+"</b>";var c=document.createElement("div");c.className="ob-cards";s[1].forEach(function(n,ci){var x=document.createElement("button");x.type="button";x.className="ob-card";x.style.setProperty("--fx",(ci%2?"-":"")+"46px");x.style.setProperty("--i",ix++);x.innerHTML='<span class="ob-ct">'+WG.forCat(n)+'</span><span class="ob-cn">'+n+'</span>';x.addEventListener("click",function(){var m=window.WANO_HUBMAP||{};if(m[n])location.href=m[n];else if(window.WANO_CATSHEET)WANO_CATSHEET(n)});c.appendChild(x)});d.appendChild(c);subs.appendChild(d)})
+  }
+  function obState(on){var b=$("obOpen");b.setAttribute("aria-expanded",on?"true":"false");b.setAttribute("aria-label",on?"Show fewer categories":"Expand all "+HUBS[frontI].cnt+" categories")}
+  $("obOpen").addEventListener("click",function(){var o=panel.getAttribute("data-open")==="true";panel.setAttribute("data-open",o?"false":"true");obState(!o)});
+  panel.addEventListener("click",function(e){if(e.target.closest(".ob-subs")&&panel.getAttribute("data-open")!=="true"){panel.setAttribute("data-open","true");obState(true)}});
+  function loop(){ang+=(tgt-ang)*.16;if(Math.abs(tgt-ang)<.05)ang=tgt;place();if(ang!==tgt||drag)requestAnimationFrame(loop);else orun=false}
+  function kick(){if(!orun){orun=true;requestAnimationFrame(loop)}}
+  function snap(){tgt=Math.round(ang/STEP)*STEP}
+  [["obL",-1],["obR",1]].forEach(function(a){var b=$(a[0]);["pointerdown","touchstart"].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});b.addEventListener("click",function(){tgt=Math.round(ang/STEP)*STEP+a[1]*STEP;kick()})});
+  function toFront(i){var base=-(i*STEP),k=Math.round((ang-base)/360);tgt=base+k*360;kick()}
+  var drag=false,sx=0,sa=0,moved=0,startNode=null;
+  stage.addEventListener("pointerdown",function(e){drag=true;sx=e.clientX;sa=ang;moved=0;startNode=e.target.closest(".ob-node");stage.setPointerCapture(e.pointerId);kick()});
+  stage.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));ang=sa+dx*.5;tgt=ang});
+  function end(){if(!drag)return;drag=false;if(moved>=7&&window.WanoFeel)setTimeout(function(){WanoFeel.tick(28)},120);if(moved<7&&startNode){var i=nodes.indexOf(startNode);if(i===frontI){$("obOpen").click()}else toFront(i);return}snap();kick()}
+  stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
+  stage.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){tgt=Math.round(ang/STEP)*STEP+STEP;kick()}if(e.key==="ArrowLeft"){tgt=Math.round(ang/STEP)*STEP-STEP;kick()}});
+  geom();place();addEventListener("resize",function(){geom();place()});
+
+  /* ============ Quattro deck ============ */
+  /* Quattro art: light line glyphs from the shared set; the mosque stands in front of the church */
+  var U=function(k,x,y,w,c,o){return '<use href="#wg-'+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" style="color:'+c+(o?';opacity:'+o:'')+'"/>'};
+  var ICO={
+   faith:U("church2",19,4,28,"#F3E6C8",.65)+U("mosque",1,12,32,"#2DD6C1"),
+   sports:U("ball",4,4,40,"#FF7A59"),
+   soa:U("bank",4,4,40,"#C9D3CB"),
+   uid:U("qa",2,3,30,"#F3E6C8")+U("chat",18,16,28,"#FF7A59")
+  };
+  var QL={uid:{Local:"Find a room",Regional:"Find a room",National:"Find a room"},soa:{"Your village leaders":"My leaders","Government projects":"Project watch","Report a problem":"Report a problem","Parliament & budgets":"Parliament"},sports:{"Village & parish leagues":"hub:Sports","National teams":"hub:Sports","World sport":"hub:Sports"},faith:{Islam:"Islam",Catholic:"Catholic",Anglican:"Anglican (Church of Uganda)",Pentecostal:"Pentecostal / Born Again",Adventist:"Seventh-day Adventist",More:"hub:Faith"}};
+  var Q=[
+   {k:"faith",t:"Faith",a:"45,214,193",s:"Prayer times, events and giving",cols:2,chips:[["Islam","crescent"],["Catholic","cross"],["Anglican","church"],["Pentecostal","flame"],["Adventist","book"],["More","plus"]],p:"See prayer and service times, and give your offertory straight, as a congregant or anonymously. Join your team chatroom once your team or league approves you.",b:"Open Faith"},
+   {k:"sports",t:"Sports",a:"255,122,89",s:"From village pitches to the big leagues",cols:1,chips:[["Village & parish leagues","ball"],["National teams","flag"],["World sport","globe"]],p:"Follow your team, find pitches and fixtures near you, and cheer with the rest. Join your team chatroom once your team or league approves you.",b:"Open Sports"},
+   {k:"soa",t:"State of Affairs",a:"157,176,163",s:"Your leaders and what is being done",cols:2,chips:[["Your village leaders","people"],["Government projects","hardhat"],["Report a problem","warn"],["Parliament & budgets","bank"]],p:"From your village chairperson to Parliament. Follow projects near you, report what is not working, and join the debate openly or anonymously.",b:"Open State of Affairs"},
+   {k:"uid",t:"UID",a:"243,230,200",s:"Unity in Diversity: trivia for everyone",cols:3,chips:[["Local","pin"],["Regional","tower"],["National","globe"]],p:"One lively chatroom with three levels, from your neighbourhood to the whole country. Join openly or anonymously.",b:"Open Trivia"}
+  ];
+  var qd=$("qd"),qc=[],STRIP=66,CH=112,openK=-1;
+  Q.forEach(function(q,i){
+    var c=document.createElement("button");c.type="button";c.className="qc";c.setAttribute("aria-expanded","false");c.style.cssText="--a:"+q.a+";z-index:"+(i+1);
+    c.innerHTML='<div class="qc-head"><b>'+q.t+'</b><small>'+q.s+'</small><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">'+ICO[q.k]+'</svg></div><div class="qc-body"><div class="qc-chips" style="--cols:'+q.cols+'">'+q.chips.map(function(x){return '<span class="hm-chip has-g" style="--gc:rgb('+q.a+')">'+gi(x[1],"rgb("+q.a+")")+x[0]+'</span>'}).join("")+'</div><p>'+q.p+'</p><span class="qc-go">'+q.b+'</span></div>';
+    c.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".hm-chip,.qc-go"),L=QL[q.k];if(t&&L&&openK===i){var mp=window.WANO_HUBMAP||{},key=t.classList.contains("hm-chip")?L[t.textContent.trim()]:"hub:"+q.t,lk=mp[key];if(lk){try{sessionStorage.setItem("wano.quattro.ret",location.href)}catch(_){}qc.forEach(function(cc){cc.querySelectorAll(".hm-chip.is-on").forEach(function(x){x.classList.remove("is-on")})});t.classList.add("is-on");setTimeout(function(){location.href=lk},170);return}}toggle(i)});qd.appendChild(c);qc.push(c)
+  });
+  function bodyH(i){var c=qc[i];return c.querySelector(".qc-head").offsetHeight+c.querySelector(".qc-body").offsetHeight+8}
+  function lay(){
+    var top=0,h;
+    qc.forEach(function(c,i){
+      var open=i===openK;
+      if(openK<0){c.style.top=(i*STRIP)+"px";c.style.height=CH+"px"}
+      else if(i<openK){c.style.top=(i*STRIP)+"px";c.style.height=CH+"px"}
+      else if(i===openK){c.style.top=(i*STRIP)+"px";c.style.height=bodyH(i)+"px"}
+      else{var base=openK*STRIP+bodyH(openK)+10;c.style.top=(base+(i-openK-1)*STRIP)+"px";c.style.height=CH+"px"}
+      c.setAttribute("aria-expanded",open?"true":"false");c.style.zIndex=open?20:i+1
+    });
+    var bot=0;qc.forEach(function(c){bot=Math.max(bot,parseFloat(c.style.top)+parseFloat(c.style.height))});qd.style.height=bot+"px";qd.classList.toggle("open",openK>=0)
+  }
+  function toggle(i){openK=openK===i?-1:i;lay();if(openK>=0){var c=qc[i];c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}}
+  lay();addEventListener("resize",lay);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);
+  new IntersectionObserver(function(e){if(!e[0].isIntersecting&&openK>=0){openK=-1;lay()}},{threshold:0}).observe(qd);
+
+  /* ============ HEXA ============ */
+  var HX=[
+   {t:"Barter Trade",s:"Swap what you have for what you need",a:"243,201,105",k:"swap"},
+   {t:"MealShare",s:"Share food, waste none",a:"123,216,143",k:"meal"},
+   {t:"Civic",s:"Your leaders and community safety",a:"143,184,255",k:"bank"},
+   {t:"Free Stuff",s:"Give away, pick up",a:"255,122,89",k:"gift"},
+   {t:"News & Announcements",s:"What is happening near you",a:"200,168,255",k:"mega"},
+   {t:"Classifieds",s:"Buy and sell locally, free to list",a:"45,214,193",k:"tag"}
+  ];
+  var hx=$("hx");HX.forEach(function(h){var b=document.createElement("button");b.type="button";b.className="hx-c";b.style.setProperty("--a",h.a);
+    b.innerHTML='<span class="hx-g" style="color:rgb('+h.a+')">'+WG.svg(h.k)+'</span><b>'+h.t+'</b><small>'+h.s+'</small>';b.addEventListener("click",function(){var lk=(window.WANO_HUBMAP||{})["hub:"+h.t];if(lk){try{sessionStorage.setItem("wano.quattro.ret",location.href)}catch(_){}setTimeout(function(){location.href=lk},120)}});hx.appendChild(b)});
+
+  /* ============ Fairer Rides: one trip, one fare (default fares; GoCab fare beyond 2 km assumed from 12,000 at 2 km plus 1,500 per km) ============ */
+  function boda(k){var f=k<1?1000:k<=2?1500:2000+500*(k-2);return Math.round(f/100)*100}
+  function cab(k){var f=k<1?10000:k<=2?12000:12000+1500*(k-2);return Math.round(f/100)*100}
+  function fmt(n){return n.toLocaleString("en-US")}
+  var frc=$("frCard"),fr=$("frRange"),gv=$("frG"),frm="boda",FARE={boda:boda,cab:cab},FN={boda:"GoBoda",cab:"GoCab"},GL={boda:["electric_moped","moped"],cab:["local_taxi","cab"]};
+  var fLine=$("frLine"),fFlow=$("frFlow"),fArea=$("frArea"),fBase=$("frBase"),fPA=$("frPA"),fPB=$("frPB"),fPul=$("frPul"),fTA=$("frTA"),fTB=$("frTB"),fTag=$("frTag"),fLen=1,fShown=0,fTw=0;
+  var YB=138,VW=360,VH=170;
+  /* the route is one big arc: up, over, down. The farther the trip, the wider and higher it sweeps. */
+  function route(k){
+    var t=(k-.5)/24.5,w=96+208*t,h=40+66*t,xa=180-w/2,xb=180+w/2,c1=(xa+w*.2).toFixed(1),c2=(xb-w*.2).toFixed(1),y=(YB-h).toFixed(1),d="M"+xa.toFixed(1)+" "+YB+"C"+c1+" "+y+" "+c2+" "+y+" "+xb.toFixed(1)+" "+YB;
+    fLine.setAttribute("d",d);fFlow.setAttribute("d",d);fArea.setAttribute("d",d+"L"+xa.toFixed(1)+" "+YB+"Z");fBase.setAttribute("d","M"+xa.toFixed(1)+" "+YB+"L"+xb.toFixed(1)+" "+YB);
+    fPA.setAttribute("cx",xa.toFixed(1));fPB.setAttribute("cx",xb.toFixed(1));fPul.setAttribute("cx",xb.toFixed(1));fTA.setAttribute("x",xa.toFixed(1));fTB.setAttribute("x",xb.toFixed(1));
+    fTag.style.left="50%";fTag.style.top=((YB-.75*h-17)/VH*100).toFixed(2)+"%";fLen=fLine.getTotalLength()
+  }
+  function setFare(n){cancelAnimationFrame(fTw);var from=fShown,t0=performance.now();if(reduce||!from){fShown=n;$("frTagF").textContent=fmt(n);return}
+    (function s(now){var p=Math.min(1,(now-t0)/320),e=1-Math.pow(1-p,3),v=Math.round((from+(n-from)*e)/100)*100;$("frTagF").textContent=fmt(p<1?v:n);if(p<1)fTw=requestAnimationFrame(s);else fShown=n})(t0)}
+  function fare(){
+    var k=parseFloat(fr.value),km=(k%1?k.toFixed(1):k)+" km";
+    $("frKmOut").textContent=km;$("frTagK").textContent=FN[frm]+" · "+km;route(k);setFare(FARE[frm](k))
+  }
+  function coin(cx,cy){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="4.6" ry="2" fill="none"/><path d="M'+(cx-4.6)+' '+cy+'v2.4c0 1.1 2 2 4.6 2s4.6-.9 4.6-2V'+cy+'"/>'}
+  /* the original solid Go glyphs, clean; only the title mark carries coins */
+  function fareG(k){return '<svg class="fg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wg-'+k+'" width="24" height="24"/></svg>'}
+  function fareT(){return '<svg class="fg" viewBox="0 0 38 26" aria-hidden="true"><use href="#wg-moped" x="0" y="1" width="24" height="24" fill="currentColor"/><g fill="none" stroke="#7BD88F" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-10 31 13)"><rect x="25" y="7.5" width="12" height="11" rx="1.6"/><circle cx="31" cy="13" r="2.2"/><path d="M27 10.2h.01M35 15.8h.01"/></g></svg>'}
+  function glyph(){gv.innerHTML=fareG(GL[frm][1])}
+  $("frSB").innerHTML=fareG("moped");$("frSC").innerHTML=fareG("cab");$("frGoG").innerHTML=WG.svg("moped");$("frHg").remove();["frD1","frD2","frD3"].forEach(function(i){put(i,"arrowd")});
+  [].forEach.call(frc.querySelectorAll(".fr-seg button"),function(b){b.addEventListener("click",function(){frm=b.getAttribute("data-m");frc.setAttribute("data-m",frm);[].forEach.call(frc.querySelectorAll(".fr-seg button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false")});glyph();fare()})});
+  glyph();
+  fr.addEventListener("input",fare);fare();addEventListener("resize",fare);
+  /* a little rider travels the route, over and over, only while the card is on screen */
+  (function(){var vis=false,t0=performance.now();
+    function pos(p){var e=p*p*(3-2*p),pt=fLine.getPointAtLength(fLen*e);gv.style.left=(pt.x/VW*100).toFixed(2)+"%";gv.style.top=(pt.y/VH*100).toFixed(2)+"%"}
+    function loop(now){if(!vis)return;var p=((now-t0)%4800)/4800;pos(p);gv.style.opacity=p<.05?p/.05:p>.95?(1-p)/.05:1;requestAnimationFrame(loop)}
+    if(reduce){pos(.82);return}
+    new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis){vis=true;requestAnimationFrame(loop)}else if(!v)vis=false},{threshold:.1}).observe($("frChart"))})();
+  /* gently pulse the real Go button while this card is on screen */
+  (function(){var fab=document.querySelector(".nav-fab"),m=$("frFab");if(!fab||!m)return;
+    if(!reduce)new IntersectionObserver(function(e){fab.classList.toggle("wano-nudge",e[0].isIntersecting)},{threshold:.35}).observe(m);
+    m.addEventListener("click",function(){fab.classList.add("wano-nudge");setTimeout(function(){fab.classList.remove("wano-nudge")},2400)})})();
+
+  /* ============ business: perks, growing two-lane feed ============ */
+  var PK=[
+   {g:"coin",c:"",h:'<i>0%</i> commission',d:"Keep every shilling from your sales.* We never take a cut."},
+   {g:"pin",c:"c",h:'Seen by your <i>whole block</i>',d:"Choose how far you shine: your block, parish, district or all of Uganda."},
+   {g:"tree",c:"",h:'Made for <i>every village</i>',d:"From a busy town to a quiet village, accurate discovery between you and your customers."},
+   {g:"uganda",c:"",h:'Reach buyers <i>where they are</i>',d:"Fishing gear in Kanyanya? Show it to the lakeshore villages that need it."},
+   {g:"people",c:"c",h:'Your team, <i>your rules</i>',d:"Give your cashier a key to the till, not to the whole shop."},
+   {g:"doc",c:"",h:'Pro <i>compliance tools</i>',d:"Licences, receipts & accreditations in one secure place. Ready for growth."},
+   {g:"rocket",c:"c",h:'Go bigger with <i>one tap</i>',d:"Want more eyes? Hop onto the big screen at the top of everyone's home."}
+  ];
+  var pw=$("pkWrap");PK.forEach(function(k,i){
+    var d=document.createElement("div");d.className="pk "+k.c;d.style.setProperty("--sd",(i*.4)+"s");
+    d.innerHTML='<div class="pk-g">'+WG.svg(k.g)+'</div><div class="pk-t"><b>'+k.h+'</b><span>'+k.d+'</span></div>';pw.appendChild(d)});
+  /* the moats swipe by themselves; touching pauses them, they rest when off screen */
+  (function(){var cards=[].slice.call(pw.children),dt=$("pkDots"),idx=0,hold=false,vis=false,tm=0;
+    cards.forEach(function(c,i){dt.appendChild(document.createElement("i"))});
+    function stepW(){return cards[1].offsetLeft-cards[0].offsetLeft}
+    function mx(){return pw.scrollWidth-pw.clientWidth}
+    function mark(){var i=pw.scrollLeft>=mx()-6?cards.length-1:Math.round(pw.scrollLeft/stepW());if(i!==idx||!dt.querySelector(".on")){idx=i;[].forEach.call(dt.children,function(d,j){d.className=j===i?"on":""})}}
+    pw.addEventListener("scroll",mark,{passive:true});mark();
+    ["pointerdown","touchstart","wheel"].forEach(function(e){pw.addEventListener(e,function(){hold=true;clearTimeout(tm)},{passive:true})});
+    ["pointerup","touchend","pointercancel"].forEach(function(e){pw.addEventListener(e,function(){clearTimeout(tm);tm=setTimeout(function(){hold=false},6000)},{passive:true})});
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.5}).observe(pw);
+    if(!reduce)setInterval(function(){if(hold||!vis||document.hidden||document.documentElement.classList.contains('wf-scrolling'))return;pw.scrollTo({left:pw.scrollLeft>=mx()-6?0:(idx+1)*stepW(),behavior:"smooth"})},3400)})();
+
+  var BIZ=[
+   ["Mama Rose Salon","Salons","Kijjabijo",.4,"0% commission",1],["Kato Fresh Groceries","Groceries","Kirinya",.8,"Delivers",0],
+   ["Okello Boda Spares","Boda spares","Kito",1.2,"0% commission",0],["Nakato Tailors","Tailoring","Kimwanyi",.6,"New",0],
+   ["Sunrise Pharmacy","Pharmacy","Kira",1.9,"Open late",1],["Bright Minds Tutors","Tutoring","Mulawa",2.4,"New",0],
+   ["Lakeview Fish Farm","Fish Farming","Bukerere",6.1,"0% commission",0],["Kampala Solar Hub","Solar & power","Namugongo",3.3,"Delivers",1],
+   ["Joy Bakery","Dairy & Bakery","Kyaliwajjala",1.4,"Fresh daily",0],["Pearl Photography","Photography & Video","Kasangati",5.2,"New",0],
+   ["Fix-It Phones","Electronics repair","Kito",1.0,"0% commission",0],["Green Paws Pet Shop","Pet Shops","Kira",2.2,"Delivers",0],
+   ["Mukasa Legal Aid","Legal","Bweyogerere",4.1,"New",0],["Spin & Suds Laundry","Laundry","Kijjabijo",.5,"Pickup",1],
+   ["Bwanika Fitness","Fitness","Kyaliwajjala",1.7,"Open late",0],["Royal Catering","Catering","Nansana",9.0,"0% commission",0],
+   ["Zawadi Boutique","Boutiques","Kirinya",.9,"New",0],["Tumaini Clinic","Clinics","Kimwanyi",.7,"Open late",0],
+   ["Ssebo Auto Glass","Auto glass","Mulawa",2.8,"0% commission",0],["Namata Weddings","Wedding Planners","Entebbe",12,"New",1],
+   ["Mwesigwa Hardware","Hardware","Kito",1.3,"0% commission",0],["Lule Interiors","Interior Design","Kira",3.0,"New",0]
+  ];
+  var hubCol=function(cat){var c="#2DD6C1";HUBS.forEach(function(h){h.sub.forEach(function(s){if(s[1].indexOf(cat)>=0)c=h.c})});return c};
+  var hubIx=function(cat){var r=-1;HUBS.forEach(function(h,i){h.sub.forEach(function(s){if(s[1].indexOf(cat)>=0)r=i})});return r};
+  window.WANO_BIZ=BIZ.map(function(b){return{n:b[0],c:b[1],p:b[2],col:hubCol(b[1])}});
+  var bfA=$("bfA"),bfB=$("bfB"),bfMore=$("bfMore"),bi=0,AH=[150,178,142,168,148,186,146,172],fl=-1,done=false;
+
+  /* business tile with its Action button (also used by the featured row) */
+  var CATF={buy:["Groceries","Boda spares","Pharmacy","Solar & power","Dairy & Bakery","Pet Shops","Hardware","Boutiques","Fish Farming"],order:["Groceries","Dairy & Bakery","Catering","Laundry","Pharmacy","Fish Farming"],book:["Salons","Tailoring","Tutoring","Photography & Video","Legal","Fitness","Clinics","Wedding Planners","Interior Design","Auto glass","Electronics repair","Catering"]};
+  var ALAB={call:["phone","Call"],msg:["chat","Message"],go:["pin","Take me there"],buy:["tag","Buy now"],order:["basket","Order"],book:["cal","Book"],fav:["heart","Save"]};
+  function bizActs(cat){var a=["call","msg","go"];if(CATF.buy.indexOf(cat)>=0)a.push("buy");if(CATF.order.indexOf(cat)>=0)a.push("order");if(CATF.book.indexOf(cat)>=0)a.push("book");a.push("fav");return a}
+  function favs(){try{return JSON.parse(localStorage.getItem("wano.fav")||"[]")}catch(e){return[]}}
+  function rating(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;var r=(3.9+(h%11)/10).toFixed(1),c=12+(h>>>3)%88;return '<div class="bc-rt" aria-label="Rated '+r+' out of 5 by '+c+' people"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.200-.9z"/></svg><b>'+r+'</b><small>('+c+')</small></div>'}
+  function ratingIn(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;var r=(3.9+(h%11)/10).toFixed(1),c=12+(h>>>3)%88;return '<span class="bc-rt" aria-label="Rated '+r+' out of 5 by '+c+' people"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.200-.9z"/></svg><b>'+r+'</b><small>('+c+')</small></span>'}
+  function mkCard(b,k,ah,promo){var col=hubCol(b[1]),d=document.createElement("div");d.className="bc";d.setAttribute("data-bn",b[0]);d.style.cssText="--bc:"+col+";--ah:"+(ah||100)+"px;--bd:"+((k||0)*.09).toFixed(2)+"s";
+    var fv=favs().indexOf(b[0])>=0;
+    d.innerHTML='<div class="bc-art"><span class="gl">'+WG.forCat(b[1])+'</span>'+((promo||b[5])?'<span class="bc-tag">'+gi("star")+'Promoted</span>':'')+'<span class="bc-pill">'+b[4]+'</span></div>'+
+      '<div class="bc-b"><b>'+b[0]+'</b><div class="bc-c">'+gic(b[1],col)+b[1]+' · '+b[3]+' km · '+b[2]+'</div>'+
+      '<button type="button" class="bc-act" aria-expanded="false"><span class="bc-hint" aria-hidden="true">'+bizActs(b[1]).filter(function(a){return a!=="fav"}).slice(0,4).map(function(a,i){return '<span style="--hd:'+(i*1.5)+'s">'+gi(ALAB[a][0])+'</span>'}).join("")+'</span><em>Action</em>'+ratingIn(b[0])+'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
+      '<div class="bc-ax">'+bizActs(b[1]).map(function(a,i){return '<button type="button" data-a="'+a+'" class="'+a+(a==="fav"&&fv?" on":"")+'" style="--k:'+i+'">'+gi(a==="fav"&&fv?"heartp":ALAB[a][0])+'<span>'+(a==="fav"&&fv?"Saved":ALAB[a][1])+'</span></button>'}).join("")+'</div></div>';
+    return d}
+  function bizByName(n){for(var i=0;i<BIZ.length;i++)if(BIZ[i][0]===n)return BIZ[i]}
+  /* the full action card for one business (swipable pictures, details, actions) */
+  /* a real business found by the search box: its card opens like any other */
+  window.WANO_OPEN_LIVE_BIZ=function(x){if(!window.WanoActions)return;var API=window.WANO_API||"https://wano-api.wanoapp.workers.dev",m=(x.media||[]).map(function(r){return /^m:M-/.test(r)?{t:"i",u:API+"/v1/media/"+r.slice(2)}:/^yt:[\w-]{11}$/.test(r)?{t:"y",id:r.slice(3)}:null}).filter(Boolean),cid=/^H\d+-C\d+$/.test(x.cat||"")?x.cat:"";
+    WanoActions.open({n:x.name,c:x.sub||"Business",p:[x.village||x.area,x.district].filter(Boolean).join(", "),k:"b",m:"",id:x.id},{sample:true,live:true,about:x.about||"",media:m,rgb:"60,220,190",verb:"book",noun:"shop",explore:cid&&window.WanoAds?function(){WanoActions.close();WanoAds.open("#/"+cid)}:null,fav:{get:function(){return favs().indexOf(x.name)>=0},toggle:function(){var f=favs(),i=f.indexOf(x.name);if(i<0)f.push(x.name);else f.splice(i,1);try{localStorage.setItem("wano.fav",JSON.stringify(f))}catch(e){}return i<0}}})};
+  function openBiz(b){if(!window.WanoActions)return;var v=CATF.order.indexOf(b[1])>=0?"order":CATF.buy.indexOf(b[1])>=0?"buy":"book";
+    WanoActions.open({n:b[0],c:b[1],p:b[2],k:"b",m:b[4]},{sample:true,rgb:"60,220,190",verb:v,noun:"shop",explore:null,fav:{get:function(){return favs().indexOf(b[0])>=0},toggle:function(){doAct("fav",b)}}})}
+  /* a category with no hub page of its own still works: tap it and see who is listed near you, tap one to open it */
+  function catSheet(cat){if(!window.WanoActions)return;var ui=WanoActions.ui,L=BIZ.filter(function(b){return b[1]===cat});
+    var rows=L.map(function(b,i){return '<button type="button" class="wa-it" data-bi="'+i+'" style="width:100%;text-align:left"><b>'+b[0]+'<small>'+b[2]+' · '+b[3]+' km · '+b[4]+'</small></b></button>'}).join("");
+    var S=ui.shell(ui.head(cat)+'<div style="padding:4px 2px 14px">'+(rows||'<p style="opacity:.75;margin:10px 4px 16px">Nobody in '+cat+' is listed near you yet. Be the first and be found.</p><button type="button" class="wa-hero" data-own="1">List your business</button>')+'</div>',"60,220,190");
+    S.p.addEventListener("click",function(e){var r=e.target.closest("[data-bi]");if(r){S.close();openBiz(L[+r.getAttribute("data-bi")]);return}
+      if(e.target.closest("[data-own]")){S.close();if(window.WanoAccount)WanoAccount.ensure(function(){WanoAccount.openOwner()})}})}
+  window.WANO_CATSHEET=catSheet;
+  function doAct(a,b,card){
+    if(window.WANO_BIZ_ACT&&window.WANO_BIZ_ACT(a,{n:b[0],c:b[1],p:b[2]})===true)return;
+    if(a==="fav"){var f=favs(),i=f.indexOf(b[0]);if(i<0)f.push(b[0]);else f.splice(i,1);try{localStorage.setItem("wano.fav",JSON.stringify(f))}catch(e){}
+      [].forEach.call(document.querySelectorAll('.bc[data-bn="'+b[0].replace(/"/g,"")+'"] .bc-ax .fav'),function(x){var on=i<0;x.classList.toggle("on",on);x.innerHTML=gi(on?"heartp":"heart")+"<span>"+(on?"Saved":"Save")+"</span>"});return}
+    if(a==="go"){location.href="/go/Go/go-sheet.html?to="+encodeURIComponent(b[2])+"&bn="+encodeURIComponent(b[0]);return}
+    WanoActions.act(a,{n:b[0],c:b[1],p:b[2]},{})}
+  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".bc-act,.bc-ax button");if(!t){var bc=e.target.closest&&e.target.closest(".bc");if(bc&&!e.target.closest("a,button")){var bb=bizByName(bc.getAttribute("data-bn"));if(bb)openBiz(bb)}return}e.stopPropagation();var card=t.closest(".bc");if(!card)return;var b=bizByName(card.getAttribute("data-bn"));if(!b)return;
+    if(t.classList.contains("bc-act")){[].forEach.call(document.querySelectorAll(".bc.ax-open"),function(c){if(c!==card){c.classList.remove("ax-open");var ab=c.querySelector(".bc-act");if(ab)ab.setAttribute("aria-expanded","false")}});var o=card.classList.toggle("ax-open");t.setAttribute("aria-expanded",o?"true":"false");return}
+    doAct(t.getAttribute("data-a"),b,card)},true);
+  /* featured row: endless, swipeable, drifts slowly until touched */
+  (function(){var ft=$("ft");if(!ft)return;var F=BIZ.filter(function(b){return b[5]}),set=document.createDocumentFragment();
+    for(var r=0;r<3;r++)F.forEach(function(b,i){ft.appendChild(mkCard(b,0,128,true))});
+    var one=0,touch=false,raf=0,last=0;function w(){one=ft.scrollWidth/3}
+    requestAnimationFrame(function(){w();ft.scrollLeft=one});
+    function wrap(){if(!one)return;if(ft.scrollLeft<one*.5)ft.scrollLeft+=one;else if(ft.scrollLeft>one*1.5)ft.scrollLeft-=one}
+    ft.addEventListener("scroll",wrap,{passive:true});
+    ["touchstart","pointerdown","mouseenter"].forEach(function(n){ft.addEventListener(n,function(){touch=true},{passive:true})});["touchend","pointerup","mouseleave","touchcancel"].forEach(function(n){ft.addEventListener(n,function(){setTimeout(function(){touch=false},1800)},{passive:true})});
+    /* The row drifts on its own. It used to ask the page for its position on every frame and nudge by a fraction of a pixel, which made the page stutter
+       as it came into view. Now: one observer says whether it is on screen, it stands still while the page itself is being scrolled, and it moves in whole pixels. */
+    var onScr=true,pgScr=0,acc=0;
+    if(window.IntersectionObserver)new IntersectionObserver(function(es){onScr=es[0].isIntersecting},{rootMargin:"160px 0px"}).observe(ft);
+    window.addEventListener("scroll",function(){pgScr=Date.now()},{passive:true});
+    if(!reduce){(function tick(t){raf=requestAnimationFrame(tick);if(touch||document.hidden||!onScr||Date.now()-pgScr<160)return;var dt=Math.min(64,t-last);last=t;acc+=.35*dt/16.7;if(acc>=1){var n=Math.floor(acc);acc-=n;ft.scrollLeft+=n}})(0)}
+    window.addEventListener("resize",w)})();
+  function pool(){return fl<0?BIZ:BIZ.filter(function(b){return hubIx(b[1])===fl})}
+  function addBiz(n){
+    var L=pool();if(done)return;
+    for(var k=0;k<n&&bi<L.length;k++,bi++){
+      var b=L[bi],d=mkCard(b,k,AH[bi%AH.length]);
+      (bfA.offsetHeight<=bfB.offsetHeight?bfA:bfB).appendChild(d)
+    }
+    if(bi>=L.length){done=true;bfMore.style.display="none";var e=document.createElement("div");e.className="bf-end";e.textContent="That's everyone nearby"+(fl<0?"":" in this group")+" for now. Want to be seen here? List your business.";$("bf").appendChild(e)}
+  }
+  var io=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!done)setTimeout(function(){addBiz(4)},reduce?0:260)},{rootMargin:"0px 0px 420px 0px"});
+  /* business type shortcuts: the six hubs, filter the feed below */
+  (function(){var row=$("caps");
+    function cap(label,ix,col,glyph){var b=document.createElement("button");b.type="button";b.className="cap";b.style.setProperty("--cc",col);b.setAttribute("aria-pressed",ix===-1?"true":"false");b.innerHTML=glyph+"<span>"+label+"</span>";
+      b.addEventListener("click",function(){if(fl===ix)return;fl=ix;[].forEach.call(row.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});b.scrollIntoView({inline:"center",block:"nearest",behavior:reduce?"auto":"smooth"});
+        bfA.innerHTML="";bfB.innerHTML="";var en=$("bf").querySelector(".bf-end");if(en)en.remove();bi=0;done=false;bfMore.style.display="";addBiz(8)});row.appendChild(b)}
+    cap("All",-1,"#2DD6C1",WG.svg("sparkle"));
+    HUBS.forEach(function(h,i){cap(h.s,i,h.c,WG.svg(h.k))})})();
+  addBiz(8);io.observe($("bfSentinel"));
+
+  /* ============ live ticker: one steady capsule, text drifts gently when it is longer than the capsule (sample items until the real feeds connect) ============ */
+  (function(){var TK=[],
+      mq=$("tkMq"),ic=$("tkIc"),vw=mq.parentNode,tk=$("tk"),i=0,tm=0;for(var j=TK.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=TK[j];TK[j]=TK[r];TK[r]=t}
+    function show(){var x=TK[i%TK.length];ic.style.setProperty("--gc",x[2]);ic.innerHTML=WG.svg(x[1]);mq.className="tk-mq";mq.style.animation="none";$("tkTag").textContent=x[0];$("tkTag").style.color=x[2];mq.textContent=x[3];void mq.offsetWidth;
+      var ov=Math.max(0,mq.scrollWidth-vw.clientWidth+4),dur=Math.max(3.8,2.2+ov/30);
+      mq.style.setProperty("--mv",-ov+"px");mq.className="tk-mq in";mq.style.animation=ov>6&&!reduce?"tk-fade .45s ease both,tk-drift "+dur+"s ease-in-out .45s both":"tk-fade .45s ease both";
+      clearTimeout(tm);if(!reduce)tm=setTimeout(next,(ov>6?dur+.45:3.6)*1000+900)}
+    function next(){if(document.hidden||tk.closest(".hm-sec").classList.contains("off")){tm=setTimeout(next,1500);return}i++;show()}
+    var tkSec=tk.closest('.hm-sec')||tk; if(TK.length)show(); else tkSec.style.display='none';   /* no invented news: the ticker shows only lines WANO admin has posted */
+    fetch((window.WANO_API||"https://wano-api.wanoapp.workers.dev")+"/v1/ticker").then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.items||!j.items.length)return;
+      var M={Community:["people","#2DD6C1"],Sports:["ball","#FF7A59"],News:["mega","#C8A8FF"],Auction:["gavel","#F3C969"],Alert:["warn","#FF9A3C"],Market:["basket","#7BD88F"],Civic:["bank","#8FB8FF"],Go:["moped","#FF7A59"],Free:["box","#FF9EC4"],Faith:["church2","#F3E6C8"],Announcement:["mega","#FFD27A"]};
+      TK=j.items.map(function(x){var m=M[x.kind]||M.Announcement;return[x.kind,m[0],m[1],x.text]});i=0;tkSec.style.display='';show()}).catch(function(){})})();
+
+  /* pause every looping animation in sections that are off screen */
+  if(window.IntersectionObserver){var pio=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("off",!e.isIntersecting)})},{rootMargin:"80px"});[].forEach.call(document.querySelectorAll(".hm-sec"),function(s){pio.observe(s)})}
+
+
+  /* ============ auto reveal and recoil: the looking-around card, HEXA and the business perks start as one-line rails. A rail that reaches the upper part of the screen (about 40% down) opens by itself; once a section is well past (about 80% of a screen above) it folds back so the page stays short. Quattro and Fairer Rides are never folded. The little arrows and the rails still work by hand. ============ */
+  (function(){
+    var secs=[].slice.call(document.querySelectorAll(".hm-sec[data-cond]")),chev=WG.svg("arrowd"),busy=false;
+    function sum(s){return s.getAttribute("aria-label")==="Reach"?"Tap to widen your reach and see who covers you":s._cd.sum}
+    secs.forEach(function(s){
+      var sp=s.getAttribute("data-cond").split("|"),inner=document.createElement("div"),wrap=document.createElement("div"),bar=document.createElement("button"),x=document.createElement("button");
+      inner.className="cd-inner";while(s.firstChild)inner.appendChild(s.firstChild);wrap.className="cd-wrap";wrap.appendChild(inner);
+      bar.type="button";bar.className="cd-bar";bar.innerHTML='<span class="cd-g">'+WG.svg(sp[2])+'</span><span class="cd-t"><b></b><small></small></span><span class="cd-c">'+chev+'</span>';bar.querySelector("b").textContent=sp[0];if(s.getAttribute("aria-label")==="Reach"){bar.classList.add("rsgo");bar.querySelector(".cd-c").outerHTML='<span class="cd-c dn" aria-hidden="true"><i>'+chev+"</i><i>"+chev+"</i><i>"+chev+"</i></span>"}
+      x.type="button";x.className="cd-x"+(s.getAttribute("aria-label")==="Reach"?" rs":"");x.setAttribute("aria-label","Fold "+sp[0]);x.innerHTML=chev;
+      s.appendChild(bar);s.appendChild(wrap);if(s.getAttribute("aria-label")==="Reach")s.appendChild(x);   /* only the hand-drawn Reach card keeps a fold arrow */s._cd={wrap:wrap,inner:inner,bar:bar,sum:sp[1],shut:false,kept:false,hold:false,cool:0};
+      bar.addEventListener("click",function(){openS(s,false)});x.addEventListener("click",function(){shutS(s,false)})});
+    function shutS(s,auto){var c=s._cd;if(c.shut)return;var h0=s.offsetHeight;c.bar.querySelector("small").textContent=sum(s);c.shut=true;s.classList.add("is-shut");c.inner.inert=true;c.cool=performance.now()+700;
+      if(auto){c.wrap.classList.add("nt");c.wrap.classList.add("shut");var d=h0-s.offsetHeight;c.wrap.classList.remove("nt");if(d>0&&auto!=="init")scrollBy(0,-d)}   /* it is above the screen: fold it without moving what you are reading */
+      else{c.hold=true;c.kept=false;c.wrap.classList.add("moving");c.wrap.classList.add("shut");setTimeout(function(){c.wrap.classList.remove("moving")},520)}}
+    function openS(s,auto){var c=s._cd;if(!c.shut)return;c.shut=false;c.cool=performance.now()+700;if(!auto){c.kept=true;c.hold=false}c.inner.inert=false;s.classList.remove("is-shut");c.wrap.classList.add("moving");c.wrap.classList.remove("shut");setTimeout(function(){c.wrap.classList.remove("moving");dispatchEvent(new Event("resize"))},520)}
+    function check(){busy=false;var vh=innerHeight,now=performance.now();
+      secs.forEach(function(s){var c=s._cd,r=s.getBoundingClientRect();if(now<c.cool||s.getAttribute("aria-label")==="Reach")return;
+        if(c.shut){if(!c.hold&&r.top<vh*.52&&r.bottom>vh*.04)openS(s,true)}
+        else if(!c.kept&&r.bottom<-vh*.25)shutS(s,true)})}
+    secs.forEach(function(s){shutS(s,"init");s._cd.hold=false;s._cd.cool=0});
+    addEventListener("scroll",function(){if(!busy){busy=true;requestAnimationFrame(check)}},{passive:true});addEventListener("resize",check);setTimeout(check,60)})();
+
+
+  /* numbers wear the village-label face everywhere on the page: digit runs are wrapped as they appear */
+  (function(){var busy=false,mo,SK=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SVG|svg|NOSCRIPT)$/;
+    function walk(n){if(n.nodeType===3){if(/\d/.test(n.nodeValue)&&n.parentNode&&!SK.test(n.parentNode.nodeName)&&!(n.parentNode.closest&&n.parentNode.closest(".nm,[data-nonum],svg,.brand-logo,input"))){var t=n.nodeValue,re=/\d[\d,.:]*\d|\d/g,m,last=0,f=document.createDocumentFragment();while((m=re.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));var sp=document.createElement("span");sp.className="nm";sp.textContent=m[0];f.appendChild(sp);last=m.index+m[0].length}if(last){if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(f,n)}}return}
+      if(n.nodeType===1&&!SK.test(n.nodeName)&&!n.classList.contains("nm")&&!n.hasAttribute("data-nonum")){for(var c=n.firstChild,nx;c;c=nx){nx=c.nextSibling;walk(c)}}}
+    function run(){busy=false;if(mo)mo.disconnect();walk(document.body);if(mo)mo.observe(document.body,{childList:true,characterData:true,subtree:true})}
+    mo=new MutationObserver(function(){if(!busy){busy=true;requestAnimationFrame(run)}});run()})();
+
+  /* what search and other screens can read */
+  window.WANO_HUBS=HUBS;
+  window.WANO_PENDING={landing:{pay:[],pickup:[]},relay:{handoff:[]}};
+  /* ============ where you are: WanoPlace (wano-place.js) resolves it fast and remembers it; this block only feeds the screen ============ */
+  (function(){
+    var P=window.WanoPlace;if(!P)return;
+    var pill=$("localityBtn");if(pill&&!pill.__wp){pill.__wp=1;pill.addEventListener("click",function(){P.picker(function(){},"Where are you?")})}
+    var D3=["Kampala","Wakiso","Mukono","Mpigi","Luwero","Jinja"];
+    function fitLoc(lab){try{var box=lab.parentElement,W=(box&&box.clientWidth)||160,ls=.42;lab.style.paddingLeft="";for(;ls>=.08;ls-=.04){lab.style.letterSpacing=ls+"em";lab.style.paddingLeft=ls+"em";if(lab.scrollWidth<=W-6)break}if(ls<.08){lab.style.fontSize="11px"}else{lab.style.fontSize=""}}catch(e){}}
+    function apply(h){
+      var lab=$("localityLabel");
+      if(lab){var t=h?h.village:(P.state==="denied"?"Set your village":"Your village");if(lab.textContent!==t)lab.textContent=t;fitLoc(lab)}
+      if(!h)return;
+      var near=P.near;
+      function pick(key,skip){var seen={},out=[];near.forEach(function(x){var n=x[key];if(n&&out.length<5&&n!==skip&&!seen[n]){seen[n]=1;out.push(n)}});return out}
+      function put(dst,src){if(src.length<2)return;dst.length=0;src.forEach(function(n){dst.push(n)})}
+      put(TRANS[0],pick("n",h.village));put(TRANS[1],pick("p",""));put(TRANS[2],pick("s",""));
+      if(h.district)put(TRANS[3],[h.district].concat(D3.filter(function(x){return x!==h.district})).slice(0,5));
+      ZONE.place=h.village;COVER[0][0]=h.village;
+      var s={};[].concat(COVER[0],TRANS[0],TRANS[1],TRANS[2],TRANS[3],COVER[4]).forEach(function(n){s[n]=1});window.WANO_PLACES=Object.keys(s);
+      dispatchEvent(new Event("resize"));if(range)range.dispatchEvent(new Event("input"))
+    }
+    P.on(apply);apply(P.here);
+    /* sample names written into this page become the person's own neighbourhood; never a made-up place */
+    P.swap(["Kijjabijo","Kirinya","Kimwanyi","Kito","Kyaliwajjala","Mulawa","Bukerere","Namugongo","Bweyogerere","Kasangati","Kanyanya"]);
+  })();
+  window.WANO_PLACES=(function(){var s={};[].concat(COVER[0],TRANS[0],TRANS[1],TRANS[2],TRANS[3],COVER[4]).forEach(function(n){s[n]=1});BIZ.forEach(function(b){s[b[2]]=1});return Object.keys(s)})();
+})();
+
+/* the Go button opens Go (tap). Hold and swipe stay with the guide's cockpit switcher. */
+(function(){var f=document.querySelector(".nav-fab");if(!f)return;var t=0,held=false;
+f.addEventListener("pointerdown",function(){held=false;t=setTimeout(function(){held=true},450)});
+["pointerup","pointerleave","pointercancel"].forEach(function(e){f.addEventListener(e,function(){clearTimeout(t)})});
+f.addEventListener("click",function(e){if(held){held=false;return}e.preventDefault();location.href="/go/Go/go-sheet.html"})})();
+</script>
+<script id="bb-photo-js">/* tells the header when the billboard is showing a photo, so the logo outline (only then) switches on */
+(function(){var r=document.documentElement,b=document.querySelector(".bb");if(!b)return;function f(){var c=b.querySelector(".bb-slide.cur");r.classList.toggle("bb-photo",!!(c&&c.classList.contains("bb-live")))}
+new MutationObserver(f).observe(b,{subtree:true,attributes:true,attributeFilter:["class"]});f()})();
+</script>
+<script id="tk-pin-js">/* the live ticker stays in view: once it scrolls under the logo bar, the real strip (not a copy) is lifted and held just below it, so it keeps moving */
+(function(){var tk=document.getElementById("tk");if(!tk)return;var sec=tk.parentNode,q=0,on=false;
+function pos(){q=0;var h=document.querySelector("header"),hb=h?h.getBoundingClientRect().bottom:0,r=(on?sec:tk).getBoundingClientRect(),want=r.bottom<hb+4;
+if(want&&!on){sec.style.height=sec.offsetHeight+"px";tk.classList.add("tk-stuck");on=true}else if(!want&&on){tk.classList.remove("tk-stuck");sec.style.height="";on=false}
+if(on)tk.style.top=Math.max(0,hb+2)+"px"}
+function sch(){if(!q)q=requestAnimationFrame(pos)}addEventListener("scroll",sch,{passive:true});addEventListener("resize",sch);sch()})();
+</script>
+<style id="wano-feel-css">.bb-track{perspective:1100px}.bb-slide{transform-origin:50% 50%;will-change:transform,opacity;backface-visibility:hidden}@media (prefers-reduced-motion:reduce){.bb-slide{transform:none!important;opacity:1!important}}</style>
+<script id="wano-feel-js">/*FEEL*/</script>

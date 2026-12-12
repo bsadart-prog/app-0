@@ -1,0 +1,31 @@
+name: native-pages
+# Compiles the WANO web screens (dark + light) into native display lists and puts them on the public bucket for the native app's PageScreen. Runs only when .github/native-pages.trigger changes.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/native-pages.trigger']
+permissions: { contents: read }
+concurrency: { group: native-pages, cancel-in-progress: false }
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Compile every reachable screen
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 wrangler@4 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node pipeline/native/pages.js https://wano-preview.wanoapp.workers.dev /tmp/pages pipeline/native/pages.seeds.txt 3500 412 | tee /tmp/pages.log
+          du -sh /tmp/pages; ls /tmp/pages | wc -l
+      - name: Publish
+        run: |
+          cd /tmp/pages
+          mkdir -p /tmp/gz
+          # gzip: the phone downloads a tenth of the bytes (the bucket serves Content-Encoding gzip, the phone unpacks it on the fly)
+          ls | xargs -P 8 -I{} sh -c 'gzip -9 -c "{}" > "/tmp/gz/{}" && /tmp/pw/node_modules/.bin/wrangler r2 object put "wano-tiles/pages/{}" --file "/tmp/gz/{}" --content-type application/json --content-encoding gzip --remote >/dev/null'
+          { echo "### Native screens"; tail -3 /tmp/pages.log; } >> "$GITHUB_STEP_SUMMARY"

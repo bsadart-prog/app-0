@@ -50,11 +50,6 @@ fun Splash(ready: Boolean, onDone: () -> Unit) {
             if (bgA > 0f) {
                 drawRect(Color(0xFF0B1F18).copy(alpha = bgA))
                 drawRect(Brush.radialGradient(listOf(Color(0xFF16392E).copy(alpha = bgA), Color.Transparent), Offset(cx0, cy0), h * .6f))
-                val maxR = max(w, h) * .8f
-                for (q in 0 until 6) {
-                    val p = ((t / 2.6f) + q / 6f) % 1f
-                    drawCircle((if (q % 2 == 0) mint else coral).copy(alpha = .30f * (1f - p) * (1f - p) * bgA), 30f + (maxR - 30f) * p, Offset(cx0, cy0 + 27f * k0), style = Stroke(2.2f))
-                }
             }
             val inn = (t / .6f).coerceIn(0f, 1f); val bk = 1f + 2.7f * ((inn - 1f) * (inn - 1f) * (inn - 1f)) + 1.7f * ((inn - 1f) * (inn - 1f))  // back-out overshoot
             val pa = (inn * 1.6f).coerceIn(0f, 1f) * (1f - ((e - .8f) / .2f).coerceIn(0f, 1f))
@@ -65,10 +60,10 @@ fun Splash(ready: Boolean, onDone: () -> Unit) {
                     val p = ((t / 2.6f) + q * .5f) % 1f
                     val sc = .12f + .88f * p
                     withTransform({ scale(sc * 2.6f, sc * 2.6f, Offset(50f, 77f)) }) {
-                        drawOval(coral.copy(alpha = .9f * (1f - p) * pa), Offset(50f - 26f, 77f - 7.5f), Size(52f, 15f), style = Stroke(2.2f / (sc * 2.6f).coerceAtLeast(.4f)))
+                        drawOval(coral.copy(alpha = .9f * (1f - p) * pa), Offset(50f - 26f, 77f - 7.5f), Size(52f, 15f), style = Stroke(1.6f / (sc * 2.6f).coerceAtLeast(.4f)))
                     }
                 }
-                drawPath(PIN, coral.copy(alpha = pa), style = Stroke(7f, join = StrokeJoin.Round))
+                drawPath(PIN, coral.copy(alpha = pa), style = Stroke(5.2f, join = StrokeJoin.Round))
                 val beat = 1f + .3f * (.5f - .5f * kotlin.math.cos(t * 2f * Math.PI.toFloat() / 2.6f))
                 drawCircle(coral.copy(alpha = pa), 6.5f * beat, Offset(50f, 41f))
             }

@@ -160,8 +160,9 @@ internal object Geo {
     fun kind(e: GeoE): String = if (e.pl) (e.lab.ifBlank { "Place" }) + (if (e.d.isNotEmpty()) " · " + e.d else "") + (if (e.ap) " · area" else "") else if (e.dist) "District" else if (e.t.isNotEmpty()) e.t + " · " + e.d else if (e.k == 1) "Parish · " + e.d else if (e.k == 2) "Sub-county · " + e.d else "Village · " + e.d + (if (e.ap) " · area" else "")
 
     /** The backend's own named places (landmarks, stages, buildings). */
-    suspend fun server(q: String, la: Double, lo: Double): List<GeoE> {
-        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(q.trim(), "UTF-8") + "&lat=$la&lng=$lo", 30_000) ?: return emptyList()
+    /** null = the server could not be reached or took too long (never the same as "no such place"); a list, possibly empty, is the server's real answer. The place search scans the server's latitude bands and can take several seconds, so it gets a long read window. */
+    suspend fun server(q: String, la: Double, lo: Double): List<GeoE>? {
+        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(q.trim(), "UTF-8") + "&lat=$la&lng=$lo", 30_000, 25_000) ?: return null
         return try { val a = JSONObject(body).optJSONArray("places") ?: return emptyList(); (0 until a.length()).map { val p = a.getJSONObject(it); GeoE(p.optString("name"), p.optDouble("lat"), p.optDouble("lng"), d = p.optString("area", ""), pl = true, lab = p.optString("label", "")) } } catch (e: Exception) { emptyList() }
     }
 
@@ -179,7 +180,7 @@ internal object Geo {
     }
     /** Named places of the server within 6 km of the guessed area (web srvNear): same indexed endpoint, same cache headers. */
     suspend fun near(g: GeoE, areaName: String, la: Double, lo: Double): List<GeoE> {
-        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(g.n, "UTF-8") + "&lat=${g.la}&lng=${g.lo}", 30_000) ?: return emptyList()
+        val body = Api.get("/v1/geo/places?q=" + java.net.URLEncoder.encode(g.n, "UTF-8") + "&lat=${g.la}&lng=${g.lo}", 30_000, 25_000) ?: return emptyList()
         return try { val a = JSONObject(body).optJSONArray("places") ?: return emptyList()
             (0 until a.length()).map { a.getJSONObject(it) }.filter { !it.has("km") || it.isNull("km") || it.optDouble("km") <= 6 }.take(5).map { p ->
                 GeoE(p.optString("name"), p.optDouble("lat"), p.optDouble("lng"), d = (if (!p.isNull("km") && p.has("km")) p.optString("km") + " km from " else "near ") + areaName.substringBefore(","), pl = true, lab = p.optString("label", "")) }
@@ -374,7 +375,9 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         if (g != null && gk != null && nearR?.first != gk) { delay(260); nearR = gk to Geo.near(g, g.d, live.gpsLa, live.gpsLo); return@LaunchedEffect }
         if (qq.length >= 3 && sv == null) {
             delay(220)
-            val got = Geo.server(qq, live.gpsLa, live.gpsLo); srv = Geo.nz(qq) to got; return@LaunchedEffect
+            val got = Geo.server(qq, live.gpsLa, live.gpsLo) ?: run { delay(1200); Geo.server(qq, live.gpsLa, live.gpsLo) }
+            if (got == null) { if (r.isEmpty()) live.dlNote = "Could not reach the map. Check your connection and keep typing."; return@LaunchedEffect }   // a failed call is not "not in our map": nothing is cached and no miss is logged
+            srv = Geo.nz(qq) to got; return@LaunchedEffect
         } else if (qq.length >= 4 && sv != null && sv.isEmpty() && (r.isEmpty() || (g != null && (nr == null || nr.isEmpty())))) {
             delay(1500); Geo.miss(qq, live.gpsLa, live.gpsLo, "")
         }

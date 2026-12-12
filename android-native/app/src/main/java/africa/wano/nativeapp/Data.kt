@@ -39,12 +39,12 @@ object Api {
     }
 
     /** One bounded GET with a short in-memory cache; null on any trouble, so screens show nothing instead of inventing something. */
-    suspend fun get(path: String, ttl: Long = 60_000): String? = withContext(Dispatchers.IO) {
+    suspend fun get(path: String, ttl: Long = 60_000, readMs: Int = 5000): String? = withContext(Dispatchers.IO) {
         val hit = synchronized(cache) { cache[path] }
         if (hit != null && System.currentTimeMillis() - hit.first < ttl) return@withContext hit.second
         try {
             val c = URL(Cfg.API + path).openConnection() as HttpURLConnection
-            c.connectTimeout = 4000; c.readTimeout = 5000
+            c.connectTimeout = 4000; c.readTimeout = readMs
             c.setRequestProperty("accept", "application/json"); c.setRequestProperty("user-agent", Cfg.UA)
             if (c.responseCode in 200..299) {
                 val s = c.inputStream.bufferedReader().use { it.readText() }

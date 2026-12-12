@@ -71,6 +71,9 @@ private fun path(n: Node, ox: Float) = Path().apply { addRoundRect(rr(n, ox)) }
 /** the colour the page really has behind the category list; the end-of-list fade melts into it instead of the web's sheet colour, so no seam shows */
 internal var fadeTo: Color? = null
 
+/** The web's list-end strip: a short, wide, empty node whose background runs from transparent to the solid page colour. */
+internal fun isFadeStrip(n: Node): Boolean = n.tx == null && n.ch.isEmpty() && n.w in 300f..400f && n.h in 30f..60f && n.bg.any { b -> b.kind == 'l' && b.st.size == 2 && b.st[0].c.alpha == 0f && b.st[1].c.alpha > .95f }
+
 private fun brush(b: Bg, n: Node, ox: Float): Brush? {
     val st = b.st.map { it.p.coerceIn(0f, 1f) to it.c }.toTypedArray()
     val ft = fadeTo
@@ -217,7 +220,22 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             }
         }
         val q0 = c.qdAnim; if (n.eid == "qd") c.qdAnim = true   // the four Quattro cards keep hopping, eager to shuffle out, like the web's qc-eager
-        if (n.clip) clipPath(path(n, ox)) { n.ch.forEachIndexed { i, k -> sub(k, i) } } else n.ch.forEachIndexed { i, k -> sub(k, i) }
+        // a list that fades into the page (the web's bottom "mask" strip): instead of painting a colour over it, which never matches the page behind (a seam in the dark theme), what was drawn before the strip is faded out in place, so the real page shows through
+        val fi = if (fixedPass || c.bare) -1 else n.ch.indexOfFirst { isFadeStrip(it) }
+        val body: DrawScope.() -> Unit = if (fi < 0) { { n.ch.forEachIndexed { i, k -> sub(k, i) } } } else { {
+            val f = n.ch[fi]; val gF = c.dyFor(f, n)
+            drawIntoCanvas { cv ->
+                val bounds = androidx.compose.ui.geometry.Rect(-20000f, -20000f, 20000f, 40000f)
+                cv.saveLayer(bounds, Paint())
+                n.ch.forEachIndexed { i, k -> if (i < fi) sub(k, i) }
+                val top = f.y + gF; val bot = top + f.h
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, startY = top, endY = bot), Offset(-20000f, top), androidx.compose.ui.geometry.Size(40000f, f.h), blendMode = BlendMode.DstOut)
+                drawRect(Color.Black, Offset(-20000f, bot), androidx.compose.ui.geometry.Size(40000f, 20000f), blendMode = BlendMode.DstOut)
+                cv.restore()
+            }
+            n.ch.forEachIndexed { i, k -> if (i > fi) sub(k, i) }
+        } }
+        if (n.clip) clipPath(path(n, ox)) { body() } else body()
         c.qdAnim = q0
     }
 }

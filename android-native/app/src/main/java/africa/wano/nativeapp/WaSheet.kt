@@ -193,3 +193,53 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
         }
     }
 }
+
+
+/** The web's expertise picker (hb-ex): hub-wide roles, several allowed, remembered on the phone. */
+class XReq(val kind: String, val hub: String, val cat: String, val roles: String)
+internal fun xParse(a: Act): XReq? {
+    val id = a.id ?: return null; if (!id.startsWith("x:")) return null
+    val p = id.substring(2).split("|"); return XReq(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "" }, a.label)
+}
+internal fun xSel(ctx: Context, hub: String): Set<String> = (prefs(ctx).getString("wano.hub.sel.$hub", "") ?: "").split(",").filter { it.isNotBlank() }.toSet()
+
+@Composable
+internal fun ExpertSheet(r: XReq, onClose: () -> Unit) {
+    val c = LocalWano.current; val ctx = LocalContext.current
+    val cats = remember(r) { try { val a = JSONArray(r.roles); (0 until a.length()).map { a.getJSONArray(it) } } catch (e: Exception) { emptyList() } }
+    var sel by remember(r) { mutableStateOf(xSel(ctx, r.hub)) }
+    var q by remember(r) { mutableStateOf("") }
+    val open = remember(r) { mutableStateMapOf<String, Boolean>().also { it[r.cat] = true } }
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } }) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 680.dp).background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Select your expertise", style = t(19, 800, c.text), modifier = Modifier.weight(1f))
+                Text("×", style = t(26, 500, c.muted), modifier = Modifier.clickable { onClose() }.padding(horizontal = 8.dp))
+            }
+            Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(c.surface2, RoundedCornerShape(14.dp)).padding(14.dp)) {
+                if (q.isEmpty()) Text("Search expertise", style = t(15, 500, c.muted))
+                BasicTextField(q, { q = it }, textStyle = t(15, 500, c.text), cursorBrush = SolidColor(c.teal), singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                val order = cats.sortedByDescending { it.getString(0) == r.cat }
+                for (cg in order) {
+                    val cid = cg.getString(0); val roles = cg.getJSONArray(2)
+                    val rs = (0 until roles.length()).map { roles.getJSONArray(it) }.filter { q.isBlank() || it.getString(1).contains(q.trim(), true) }
+                    if (rs.isEmpty()) continue
+                    val chosen = rs.count { sel.contains(it.getString(0)) }; val isOpen = q.isNotBlank() || open[cid] == true
+                    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clickable { open[cid] = !(open[cid] ?: false) }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (cid == r.cat) cg.getString(1) else "Also: " + cg.getString(1), style = t(15, 800, c.text), modifier = Modifier.weight(1f))
+                        Text(if (chosen > 0) "$chosen chosen" else "${rs.size}", style = t(13, 600, c.muted)); Text(if (isOpen) "  ⌃" else "  ⌄", style = t(14, 700, c.muted))
+                    }
+                    if (isOpen) for (rr in rs) {
+                        val id = rr.getString(0); val on = sel.contains(id)
+                        Row(Modifier.padding(top = 6.dp).fillMaxWidth().background(if (on) c.teal.copy(alpha = .14f) else c.surface2, RoundedCornerShape(14.dp)).clickable { sel = if (on) sel - id else sel + id }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (on) "☑" else "☐", style = t(20, 700, c.teal)); Column(Modifier.padding(start = 12.dp)) { Text(rr.getString(1), style = t(15, 700, c.text)); Text("${rr.get(2)} tools", style = t(12, 500, c.muted)) }
+                        }
+                    }
+                }
+            }
+            Text("Done", style = t(16, 800, Color.White), modifier = Modifier.padding(top = 16.dp).fillMaxWidth().background(c.teal, RoundedCornerShape(16.dp)).clickable { prefs(ctx).edit().putString("wano.hub.sel." + r.hub, sel.joinToString(",")).apply(); onClose() }.padding(vertical = 15.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}

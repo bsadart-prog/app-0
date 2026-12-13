@@ -373,8 +373,8 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         else if (g != null) r = (r + g).sortedBy { if (it.pl && it.ap) 1 else 0 }.take(8)
         live.sug = r; live.dlNote = null
         if (g != null && gk != null && nearR?.first != gk) { delay(260); nearR = gk to Geo.near(g, g.d, live.gpsLa, live.gpsLo); return@LaunchedEffect }
-        if ((qq.length >= 4 || qq.lowercase() in SHORT3) && sv == null) {   // server search from 4 letters (cuts D1 reads); the on-phone village search still starts at 2
-            delay(700)   // one server search only after typing pauses: each uncached search scans a latitude strip of the places table, so a query per keystroke burned the daily D1 read allowance
+        if (qq.length >= 3 && sv == null) {   // server search from 3 letters; the on-phone village search starts at 2
+            delay(if (qq.length == 3) 1400L else 700L)   // a 3-letter query only goes out if the person stops there (typing on cancels it), so every 3-letter place stays reachable at low cost; one server search only after typing pauses: each uncached search scans a latitude strip of the places table, so a query per keystroke burned the daily D1 read allowance
             val got = Geo.server(qq, live.gpsLa, live.gpsLo) ?: run { delay(1200); Geo.server(qq, live.gpsLa, live.gpsLo) }
             if (got == null) { if (r.isEmpty()) live.dlNote = "Could not reach the map. Check your connection and keep typing."; return@LaunchedEffect }   // a failed call is not "not in our map": nothing is cached and no miss is logged
             srv = Geo.nz(qq) to got; return@LaunchedEffect
@@ -470,5 +470,3 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
     }
 }
 
-/** Real three-letter place names people hail to; everything else waits for four letters. */
-private val SHORT3 = setOf("kfc", "mtn", "kcb", "ura", "uap")

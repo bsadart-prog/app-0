@@ -20,8 +20,10 @@ jobs:
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID is empty. Same place, exact name."; exit 1; }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Token works against R2? (fail in seconds)
-        run: npx --yes wrangler@4 r2 bucket list | grep -q wano-tiles || { echo "::error::The token cannot see the wano-tiles bucket (wrong token, wrong account id, or token not scoped to that bucket)"; exit 1; }
+      - name: Token can write to the bucket? (fail in seconds)
+        run: |
+          echo ok > /tmp/probe.txt
+          npx --yes wrangler@4 r2 object put wano-tiles/pages/_probe.txt --file /tmp/probe.txt --remote
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }

@@ -374,7 +374,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         live.sug = r; live.dlNote = null
         if (g != null && gk != null && nearR?.first != gk) { delay(260); nearR = gk to Geo.near(g, g.d, live.gpsLa, live.gpsLo); return@LaunchedEffect }
         if (qq.length >= 3 && sv == null) {
-            delay(220)
+            delay(700)   // one server search only after typing pauses: each uncached search scans a latitude strip of the places table, so a query per keystroke burned the daily D1 read allowance
             val got = Geo.server(qq, live.gpsLa, live.gpsLo) ?: run { delay(1200); Geo.server(qq, live.gpsLa, live.gpsLo) }
             if (got == null) { if (r.isEmpty()) live.dlNote = "Could not reach the map. Check your connection and keep typing."; return@LaunchedEffect }   // a failed call is not "not in our map": nothing is cached and no miss is logged
             srv = Geo.nz(qq) to got; return@LaunchedEffect

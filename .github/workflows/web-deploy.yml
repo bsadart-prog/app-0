@@ -25,7 +25,7 @@ jobs:
           URL=$(python3 -c "import json;print(json.load(open('bundle.json'))['url'])")
           curl -sSf "$URL" -o bundle.zip; ls -la bundle.zip
           mkdir site && unzip -q bundle.zip -d site
-          gh release download "$(cat .github/web.trigger.tag 2>/dev/null || echo data-1)" -p hubs.zip -R "$GITHUB_REPOSITORY" -O hubs.zip
+          cp native/webdata.zip hubs.zip
           # the bundle's own index.html is an app redirect, so the live root page is kept instead
           curl -sSfL https://wano-preview.wanoapp.workers.dev/ -o root.html; test -s root.html
           ls site | head -40

@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Size as CoilSize
@@ -74,6 +76,11 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
     val scroll = rememberScrollState()
     val cx = remember(spec) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = spec.w } }
     val hnodes = remember(spec) { ArrayList<Node>().also { hscrolls(spec.root, it) } }
+    var kitCard by remember(spec) { mutableStateOf<Node?>(null) }
+    fun kitTarget(st: Node, i: Int): Float = (st.ch[i].x + st.ch[i].w / 2f - (st.x + st.w / 2f)).coerceIn(0f, max(0f, (st.hs ?: st.w) - st.w))
+    fun kitNearest(st: Node): Int { val cur = hs[st.id] ?: 0f; return st.ch.indices.minByOrNull { abs(kitTarget(st, it) - cur) } ?: 0 }
+    fun kitGo(st: Node, i: Int) { val from = hs[st.id] ?: 0f; val to = kitTarget(st, i); scope.launch { animate(from, to, animationSpec = tween(260)) { v, _ -> hs[st.id] = v } } }
+    fun kitTitle(n: Node): String? { n.tx?.let { return it.t }; for (k in n.ch) kitTitle(k)?.let { return it }; return null }
     val fixedNodes = remember(spec) { ArrayList<Node>().also { collectFixed(spec.root, it) } }
     val track = remember(spec) { findEid(spec.root, "bbTrack") }
     val panelN = remember(spec) { findEid(spec.root, "obPanel") }
@@ -336,10 +343,12 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                                     if (inReachSlider) reachTo(Math.round(reachV).toFloat())
                                     else if (inBb && track != null) { val base = (startHs / spec.w).roundToInt(); goPage(if (abs(sum) > spec.w * .12f) base + (if (sum < 0) 1 else -1) else base); hold = System.currentTimeMillis() + 3500 }
                                     else if (inOrb) tgt = Math.round(ang / (360f / nOrb)) * (360f / nOrb)
+                                    else if (strip != null && strip.eid == "hbKit" && strip.ch.isNotEmpty()) kitGo(strip, kitNearest(strip))
                                 } else if (inGoSlider) { break
                                 } else if (inReachSlider) { reachTo(Math.round(ReachGeo.vAt(px - rbx)).toFloat()); break
                                 } else if (!moved) {
                                     var done = false
+                                    if (strip != null && strip.eid == "hbKit") { val sc = hs[strip.id] ?: 0f; val ci = strip.ch.indexOfFirst { px >= it.x - sc && px <= it.x - sc + it.w }; if (ci >= 0) { done = true; if (ci == kitNearest(strip)) kitCard = strip.ch[ci] else kitGo(strip, ci) } }
                                     if (reachBar != null) {
                                         if (inReach) { done = true; if (ReachGeo.onFold(px - rbx, py - rby)) reachOpen = false else if (ReachGeo.onStops(px - rbx, py - rby)) reachTo(ReachGeo.stopAt(px - rbx).toFloat()) }
                                     }
@@ -554,6 +563,20 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
         }
         // the Go button: the compiled spec gives the fab no action, so it gets its own tap target (the door kicker)
         if (hasTk && tkNode != null && tkPinned() && !tkShut) Box(Modifier.absoluteOffset { IntOffset(((tkNode.x + tkNode.w - 40f) * s).roundToInt(), ((80f + topShift + 12f) * s).roundToInt()) }.size(with(d) { (46f * s).toDp() }, with(d) { (tkNode.h * s).toDp() }).pointerInput(Unit) { detectTapGestures { tkShut = true } })
+        kitCard?.let { kc ->
+            Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { kitCard = null } }) {
+                Column(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth().background(if (dark) Color(0xFF14181C) else Color.White, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).pointerInput(Unit) { detectTapGestures { } }.padding(20.dp)) {
+                    androidx.compose.foundation.text.BasicText(kitTitle(kc) ?: "Details", style = androidx.compose.ui.text.TextStyle(color = if (dark) Color.White else Color(0xFF101418), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                    Spacer(Modifier.height(14.dp))
+                    Canvas(Modifier.size(with(d) { (kc.w * s).toDp() }, with(d) { (kc.h * s).toDp() }).align(androidx.compose.ui.Alignment.CenterHorizontally)) {
+                        withTransform({ scale(s, s, Offset.Zero); translate(-kc.x, -kc.y) }) { drawNode(kc, 0f, 1f, cx, true) }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    androidx.compose.foundation.text.BasicText("Sample figures. Live ones appear as people join.", style = androidx.compose.ui.text.TextStyle(color = if (dark) Color(0xFF9AA5AE) else Color(0xFF5B6670), fontSize = 12.sp))
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
         if (fabN != null) Box(rememberFabHold().absoluteOffset { IntOffset(((fabN.x - 6f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 6f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 12f) * s).toDp() }, with(d) { ((fabN.h + 6f) * s).toDp() }).pointerInput(Unit) { detectTapGestures { if (!FabState.fired) onAct(Act(null, null, "Go")) } })
         // the reach patch: a small glowing tab on the belly of the ticker. One tap unfolds the area card in front of the orbit; any scroll folds it back.
         run {

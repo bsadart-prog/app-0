@@ -193,7 +193,7 @@ function extractInPage(OPT) {
     // a box that paints nothing and holds nothing is dropped; keep action boxes
     if (!node.bg && !node.bd && !node.bds && !node.sh && !node.bi && !node.ch && !node.a && !node.hs) return null;
     if (el.getAttribute('data-wn')) node.k = el.getAttribute('data-wn');
-    if (el.id) node.eid = el.id;
+    if (el.id) node.eid = el.id; else if (el.classList && el.classList.contains('hb-kit')) node.eid = 'hbKit';
     return node;
   }
   if (OPT.target) return build(document.getElementById(OPT.target), 0);

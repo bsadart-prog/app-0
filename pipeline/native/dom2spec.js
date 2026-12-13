@@ -174,7 +174,12 @@ function extractInPage(OPT) {
     if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2) { node.hs = { cw: el.scrollWidth }; node.cl = 1 }
     const a = actOf(el); if (a) node.a = a;
     if (OPT.anim && ANIM.has(el) && tag !== 'svg' || (OPT.anim && ANIM.has(el) && tag === 'svg')) node.an = anOut(el);
-    if (tag === 'svg') { node.s = svgNode(el, r); return node }
+    if (tag === 'svg') { node.s = svgNode(el, r);
+      // SVG <text> (price tags, badges): the path walker skips it, so emit it as ordinary text children
+      const tch = []; el.querySelectorAll('text').forEach(te => { const s = (te.textContent || '').trim(); if (!s) return; const tcs = getComputedStyle(te); if (tcs.display === 'none' || tcs.visibility === 'hidden') return; const b = te.getBoundingClientRect(); if (!b.width || !b.height) return; let sc = 1; try { const m = te.getScreenCTM(); sc = Math.hypot(m.a, m.b) || 1 } catch (x) { }
+        tch.push({ id: ++nid, x: round(b.left + SX), y: round(b.top + SY), w: round(b.width), h: round(b.height), tx: { t: s, fs: round(num(tcs.fontSize) * sc), fw: FW(num(tcs.fontWeight)), c: tcs.fill, ls: 0, f: /figtree/i.test(tcs.fontFamily) ? 1 : 0, it: 0, td: 0 } }) });
+      if (tch.length) node.ch = tch;
+      return node }
     if (tag === 'img') { node.im = { u: el.currentSrc || el.src, fit: cs.objectFit }; return node }
     if (tag === 'canvas') { try { node.cv = el.toDataURL('image/png') } catch (e) { } return node }
     if (tag === 'input' || tag === 'textarea') { node.inp = { ph: el.placeholder || '', v: el.value || '', type: el.type || 'text' }; node.tx = { fs: num(cs.fontSize), fw: FW(num(cs.fontWeight)), c: cs.color }; return node }

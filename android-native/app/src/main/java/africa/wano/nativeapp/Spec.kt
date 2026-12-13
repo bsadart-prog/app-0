@@ -15,6 +15,8 @@ class Svg(val vb: FloatArray, val shapes: List<Shape>)
 
 /** WANO's own cab glyph: a car under the WANO location pin. It replaces the stock taxi icon everywhere the Go card shows GoCab. */
 const val WANO_CAB_D = "M12 .6a3.2 3.2 0 0 1 3.2 3.2c0 2.2-3.2 4.6-3.2 4.6S8.8 6 8.8 3.8A3.2 3.2 0 0 1 12 .6zm0 2.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM5.6 11.1c.3-.8 1-1.3 1.8-1.3h9.2c.8 0 1.5.5 1.8 1.3l.6 1.6c1.2.2 2 1.2 2 2.4v3.2a.9.9 0 0 1-.9.9h-1.2a2.6 2.6 0 0 1-5.2 0H9.3a2.6 2.6 0 0 1-5.2 0H2.9a.9.9 0 0 1-.9-.9v-3.2c0-1.2.8-2.2 2-2.4zM8 11.4l-.9 2.1h9.8L16 11.4zM6.7 17.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm10.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"
+/** The stock Material taxi glyph (what every app uses) wherever it appears in a compiled screen: the Go card tab, the Go sheet tile, menus. Matched by its path so no screen needs listing. */
+fun isStockCab(sv: Svg?): Boolean = sv?.shapes?.firstOrNull()?.d?.startsWith("m5 11 1.5-4.5h11") == true
 fun wanoCab(orig: Svg?): Svg? { val o = orig?.shapes?.firstOrNull() ?: return orig; return Svg(floatArrayOf(0f, 0f, 24f, 24f), listOf(Shape(WANO_CAB_D, null, o.fill ?: o.stroke, null, 0f, o.o, "butt", "miter", true))) }
 class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float, val italic: Boolean, val underline: Boolean)
 class Act(val href: String?, val id: String?, val label: String)

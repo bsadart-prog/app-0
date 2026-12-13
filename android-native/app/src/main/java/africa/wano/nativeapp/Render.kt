@@ -188,7 +188,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         val inner = RoundRect(n.x + ox + w / 2, n.y + w / 2, n.x + ox + n.w - w / 2, n.y + n.h - w / 2, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - w / 2)))
         drawPath(Path().apply { addRoundRect(inner) }, col, alpha = a, style = Stroke(w))
     } }
-    (if (n.eid == "frSC") wanoCab(n.svg) else n.svg)?.let { sv ->
+    (if (n.eid == "frSC" || isStockCab(n.svg)) wanoCab(n.svg) else n.svg)?.let { sv ->
         // the menu is a bare, slightly larger glyph (24 / stroke 2) with no box around it
         if (n.eid == "menuBtn") withTransform({ scale(1.2f, 1.2f, Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f)) }) { drawSvg(sv, n, ox, a, c) }
         else drawSvg(sv, n, ox, if (c.bare) a * .6f else a, c)

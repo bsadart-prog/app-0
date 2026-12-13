@@ -47,6 +47,7 @@ jobs:
           set -e
           [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "secrets missing"; exit 1; }
           printf '{ "name": "wano-preview", "compatibility_date": "2026-10-01", "assets": { "directory": "./site", "not_found_handling": "404-page" } }\n' > wrangler.web.jsonc
+          for u in "user/tokens/verify" "accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/services/wano-preview" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"; do echo "== ${u%%/$CLOUDFLARE_ACCOUNT_ID*}"; curl -sS -m 25 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$u" | head -c 400 | sed -E 's/[a-f0-9]{32}/[id]/g'; echo; done
           python3 pipeline/guard_deploy.py wano-preview
           npx --yes wrangler@4 deploy --config wrangler.web.jsonc --assets site --name wano-preview --compatibility-date 2026-10-01 2>&1 | sed -E 's/[A-Za-z0-9_-]{40,}/[redacted]/g'
       - name: Check the live site has the restored cards, then start the native screens build

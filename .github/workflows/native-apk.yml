@@ -48,7 +48,7 @@ jobs:
           RUN: ${{ github.run_number }}
           WANO_VERSION_NAME: 0.1.${{ github.run_number }}
         run: |
-          export WANO_VERSION_CODE=$((1000 + RUN))
+          export WANO_VERSION_CODE=$((2000 + RUN))
           gradle assembleRelease --no-daemon --console=plain --stacktrace
       - name: Sign
         run: |

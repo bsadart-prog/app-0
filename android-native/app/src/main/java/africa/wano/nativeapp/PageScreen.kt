@@ -95,6 +95,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
     val c = LocalWano.current; val ctx = LocalContext.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()
     var spec by remember { mutableStateOf<Spec?>(null) }   // kept across a theme flip: the new theme swaps in the moment it is ready
     var failed by remember(url) { mutableStateOf(false) }
+    var wa by remember(url) { mutableStateOf<WaReq?>(null) }   // the sheet a data-a button of the web opens (call, message, book, report...)
     var tryN by remember { mutableIntStateOf(0) }
     LaunchedEffect(url, c.dark, tryN) { failed = false; val l = Pages.load(url, c.dark); if (l != null) { spec = l; Pages.load(url, !c.dark) } else if (spec == null) failed = true }   // the other theme is fetched behind it, so the flip is instant
     val me = remember { Any() }
@@ -149,6 +150,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (fx >= sp.w - 78f && fy <= 84f && live != null) ThemePref.set(ctx, !c.dark)   // the round sun/moon button in the Go header, as on the web
                         return
                     }
+                    waParse(a)?.let { wa = it; return }
                     val h = a.href
                     if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript") && !h.startsWith("tel:") && !h.startsWith("mailto:")) onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, a.label.ifBlank { title })
                     else if (h != null && (h.startsWith("tel:") || h.startsWith("mailto:"))) try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h))) } catch (e: Exception) { }
@@ -195,6 +197,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         }
                         fixed.forEach { n -> withTransform({ translate(0f, if (n.fromBottom) hPx / s - sp.vh else 0f) }) { drawNode(n, 0f, 1f, cx, true) } } }
                 }
+                wa?.let { r -> WaSheet(r, { wa = null }, onLink) }
             }
         }
     }

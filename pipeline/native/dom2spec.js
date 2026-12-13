@@ -118,7 +118,10 @@ function extractInPage(OPT) {
     Array.from(svg.children).forEach(c => walk(c, { op: 1 }));
     return { vb, par, sh };
   }
-  function actOf(el) { const a = el.closest('a[href],button,[data-href],[data-go],[data-route],[role="button"],[onclick]'); if (!a || a !== el) return null; const rt = a.getAttribute('data-route'); const href = a.getAttribute('href') || a.getAttribute('data-href') || a.getAttribute('data-go') || (rt ? '#/' + rt : null); return { h: href || null, id: a.id || null, tx: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40) } }
+function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { const bz = document.querySelector('[data-biz]'); if (bz) { const j = JSON.parse(bz.getAttribute('data-biz')); n = j.n || ''; c = j.c || '' } } catch (x) { }
+    if (!n) { const h = document.querySelector('h1'); n = h ? h.textContent.trim() : '' } if (!c) { const h = document.querySelector('h1'); c = h ? h.textContent.trim() : '' } return bizCtx.v = [n.replace(/[|]/g, ' '), c.replace(/[|]/g, ' ')] }
+  function actOf(el) { const da = el.getAttribute && el.getAttribute('data-a'); if (da && !el.closest('a[href]')) { const [bn, bc] = bizCtx(); return { h: null, id: 'a:' + da + '|' + bn + '|' + bc, tx: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40) } }
+    const a = el.closest('a[href],button,[data-href],[data-go],[data-route],[role="button"],[onclick]'); if (!a || a !== el) return null; const rt = a.getAttribute('data-route'); const href = a.getAttribute('href') || a.getAttribute('data-href') || a.getAttribute('data-go') || (rt ? '#/' + rt : null); return { h: href || null, id: a.id || null, tx: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40) } }
   function textLines(tn, cs, op) {
     const out = []; const s = tn.nodeValue; if (!s.trim()) return out; const range = document.createRange();
     let line = null; const tt = cs.textTransform;

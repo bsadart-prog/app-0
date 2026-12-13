@@ -601,4 +601,4 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
 }
 
 /** Orbit order (see HUBS in the web page) -> picture in assets/ico. */
-internal val HUB_ICONS = listOf("house", "medcross", "grocery", "tractor", "car", "phone", "briefcase", "gradcap", "mannequin", "tent", "lawnmower", "cat")
+internal val HUB_ICONS = listOf("house", "medcross", "grocery", "hub-h4", "car", "phone", "briefcase", "gradcap", "mannequin", "hub-h11", "hub-h12", "cat")

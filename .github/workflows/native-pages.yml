@@ -1,6 +1,7 @@
 name: native-pages
 # Compiles the WANO web screens (dark + light) into native display lists and puts them on the public bucket for the native app's PageScreen. Runs only when .github/native-pages.trigger changes.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/native-pages.trigger']

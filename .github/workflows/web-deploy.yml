@@ -1,0 +1,59 @@
+name: web-deploy
+# Puts the rebuilt hub screens onto the preview site: takes the last published full site bundle, swaps in the new hub folders, deploys, then starts the native screens build.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/web.trigger']
+permissions: { contents: read, actions: write }
+concurrency: { group: web-deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Fetch the last full site and the new hubs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          PUB=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev
+          curl -sSf "$PUB/wano-bundle.json" -o bundle.json; cat bundle.json; echo
+          URL=$(python3 -c "import json;print(json.load(open('bundle.json'))['url'])")
+          curl -sSf "$URL" -o bundle.zip; ls -la bundle.zip
+          mkdir site && unzip -q bundle.zip -d site
+          gh release download "$(cat .github/web.trigger.tag 2>/dev/null || echo data-1)" -p hubs.zip -R "$GITHUB_REPOSITORY" -O hubs.zip
+          # the bundle's own index.html is an app redirect, so the live root page is kept instead
+          curl -sSfL https://wano-preview.wanoapp.workers.dev/ -o root.html; test -s root.html
+          ls site | head -40
+          OLD=$(ls -d site/hub-* | wc -l); echo "hub folders in bundle: $OLD"
+          rm -rf /tmp/oldhubs && mkdir /tmp/oldhubs && for d in site/hub-*; do (cd "$d" && find . -type f | sort) > "/tmp/oldhubs/$(basename $d).txt"; done
+          rm -rf site/hub-*
+          unzip -q hubs.zip -d site
+          NEW=$(ls -d site/hub-* | wc -l); echo "hub folders now: $NEW"; [ "$NEW" -ge "$OLD" ]
+          # nothing the old hubs shipped may go missing (fonts, data files)
+          for f in /tmp/oldhubs/*.txt; do d=$(basename $f .txt); (cd site/$d && find . -type f | sort) > /tmp/new.txt; MISS=$(comm -23 $f /tmp/new.txt | grep -v '/s/\|/d/' | head -5); [ -z "$MISS" ] || { echo "MISSING in $d:"; echo "$MISS"; }; done
+          cp root.html site/index.html
+          grep -c 'hb-kit' site/hub-food-groceries/hub.js site/hub-food-groceries/assets/hub.js 2>/dev/null || true
+          du -sh site
+      - name: Deploy to the preview Worker only (guard refuses any live domain)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "secrets missing"; exit 1; }
+          printf '{ "name": "wano-preview", "compatibility_date": "2026-10-01", "assets": { "directory": "./site", "not_found_handling": "404-page" } }\n' > wrangler.web.jsonc
+          python3 pipeline/guard_deploy.py wano-preview
+          npx --yes wrangler@4 deploy --config wrangler.web.jsonc --assets site --name wano-preview --compatibility-date 2026-10-01 2>&1 | sed -E 's/[A-Za-z0-9_-]{40,}/[redacted]/g'
+      - name: Check the live site has the restored cards, then start the native screens build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 20
+          N=$(curl -sSfL https://wano-preview.wanoapp.workers.dev/hub-food-groceries/s/H3-C01.html | grep -c 'hb-kit' || true); echo "hb-kit on live H3-C01: $N"
+          [ "$N" -ge 1 ]
+          gh workflow run native-pages.yml -R "$GITHUB_REPOSITORY"

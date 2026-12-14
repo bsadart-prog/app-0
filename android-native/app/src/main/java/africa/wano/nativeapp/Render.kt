@@ -341,7 +341,8 @@ private fun DrawScope.drawChildCard(n: Node, ox: Float, a: Float, c: Cx, fp: Boo
     val lab = n.ch.last()
     val im = txName(lab)?.let { catSlug(it) }?.let { c.imgs["cat:$it"] }
     if (tile != null) {
-        if (im != null) drawImage(im, dstOffset = IntOffset((tile.x + ox - 4f).toInt(), (tile.y - 5f).toInt()), dstSize = IntSize(44, 44), alpha = a)
+        if (im != null) { val sc = min(44f / im.width, 44f / im.height); val dw = (im.width * sc).toInt().coerceAtLeast(1); val dh = (im.height * sc).toInt().coerceAtLeast(1)   // fit inside the 44 box, never stretched
+            drawImage(im, dstOffset = IntOffset((tile.x + ox - 4f + (44 - dw) / 2f).toInt(), (tile.y - 5f + (44 - dh) / 2f).toInt()), dstSize = IntSize(dw, dh), alpha = a, filterQuality = androidx.compose.ui.graphics.FilterQuality.High) }
         else for (k in tile.ch) drawNode(k, ox, a, c, fp)
     }
     drawNode(lab, ox, a, c, fp)

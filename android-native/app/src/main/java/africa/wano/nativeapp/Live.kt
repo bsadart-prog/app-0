@@ -276,7 +276,7 @@ internal class GoGeo(val card: Node) {
 
 private val INK = Color(0xFFEEF7F4); private val DIM = Color(0xD1EEF7F4); private val SOLID = Color(0xFF0B1712)
 
-internal fun DrawScope.drawGoCard(g: GoGeo, mode: Int, km: Float, shown: Float, c: Cx, time: Float) {
+internal fun DrawScope.drawGoCard(g: GoGeo, mode: Int, km: Float, shown: Float, c: Cx, time: Float, info: Boolean = false) {
     c.tick.intValue
     val gc = if (mode == 1) g.colC else g.colB
     val ink = if (c.light) Color(0xFF0B1712) else INK; val dim = if (c.light) Color(0xB30B1712) else DIM   // the card is light in the light theme: its words must be dark there
@@ -344,7 +344,15 @@ internal fun DrawScope.drawGoCard(g: GoGeo, mode: Int, km: Float, shown: Float, 
     drawText(lab, color = dim, topLeft = Offset(kr.x, kr.y + (kr.h - lab.size.height) / 2f))
     val ib = Offset(kr.x + 88f + 10f, kr.y + kr.h / 2f)   // just a bold italic i, no wrapper
     val i2 = c.tm.measure(AnnotatedString("i"), TextStyle(fontFamily = Figtree, fontSize = (17f / c.fontScalePx).sp, fontWeight = FontWeight(800), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), maxLines = 1)
-    drawText(i2, color = dim, topLeft = Offset(ib.x - i2.size.width / 2f, ib.y - i2.size.height / 2f))
+    drawCircle(gc.copy(alpha = if (info) .28f else .12f), 13f, ib); drawCircle(gc.copy(alpha = if (info) 1f else .7f), 13f, ib, style = Stroke(1.5f))
+    drawText(i2, color = if (info) ink else dim, topLeft = Offset(ib.x - i2.size.width / 2f, ib.y - i2.size.height / 2f))
+    if (info) {
+        val nt = c.tm.measure(AnnotatedString("Starting fares, which can differ by area. In a busy hour or heavy rain you may be offered a higher price. You can always say no."), TextStyle(fontFamily = Figtree, fontSize = (13f / c.fontScalePx).sp, color = ink), constraints = androidx.compose.ui.unit.Constraints(maxWidth = (kr.w - 28f).toInt().coerceAtLeast(40)))
+        val nh = nt.size.height + 24f; val nyy = kr.y - nh - 10f
+        drawRoundRect(SOLID, Offset(kr.x, nyy), Size(kr.w, nh), CornerRadius(14f)); drawRoundRect(gc.copy(alpha = .6f), Offset(kr.x + .75f, nyy + .75f), Size(kr.w - 1.5f, nh - 1.5f), CornerRadius(14f), style = Stroke(1.5f))
+        drawText(nt, topLeft = Offset(kr.x + 14f, nyy + 12f))
+        val tri = Path().apply { moveTo(ib.x - 7f, nyy + nh); lineTo(ib.x + 7f, nyy + nh); lineTo(ib.x, nyy + nh + 8f); close() }; drawPath(tri, SOLID)
+    }
     val kt = c.tm.measure(AnnotatedString(kmTxt), TextStyle(fontFamily = Figtree, fontSize = (15f / c.fontScalePx).sp, fontWeight = FontWeight(600)), maxLines = 1)
     drawText(kt, color = ink, topLeft = Offset(kr.x + kr.w - kt.size.width, kr.y + (kr.h - kt.size.height) / 2f))
     // slider

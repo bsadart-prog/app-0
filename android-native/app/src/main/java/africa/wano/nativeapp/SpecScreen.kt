@@ -113,6 +113,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
     val goGeo = remember(spec) { findEid(spec.root, "frCard")?.let { GoGeo(it) }?.takeIf { it.ok } }
     var goMode by remember { mutableIntStateOf(0) }
     var goKm by remember { mutableFloatStateOf(7f) }
+    var goInfo by remember { mutableStateOf(false) }
     var fares by remember { mutableStateOf(Fares.DEFAULT) }
     var goShown by remember { mutableFloatStateOf(Fares.DEFAULT.of(0, 7f)) }
     val goTick = remember { mutableIntStateOf(0) }
@@ -147,6 +148,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
     var toolFlipAt by remember { mutableLongStateOf(0L) }
     var toolHold by remember { mutableLongStateOf(0L) }
     val openA by animateFloatAsState(if (toolsOpen) 1f else 0f, tween(260), label = "tools")
+    run { val bc = findEid(spec.root, "brandCol"); val lg = bc?.ch?.firstOrNull { it.w > 40f && it.h > 20f && it.eid != "localityBtn" }; cx.llCx = if (lg != null) lg.x + lg.w / 2f else Float.NaN }
     val locBox = remember(spec) { findEid(spec.root, "localityLabel") }
     val locLabel = remember(spec) { findEid(spec.root, "localityLabel")?.ch?.firstOrNull { it.tx != null } }
     LaunchedEffect(village, locLabel) { if (village != null && locLabel != null) { cx.over[locLabel.id] = village.uppercase(); tickV.intValue++ } }
@@ -228,7 +230,8 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
     cx.rep.clear(); if (panelRep != null && panelN != null) cx.rep[panelN.id] = panelRep
     cx.gaps.clear(); if (tkGap != 0f) cx.gaps.add((spec.tkY + spec.tkH - 1f) to tkGap); if (panelDy != 0f && panelN != null) cx.gaps.add((panelN.y + panelN.h) to panelDy)
     // the area control lives in the header now (tap the village): its old slot is closed up so the hub stacks sit higher
-    if (reachBar != null) { cx.skip.add(reachBar.id); cx.gaps.add((reachBar.y + reachBar.h) to -(reachBar.h + 14f)) }
+    if (reachBar != null) { cx.skip.add(reachBar.id); cx.gaps.add((reachBar.y + reachBar.h) to -(reachBar.h + 30f + 10f)) }   // the whole slot AND its grid gap close: ticker to Hub Stacks is one short step
+    findEid(spec.root, "hmSheet")?.let { sh -> if (tkNode != null) cx.gaps.add((sh.y + 1f) to -10f) }   // the ticker sits closer to the sheet's curved edge
     findEid(spec.root, "frInf")?.let { cx.skip.add(it.id) }
     // "For business owners" is the headline of its section (it was left at footnote size): the two lines trade text, so the big gradient line says it and the small line carries the question
     run {
@@ -353,6 +356,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                                         if (inReach) { done = true; if (ReachGeo.onFold(px - rbx, py - rby)) reachOpen = false else if (ReachGeo.onStops(px - rbx, py - rby)) reachTo(ReachGeo.stopAt(px - rbx).toFloat()) }
                                     }
                                     if (goGeo != null) {
+                                        goGeo.km?.let { kr -> if (px >= kr.x + 70f && px <= kr.x + 128f && py >= kr.y + goDy - 12f && py <= kr.y + kr.h + goDy + 12f) { goInfo = !goInfo; done = true } else if (goInfo) goInfo = false }
                                         for ((i, tab) in listOf(goGeo.tabB!!, goGeo.tabC!!).withIndex()) if (px >= tab.x && px <= tab.x + tab.w && py >= tab.y + goDy && py <= tab.y + goDy + tab.h) { goMode = i; done = true }
                                     }
                                     if (inOrb && orbit != null && stageN != null) {
@@ -449,7 +453,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                 }
                 if (goGeo != null) Canvas(Modifier.absoluteOffset { IntOffset(0, ((goGeo.top + dyAt(goGeo.top)) * s).roundToInt()) }.size(mw, with(d) { ((goGeo.bottom - goGeo.top) * s).toDp() })) {
                     goTick.intValue
-                    withTransform({ scale(s, s, Offset.Zero); translate(0f, -goGeo.top) }) { drawGoCard(goGeo, goMode, goKm, goShown, cx, ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f) }
+                    withTransform({ scale(s, s, Offset.Zero); translate(0f, -goGeo.top) }) { drawGoCard(goGeo, goMode, goKm, goShown, cx, ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f, goInfo) }
                 }
                 if (orbit != null && stageN != null) {
                     val g = remember(stageN) { OrbitGeo(stageN.w) }
@@ -624,4 +628,4 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
 }
 
 /** Orbit order (see HUBS in the web page) -> picture in assets/ico. */
-internal val HUB_ICONS = listOf("house", "medcross", "grocery", "hub-h4", "car", "phone", "briefcase", "gradcap", "mannequin", "hub-h11", "hub-h12", "cat")
+internal val HUB_ICONS = listOf("house", "hub-h2", "grocery", "hub-h4", "car", "phone", "briefcase", "gradcap", "mannequin", "hub-h11", "hub-h12", "hub-h10")

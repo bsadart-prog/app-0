@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
-    var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
+    var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     val rep = HashMap<Int, Node>()                       // nodes swapped for another look (the hub panel of the hub in front)
     val gaps = ArrayList<Pair<Float, Float>>()           // (y, dy): everything from y down moves by dy (hidden ticker slot, opened hub panel)
@@ -112,7 +112,8 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     }
     if (n.eid == "localityLabel" && !c.llIn) {
         // the village name under the logo, a tidy bit larger (1.16x), growing from its left edge so it stays under the W
-        c.llIn = true; try { withTransform({ scale(1.16f, 1.16f, Offset(n.x + ox + 3.8f, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.llIn = false }
+        val tn = n.ch.firstOrNull { it.tx != null }; val dx = if (!c.llCx.isNaN() && tn != null) c.llCx - (tn.x + ox + tn.w / 2f) else 0f   // dead centre under the logo above it
+        c.llIn = true; try { withTransform({ translate(dx, 0f); scale(1.16f, 1.16f, Offset(if (tn != null) tn.x + ox + tn.w / 2f else n.x + ox + 3.8f, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.llIn = false }
         return
     }
     if (n.eid == "obOpen" && !c.obIn && !c.bare) {
@@ -150,7 +151,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     if (n.w <= 0f && n.h <= 0f && n.tx == null) return
     if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
     // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
-    val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn") emptyList() else n.sh
+    val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn" || n.eid == "hmSheet") emptyList() else n.sh
     for (s in shs) {
         if (c.bare || s.inset || s.c.alpha <= 0f) continue
         val steps = if (s.b > 2f) 5 else 1

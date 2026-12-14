@@ -19,7 +19,7 @@ const val WANO_CAB_D = "M12 .6a3.2 3.2 0 0 1 3.2 3.2c0 2.2-3.2 4.6-3.2 4.6S8.8 6
 fun isStockCab(sv: Svg?): Boolean = sv?.shapes?.firstOrNull()?.d?.startsWith("m5 11 1.5-4.5h11") == true
 fun wanoCab(orig: Svg?): Svg? { val o = orig?.shapes?.firstOrNull() ?: return orig; return Svg(floatArrayOf(0f, 0f, 24f, 24f), listOf(Shape(WANO_CAB_D, null, o.fill ?: o.stroke, null, 0f, o.o, "butt", "miter", true))) }
 class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float, val italic: Boolean, val underline: Boolean)
-class Act(val href: String?, val id: String?, val label: String)
+class Act(val href: String?, val id: String?, val label: String, val sheet: Node? = null)
 
 class Node(
     val id: Int, val x: Float, val y: Float, val w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
@@ -96,7 +96,7 @@ object SpecParser {
         val shA = j.optJSONArray("sh")
         val sh = if (shA == null) emptyList() else (0 until shA.length()).map { i -> val s = shA.getJSONObject(i); Shadow(f(s, "x"), f(s, "y"), f(s, "b"), f(s, "s"), Css.color(s.optString("c")), s.optInt("i") == 1) }
         val a = j.optJSONObject("a")
-        val act = if (a != null) Act(if (a.isNull("h")) null else a.optString("h"), if (a.isNull("id")) null else a.optString("id"), a.optString("tx")) else null
+        val act = if (a != null) Act(if (a.isNull("h")) null else a.optString("h"), if (a.isNull("id")) null else a.optString("id"), a.optString("tx"), a.optJSONObject("sheet")?.let { node(it) }) else null
         val sj = j.optJSONObject("s")
         val svg = if (sj != null) {
             val vb = sj.getJSONArray("vb"); val shp = sj.getJSONArray("sh")

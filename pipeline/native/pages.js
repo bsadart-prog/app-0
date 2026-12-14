@@ -5,6 +5,29 @@ const [base, out, seedsFile, maxArg, wArg] = process.argv.slice(2); const MAX = 
 const keyOf = u => { const x = new URL(u); return x.pathname.replace(/^\//, '').replace(/\//g, '__') + (x.search ? '@' + x.search.slice(1) : '') + (/^#\/H\d+-/.test(x.hash) ? '~' + x.hash.slice(2) : '') };
 const seeds = fs.readFileSync(seedsFile, 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')).map(s => new URL(s, base + '/').toString());
 fs.mkdirSync(out, { recursive: true });
+
+// Buttons that open a sheet in the web (tools, rooms, my places...) have no link to follow. Each one is clicked here, the sheet it opens is read like any other screen, then closed, and the native app shows that picture when the button is tapped.
+const TAG = () => { let n = 0; document.querySelectorAll('*').forEach(el => { el.removeAttribute('data-wn-cap') });
+  const bad = 'a[href],[data-a],[data-route],[data-href],[data-go],[data-fabgo],[data-x],.hb-ex,.hb-exf,.hb-exgo,.chip,input,textarea,select,label';
+  const out = []; document.querySelectorAll('*').forEach(el => { if (n >= 12) return; const r = el.getBoundingClientRect(); if (r.width < 24 || r.height < 20) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    if (cs.cursor !== 'pointer' && !el.matches('button,[role=button]')) return; if (el.matches(bad) || el.closest(bad.replace(/,\.chip/, ''))) return;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const ps = getComputedStyle(a).position; if (ps === 'fixed' || ps === 'sticky') return }
+    if (el.parentElement && getComputedStyle(el.parentElement).cursor === 'pointer' && !el.matches('button')) return; if (el.querySelector('[data-wn-cap]')) return;
+    el.setAttribute('data-wn-cap', String(n)); n++ }); return n };
+async function captureSheets(p, url) {
+  try {
+    let n = await p.evaluate(TAG); const caps = {};
+    for (let i = 0; i < n; i++) {
+      const got = await p.evaluate(async (i) => { const el = document.querySelector('[data-wn-cap="' + i + '"]'); if (!el) return 'gone'; const h0 = location.hash; const b0 = new Set([...document.body.children]); el.scrollIntoView({ block: 'center' }); el.click(); await new Promise(r => setTimeout(r, 450));
+        const ov = [...document.body.children].filter(c => !b0.has(c) && getComputedStyle(c).position === 'fixed' && c.getBoundingClientRect().height > 80).pop(); if (!ov) return location.hash !== h0 ? 'nav' : 'none'; ov.id = 'wn-ov'; return 'ov' }, i);
+      if (got === 'ov') { await p.evaluate(() => window.scrollTo(0, 0)); const node = await p.evaluate(extractInPage, { target: 'wn-ov', anim: false }); if (node && JSON.stringify(node).length < 400000) caps[i] = node;
+        await p.evaluate(() => { const o = document.getElementById('wn-ov'); if (o) o.remove(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }); }
+      else if (got === 'nav') { await p.goto(url, { waitUntil: 'load', timeout: 25000 }); await p.waitForTimeout(1500); await p.evaluate(TAG) }
+    }
+    await p.evaluate(c => { window.__caps = c }, caps); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
+    if (Object.keys(caps).length) global.__capCount = (global.__capCount || 0) + Object.keys(caps).length;
+  } catch (e) { /* a page that cannot be captured still compiles as before */ }
+}
 (async () => {
   const b = await chromium.launch(); const seen = new Set(), queue = seeds.slice(), done = [], bad = [];
   async function one(url) {
@@ -20,6 +43,7 @@ fs.mkdirSync(out, { recursive: true });
           const hs = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.href));
           for (const h of hs) { try { const x = new URL(h); x.hash = ''; if (x.origin === new URL(base).origin && /(\.html|\/)$/.test(x.pathname) && !x.search && !seen.has(x.toString())) { seen.add(x.toString()); queue.push(x.toString()) } } catch (e) { } }
         }
+        await captureSheets(p, url);
         const spec = await p.evaluate(extractInPage, { anim: false });
         fs.writeFileSync(path.join(out, keyOf(url) + '.' + theme + '.json'), JSON.stringify(spec));
         if (theme === 'light') done.push(keyOf(url));

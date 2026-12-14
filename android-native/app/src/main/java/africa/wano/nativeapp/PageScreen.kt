@@ -97,6 +97,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
     var failed by remember(url) { mutableStateOf(false) }
     var wa by remember(url) { mutableStateOf<WaReq?>(null) }
     var xr by remember(url) { mutableStateOf<XReq?>(null) }
+    var cap by remember(url) { mutableStateOf<Node?>(null) }   // the sheet a button opened on the web, read at compile time
     val link: (String, String) -> Unit = { h, tt -> onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, tt) }   // the sheet a data-a button of the web opens (call, message, book, report...)
     var tryN by remember { mutableIntStateOf(0) }
     LaunchedEffect(url, c.dark, tryN) { failed = false; val l = Pages.load(url, c.dark); if (l != null) { spec = l; Pages.load(url, !c.dark) } else if (spec == null) failed = true }   // the other theme is fetched behind it, so the flip is instant
@@ -152,6 +153,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (fx >= sp.w - 78f && fy <= 84f && live != null) ThemePref.set(ctx, !c.dark)   // the round sun/moon button in the Go header, as on the web
                         return
                     }
+                    if (a.id == "close") { cap = null; return }
+                    a.sheet?.let { cap = it; return }
                     waParse(a)?.let { wa = it; return }
                     xParse(a)?.let { if (it.kind == "go") { if (xSel(ctx, it.hub).isNotEmpty()) link("#/" + it.cat + "-R", "Operations cockpit") else { android.widget.Toast.makeText(ctx, "Select your expertise first", android.widget.Toast.LENGTH_SHORT).show(); xr = it } } else xr = it; return }
                     val h = a.href
@@ -199,6 +202,12 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             if (false) drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to base, 1f to base, startY = gt, endY = gb), Offset(0f, gt), androidx.compose.ui.geometry.Size(sp.w, gb - gt))
                         }
                         fixed.forEach { n -> withTransform({ translate(0f, if (n.fromBottom) hPx / s - sp.vh else 0f) }) { drawNode(n, 0f, 1f, cx, true) } } }
+                }
+                cap?.let { sn ->
+                    val off = hPx / s - sp.vh
+                    Canvas(Modifier.fillMaxSize().pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
+                        withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
+                    }
                 }
                 wa?.let { r -> WaSheet(r, { wa = null }, link) }
                 xr?.let { r -> ExpertSheet(r, { xr = null }) }

@@ -104,7 +104,8 @@ private fun styleJson(tiles: String, dark: Boolean, mc: String): String {
  "p":{"type":"vector","url":"pmtiles://$tiles"},
  "rt":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
  "pins":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
- "veh":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}
+ "veh":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
+ "bc":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}
 },
 "layers":[
  {"id":"bg","type":"background","paint":{"background-color":"${P["bg"]}"}},
@@ -118,12 +119,14 @@ private fun styleJson(tiles: String, dark: Boolean, mc: String): String {
  {"id":"r-hwy","type":"line","source":"p","source-layer":"roads","filter":["==",$K,"highway"],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"${P["rh"]}","line-width":["interpolate",["linear"],["zoom"],5,0.9,10,2,16,9]}},
  {"id":"pl","type":"symbol","source":"p","source-layer":"places","filter":["in",$K,["literal",["locality","neighbourhood","macrohood","region"]]],"layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],8,11,15,14],"text-max-width":8},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.4}},
  {"id":"r-lb","type":"symbol","source":"p","source-layer":"roads","minzoom":13.5,"filter":["has","name"],"layout":{"symbol-placement":"line","text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],13.5,9,17,12],"text-max-angle":35,"symbol-spacing":280},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.6}},
- {"id":"rt-glow","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":11,"line-opacity":0.22,"line-blur":6}},
- {"id":"rt-case","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#000000","line-width":["interpolate",["linear"],["zoom"],8,5,14,9,17,13],"line-opacity":0.35}},
- {"id":"rt","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,3,14,5.5,17,8]}},
+ {"id":"rt-glow","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,6,14,9,17,12],"line-opacity":0.5,"line-blur":5}},
+ {"id":"rt-case","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#000000","line-width":["interpolate",["linear"],["zoom"],8,3,14,5,17,7],"line-opacity":0.3}},
+ {"id":"rt","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,1.6,14,2.8,17,4]}},
  {"id":"pin-pulse","type":"circle","source":"pins","paint":{"circle-radius":16,"circle-color":"$mc","circle-opacity":0.22}},
  {"id":"pin","type":"circle","source":"pins","paint":{"circle-radius":["case",["==",["get","k"],"to"],8,7],"circle-color":"$mc","circle-stroke-color":"#ffffff","circle-stroke-width":["case",["==",["get","k"],"to"],2,0]}},
  {"id":"pin-n","type":"symbol","source":"pins","layout":{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-anchor":"top","text-offset":[0,1],"text-optional":true,"text-max-width":8},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.5}},
+ {"id":"bc-halo","type":"circle","source":"bc","paint":{"circle-radius":["get","r"],"circle-color":"$mc","circle-opacity":["get","o"]}},
+ {"id":"bc-dot","type":"circle","source":"bc","paint":{"circle-radius":4.5,"circle-color":"#ffffff","circle-stroke-color":"$mc","circle-stroke-width":2.5}},
  {"id":"veh","type":"circle","source":"veh","paint":{"circle-radius":13,"circle-color":"$mc","circle-stroke-color":"#ffffff","circle-stroke-width":2}}
 ]}"""
 }
@@ -292,6 +295,17 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
         val b = LatLngBounds.Builder(); route.forEach { b.include(LatLng(it[1], it[0])) }
         try { m.easeCamera(CameraUpdateFactory.newLatLngBounds(b.build(), with(d) { 44.dp.toPx().toInt() }, with(d) { (sbPx + 90.dp.toPx()).toInt() }, with(d) { 44.dp.toPx().toInt() }, sheetPx.toInt() + with(d) { 24.dp.toPx().toInt() }), 650) } catch (e: Exception) { }
     }
+    // the beacon: a bright dot runs pickup to drop-off along the glowing route, a soft ring pulsing out of it
+    LaunchedEffect(styled, route, st) {
+        val m = map ?: return@LaunchedEffect; if (!styled || st == Sh.Ride) { m?.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc()) }; return@LaunchedEffect }
+        val t0 = System.nanoTime()
+        while (true) {
+            val t = (System.nanoTime() - t0) / 1e9f; val ph = (t / 3.6f) % 1f; val pu = (t % 1.1f) / 1.1f
+            val p = along(route, ph)
+            m.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc(pt(p[0], p[1], """{"r":${6 + 14 * pu},"o":${"%.2f".format(.55f * (1f - pu))}}"""))) }
+            delay(70)
+        }
+    }
     LaunchedEffect(prog, st, styled) {
         val m = map ?: return@LaunchedEffect; if (!styled) return@LaunchedEffect
         m.getStyle { s -> s.getSourceAs<GeoJsonSource>("veh")?.setGeoJson(if (st == Sh.Ride || st == Sh.Match) { val p = along(route, if (st == Sh.Ride) prog else 0f); fc(pt(p[0], p[1], "{}")) } else fc()) }
@@ -321,9 +335,9 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
 
         // ---- the sheet ----
         val slide by animateSheet(low)
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 150.dp).fillMaxWidth().graphicsLayer { translationY = (1f - ((sheetIn - .45f) / .55f).coerceIn(0f, 1f)) * size.height + slide * size.height * .62f }
-            .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(if (dark) Color(0xE60E1612) else Color(0xF0FFFCF6))
-            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { translationY = (1f - ((sheetIn - .45f) / .55f).coerceIn(0f, 1f)) * size.height + slide * size.height * .62f }
+            .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to (if (dark) Color(0xE60E1612) else Color(0xF0FFFCF6)), .8f to (if (dark) Color(0xE60E1612) else Color(0xF0FFFCF6)), 1f to (if (dark) Color(0x000E1612) else Color(0x00FFFCF6))))   // the bottom fades out right behind the nav, so the map keeps its view
+            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp + 96.dp)) {
             Box(Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { low = !low }.padding(top = 4.dp, bottom = 10.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(38.dp).height(4.dp).clip(RoundedCornerShape(9.dp)).background(ink.copy(alpha = .25f)))
             }
@@ -333,7 +347,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     listOf("GoBoda", "GoCab", "GoHitch").forEachIndexed { i, n ->
                         val on = live.mode == i
                         Box(Modifier.weight(1f).clip(CircleShape).background(if (on) mc else Color.Transparent).clickable { live.mode = i }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
-                            Text(n, style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f)))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RideGlyph(i, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f))
+                                Text(n, style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f)))
+                            }
                         }
                     }
                 }
@@ -368,7 +385,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                                 Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(if (tm) mc else ov.copy(alpha = .2f)).padding(2.dp)) { Box(Modifier.size(16.dp).offset(x = if (tm) 14.dp else 0.dp).clip(CircleShape).background(Color.White)) }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
-                            Text("No " + (if (m == 1) "drivers" else "riders") + " available? Try Peak Mode", style = t(12, 400, Color(0xFFFF9A3C)).copy(textDecoration = TextDecoration.Underline), textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(start = 10.dp).clickable { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") })
+                            PeakPill(Modifier.padding(start = 10.dp)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
                         }
                     }
                 }
@@ -380,7 +397,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     val who = if (live.mode == 0) "rider" else "driver"
                     Text("Finding your $who", style = t(17, 500, ink))
                     Text(("Verified " + (if (live.mode == 0) "riders" else "drivers") + " near " + live.hereName), style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 3.dp))
-                    if (live.mode != 2) Text("No " + (if (live.mode == 1) "drivers" else "riders") + " available? Try Peak Mode", style = t(12, 400, Color(0xFFFF9A3C)).copy(textDecoration = TextDecoration.Underline), modifier = Modifier.padding(top = 8.dp).clickable { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (live.mode == 1) "?mode=cab" else ""), "Peak Mode") })
+                    if (live.mode != 2) PeakPill(Modifier.padding(top = 8.dp)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (live.mode == 1) "?mode=cab" else ""), "Peak Mode") }
                     Ghost("Cancel", mc, ink) { cancel() }
                 }
                 Sh.Match -> Column {
@@ -515,3 +532,28 @@ private fun HitchList(live: GoLive, to: GeoE, dark: Boolean, mc: Color, onClose:
 }
 
 private fun Modifier.verticalScrollCompat(): Modifier = composed { this.verticalScroll(rememberScrollState()) }
+
+
+@Composable
+private fun PeakPill(mod: Modifier, tap: () -> Unit) {
+    Row(mod.clip(CircleShape).background(Color(0xFFFF9A3C).copy(alpha = .16f)).border(1.dp, Color(0xFFFF9A3C).copy(alpha = .7f), CircleShape).clickable { tap() }.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("⚡ Peak Mode", style = t(13, 700, Color(0xFFFF9A3C)))
+        Box(Modifier.size(30.dp, 18.dp).clip(CircleShape).background(Color(0xFFFF9A3C).copy(alpha = .35f)).padding(2.dp)) { Box(Modifier.size(14.dp).clip(CircleShape).background(Color(0xFFFF9A3C))) }
+    }
+}
+
+/** ride-type glyphs: GoBoda (motorbike), GoCab (car), GoHitch (two riders sharing a seat) — interim vector marks until his picture icons arrive */
+@Composable
+private fun RideGlyph(i: Int, col: Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+        val w = size.width; val sw = w * .09f; val st = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        when (i) {
+            0 -> { drawCircle(col, w * .17f, Offset(w * .2f, w * .7f), style = st); drawCircle(col, w * .17f, Offset(w * .8f, w * .7f), style = st)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * .2f, w * .7f); lineTo(w * .45f, w * .42f); lineTo(w * .7f, w * .42f); lineTo(w * .8f, w * .7f); moveTo(w * .45f, w * .42f); lineTo(w * .38f, w * .3f); lineTo(w * .55f, w * .3f) }, col, style = st) }
+            1 -> { drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * .08f, w * .68f); lineTo(w * .12f, w * .5f); lineTo(w * .28f, w * .3f); lineTo(w * .72f, w * .3f); lineTo(w * .88f, w * .5f); lineTo(w * .92f, w * .68f); close() }, col, style = st)
+                drawCircle(col, w * .09f, Offset(w * .28f, w * .72f)); drawCircle(col, w * .09f, Offset(w * .72f, w * .72f)) }
+            else -> { drawCircle(col, w * .13f, Offset(w * .32f, w * .3f), style = st); drawCircle(col, w * .13f, Offset(w * .68f, w * .3f), style = st)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * .12f, w * .82f); quadraticBezierTo(w * .32f, w * .45f, w * .5f, w * .82f); moveTo(w * .5f, w * .82f); quadraticBezierTo(w * .68f, w * .45f, w * .88f, w * .82f) }, col, style = st) }
+        }
+    }
+}

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -545,6 +546,13 @@ private fun PeakPill(mod: Modifier, tap: () -> Unit) {
 /** ride-type glyphs: GoBoda (motorbike), GoCab (car), GoHitch (two riders sharing a seat) — interim vector marks until his picture icons arrive */
 @Composable
 private fun RideGlyph(i: Int, col: Color) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val slug = listOf("goboda", "gocab", "gohitch").getOrNull(i)
+    val bm = remember(slug) { if (slug == null) null else try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }
+    if (bm != null) {   // his picture icon, its own aspect kept
+        androidx.compose.foundation.Image(bm, null, Modifier.height(24.dp).widthIn(max = 40.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        return
+    }
     androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
         val w = size.width; val sw = w * .09f; val st = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
         when (i) {

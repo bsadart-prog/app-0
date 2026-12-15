@@ -38,12 +38,12 @@ async function captureSheets(p, url) {
         await p.addInitScript(t => { try { localStorage.setItem('wano-theme', t) } catch (e) { } }, theme);
         await p.goto(url, { waitUntil: 'load', timeout: 25000 }); await p.waitForTimeout(1500);
         const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 600) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60) }
-        await p.evaluate(() => { document.getAnimations().forEach(a => { try { const t = a.effect && a.effect.getComputedTiming(); if (!(t && t.iterations === Infinity)) a.finish() } catch (e) { } }); window.scrollTo(0, 0) }); await p.waitForTimeout(250);
+        await p.evaluate(() => { document.getAnimations().forEach(a => { try { if (a.timeline && a.timeline !== document.timeline) { a.cancel(); return }   /* scroll-driven fades (hb-away) must not be pushed to their end state: that left every section at 30% opacity */ const t = a.effect && a.effect.getComputedTiming(); if (!(t && t.iterations === Infinity)) a.finish() } catch (e) { } }); window.scrollTo(0, 0) }); await p.waitForTimeout(250);
         if (theme === 'dark') { // links found on this screen join the crawl (same site only, no query pages unless seeded)
           const hs = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.href));
           for (const h of hs) { try { const x = new URL(h); x.hash = ''; if (x.origin === new URL(base).origin && /(\.html|\/)$/.test(x.pathname) && !x.search && !seen.has(x.toString())) { seen.add(x.toString()); queue.push(x.toString()) } } catch (e) { } }
         }
-        await captureSheets(p, url);
+        if (!/\/go\//.test(url)) await captureSheets(p, url);   // Go flow screens navigate when clicked: they are compiled as they are
         const spec = await p.evaluate(extractInPage, { anim: false });
         fs.writeFileSync(path.join(out, keyOf(url) + '.' + theme + '.json'), JSON.stringify(spec));
         if (theme === 'light') done.push(keyOf(url));

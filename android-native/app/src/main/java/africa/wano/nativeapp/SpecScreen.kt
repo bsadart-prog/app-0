@@ -83,6 +83,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
     fun kitTitle(n: Node): String? { n.tx?.let { return it.t }; for (k in n.ch) kitTitle(k)?.let { return it }; return null }
     val fixedNodes = remember(spec) { ArrayList<Node>().also { collectFixed(spec.root, it) } }
     val track = remember(spec) { findEid(spec.root, "bbTrack") }
+    val sheetN = remember(spec) { findEid(spec.root, "hmSheet") }
     val panelN = remember(spec) { findEid(spec.root, "obPanel") }
     val stageN = remember(spec) { findEid(spec.root, "obStage") }
     val roll = remember(spec) { findEid(spec.root, "rollTxt") }
@@ -401,7 +402,11 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         val off = hs[track.id] ?: 0f
                         val tt = off / spec.w; val p0 = kotlin.math.floor(tt).toInt(); val pc = max(1, pages)
                         val hcur = ((tt.roundToInt() % pc) + pc) % pc; if (hclock.page != hcur) { hclock.page = hcur; hclock.t0 = System.nanoTime() / 1_000_000L }
-                        clipRect(track.x, track.y - topShift, track.x + track.w, track.y + track.h) {
+                        // the hero stops AT the sheet: only the corners outside the sheet's curve may show it, so nothing of the hero (or its light bottom wash) lies over the sheet
+                        val heroClip = androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference,
+                            androidx.compose.ui.graphics.Path().apply { addRect(androidx.compose.ui.geometry.Rect(track.x, track.y - topShift, track.x + track.w, track.y + track.h)) },
+                            if (sheetN == null) androidx.compose.ui.graphics.Path() else androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(sheetN.x, sheetN.y, sheetN.x + sheetN.w, sheetN.y + sheetN.h, androidx.compose.ui.geometry.CornerRadius(28f, 28f), androidx.compose.ui.geometry.CornerRadius(28f, 28f), androidx.compose.ui.geometry.CornerRadius.Zero, androidx.compose.ui.geometry.CornerRadius.Zero)) })
+                        clipPath(heroClip) {
                             listOf(p0, p0 + 1).sortedByDescending { abs(it - tt) }.forEach { p ->
                                 val q = min(1f, abs(p - tt)); val ci = ((p % pc) + pc) % pc; val j = ci - HERO_N
                                 if (q < 1f && (ci < HERO_N || j < ads.size)) {

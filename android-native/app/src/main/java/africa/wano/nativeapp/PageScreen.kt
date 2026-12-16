@@ -155,6 +155,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         return
                     }
                     if (a.id == "close") { cap = null; return }
+                    if (a.id == "back") { onBack(); return }
                     a.sheet?.let { cap = it; return }
                     waParse(a)?.let { wa = it; return }
                     xParse(a)?.let { if (it.kind == "go") { if (xSel(ctx, it.hub).isNotEmpty()) link("#/" + it.cat + "-R", "Operations cockpit") else { android.widget.Toast.makeText(ctx, "Select your expertise first", android.widget.Toast.LENGTH_SHORT).show(); xr = it } } else xr = it; return }

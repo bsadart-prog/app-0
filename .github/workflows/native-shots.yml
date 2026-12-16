@@ -1,0 +1,43 @@
+# Draws compiled screens to PNG on the build machine (no phone) and publishes them on the "shots" branch, so they can be compared with the web before shipping.
+name: native-shots
+on:
+  push:
+    branches: [main]
+    paths: ['.github/shots.trigger']
+permissions: { contents: write }
+concurrency: { group: native-shots, cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Font and icons
+        run: |
+          pip install --quiet fonttools brotli pillow
+          python3 android-native/tools/make_font.py
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          src = Image.open('native/icon-512.png').convert('RGBA')
+          for d, s in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+              p = 'android-native/app/src/main/res/mipmap-%s' % d; os.makedirs(p, exist_ok=True)
+              for f in ('ic_launcher.png', 'ic_launcher_round.png'): src.resize((s, s), Image.LANCZOS).save(p + '/' + f)
+          PY
+      - name: Draw the screens
+        id: draw
+        working-directory: android-native
+        continue-on-error: true
+        run: gradle :app:testDebugUnitTest --tests '*ShotsTest*' --no-daemon --console=plain 2>&1 | tail -60
+      - name: Publish
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r android-native/app/build/shots/. /tmp/out/ 2>/dev/null || true
+          mkdir -p android-native/app/build/test-results && cp -r android-native/app/build/test-results/. /tmp/out/results/ 2>/dev/null || true
+          cd /tmp/out && ls -la && git init -q -b shots && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm "shots" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots

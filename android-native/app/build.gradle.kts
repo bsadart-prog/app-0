@@ -17,6 +17,7 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2024.09.03")
@@ -35,4 +36,10 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("org.maplibre.gl:android-sdk:11.8.0")
+    // eyes for the builder: screens are drawn to PNG on the build machine (no phone needed) so they can be compared with the web before anything is shipped
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

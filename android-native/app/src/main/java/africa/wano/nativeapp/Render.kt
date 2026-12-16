@@ -53,6 +53,7 @@ import kotlin.math.roundToInt
 
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
+    val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
     var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
@@ -206,6 +207,13 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                 if (q < 1f && ci < n.ch.size) { val f = 1f + .045f * q; withTransform({ scale(f, f, Offset(mx, my)) }) { drawNode(n.ch[ci], ox - ci * c.pageW, a * min(1f, 2f * (1f - q)), c, fixedPass) } }
             }
         }
+        return
+    }
+    if (n.eid == "hbDots" && n.ch.size >= 2) {
+        val cur = c.kitCurS.intValue.coerceIn(0, n.ch.size - 1); val a0 = n.ch[0]; val i0 = n.ch[1]
+        val actC = a0.bg.firstOrNull()?.c ?: Color.White; val idC = i0.bg.firstOrNull()?.c ?: Color.Gray; val gap = i0.x - (a0.x + a0.w); var x = a0.x + ox
+        for (i in n.ch.indices) { val w = if (i == cur) a0.w else i0.w; val col = if (i == cur) actC else idC
+            drawRoundRect(col.copy(alpha = col.alpha * a), Offset(x, a0.y), androidx.compose.ui.geometry.Size(w, a0.h), androidx.compose.ui.geometry.CornerRadius(a0.h / 2f)); x += w + gap }
         return
     }
     if (n.ch.isNotEmpty()) {

@@ -121,7 +121,8 @@ function extractInPage(OPT) {
 function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { const bz = document.querySelector('[data-biz]'); if (bz) { const j = JSON.parse(bz.getAttribute('data-biz')); n = j.n || ''; c = j.c || '' } } catch (x) { }
     if (!n) { const h = document.querySelector('h1'); n = h ? h.textContent.trim() : '' } if (!c) { const h = document.querySelector('h1'); c = h ? h.textContent.trim() : '' } return bizCtx.v = [n.replace(/[|]/g, ' '), c.replace(/[|]/g, ' ')] }
   function rolesOf() { if (rolesOf.v !== undefined) return rolesOf.v; let out = ''; try { const x = new XMLHttpRequest(); x.open('GET', location.pathname.split('/s/')[0] + '/d/_roles.json', false); x.send(); if (x.status === 200) { const j = JSON.parse(x.responseText); out = JSON.stringify(j.cats.map(c => [c.id, c.name, c.roles])) } } catch (e) { } return rolesOf.v = out }
-  function actOf(el) { if (el.closest && el.closest('[data-theme-toggle]')) return { h: null, id: 'theme', tx: 'Light / dark' };
+  function actOf(el) { if (el.id === 'hbThm') return { h: null, id: 'theme', tx: 'Theme' };
+  if (el.closest && el.closest('[data-theme-toggle]')) return { h: null, id: 'theme', tx: 'Light / dark' };
   if (el.classList && el.classList.contains('lk-cta') && !/[?&]open=1/.test(location.search)) return { h: location.pathname.split('/').pop() + '?open=1', id: null, tx: (el.textContent || '').trim() };
   if (el.classList && (el.classList.contains('hb-exf') || el.classList.contains('hb-exgo'))) { const ex = el.closest('.hb-ex'); if (ex) return { h: null, id: 'x:' + (el.classList.contains('hb-exf') ? 'open' : 'go') + '|' + (ex.getAttribute('data-hub') || '') + '|' + (ex.getAttribute('data-cat') || ''), tx: el.classList.contains('hb-exf') ? rolesOf() : '' } }
     // Go module screens: the logo leads to the Go landing (from the Go landing itself it leaves Go), the mode rows of the module switcher go to their landing
@@ -218,7 +219,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     // a box that paints nothing and holds nothing is dropped; keep action boxes
     if (!node.bg && !node.bd && !node.bds && !node.sh && !node.bi && !node.ch && !node.a && !node.hs) return null;
     if (el.getAttribute('data-wn')) node.k = el.getAttribute('data-wn');
-    if (el.id) node.eid = el.id; else if (el.classList && el.classList.contains('hb-kit')) node.eid = 'hbKit'; else if (el.classList && el.classList.contains('hm-sheet')) node.eid = 'hmSheet';
+    if (el.id) node.eid = el.id; else if (el.classList && el.classList.contains('hb-kit')) node.eid = 'hbKit'; else if (el.classList && el.classList.contains('hb-cfd')) node.eid = 'hbDots'; else if (el.classList && el.classList.contains('hm-sheet')) node.eid = 'hmSheet';
     return node;
   }
   if (OPT.target) return build(document.getElementById(OPT.target), 0);

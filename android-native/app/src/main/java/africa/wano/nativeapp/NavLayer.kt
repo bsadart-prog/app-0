@@ -48,6 +48,9 @@ internal fun accentOf(spec: Spec): Color? {
  * The landing's bottom bar and Go button, drawn from the landing's own spec, laid over every screen of the app (the WANO admin excepted).
  * Everything about it is the landing's; only the strip above the bar takes the colour of the screen it sits on.
  */
+/** How many sheets are open right now: while any is, the bottom bar steps aside so a sheet's last button is never hidden behind it. */
+object SheetUp { val n = androidx.compose.runtime.mutableIntStateOf(0) }
+
 @Composable
 internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
     val c = LocalWano.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()

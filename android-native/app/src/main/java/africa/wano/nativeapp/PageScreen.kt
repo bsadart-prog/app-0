@@ -174,6 +174,18 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h },
                             onDragEnd = { inBar = false }, onDragCancel = { inBar = false },
                             onHorizontalDrag = { ch, dx -> if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
+                    }.pointerInput(base) {
+                        // every sideways row of a compiled screen now moves under the finger (the roulette snaps card by card, chip rows run free)
+                        var tgt: Node? = null
+                        fun kt(n: Node, i: Int) = (n.ch[i].x + n.ch[i].w / 2f - (n.x + n.w / 2f)).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w))
+                        fun nearest(n: Node): Int { val cur = cx.hs[n.id] ?: 0f; return n.ch.indices.minByOrNull { Math.abs(kt(n, it) - cur) } ?: 0 }
+                        fun settle(n: Node) { if (n.eid != "hbKit" || n.ch.isEmpty()) return; val i = nearest(n); val from = cx.hs[n.id] ?: 0f; val to = kt(n, i); cx.kitCurS.intValue = i
+                            ripScope.launch { androidx.compose.animation.core.animate(from, to, animationSpec = androidx.compose.animation.core.tween(260)) { v, _ -> cx.hs[n.id] = v } } }
+                        detectHorizontalDragGestures(
+                            onDragStart = { o -> val x = o.x / s; val y = o.y / s; val l = ArrayList<Node>(); hscrolls(spNow.root, l)
+                                tgt = l.filter { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h && (it.hs ?: 0f) > it.w + 1f && it.eid != "bbTrack" }.minByOrNull { it.w * it.h } },
+                            onDragEnd = { tgt?.let { settle(it) }; tgt = null }, onDragCancel = { tgt?.let { settle(it) }; tgt = null },
+                            onHorizontalDrag = { ch, dx -> tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
                     }.pointerInput(base) { detectTapGestures { o -> ripPt = Offset(o.x, o.y - sc.value); ripScope.launch { rip.snapTo(0f); rip.animateTo(1f, androidx.compose.animation.core.tween(460)) }; go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
@@ -198,6 +210,9 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, cx.time) }
                     }
                 }
+                // the header never lets the page's words run behind it: a band of the page's own colour sits under the pill and its buttons
+                run { val hb = fixed.filter { !it.fromBottom && it.y < 140f && it.h < 140f }.maxOfOrNull { it.y + it.h } ?: 0f
+                    if (hb > 0f) Canvas(Modifier.fillMaxSize()) { withTransform({ scale(s, s, Offset.Zero) }) { drawRect(Brush.verticalGradient(0f to sp.bg, .78f to sp.bg, 1f to sp.bg.copy(alpha = 0f), startY = 0f, endY = hb + 18f), Offset.Zero, androidx.compose.ui.geometry.Size(sp.w, hb + 18f)) } } }
                 // fixed header/nav: drawn only, it never takes touches, so the page keeps its scrolling and taps reach the page or the nav through one handler above
                 if (fixed.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
                     withTransform({ scale(s, s, Offset.Zero) }) {
@@ -209,6 +224,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
                 Canvas(Modifier.fillMaxSize()) { val q = rip.value; if (q < 1f) drawCircle((if (c.dark) Color.White else Color.Black).copy(alpha = .2f * (1f - q)), 16.dp.toPx() + 44.dp.toPx() * q, ripPt) }
                 cap?.let { sn ->
+                    DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
                     val off = hPx / s - sp.vh
                     Canvas(Modifier.fillMaxSize().pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }

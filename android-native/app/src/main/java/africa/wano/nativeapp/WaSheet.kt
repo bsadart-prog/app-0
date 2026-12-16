@@ -45,6 +45,7 @@ private fun pushList(c: Context, key: String, o: JSONObject, keep: Int) {
 @Composable
 internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current
+    DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }
     var step by remember(r) { mutableStateOf(0) }       // 0 = form, 1 = done
     var doneH by remember(r) { mutableStateOf("") }; var doneS by remember(r) { mutableStateOf("") }
     var calling by remember(r) { mutableStateOf<String?>(null) }
@@ -207,6 +208,7 @@ internal fun xSel(ctx: Context, hub: String): Set<String> = (prefs(ctx).getStrin
 internal fun ExpertSheet(r: XReq, onClose: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current
     val cats = remember(r) { try { val a = JSONArray(r.roles); (0 until a.length()).map { a.getJSONArray(it) } } catch (e: Exception) { emptyList() } }
+    DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }
     var sel by remember(r) { mutableStateOf(xSel(ctx, r.hub)) }
     var q by remember(r) { mutableStateOf("") }
     val open = remember(r) { mutableStateMapOf<String, Boolean>().also { it[r.cat] = true } }

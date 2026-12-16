@@ -159,7 +159,7 @@ fun App() {
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
         val cover = goOpen || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
-        if (cover && !adminUp && !splash) spec?.let { sp ->
+        if (cover && !adminUp && !splash && SheetUp.n.intValue == 0) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false }
                 when {

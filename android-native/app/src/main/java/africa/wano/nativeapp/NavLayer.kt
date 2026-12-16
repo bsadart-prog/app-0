@@ -28,6 +28,7 @@ internal object Accent { val stack = androidx.compose.runtime.mutableStateListOf
 
 /** The colour that covers the most area among the screen's saturated fills and borders (page background and greys ignored). */
 internal fun accentOf(spec: Spec): Color? {
+    spec.ac?.let { return it }   // the screen's own colour (GoBus ocean blue, GoRelay purple...), as the web paints it
     val acc = HashMap<Int, Float>(); val col = HashMap<Int, Color>()
     fun hsv(c: Color): FloatArray { val h = FloatArray(3); android.graphics.Color.colorToHSV(c.toArgb(), h); return h }
     fun add(c: Color, w: Float) { if (c.alpha < .12f) return; val h = hsv(c); if (h[1] < .38f || h[2] < .45f) return; val q = ((h[0] / 12f).toInt() shl 8) or (h[1] * 4).toInt(); acc[q] = (acc[q] ?: 0f) + w * c.alpha; if (!col.containsKey(q)) col[q] = c }

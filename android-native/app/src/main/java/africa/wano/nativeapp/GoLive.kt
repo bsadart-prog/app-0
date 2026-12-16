@@ -311,7 +311,7 @@ internal class GoLive(val greetName: String?) {
             return n.cp(ch = n.ch.map { mod(it) })
         }
         val r2 = mod(root)
-        return Spec(sp.w, sp.vh, sp.h + extra, sp.bg, r2, sp.tkY, sp.tkH)
+        return Spec(sp.w, sp.vh, sp.h + extra, sp.bg, r2, sp.tkY, sp.tkH, sp.ac)
     }
     fun barMax(sp: Spec): Float { val b = findEid(sp.root, "ghBar") ?: return 0f; val end = b.ch.maxOfOrNull { it.x + it.w } ?: return 0f; return (end - (b.x + b.w)).coerceAtLeast(0f) }
     fun mcOf(): Long = when (mode) { 0 -> 0xFFFF7A59; 1 -> 0xFFFFB84C; else -> 0xFF2DD6C1 }

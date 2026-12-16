@@ -26,7 +26,7 @@ class Node(
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
     val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f
 )
-class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float)
+class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
 
 object Css {
     fun color(s: String?): Color {
@@ -78,7 +78,7 @@ object SpecParser {
 
     fun parse(text: String): Spec {
         val j = JSONObject(text)
-        return Spec(f(j, "w", 412f), f(j, "vh", 900f), f(j, "h", 900f), Css.color(j.optString("bg")), node(j.getJSONObject("root")), f(j, "tkY", -1f), f(j, "tkH", 0f))
+        return Spec(f(j, "w", 412f), f(j, "vh", 900f), f(j, "h", 900f), Css.color(j.optString("bg")), node(j.getJSONObject("root")), f(j, "tkY", -1f), f(j, "tkH", 0f), if (j.isNull("ac") || !j.has("ac")) null else Css.color(j.optString("ac")).takeIf { it.alpha > 0f })
     }
 
     fun node(j: JSONObject): Node {

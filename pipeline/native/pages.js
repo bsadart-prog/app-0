@@ -41,9 +41,12 @@ async function captureSheets(p, url) {
         await p.route('**/v1/**', r => /\/v1\/businesses/.test(r.request().url()) ? r.continue() : r.abort());   // real listings are read at compile time; everything else stays out
         await p.addInitScript(t => { try { localStorage.setItem('wano-theme', t) } catch (e) { } }, theme);
         await p.goto(url, { waitUntil: 'load', timeout: 25000 }); await p.waitForTimeout(1500);
+        if (/[?&]open=1/.test(url)) { await p.evaluate(() => { const b = document.querySelector('.lk-cta'); if (b) b.click() }); await p.waitForTimeout(900) }   // the screen as it is after "Find a seat" opened its gate
         const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 600) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60) }
+        await p.evaluate(async () => { const hw = document.querySelector('.lk-how'); if (hw) { hw.scrollIntoView({ block: 'center' }); for (let i = 0; i < 80 && hw.classList.contains('lk-typing') || (i < 8 && hw); i++) await new Promise(r => setTimeout(r, 120)) } });   // "How it works" types itself line by line: wait until every line is written
         await p.evaluate(() => { document.getAnimations().forEach(a => { try { if (a.timeline && a.timeline !== document.timeline) { a.cancel(); return }   /* scroll-driven fades (hb-away) must not be pushed to their end state: that left every section at 30% opacity */ const t = a.effect && a.effect.getComputedTiming(); if (!(t && t.iterations === Infinity)) a.finish() } catch (e) { } }); window.scrollTo(0, 0) }); await p.waitForTimeout(250);
-        if (theme === 'dark') { // links found on this screen join the crawl (same site only, no query pages unless seeded)
+        if (theme === 'dark') { const op = await p.evaluate(() => !!document.querySelector('.lk-cta')); if (op && !/[?&]open=1/.test(url)) { const u2 = url + (url.includes('?') ? '&' : '?') + 'open=1'; if (!seen.has(u2)) { seen.add(u2); queue.push(u2) } }   // every gated Go screen also compiles in its opened state
+          // links found on this screen join the crawl (same site only, no query pages unless seeded)
           const hs = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.href));
           for (const h of hs) { try { const x = new URL(h); x.hash = ''; if (x.origin === new URL(base).origin && /(\.html|\/)$/.test(x.pathname) && !x.search && !seen.has(x.toString())) { seen.add(x.toString()); queue.push(x.toString()) } } catch (e) { } }
         }

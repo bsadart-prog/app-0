@@ -134,6 +134,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wPx = with(d) { maxWidth.toPx() }; val hPx = with(d) { maxHeight.toPx() }
                 val s = wPx / sp.w; val sc = rememberScrollState()
+                val rip = remember { androidx.compose.animation.core.Animatable(1f) }; var ripPt by remember { mutableStateOf(Offset.Zero) }; val ripScope = androidx.compose.runtime.rememberCoroutineScope()   // every tap answers with a soft ring under the finger
                 fun go(x: Float, y: Float, fixedPass: Boolean) {
                     val sp = spNow
                     // the "WANO | Go" pill in the Go header is one button with two jobs: WANO takes you back to the category screen, Go opens the module switcher. Checked first, whatever sits under the finger.
@@ -156,6 +157,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     }
                     if (a.id == "close") { cap = null; return }
                     if (a.id == "back") { onBack(); return }
+                    if (a.id == "theme") { ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row
                     a.sheet?.let { cap = it; return }
                     waParse(a)?.let { wa = it; return }
                     xParse(a)?.let { if (it.kind == "go") { if (xSel(ctx, it.hub).isNotEmpty()) link("#/" + it.cat + "-R", "Operations cockpit") else { android.widget.Toast.makeText(ctx, "Select your expertise first", android.widget.Toast.LENGTH_SHORT).show(); xr = it } } else xr = it; return }
@@ -172,7 +174,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h },
                             onDragEnd = { inBar = false }, onDragCancel = { inBar = false },
                             onHorizontalDrag = { ch, dx -> if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
-                    }.pointerInput(base) { detectTapGestures { o -> go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
+                    }.pointerInput(base) { detectTapGestures { o -> ripPt = Offset(o.x, o.y - sc.value); ripScope.launch { rip.snapTo(0f); rip.animateTo(1f, androidx.compose.animation.core.tween(460)) }; go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
                             Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
@@ -205,9 +207,10 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         }
                         fixed.forEach { n -> withTransform({ translate(0f, if (n.fromBottom) hPx / s - sp.vh else 0f) }) { drawNode(n, 0f, 1f, cx, true) } } }
                 }
+                Canvas(Modifier.fillMaxSize()) { val q = rip.value; if (q < 1f) drawCircle((if (c.dark) Color.White else Color.Black).copy(alpha = .2f * (1f - q)), 16.dp.toPx() + 44.dp.toPx() * q, ripPt) }
                 cap?.let { sn ->
                     val off = hPx / s - sp.vh
-                    Canvas(Modifier.fillMaxSize().pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
+                    Canvas(Modifier.fillMaxSize().pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
                     }
                 }

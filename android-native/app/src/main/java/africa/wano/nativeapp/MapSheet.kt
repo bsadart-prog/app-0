@@ -126,8 +126,8 @@ private fun styleJson(tiles: String, dark: Boolean, mc: String): String {
  {"id":"pin-pulse","type":"circle","source":"pins","paint":{"circle-radius":16,"circle-color":"$mc","circle-opacity":0.22}},
  {"id":"pin","type":"circle","source":"pins","paint":{"circle-radius":["case",["==",["get","k"],"to"],8,7],"circle-color":"$mc","circle-stroke-color":"#ffffff","circle-stroke-width":["case",["==",["get","k"],"to"],2,0]}},
  {"id":"pin-n","type":"symbol","source":"pins","layout":{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-anchor":"top","text-offset":[0,1],"text-optional":true,"text-max-width":8},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.5}},
- {"id":"bc-halo","type":"circle","source":"bc","paint":{"circle-radius":["get","r"],"circle-color":"$mc","circle-opacity":["get","o"]}},
- {"id":"bc-dot","type":"circle","source":"bc","paint":{"circle-radius":4.5,"circle-color":"#ffffff","circle-stroke-color":"$mc","circle-stroke-width":2.5}},
+ {"id":"bc-halo","type":"circle","source":"bc","filter":["has","r"],"paint":{"circle-radius":["get","r"],"circle-color":"$mc","circle-opacity":["*",["get","o"],0.22],"circle-stroke-color":"$mc","circle-stroke-width":1.6,"circle-stroke-opacity":["get","o"]}},
+ {"id":"bc-dot","type":"circle","source":"bc","filter":["!",["has","r"]],"paint":{"circle-radius":4.5,"circle-color":"#ffffff","circle-stroke-color":"$mc","circle-stroke-width":2.5}},
  {"id":"veh","type":"circle","source":"veh","paint":{"circle-radius":13,"circle-color":"$mc","circle-stroke-color":"#ffffff","circle-stroke-width":2}}
 ]}"""
 }
@@ -301,10 +301,12 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
         val m = map ?: return@LaunchedEffect; if (!styled || st == Sh.Ride) { m?.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc()) }; return@LaunchedEffect }
         val t0 = System.nanoTime()
         while (true) {
-            val t = (System.nanoTime() - t0) / 1e9f; val ph = (t / 3.6f) % 1f; val pu = (t % 1.1f) / 1.1f
+            // a steady walking pace (18 s end to end, eased at both ends) with three transponder waves leaving the dot one after another
+            val t = (System.nanoTime() - t0) / 1e9f; val raw = (t / 18f) % 1f; val ph = raw * raw * (3f - 2f * raw) * .5f + raw * .5f
             val p = along(route, ph)
-            m.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc(pt(p[0], p[1], """{"r":${6 + 14 * pu},"o":${"%.2f".format(.55f * (1f - pu))}}"""))) }
-            delay(70)
+            val waves = (0..2).map { i -> val w = ((t / 2.4f) + i / 3f) % 1f; pt(p[0], p[1], """{"r":${6 + 30 * w},"o":${"%.2f".format(.7f * (1f - w) * (1f - w))}}""") }
+            m.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc(*waves.toTypedArray(), pt(p[0], p[1], "{}"))) }
+            delay(50)
         }
     }
     LaunchedEffect(prog, st, styled) {
@@ -537,9 +539,11 @@ private fun Modifier.verticalScrollCompat(): Modifier = composed { this.vertical
 
 @Composable
 private fun PeakPill(mod: Modifier, tap: () -> Unit) {
-    Row(mod.clip(CircleShape).background(Color(0xFFFF9A3C).copy(alpha = .16f)).border(1.dp, Color(0xFFFF9A3C).copy(alpha = .7f), CircleShape).clickable { tap() }.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("⚡ Peak Mode", style = t(13, 700, Color(0xFFFF9A3C)))
-        Box(Modifier.size(30.dp, 18.dp).clip(CircleShape).background(Color(0xFFFF9A3C).copy(alpha = .35f)).padding(2.dp)) { Box(Modifier.size(14.dp).clip(CircleShape).background(Color(0xFFFF9A3C))) }
+    var on by remember { mutableStateOf(false) }   // the switch is the Peak Mode choice; the words open the offer page. (The fare engine is wired in the logic pass.)
+    val amber = Color(0xFFFF9A3C)
+    Row(mod, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("⚡ Peak Mode", style = t(13, 500, if (on) amber else Color.Gray), modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() })
+        Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(if (on) amber else Color.Gray.copy(alpha = .3f)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { on = !on }.padding(2.dp)) { Box(Modifier.size(16.dp).offset(x = if (on) 14.dp else 0.dp).clip(CircleShape).background(Color.White)) }
     }
 }
 

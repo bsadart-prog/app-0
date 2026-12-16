@@ -48,5 +48,7 @@ jobs:
           cd /tmp/pages
           mkdir -p /tmp/gz
           # gzip: the phone downloads a tenth of the bytes (the bucket serves Content-Encoding gzip, the phone unpacks it on the fly)
-          ls | xargs -P 8 -I{} sh -c 'gzip -9 -c "{}" > "/tmp/gz/{}" && /tmp/pw/node_modules/.bin/wrangler r2 object put "wano-tiles/pages/{}" --file "/tmp/gz/{}" --content-type application/json --content-encoding gzip --remote >/dev/null'
+          # each file is retried (Cloudflare answers an occasional 500); a file that still fails is listed, and the step goes red only then
+          ls | xargs -P 12 -I{} sh -c 'gzip -9 -c "{}" > "/tmp/gz/{}" && for t in 1 2 3 4; do /tmp/pw/node_modules/.bin/wrangler r2 object put "wano-tiles/pages/{}" --file "/tmp/gz/{}" --content-type application/json --content-encoding gzip --remote >/dev/null 2>&1 && exit 0; sleep $((t*3)); done; echo "UPLOAD FAILED {}" >> /tmp/failed.txt; exit 1' || true
+          if [ -s /tmp/failed.txt ]; then echo "::error::$(wc -l < /tmp/failed.txt) files not uploaded"; head -20 /tmp/failed.txt; exit 1; fi
           { echo "### Native screens"; tail -3 /tmp/pages.log; } >> "$GITHUB_STEP_SUMMARY"

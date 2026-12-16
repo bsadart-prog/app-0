@@ -7,9 +7,12 @@ const seeds = fs.readFileSync(seedsFile, 'utf8').split('\n').map(s => s.trim()).
 fs.mkdirSync(out, { recursive: true });
 
 // Buttons that open a sheet in the web (tools, rooms, my places...) have no link to follow. Each one is clicked here, the sheet it opens is read like any other screen, then closed, and the native app shows that picture when the button is tapped.
-const TAG = () => { let n = 0; document.querySelectorAll('*').forEach(el => { el.removeAttribute('data-wn-cap') });
+const TAG = () => { let n = 0; const LIM = /#\/H\d+-C\d+$/.test(location.hash) ? 40 : 14;   // category screens carry a dozen business cards: every one opens a sheet
+   document.querySelectorAll('*').forEach(el => { el.removeAttribute('data-wn-cap') });
+  const hd = document.querySelector('.mx-hd'); if (hd) { hd.setAttribute('data-wn-cap', String(n)); n++ }   // the top category switcher lives in the fixed header, so it is tagged here on purpose
+
   const bad = 'a[href],[data-a],[data-route],[data-href],[data-go],[data-fabgo],[data-x],.hb-ex,.hb-exf,.hb-exgo,.chip,input,textarea,select,label';
-  const out = []; document.querySelectorAll('*').forEach(el => { if (n >= 12) return; const r = el.getBoundingClientRect(); if (r.width < 24 || r.height < 20) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+  const out = []; document.querySelectorAll('*').forEach(el => { if (n >= LIM) return; const r = el.getBoundingClientRect(); if (r.width < 24 || r.height < 20) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
     if (cs.cursor !== 'pointer' && !el.matches('button,[role=button]')) return; if (el.matches(bad) || el.closest(bad.replace(/,\.chip/, ''))) return;
     for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const ps = getComputedStyle(a).position; if (ps === 'fixed' || ps === 'sticky') return }
     if (el.parentElement && getComputedStyle(el.parentElement).cursor === 'pointer' && !el.matches('button')) return; if (el.querySelector('[data-wn-cap]')) return;

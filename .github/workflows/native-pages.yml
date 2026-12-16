@@ -36,6 +36,8 @@ jobs:
           curl -sSf "$(python3 -c "import json;print(json.load(open('/tmp/bundle.json'))['url'])")" -o /tmp/bundle.zip
           mkdir /tmp/site && unzip -q /tmp/bundle.zip -d /tmp/site
           rm -rf /tmp/site/hub-*; unzip -q native/webdata.zip -d /tmp/site
+          rm -rf /tmp/site/go; unzip -q native/godata.zip -d /tmp/site   # the Go screens come from the repo's current build, never from an older bundle
+          ls /tmp/site/go/Go | wc -l
           ls -d /tmp/site/hub-* | wc -l
           cd /tmp/site && (nohup python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 2; curl -sSf http://localhost:8765/hub-food-groceries/s/H3-C01.html | grep -c hb-kit
       - name: Compile every reachable screen
@@ -43,6 +45,7 @@ jobs:
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 wrangler@4 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node pipeline/native/pages.js http://localhost:8765 /tmp/pages pipeline/native/pages.seeds.txt 3500 412 | tee /tmp/pages.log
           du -sh /tmp/pages; ls /tmp/pages | wc -l
+          ls -l /tmp/pages | grep 'go__Go__\(089\|go-sheet\)' | awk '{print $5, $9}'
       - name: Publish
         run: |
           cd /tmp/pages

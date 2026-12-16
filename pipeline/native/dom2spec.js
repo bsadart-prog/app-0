@@ -185,6 +185,14 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2) { node.hs = { cw: el.scrollWidth }; node.cl = 1 }
     const a = actOf(el); if (a) node.a = a;
     if (OPT.anim && ANIM.has(el) && tag !== 'svg' || (OPT.anim && ANIM.has(el) && tag === 'svg')) node.an = anOut(el);
+    // a Go mode's small glyph (tile bubble, ride button, selector row): his picture replaces it. The mode is read from the label of the tile the glyph sits in.
+    if (tag === 'svg' && r.width <= 60 && r.height <= 60 && r.width >= 12) {
+      const SL = { GoBoda: 'goboda', GoCab: 'gocab', GoHitch: 'gohitch', GoBus: 'gobus', GoErrands: 'goerrands', GoRelay: 'gorelay', GoRunners: 'gorunners', GoHeavy: 'goheavy', GoFreight: 'gofreight', GoCharter: 'gocharter', GoWater: 'gowater', GoMaterials: 'gomaterials', GoEmergency: 'goemergency' };
+      let slug = null, hold = null; for (let a = el.parentElement, d = 0; a && d < 4 && !slug; a = a.parentElement, d++) { const t = (a.textContent || '').replace(/\s+/g, ' ').trim(); if (t.length > 70) break; const m = /^(Go[A-Z][a-z]+)( Water)?/.exec(t); if (m && !m[2] && SL[m[1]]) { slug = SL[m[1]]; hold = a } }
+      if (slug && !el.closest('.lk-sc')) { const pr = el.parentElement.getBoundingClientRect(); const bubble = pr.width <= 64 && pr.height <= 64 && pr.width >= r.width;   // inside a tinted bubble: fill the bubble, else the glyph's own box
+        const bx = bubble ? pr : r; const w = bubble ? bx.width : r.width * 1.7, h = bubble ? bx.height : r.height * 1.25; node.x = round(bx.left + bx.width / 2 - w / 2 + (fixed ? 0 : SX)); node.y = round(bx.top + bx.height / 2 - h / 2 + (fixed ? 0 : SY)); node.w = round(w); node.h = round(h);
+        node.im = { u: 'asset:goico/' + slug, fit: 'contain' }; return node }
+    }
     if (tag === 'svg' && el.parentElement && el.parentElement.classList.contains('lk-sc')) {   // a Go mode's hero picture: his own image replaces the drawn illustration
       const mm = /(Go[A-Za-z]+)/.exec(document.title || ''); const slug = mm && mm[1].toLowerCase();
       if (slug && ['goboda','gocab','gohitch','gobus','goerrands','gorelay','gorunners','goheavy','gofreight','gocharter','gowater','gomaterials','goemergency'].includes(slug)) { node.im = { u: 'asset:goico/' + slug, fit: 'contain' }; return node }

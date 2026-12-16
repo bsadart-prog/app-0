@@ -1,5 +1,6 @@
 package africa.wano.nativeapp
 
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -287,7 +288,10 @@ internal fun DrawScope.drawGoCard(g: GoGeo, mode: Int, km: Float, shown: Float, 
         drawRoundRect(Color(0x12FFFFFF).copy(alpha = 0f), Offset(tab.x, tab.y), Size(tab.w, tab.h), CornerRadius(tab.h / 2f))
         if (on) { drawRoundRect(col.copy(alpha = .15f), Offset(tab.x, tab.y), Size(tab.w, tab.h), CornerRadius(tab.h / 2f)); drawRoundRect(col, Offset(tab.x + .75f, tab.y + .75f), Size(tab.w - 1.5f, tab.h - 1.5f), CornerRadius(tab.h / 2f), style = Stroke(1.5f)) }
         else drawRoundRect(Color(0x00000000), Offset(tab.x, tab.y), Size(tab.w, tab.h), CornerRadius(tab.h / 2f))
-        tab.ch.getOrNull(0)?.let { drawNode(it, 0f, 1f, c, false) }
+        tab.ch.getOrNull(0)?.let { gn -> val pic = GoPics.get(if (i == 0) "goboda" else "gocab")
+            if (pic != null) { val k = minOf((gn.w * 1.9f) / pic.width, (gn.h * 1.45f) / pic.height); val dw = pic.width * k; val dh = pic.height * k   // his picture, own aspect, centred where the drawn glyph was
+                drawImage(pic, androidx.compose.ui.unit.IntOffset.Zero, androidx.compose.ui.unit.IntSize(pic.width, pic.height), androidx.compose.ui.unit.IntOffset((gn.x + gn.w / 2f - dw / 2f).toInt(), (gn.y + gn.h / 2f - dh / 2f).toInt()), androidx.compose.ui.unit.IntSize(dw.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1)), alpha = if (on) 1f else .7f, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+            } else drawNode(gn, 0f, 1f, c, false) }
         tab.ch.getOrNull(1)?.let { lb -> lb.tx?.let { tx ->
             val lay = c.tm.measure(AnnotatedString(tx.t), TextStyle(fontFamily = Figtree, fontSize = (tx.fs / c.fontScalePx).sp, fontWeight = FontWeight(if (on) 600 else 500)), maxLines = 1)
             drawText(lay, color = if (on) ink else dim, topLeft = Offset(lb.x, lb.y + (lb.h - lay.size.height) / 2f))
@@ -458,4 +462,16 @@ internal fun rememberFabHold(): Modifier {
     return remember { Modifier.fabHold(
         onHold = { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); android.widget.Toast.makeText(ctx, "Hold switches cockpit. List your business to get yours.", android.widget.Toast.LENGTH_SHORT).show() },
         onSwipe = { android.widget.Toast.makeText(ctx, "Swipe moves between your pinned screens", android.widget.Toast.LENGTH_SHORT).show() }) }
+}
+
+
+/** his Go mode pictures (assets/goico/<slug>.webp), decoded once */
+object GoPics {
+    @Volatile var ctx: android.content.Context? = null
+    private val m = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+    fun get(slug: String): androidx.compose.ui.graphics.ImageBitmap? {
+        m[slug]?.let { return it }
+        val c = ctx ?: return null
+        return try { c.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()?.also { m[slug] = it } } catch (e: Exception) { null }
+    }
 }

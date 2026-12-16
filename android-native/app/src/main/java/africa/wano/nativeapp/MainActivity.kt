@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
         ThemePref.load(this)
         // the locality index is fetched and read in the background as the app opens, so Go never waits on it
         Pages.dir = java.io.File(applicationContext.filesDir, "pages").also { it.mkdirs() }
+        GoPics.ctx = applicationContext
         ThemePref.load(applicationContext); Pages.warm(Cfg.SITE, ThemePref.dark ?: ((resources.configuration.uiMode and 0x30) == 0x20))
         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Default) { try { Geo.load(applicationContext) } catch (e: Exception) { }
             // a ride in progress lights the Go button even before Go is opened (background activity)

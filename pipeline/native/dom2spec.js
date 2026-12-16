@@ -182,6 +182,10 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2) { node.hs = { cw: el.scrollWidth }; node.cl = 1 }
     const a = actOf(el); if (a) node.a = a;
     if (OPT.anim && ANIM.has(el) && tag !== 'svg' || (OPT.anim && ANIM.has(el) && tag === 'svg')) node.an = anOut(el);
+    if (tag === 'svg' && el.parentElement && el.parentElement.classList.contains('lk-sc')) {   // a Go mode's hero picture: his own image replaces the drawn illustration
+      const mm = /(Go[A-Za-z]+)/.exec(document.title || ''); const slug = mm && mm[1].toLowerCase();
+      if (slug && ['goboda','gocab','gohitch','gobus','goerrands','gorelay','gorunners','goheavy','gofreight','gocharter','gowater','gomaterials','goemergency'].includes(slug)) { node.im = { u: 'asset:goico/' + slug, fit: 'contain' }; return node }
+    }
     if (tag === 'svg') { node.s = svgNode(el, r);
       // SVG <text> (price tags, badges): the path walker skips it, so emit it as ordinary text children
       const tch = []; el.querySelectorAll('text').forEach(te => { const s = (te.textContent || '').trim(); if (!s) return; const tcs = getComputedStyle(te); if (tcs.display === 'none' || tcs.visibility === 'hidden') return; const b = te.getBoundingClientRect(); if (!b.width || !b.height) return; let sc = 1; try { const m = te.getScreenCTM(); sc = Math.hypot(m.a, m.b) || 1 } catch (x) { }

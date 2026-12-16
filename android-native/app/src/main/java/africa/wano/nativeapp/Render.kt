@@ -183,7 +183,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         }
     }
     n.bgImg?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
-    n.img?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
+    n.img?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, if (u.startsWith("asset:")) "contain" else "cover") } }
     n.cv?.let { u -> c.imgs[u.take(80) + u.length]?.let { drawImg(it, n, ox, a, "fill") } }
     n.bd?.let { (w, col) -> if (!c.bare && n.eid != "menuBtn" && w > 0f && col.alpha > 0f) {
         val inner = RoundRect(n.x + ox + w / 2, n.y + w / 2, n.x + ox + n.w - w / 2, n.y + n.h - w / 2, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - w / 2)))
@@ -251,6 +251,10 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
 private fun DrawScope.drawImg(img: ImageBitmap, n: Node, ox: Float, a: Float, fit: String) {
     val iw = img.width.toFloat(); val ih = img.height.toFloat()
     var sx = 0f; var sy = 0f; var sw = iw; var sh = ih
+    if (fit == "contain") {   // his transparent pictures keep their whole shape, centred
+        val k = min(n.w / iw, n.h / ih); val dw = iw * k; val dh = ih * k
+        drawImage(img, IntOffset.Zero, IntSize(iw.toInt(), ih.toInt()), IntOffset((n.x + ox + (n.w - dw) / 2f).toInt(), (n.y + (n.h - dh) / 2f).toInt()), IntSize(dw.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1)), alpha = a, filterQuality = FilterQuality.High); return
+    }
     if (fit == "cover") { val k = max(n.w / iw, n.h / ih); sw = n.w / k; sh = n.h / k; sx = (iw - sw) / 2; sy = (ih - sh) / 2 }
     clipPath(path(n, ox)) {
         drawImage(img, IntOffset(sx.toInt(), sy.toInt()), IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), IntOffset((n.x + ox).toInt(), n.y.toInt()), IntSize(n.w.toInt().coerceAtLeast(1), n.h.toInt().coerceAtLeast(1)), alpha = a)

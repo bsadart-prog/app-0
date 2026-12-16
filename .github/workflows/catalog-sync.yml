@@ -1,0 +1,23 @@
+# Puts the model catalog (WebP images + JSON shards produced by ingest.py) on the public bucket. Runs only when .github/catalog.trigger changes.
+name: catalog-sync
+on:
+  push:
+    paths: ['.github/catalog.trigger']
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Upload catalog
+        run: |
+          cd catalog && [ -d . ] && find . -type f | sed 's|^\./||' > /tmp/files.txt
+          echo "$(wc -l < /tmp/files.txt) files"
+          npm i -g wrangler@4 >/dev/null 2>&1
+          # images are content-hashed => immutable for a year; JSON shards are short-lived so edits show up fast
+          cat /tmp/files.txt | xargs -P 8 -I{} sh -c 'f="{}"; case "$f" in *.webp) ct=image/webp; cc="public, max-age=31536000, immutable";; *.json) ct=application/json; cc="public, max-age=300";; *) exit 0;; esac; for t in 1 2 3 4; do wrangler r2 object put "wano-tiles/catalog/$f" --file "$f" --content-type "$ct" --cache-control "$cc" --remote >/dev/null 2>&1 && exit 0; sleep $((t*3)); done; echo "UPLOAD FAILED $f" >> /tmp/failed.txt' || true
+          if [ -s /tmp/failed.txt ]; then cat /tmp/failed.txt; exit 1; fi

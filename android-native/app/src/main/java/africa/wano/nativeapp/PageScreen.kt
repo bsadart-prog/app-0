@@ -53,17 +53,30 @@ object Pages {
     private fun url(k: String, dark: Boolean) = BASE + java.net.URLEncoder.encode(k, "UTF-8").replace("+", "%20") + (if (dark) ".dark" else ".light") + ".json"
     private fun fileOf(ck: String) = dir?.let { java.io.File(it, ck.replace(Regex("[^A-Za-z0-9._@-]"), "_") + ".json") }
     /** downloads one screen to disk (the server sends it gzipped); true when the file is fresh */
-    private fun fetch(k: String, ck: String, dark: Boolean): String? = try {
-        val c = URL(url(k, dark)).openConnection() as HttpURLConnection
-        c.connectTimeout = 6000; c.readTimeout = 20000
-        if (c.responseCode != 200) null else c.inputStream.bufferedReader().use { it.readText() }.also { t -> fileOf(ck)?.let { f -> try { f.writeText(t) } catch (e: Exception) {} } }
-    } catch (e: Exception) { null }
+    /** why the last load failed (shown on the failure screen, so a failure is never silent) */
+    @Volatile var err: String = ""
+    private fun fetch(k: String, ck: String, dark: Boolean): String? {
+        var last = ""
+        for (i in 1..3) {
+            try {
+                val c = URL(url(k, dark)).openConnection() as HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 45000
+                val code = c.responseCode
+                if (code != 200) { last = "HTTP $code"; if (code == 404) break; continue }
+                val t = c.inputStream.bufferedReader().use { it.readText() }
+                fileOf(ck)?.let { f -> try { f.writeText(t) } catch (e: Exception) {} }
+                return t
+            } catch (e: Throwable) { last = e.javaClass.simpleName + ": " + (e.message ?: "").take(80) }
+            try { Thread.sleep(700L * i) } catch (e: Exception) {}
+        }
+        err = "download: $last"; return null
+    }
     suspend fun load(url: String, dark: Boolean): Spec? = withContext(Dispatchers.IO) {
         val k = key(url) ?: return@withContext null; val ck = k + if (dark) ".d" else ".l"
         synchronized(mem) { mem[ck] }?.let { return@withContext it }
         val f = fileOf(ck)
         if (f != null && f.exists()) {
-            val sp = try { SpecParser.parse(f.readText()) } catch (e: Exception) { null }
+            val sp = try { SpecParser.parse(f.readText()) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
             if (sp != null) {
                 synchronized(mem) { mem[ck] = sp }
                 if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
@@ -71,7 +84,7 @@ object Pages {
             }
         }
         val t = fetch(k, ck, dark) ?: return@withContext null
-        val sp = try { SpecParser.parse(t) } catch (e: Exception) { null } ?: return@withContext null
+        val sp = try { SpecParser.parse(t) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
         synchronized(mem) { mem[ck] = sp }; sp
     }
     /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */
@@ -100,7 +113,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
     var cap by remember(url) { mutableStateOf<Node?>(null) }   // the sheet a button opened on the web, read at compile time
     val link: (String, String) -> Unit = { h, tt -> onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, tt) }   // the sheet a data-a button of the web opens (call, message, book, report...)
     var tryN by remember { mutableIntStateOf(0) }
-    LaunchedEffect(url, c.dark, tryN) { failed = false; val l = Pages.load(url, c.dark); if (l != null) { spec = l; Pages.load(url, !c.dark) } else if (spec == null) failed = true }   // the other theme is fetched behind it, so the flip is instant
+    LaunchedEffect(url, c.dark, tryN) { failed = false; Pages.err = ""; val l = Pages.load(url, c.dark); if (l != null) { spec = l; Pages.load(url, !c.dark) } else if (spec == null) failed = true }   // the other theme is fetched behind it, so the flip is instant
     val me = remember { Any() }
     LaunchedEffect(spec) { val sp0 = spec; Accent.stack.removeAll { it.first === me }; if (sp0 != null) accentOf(sp0)?.let { Accent.stack.add(me to it) } }
     DisposableEffect(Unit) { onDispose { Accent.stack.removeAll { it.first === me } } }
@@ -113,6 +126,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("This screen is not on this phone yet.", style = t(15, 700, c.text))
                     Text("It is built from the live site; if the page is new it appears after the next screen build.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
+                    if (Pages.err.isNotBlank()) Text(Pages.err, style = t(11, 500, c.muted), modifier = Modifier.padding(top = 8.dp))
                     Text("Try again", style = t(14, 700, c.teal), modifier = Modifier.padding(top = 14.dp).clickable { tryN++ })
                 }
             }

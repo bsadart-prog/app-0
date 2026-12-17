@@ -30,6 +30,16 @@ jobs:
               p = 'android-native/app/src/main/res/mipmap-%s' % d; os.makedirs(p, exist_ok=True)
               for f in ('ic_launcher.png', 'ic_launcher_round.png'): src.resize((s, s), Image.LANCZOS).save(p + '/' + f)
           PY
+      - name: Probe the published screens (what the phone downloads)
+        run: |
+          B=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages
+          mkdir -p android-native/app/src/test/resources/live android-native/app/build/shots
+          for k in go__Go__go-sheet.html.dark go__Go__go-sheet.html.light "hub-food-groceries__~H3-001.dark" "hub-food-groceries__~H3-C01.dark" "hub-food-groceries__~H3-C01.light" "hub-food-groceries__~H3-C01-B-1.dark" go__Go__029-list-shopping-input.html.dark go__Go__062-category-browse.html.dark; do
+            f=$(echo "$k" | tr '~' '_'); e=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$k")
+            code=$(curl -s -m 60 -H 'Accept-Encoding: gzip' -D /tmp/h.txt -o /tmp/raw.bin -w '%{http_code} %{size_download}' "$B/$e.json")
+            echo "$k -> $code | $(grep -i '^content-encoding\|^content-type\|^last-modified' /tmp/h.txt | tr -d '\r' | tr '\n' ' ')" >> android-native/app/build/shots/probe.txt
+            if file /tmp/raw.bin | grep -q gzip; then gunzip -c /tmp/raw.bin > android-native/app/src/test/resources/live/$f.json; else cp /tmp/raw.bin android-native/app/src/test/resources/live/$f.json; fi
+          done; cat android-native/app/build/shots/probe.txt
       - name: Draw the screens
         id: draw
         working-directory: android-native

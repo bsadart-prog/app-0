@@ -63,4 +63,15 @@ class ShotsTest {
         }
         val f = File("build/shots/hits.txt"); f.parentFile!!.mkdirs(); f.writeText(out.toString())
     }
+
+    /** Every screen the probe step downloaded from the public bucket goes through the app's real parser; the verdict is written out. */
+    @Test fun liveParse() {
+        val out = StringBuilder(); val dir = File("src/test/resources/live")
+        (dir.listFiles() ?: emptyArray()).sortedBy { it.name }.forEach { f ->
+            val t = f.readText()
+            val r = try { val sp = SpecParser.parse(t); "OK nodes-root-ch=" + sp.root.ch.size + " w=" + sp.w } catch (e: Throwable) { "FAIL " + e.javaClass.simpleName + ": " + e.message?.take(160) }
+            out.append(f.name + " (" + t.length + " chars, starts " + t.take(40).replace("\n", " ") + ") -> " + r + "\n")
+        }
+        val o = File("build/shots/live.txt"); o.parentFile!!.mkdirs(); o.writeText(out.toString())
+    }
 }

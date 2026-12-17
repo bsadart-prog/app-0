@@ -9,6 +9,25 @@ function extractInPage(OPT) {
     return w };
 
   OPT = OPT || {};
+  // in-flow painted pseudo-elements (list bullets, dots, rules drawn with ::before/::after) become real boxes so the builder measures them
+  (function materialize() {
+    try {
+      const st = document.createElement('style'); st.textContent = '[data-wn-hp~="b"]::before{display:none!important}[data-wn-hp~="a"]::after{display:none!important}'; document.head.appendChild(st);
+      const COPY = ['display', 'width', 'height', 'minWidth', 'minHeight', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'flexShrink', 'flexGrow', 'alignSelf', 'verticalAlign', 'backgroundColor', 'backgroundImage', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius', 'boxShadow', 'opacity', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight', 'boxSizing'];
+      Array.from(document.body.querySelectorAll('*')).forEach(el => {
+        if (el.closest('svg')) return; const cs0 = getComputedStyle(el); if (cs0.display === 'none') return;
+        ['::before', '::after'].forEach(wh => {
+          const ps = getComputedStyle(el, wh); if (!ps || ps.content !== '""' || ps.display === 'none' || ps.position === 'absolute' || ps.position === 'fixed' || ps.float !== 'none') return;
+          if (ps.transform !== 'none' || ps.animationName !== 'none' || (ps.maskImage && ps.maskImage !== 'none')) return;
+          const w = parseFloat(ps.width), h = parseFloat(ps.height); if (!(w > 0 && h > 0)) return;
+          const paint = (ps.backgroundColor !== 'rgba(0, 0, 0, 0)' && ps.backgroundColor !== 'transparent') || (ps.backgroundImage && ps.backgroundImage !== 'none'); if (!paint) return;
+          const i = document.createElement('i'); i.setAttribute('data-wn-pe', wh); COPY.forEach(k => { i.style[k] = ps[k] }); if (i.style.display === 'inline') i.style.display = 'inline-block'; i.style.flex = 'none';
+          if (wh === '::before') el.insertBefore(i, el.firstChild); else el.appendChild(i);
+          el.setAttribute('data-wn-hp', ((el.getAttribute('data-wn-hp') || '') + ' ' + (wh === '::before' ? 'b' : 'a')).trim());
+        });
+      });
+    } catch (e) { }
+  })();
 
   const ANIM = new Map(); const DASH = new Map();
   if (OPT.anim) {
@@ -178,7 +197,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if (cs.position === 'sticky') node.st = round(num(cs.top));
     const rad = radii(cs, r.width, r.height); if (rad.some(v => v > 0)) node.r = rad;
     const bgs = []; const bc = cs.backgroundColor; if (bc && bc !== 'rgba(0, 0, 0, 0)' && bc !== 'transparent') bgs.push({ k: 'c', c: bc });
-    if (/^(auto|100% 100%|auto auto|cover|contain)?$/.test(cs.backgroundSize) || cs.backgroundSize === 'auto') grads(cs.backgroundImage, r.width, r.height).reverse().forEach(g => bgs.push(g)); // later entries paint on top: CSS lists the top layer first
+    if (String(cs.backgroundSize).split(',').every(z => /^\s*(auto|100% 100%|auto auto|cover|contain)?\s*$/.test(z))) grads(cs.backgroundImage, r.width, r.height).reverse().forEach(g => bgs.push(g)); // later entries paint on top: CSS lists the top layer first
     const bi = cs.backgroundImage; const um = bi && bi.match(/url\("?([^")]+)"?\)/); if (um) node.bi = { u: um[1], sz: cs.backgroundSize, pos: cs.backgroundPosition };
     if (bgs.length) node.bg = bgs;
     const bw = [num(cs.borderTopWidth), num(cs.borderRightWidth), num(cs.borderBottomWidth), num(cs.borderLeftWidth)];

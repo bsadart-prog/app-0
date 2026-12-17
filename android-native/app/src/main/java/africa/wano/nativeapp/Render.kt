@@ -156,6 +156,20 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     for (s in shs) {
         if (c.bare || s.inset || s.c.alpha <= 0f) continue
         val steps = if (s.b > 2f) 5 else 1
+        if (s.b > 2f && android.os.Build.VERSION.SDK_INT >= 28) {
+            // real Gaussian blur, as the web draws it (CSS blur b ⇒ sigma b/2)
+            val sig = (s.b / 2f).coerceAtLeast(1f)
+            val al = (s.c.alpha * a * (if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f)).coerceIn(0f, 1f)
+            val rr = (n.r?.maxOrNull() ?: 0f) + s.s
+            val ok = try {
+                drawIntoCanvas { cv ->
+                    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                    p.color = s.c.copy(alpha = al).toArgb()
+                    p.maskFilter = android.graphics.BlurMaskFilter(sig, android.graphics.BlurMaskFilter.Blur.NORMAL)
+                    cv.nativeCanvas.drawRoundRect(n.x + ox + s.x - s.s, n.y + s.y - s.s, n.x + ox + s.x + n.w + s.s, n.y + s.y + n.h + s.s, rr, rr, p)
+                }; true } catch (e: Throwable) { false }
+            if (ok) continue
+        }
         for (i in steps downTo 1) {
             val g = s.b * i / steps / 1.6f + s.s
             val rect = RoundRect(n.x + ox + s.x - g, n.y + s.y - g, n.x + ox + s.x + n.w + g, n.y + s.y + n.h + g, CornerRadius((n.r?.maxOrNull() ?: 0f) + g))
@@ -213,7 +227,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         val cur = c.kitCurS.intValue.coerceIn(0, n.ch.size - 1); val a0 = n.ch[0]; val i0 = n.ch[1]
         val actC = a0.bg.firstOrNull()?.c ?: Color.White; val idC = i0.bg.firstOrNull()?.c ?: Color.Gray; val gap = i0.x - (a0.x + a0.w); var x = a0.x + ox
         for (i in n.ch.indices) { val w = if (i == cur) a0.w else i0.w; val col = if (i == cur) actC else idC
-            drawRoundRect(col.copy(alpha = col.alpha * a), Offset(x, a0.y), androidx.compose.ui.geometry.Size(w, a0.h), androidx.compose.ui.geometry.CornerRadius(a0.h / 2f)); x += w + gap }
+            drawRoundRect(col.copy(alpha = (col.alpha * a * (if (i == cur) a0.o else i0.o)).coerceIn(0f, 1f)), Offset(x, a0.y), androidx.compose.ui.geometry.Size(w, a0.h), androidx.compose.ui.geometry.CornerRadius(a0.h / 2f)); x += w + gap }
         return
     }
     if (n.ch.isNotEmpty()) {

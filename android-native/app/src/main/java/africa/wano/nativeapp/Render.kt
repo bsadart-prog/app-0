@@ -155,7 +155,9 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn" || n.eid == "hmSheet") emptyList() else n.sh
     for (s in shs) {
         if (c.bare || s.inset || s.c.alpha <= 0f) continue
+        clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) {
         val steps = if (s.b > 2f) 5 else 1
+        var done = false
         if (s.b > 2f && android.os.Build.VERSION.SDK_INT >= 28) {
             // real Gaussian blur, as the web draws it (CSS blur b ⇒ sigma b/2)
             val sig = (s.b / 2f).coerceAtLeast(1f)
@@ -168,12 +170,13 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     p.maskFilter = android.graphics.BlurMaskFilter(sig, android.graphics.BlurMaskFilter.Blur.NORMAL)
                     cv.nativeCanvas.drawRoundRect(n.x + ox + s.x - s.s, n.y + s.y - s.s, n.x + ox + s.x + n.w + s.s, n.y + s.y + n.h + s.s, rr, rr, p)
                 }; true } catch (e: Throwable) { false }
-            if (ok) continue
+            done = ok
         }
-        for (i in steps downTo 1) {
+        if (!done) for (i in steps downTo 1) {
             val g = s.b * i / steps / 1.6f + s.s
             val rect = RoundRect(n.x + ox + s.x - g, n.y + s.y - g, n.x + ox + s.x + n.w + g, n.y + s.y + n.h + g, CornerRadius((n.r?.maxOrNull() ?: 0f) + g))
             drawPath(Path().apply { addRoundRect(rect) }, s.c.copy(alpha = s.c.alpha * a * (if (steps == 1) 1f else 0.5f / steps) * (if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f)))   // dark drop shadows at just over half the web strength: a hint, never a smudge
+        }
         }
     }
     for (s in (if (n.eid == "menuBtn") emptyList() else n.sh)) {

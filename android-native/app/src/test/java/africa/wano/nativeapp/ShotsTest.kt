@@ -66,12 +66,12 @@ class ShotsTest {
 
     /** Every screen the probe step downloaded from the public bucket goes through the app's real parser; the verdict is written out. */
     @Test fun liveParse() {
-        val out = StringBuilder(); val dir = File("src/test/resources/live")
+        val out = StringBuilder(); val dir = File("src/test/resources/live"); var n = 0; var bad = 0
         (dir.listFiles() ?: emptyArray()).sortedBy { it.name }.forEach { f ->
             val t = f.readText()
-            val r = try { val sp = SpecParser.parse(t); "OK nodes-root-ch=" + sp.root.ch.size + " w=" + sp.w } catch (e: Throwable) { "FAIL " + e.javaClass.simpleName + ": " + e.message?.take(160) }
-            out.append(f.name + " (" + t.length + " chars, starts " + t.take(40).replace("\n", " ") + ") -> " + r + "\n")
+            val r = try { SpecParser.parse(t); null } catch (e: Throwable) { "FAIL " + e.javaClass.simpleName + ": " + e.message?.take(160) }
+            n++; if (r != null) { bad++; if (bad <= 40) out.append(f.name + " (" + t.length + " chars, starts " + t.take(60).replace("\n", " ") + ") -> " + r + "\n") }
         }
-        val o = File("build/shots/live.txt"); o.parentFile!!.mkdirs(); o.writeText(out.toString())
+        val o = File("build/shots/live.txt"); o.parentFile!!.mkdirs(); o.writeText("parsed " + n + " files, " + bad + " failed\n" + out.toString())
     }
 }

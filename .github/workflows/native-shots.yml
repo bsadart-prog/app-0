@@ -34,12 +34,17 @@ jobs:
         run: |
           B=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages
           mkdir -p android-native/app/src/test/resources/live android-native/app/build/shots
-          for k in go__Go__go-sheet.html.dark go__Go__go-sheet.html.light "hub-food-groceries__~H3-001.dark" "hub-food-groceries__~H3-C01.dark" "hub-food-groceries__~H3-C01.light" "hub-food-groceries__~H3-C01-B-1.dark" go__Go__029-list-shopping-input.html.dark go__Go__062-category-browse.html.dark; do
-            f=$(echo "$k" | tr '~' '_'); e=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$k")
-            code=$(curl -s -m 60 -H 'Accept-Encoding: gzip' -D /tmp/h.txt -o /tmp/raw.bin -w '%{http_code} %{size_download}' "$B/$e.json")
-            echo "$k -> $code | $(grep -i '^content-encoding\|^content-type\|^last-modified' /tmp/h.txt | tr -d '\r' | tr '\n' ' ')" >> android-native/app/build/shots/probe.txt
-            if file /tmp/raw.bin | grep -q gzip; then gunzip -c /tmp/raw.bin > android-native/app/src/test/resources/live/$f.json; else cp /tmp/raw.bin android-native/app/src/test/resources/live/$f.json; fi
-          done; cat android-native/app/build/shots/probe.txt
+          curl -s -m 60 --compressed "$B/index.json" -o /tmp/index.json; head -c 200 /tmp/index.json
+          python3 - <<'PY'
+          import json,urllib.parse
+          ks=json.load(open('/tmp/index.json'))['pages']
+          open('/tmp/keys.txt','w').write('\n'.join(ks))
+          print(len(ks),'screens listed')
+          PY
+          dl() { k="$1"; for th in dark light; do f=$(echo "$k" | tr '~/' '__'); e=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$k"); code=$(curl -s -m 60 --compressed -o "android-native/app/src/test/resources/live/$f.$th.json" -w '%{http_code}' "$B/$e.$th.json"); [ "$code" = 200 ] || echo "$k.$th HTTP $code" >> android-native/app/build/shots/probe.txt; done; }
+          export -f dl; export B
+          xargs -P 16 -I{} bash -c 'dl "{}"' < /tmp/keys.txt
+          ls android-native/app/src/test/resources/live | wc -l; cat android-native/app/build/shots/probe.txt 2>/dev/null | head -20
       - name: Draw the screens
         id: draw
         working-directory: android-native

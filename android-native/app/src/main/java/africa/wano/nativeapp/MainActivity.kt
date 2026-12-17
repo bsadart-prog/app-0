@@ -107,6 +107,9 @@ fun App() {
     val top = with(d) { WindowInsets.statusBars.getTop(this) }
     val bottom = max(with(d) { WindowInsets.navigationBars.getBottom(this) }, with(d) { 22.dp.roundToPx() })
     SideEffect { NavGeo.px = navB }
+    // test hook: `am start -n ... --es wano_open <url>` opens that screen (used by the CI emulator run, harmless otherwise)
+    val actx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.getStringExtra("wano_open")?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         spec?.let { sp ->
             SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false) { a ->

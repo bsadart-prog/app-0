@@ -1,0 +1,33 @@
+# Runs the real release APK on a CI emulator, opens screens and saves screenshots + the error log on the "emu" branch, so the app is seen running before anyone is told it works.
+name: native-emulator
+on:
+  push:
+    branches: [main]
+    paths: ['.github/emu.trigger']
+permissions: { contents: write }
+concurrency: { group: native-emulator, cancel-in-progress: true }
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Latest APK
+        run: curl -sL -o wano-native.apk https://github.com/${{ github.repository }}/releases/latest/download/wano-native.apk && ls -la wano-native.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/emu.sh
+      - name: Publish
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r /tmp/emu/. /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && ls -la && git init -q -b emu && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm "emu" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" emu

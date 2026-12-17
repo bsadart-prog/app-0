@@ -142,6 +142,19 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         if (live != null && py in 38f..98f && px in 108f..304f) { if (px < 232f) onBack() else live.switcher = true; return }
                     }
                     if (live != null && !fixedPass && live.tap(sp, x / s, (y + sc.value) / s)) return
+                    // category screens: the "WANO | Category ⌄" pill is two buttons. The logo (left third) goes to the hub home, the rest opens the category switcher. Both come from the compiled pill, never a guess.
+                    if (live == null && fixedPass) {
+                        fun pillOf(n: Node): Node? = if (n.act?.sheet != null && n.y < 70f && n.w in 150f..260f && n.h in 30f..60f) n else n.ch.firstNotNullOfOrNull { pillOf(it) }
+                        fun homeOf(n: Node): String? = if (n.act?.href?.startsWith("#/H") == true && n.act.label.contains("Hub home")) n.act.href else n.ch.firstNotNullOfOrNull { homeOf(it) }
+                        val pill = fixed.firstNotNullOfOrNull { pillOf(it) }
+                        if (pill != null) { val px = x / s; val py = y / s
+                            if (px >= pill.x && px <= pill.x + pill.w && py >= pill.y - 4f && py <= pill.y + pill.h + 4f) {
+                                val home = if (px < pill.x + pill.w * .36f) pill.act?.sheet?.let { homeOf(it) } else null
+                                if (home != null) { link(home, title); return }
+                                pill.act?.sheet?.let { cap = it; return }
+                            }
+                        } else if (y / s in 9f..53f && x / s in 107f..311f) android.widget.Toast.makeText(ctx, "Updating this screen. Close it and open it again.", android.widget.Toast.LENGTH_SHORT).show()
+                    }
                     val a = if (fixedPass) fixed.asReversed().firstNotNullOfOrNull { n -> hit(n, x / s, (y / s) - (if (n.fromBottom) hPx / s - sp.vh else 0f), 0f, cx, true) }
                             else hit(sp.root, x / s, (y + sc.value) / s, 0f, cx, false)
                     if (a == null) {

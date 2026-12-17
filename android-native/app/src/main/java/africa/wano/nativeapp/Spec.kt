@@ -24,7 +24,7 @@ class Act(val href: String?, val id: String?, val label: String, val sheet: Node
 class Node(
     val id: Int, val x: Float, val y: Float, val w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
-    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f
+    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
 class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
 
@@ -114,7 +114,8 @@ object SpecParser {
         return Node(
             j.optInt("id"), f(j, "x"), f(j, "y"), f(j, "w"), f(j, "h"), f(j, "o", 1f), j.optInt("fx") == 1, j.optInt("fb") == 1 || (j.optInt("fx") == 1 && f(j, "y") + f(j, "h") / 2f > 450f), r, bgs, bd, sh,
             j.optInt("cl") == 1, j.optJSONObject("hs")?.optDouble("cw")?.toFloat(), act, svg, j.optJSONObject("im")?.optString("u"),
-            j.optJSONObject("bi")?.optString("u"), j.optString("cv").ifEmpty { null }, tx, ch, j.optString("eid").ifEmpty { null }, anims(j.optJSONArray("an")), j.optInt("ell") == 1, f(j, "rot")
+            j.optJSONObject("bi")?.optString("u"), j.optString("cv").ifEmpty { null }, tx, ch, j.optString("eid").ifEmpty { null }, anims(j.optJSONArray("an")), j.optInt("ell") == 1, f(j, "rot"),
+            j.optJSONArray("bds")?.let { b -> (0 until b.length()).map { i -> val e = b.getJSONArray(i); e.optDouble(0).toFloat() to Css.color(e.optString(1)) } }
         )
     }
 }

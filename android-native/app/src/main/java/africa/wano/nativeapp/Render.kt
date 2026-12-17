@@ -207,6 +207,12 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         val inner = RoundRect(n.x + ox + w / 2, n.y + w / 2, n.x + ox + n.w - w / 2, n.y + n.h - w / 2, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - w / 2)))
         drawPath(Path().apply { addRoundRect(inner) }, col, alpha = a, style = Stroke(w))
     } }
+    n.bds?.let { b -> if (!c.bare) clipPath(path(n, ox)) {   // per-side borders (top rule on a row, bottom hairline...): the web paints each as a strip along its edge
+        val x0 = n.x + ox; val x1 = x0 + n.w; val y0 = n.y; val y1 = y0 + n.h
+        b.forEachIndexed { i, (w, col) -> if (w > 0f && col.alpha > 0f) {
+            val cc = col.copy(alpha = (col.alpha * a).coerceIn(0f, 1f))
+            when (i) { 0 -> drawRect(cc, Offset(x0, y0), Size(n.w, w)); 1 -> drawRect(cc, Offset(x1 - w, y0), Size(w, n.h)); 2 -> drawRect(cc, Offset(x0, y1 - w), Size(n.w, w)); else -> drawRect(cc, Offset(x0, y0), Size(w, n.h)) } } }
+    } }
     (if (n.eid == "frSC" || isStockCab(n.svg)) wanoCab(n.svg) else n.svg)?.let { sv ->
         // the menu is a bare, slightly larger glyph (24 / stroke 2) with no box around it
         if (n.eid == "menuBtn") withTransform({ scale(1.2f, 1.2f, Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f)) }) { drawSvg(sv, n, ox, a, c) }

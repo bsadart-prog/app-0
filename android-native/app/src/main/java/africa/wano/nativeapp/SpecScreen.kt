@@ -66,7 +66,7 @@ private fun collectFixed(n: Node, out: MutableList<Node>) { if (n.fixed) out.add
  * and the fixed header, ticker and bottom bar. One gesture handler decides between page scroll, billboard swipe, orbit turn, strip scroll and taps.
  */
 @Composable
-fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, onAct: (Act) -> Unit) {
+fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, ownNav: Boolean = true, onAct: (Act) -> Unit) {
     val ctx = LocalContext.current
     val d = LocalDensity.current
     val tm = rememberTextMeasurer()
@@ -476,7 +476,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
             tickV.intValue; logoTick.intValue; cx.hdrA = hdrA; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero) }) {
                 drawRect((hdrC?.bg?.firstOrNull()?.c ?: (if (dark) Color(0xFF050A08) else Color(0xFFF4F2EC))).let { it.copy(alpha = (it.alpha * 1.05f).coerceAtMost(1f) * hdrA) }, Offset.Zero, androidx.compose.ui.geometry.Size(spec.w, topShift + 2f))   // the header runs edge to edge under the status bar once the page scrolls, in the theme's own colour
-                run { // the web's .nav-glass: the page fades into the background colour behind the bar so scrolling content never fights the labels
+                if (ownNav) run { // the web's .nav-glass: the page fades into the background colour behind the bar so scrolling content never fights the labels
                     val gb = hPx / s; val gt = gb - (84f + bottomInsetPx / s); val base = (if (dark) Color(0xFF060C09) else Color(0xFFF6F4EF)).copy(alpha = if (dark) .88f else .92f)
                     drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to base, 1f to base, startY = gt, endY = gb), Offset(0f, gt), androidx.compose.ui.geometry.Size(spec.w, gb - gt))
                 }
@@ -495,7 +495,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         }
                     }
                 }
-                fixedNodes.forEach { n -> if (n !== tkNode) withTransform({ translate(0f, if (n.fromBottom) fixedShiftBottom else topShift) }) { drawNode(n, 0f, if (hdrC != null && n === hdrFull) 1f - hdrA else 1f, cx, true) } }
+                fixedNodes.forEach { n -> if (n !== tkNode && (ownNav || !n.fromBottom)) withTransform({ translate(0f, if (n.fromBottom) fixedShiftBottom else topShift) }) { drawNode(n, 0f, if (hdrC != null && n === hdrFull) 1f - hdrA else 1f, cx, true) } }
                 if (hdrC != null && hdrA > .01f) withTransform({ translate(0f, topShift) }) { drawNode(hdrC, 0f, hdrA, cx, true) }   // the header as the web shows it once the page has scrolled
                 // after scroll only: the compact header's lower edge carries the same thin themed seam as the bottom bar's top edge, tracing its curved corners
                 run {
@@ -515,7 +515,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                     }
                 }
                 // the nav's top seam: a thin teal crescent that rides the top edge and thins away down the sides (the web's inset 2px seam), tucked behind the Go button
-                if (navN != null) withTransform({ translate(0f, fixedShiftBottom) }) {
+                if (navN != null && ownNav) withTransform({ translate(0f, fixedShiftBottom) }) {
                     val rr = androidx.compose.ui.geometry.RoundRect(navN.x, navN.y, navN.x + navN.w, navN.y + navN.h, CornerRadius(30f))
                     val cres = Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, Path().apply { addRoundRect(rr) }, Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(navN.x, navN.y + 2.4f, navN.x + navN.w, navN.y + navN.h + 2.4f, CornerRadius(30f))) })
                     drawPath(cres, if (dark) Color(0xBF2DD6C1) else Color(0xCC0B7D70))
@@ -531,7 +531,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                 }
             }
         }
-        if (fabN != null) Canvas(Modifier.absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
+        if (fabN != null && ownNav) Canvas(Modifier.absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
             fabTick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f) }
         }
@@ -553,7 +553,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
             }
         }
         fixedNodes.forEach { n ->
-            if (n === tkNode) return@forEach
+            if (n === tkNode || (!ownNav && n.fromBottom)) return@forEach
             val dy = if (n.fromBottom) fixedShiftBottom else topShift
             Box(Modifier.absoluteOffset { IntOffset((n.x * s).roundToInt(), ((n.y + dy) * s).roundToInt()) }.size(with(d) { (n.w * s).toDp() }, with(d) { (n.h * s).toDp() }).pointerInput(n) {
                 detectTapGestures { p ->
@@ -573,7 +573,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
         // the Go button: the compiled spec gives the fab no action, so it gets its own tap target (the door kicker)
         if (hasTk && tkNode != null && tkPinned() && !tkShut) Box(Modifier.absoluteOffset { IntOffset(((tkNode.x + tkNode.w - 40f) * s).roundToInt(), ((80f + topShift + 12f) * s).roundToInt()) }.size(with(d) { (46f * s).toDp() }, with(d) { (tkNode.h * s).toDp() }).pointerInput(Unit) { detectTapGestures { tkShut = true } })
         kitCard?.let { kc ->
-            Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { kitCard = null } }) {
+            Box(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { kitCard = null } }) {
                 Column(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth().background(if (dark) Color(0xFF14181C) else Color.White, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).pointerInput(Unit) { detectTapGestures { } }.padding(20.dp)) {
                     androidx.compose.foundation.text.BasicText(kitTitle(kc) ?: "Details", style = androidx.compose.ui.text.TextStyle(color = if (dark) Color.White else Color(0xFF101418), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                     Spacer(Modifier.height(14.dp))
@@ -586,7 +586,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                 }
             }
         }
-        if (fabN != null) Box(rememberFabHold().absoluteOffset { IntOffset(((fabN.x - 6f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 6f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 12f) * s).toDp() }, with(d) { ((fabN.h + 6f) * s).toDp() }).pointerInput(Unit) { detectTapGestures { if (!FabState.fired) onAct(Act(null, null, "Go")) } })
+        if (fabN != null && ownNav) Box(rememberFabHold().absoluteOffset { IntOffset(((fabN.x - 6f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 6f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 12f) * s).toDp() }, with(d) { ((fabN.h + 6f) * s).toDp() }).pointerInput(Unit) { detectTapGestures { if (!FabState.fired) onAct(Act(null, null, "Go")) } })
         // the reach patch: a small glowing tab on the belly of the ticker. One tap unfolds the area card in front of the orbit; any scroll folds it back.
         run {
             var base by remember { mutableStateOf(0) }

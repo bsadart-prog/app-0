@@ -80,7 +80,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
     }
     fun finish(h: String, s: String) { doneH = h; doneS = s; step = 1 }
 
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } }) {
+    Box(Modifier.fillMaxSize().padding(bottom = with(androidx.compose.ui.platform.LocalDensity.current) { NavGeo.px.toDp() }).background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } }) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 640.dp).background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)) {
             val title = when (v) { "call" -> "Call $b"; "msg" -> "Message $b"; "flag" -> "Report $b"; "book" -> "Book $b"; "reserve" -> "Reserve at $b"; "order", "buy" -> "Order from $b"; "rfq" -> "Get quotes: " + r.cat.ifBlank { b }; "quote" -> "Request a quote from $b"; "myrfq" -> "My requests"; else -> b }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,7 +212,7 @@ internal fun ExpertSheet(r: XReq, onClose: () -> Unit) {
     var sel by remember(r) { mutableStateOf(xSel(ctx, r.hub)) }
     var q by remember(r) { mutableStateOf("") }
     val open = remember(r) { mutableStateMapOf<String, Boolean>().also { it[r.cat] = true } }
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } }) {
+    Box(Modifier.fillMaxSize().padding(bottom = with(androidx.compose.ui.platform.LocalDensity.current) { NavGeo.px.toDp() }).background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } }) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 680.dp).background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Select your expertise", style = t(19, 800, c.text), modifier = Modifier.weight(1f))

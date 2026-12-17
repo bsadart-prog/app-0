@@ -226,7 +226,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 cap?.let { sn ->
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
                     val off = hPx / s - sp.vh
-                    Canvas(Modifier.fillMaxSize().pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
+                    Canvas(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
                     }
                 }

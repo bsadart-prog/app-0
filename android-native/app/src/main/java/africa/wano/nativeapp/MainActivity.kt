@@ -106,9 +106,10 @@ fun App() {
     }
     val top = with(d) { WindowInsets.statusBars.getTop(this) }
     val bottom = max(with(d) { WindowInsets.navigationBars.getBottom(this) }, with(d) { 22.dp.roundToPx() })
+    SideEffect { NavGeo.px = navB }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         spec?.let { sp ->
-            SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }) { a ->
+            SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false) { a ->
                 val h = a.href
                 android.util.Log.d("WANO", "act label=" + a.label + " href=" + h)
                 if (goOpen && !a.label.equals("Go", true)) goOpen = false
@@ -159,7 +160,7 @@ fun App() {
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
         val cover = goOpen || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
-        if (cover && !adminUp && !splash && SheetUp.n.intValue == 0) spec?.let { sp ->
+        if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false }
                 when {

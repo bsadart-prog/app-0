@@ -49,6 +49,8 @@ internal fun accentOf(spec: Spec): Color? {
  * Everything about it is the landing's; only the strip above the bar takes the colour of the screen it sits on.
  */
 /** How many sheets are open right now: while any is, the bottom bar steps aside so a sheet's last button is never hidden behind it. */
+/** Height (px) of the bottom bar + Go button from the screen bottom: every sheet ends above it, so nothing ever covers the bar. */
+object NavGeo { var px by androidx.compose.runtime.mutableFloatStateOf(0f) }
 object SheetUp { val n = androidx.compose.runtime.mutableIntStateOf(0) }
 
 @Composable

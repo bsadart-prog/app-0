@@ -26,12 +26,13 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
 class ShotsTest {
-    private fun shot(name: String, res: String, dark: Boolean, top: Float) {
+    private fun shot(name: String, res: String, dark: Boolean, top: Float, kit: Int = 0) {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val sp = SpecParser.parse(javaClass.classLoader!!.getResource(res)!!.readText())
         val dens = Density(3f, 1f)
         val tm = TextMeasurer(createFontFamilyResolver(ctx), dens, LayoutDirection.Ltr)
         val cx = Cx(tm, 3f, mutableStateMapOf(), mutableStateMapOf()).also { it.pageW = sp.w; it.light = !dark }
+        if (kit > 0) findEid(sp.root, "hbKit")?.let { n -> cx.hs[n.id] = (n.ch[kit].x + n.ch[kit].w / 2f - (n.x + n.w / 2f)).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)) }
         val w = (412 * 3); val h = (900 * 3)
         val img = ImageBitmap(w, h)
         CanvasDrawScope().draw(dens, LayoutDirection.Ltr, Canvas(img), Size(w.toFloat(), h.toFloat())) {
@@ -44,4 +45,22 @@ class ShotsTest {
 
     @Test fun groceriesTop() = shot("groceries-0", "groceries.dark.json", true, 0f)
     @Test fun groceriesMid() = shot("groceries-800", "groceries.dark.json", true, 800f)
+
+    @Test fun groceriesSwiped() = shot("groceries-kit1", "groceries.dark.json", true, 0f, 1)
+
+    /** Where the header taps land: back, the WANO | category pill, the sun. Written out so a failure is visible without a phone. */
+    @Test fun headerHits() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val sp = SpecParser.parse(javaClass.classLoader!!.getResource("groceries.dark.json")!!.readText())
+        val dens = Density(3f, 1f)
+        val tm = TextMeasurer(createFontFamilyResolver(ctx), dens, LayoutDirection.Ltr)
+        val cx = Cx(tm, 3f, mutableStateMapOf(), mutableStateMapOf()).also { it.pageW = sp.w }
+        val fixed = ArrayList<Node>(); fun fo(n: Node) { if (n.fixed) fixed.add(n) else n.ch.forEach { fo(it) } }; fo(sp.root)
+        val out = StringBuilder("fixed nodes: " + fixed.joinToString { "[" + it.x + "," + it.y + "," + it.w + "," + it.h + " fb=" + it.fromBottom + "]" } + "\n")
+        for ((nm, p) in listOf("back" to (50f to 31f), "pill" to (209f to 31f), "sun" to (374f to 31f))) {
+            val a = fixed.filter { !it.fromBottom }.asReversed().firstNotNullOfOrNull { n -> hit(n, p.first, p.second, 0f, cx, true) }
+            out.append(nm + " -> " + (if (a == null) "NULL" else "id=" + a.id + " sheet=" + (a.sheet != null) + " href=" + a.href) + "\n")
+        }
+        val f = File("build/shots/hits.txt"); f.parentFile!!.mkdirs(); f.writeText(out.toString())
+    }
 }

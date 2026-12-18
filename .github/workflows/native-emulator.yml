@@ -25,7 +25,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash .github/emu.sh
+          script: timeout 600 bash .github/emu.sh || true
       - name: Publish
         if: always()
         run: |

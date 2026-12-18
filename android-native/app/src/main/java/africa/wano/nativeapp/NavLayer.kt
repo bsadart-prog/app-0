@@ -92,7 +92,7 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
             }
         }
         // touches: only the bar's own strip takes them, everything above stays with the screen underneath
-        Box(hold.absoluteOffset { IntOffset(0, (topU * s).roundToInt()) }.size(with(d) { wPx.toDp() }, with(d) { (hPx - topU * s).toDp() })
+        Box(Modifier.absoluteOffset { IntOffset(0, (topU * s).roundToInt()) }.size(with(d) { wPx.toDp() }, with(d) { (hPx - topU * s).toDp() }).then(hold)
             .pointerInput(spec) {
                 detectTapGestures { o ->
                     if (FabState.fired) return@detectTapGestures

@@ -13,3 +13,6 @@ open ""; sleep 40; tap 640 232; sleep 5; shot t4-search-open; tap 540 1250; slee
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after
 open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
 timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt
+timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt
+timeout 20 adb shell dumpsys package africa.wano.app | grep -i "versionCode\|versionName\|lastUpdate" > /tmp/emu/version.txt
+timeout 20 adb shell wm size > /tmp/emu/wm.txt; timeout 20 adb shell wm density >> /tmp/emu/wm.txt

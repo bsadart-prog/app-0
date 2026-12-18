@@ -198,6 +198,9 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
                     val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
                     Column(Modifier.fillMaxWidth().pointerInput(base) {
+                        awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final); val ch = e.changes.firstOrNull() ?: continue
+                            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) android.util.Log.i("WANOTAP", "PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
+                    }.pointerInput(base) {
                         var inBar = false
                         if (live != null) detectHorizontalDragGestures(
                             onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h },

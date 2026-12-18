@@ -110,7 +110,11 @@ fun App() {
     // test hook: `am start -n ... --es wano_open <url>` opens that screen (used by the CI emulator run, harmless otherwise)
     val actx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.getStringExtra("wano_open")?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } }
-    Box(Modifier.fillMaxSize().background(c.bg)) {
+    Box(Modifier.fillMaxSize().background(c.bg).pointerInput(Unit) {
+        // diagnostic: every raw touch at the very top of the app, before any screen sees it
+        awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); val ch = e.changes.firstOrNull() ?: continue
+            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press || e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) android.util.Log.i("WANOTAP", "ROOT ${e.type} x=${ch.position.x} y=${ch.position.y}") } }
+    }) {
         spec?.let { sp ->
             SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false) { a ->
                 val h = a.href

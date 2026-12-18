@@ -8,6 +8,7 @@ permissions: { contents: write }
 concurrency: { group: native-emulator, cancel-in-progress: true }
 jobs:
   emu:
+    strategy: { fail-fast: false, matrix: { tag: [b30, b31, b32] } }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -17,17 +18,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Latest APK
-        run: curl -sL -o wano-native.apk https://github.com/${{ github.repository }}/releases/latest/download/wano-native.apk && ls -la wano-native.apk
+        run: curl -sL -o wano-native.apk https://github.com/${{ github.repository }}/releases/download/${{ matrix.tag }}/wano-native.apk && ls -la wano-native.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          ram-size: 3072M
           disable-animations: true
           script: timeout 600 bash .github/emu.sh || true
       - name: Publish
         if: always()
         run: |
           mkdir -p /tmp/out && cp -r /tmp/emu/. /tmp/out/ 2>/dev/null || true
-          cd /tmp/out && ls -la && git init -q -b emu && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm "emu" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" emu
+          cd /tmp/out && ls -la && git init -q -b emu-${{ matrix.tag }} && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm "emu" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" emu-${{ matrix.tag }}

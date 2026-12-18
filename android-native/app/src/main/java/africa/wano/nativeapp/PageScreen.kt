@@ -192,7 +192,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (fixedPass) { go(x, y, false) }   // nothing fixed was hit: the tap belongs to the page underneath
                         else if (live != null && fx in 105f..305f && fy in 40f..115f) live.switcher = true   // the "WAN Go" pill picks the Go module, as on the web
                         else if (fx <= 78f && fy <= 84f) onBack()
-                        else if (fx >= sp.w - 78f && fy <= 84f && live != null) ThemePref.set(ctx, !c.dark)   // the round sun/moon button in the Go header, as on the web
+                        else if (fx >= sp.w - 78f && fy <= 84f) { android.util.Log.i("WANOTAP", "THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
                         return
                     }
                     if (a.id == "close") { cap = null; return }
@@ -284,10 +284,17 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
                 Canvas(Modifier.fillMaxSize()) { val q = rip.value; if (q < 1f) drawCircle((if (c.dark) Color.White else Color.Black).copy(alpha = .2f * (1f - q)), 16.dp.toPx() + 44.dp.toPx() * q, ripPt) }
                 cap?.let { sn ->
+                    val bizI = remember(sn) { if (isBizSheet(sn)) bizInfo(sn) else null }
+                    if (bizI != null) {
+                        var bpage by remember(sn) { mutableStateOf(false) }
+                        DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }
+                        BizSheet(bizI, cx, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
+                    } else {
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
                     val off = hPx / s - sp.vh
                     Canvas(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
+                    }
                     }
                 }
                 wa?.let { r -> WaSheet(r, { wa = null }, link) }

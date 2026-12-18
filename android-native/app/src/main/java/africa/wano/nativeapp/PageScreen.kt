@@ -192,7 +192,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (fixedPass) { go(x, y, false) }   // nothing fixed was hit: the tap belongs to the page underneath
                         else if (live != null && fx in 105f..305f && fy in 40f..115f) live.switcher = true   // the "WAN Go" pill picks the Go module, as on the web
                         else if (fx <= 78f && fy <= 84f) onBack()
-                        else if (fx >= sp.w - 78f && fy <= 84f) { android.util.Log.i("WANOTAP", "THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
+                        else if (x >= ctx.resources.displayMetrics.widthPixels - 78f * s && fy <= 84f) { android.util.Log.i("WANOTAP", "THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
                         return
                     }
                     if (a.id == "close") { cap = null; return }

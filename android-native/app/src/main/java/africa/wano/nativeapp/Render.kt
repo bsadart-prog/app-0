@@ -153,31 +153,27 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
     // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
     val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn" || n.eid == "hmSheet") emptyList() else n.sh
+    // soft shadows, drawn the cheap way: a few widening rounded rects, no per-frame objects, no blur filters (those froze the phone). A box with an opaque fill hides what is under it, so only see-through boxes need the shadow cut away from their inside.
+    val seeThrough = n.bg.none { it.kind == 'c' && it.c.alpha > .98f }
     for (s in shs) {
         if (c.bare || s.inset || s.c.alpha <= 0f) continue
-        clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) {
-        val steps = if (s.b > 2f) 5 else 1
-        var done = false
-        if (s.b > 2f && android.os.Build.VERSION.SDK_INT >= 28) {
-            // real Gaussian blur, as the web draws it (CSS blur b ⇒ sigma b/2)
-            val sig = (s.b / 2f).coerceAtLeast(1f)
-            val al = (s.c.alpha * a * (if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f)).coerceIn(0f, 1f)
-            val rr = (n.r?.maxOrNull() ?: 0f) + s.s
-            val ok = try {
-                drawIntoCanvas { cv ->
-                    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                    p.color = s.c.copy(alpha = al).toArgb()
-                    p.maskFilter = android.graphics.BlurMaskFilter(sig, android.graphics.BlurMaskFilter.Blur.NORMAL)
-                    cv.nativeCanvas.drawRoundRect(n.x + ox + s.x - s.s, n.y + s.y - s.s, n.x + ox + s.x + n.w + s.s, n.y + s.y + n.h + s.s, rr, rr, p)
-                }; true } catch (e: Throwable) { false }
-            done = ok
+        val dark = if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f
+        val cr = (n.r?.maxOrNull() ?: 0f)
+        val draw: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = {
+            if (s.b <= 2f) {
+                val g = s.s
+                drawRoundRect(s.c.copy(alpha = (s.c.alpha * a * dark).coerceIn(0f, 1f)), Offset(n.x + ox + s.x - g, n.y + s.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(cr + g))
+            } else {
+                val steps = 9
+                for (i in steps downTo 1) {
+                    val t = i / steps.toFloat()
+                    val g = s.b * t * .62f + s.s
+                    val al = s.c.alpha * a * dark * (1.6f / steps) * (1f - t * .55f)
+                    drawRoundRect(s.c.copy(alpha = al.coerceIn(0f, 1f)), Offset(n.x + ox + s.x - g, n.y + s.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(cr + g))
+                }
+            }
         }
-        if (!done) for (i in steps downTo 1) {
-            val g = s.b * i / steps / 1.6f + s.s
-            val rect = RoundRect(n.x + ox + s.x - g, n.y + s.y - g, n.x + ox + s.x + n.w + g, n.y + s.y + n.h + g, CornerRadius((n.r?.maxOrNull() ?: 0f) + g))
-            drawPath(Path().apply { addRoundRect(rect) }, s.c.copy(alpha = s.c.alpha * a * (if (steps == 1) 1f else 0.5f / steps) * (if (s.c.red + s.c.green + s.c.blue < .9f) .55f else 1f)))   // dark drop shadows at just over half the web strength: a hint, never a smudge
-        }
-        }
+        if (seeThrough) clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) { draw() } else draw()
     }
     for (s in (if (n.eid == "menuBtn") emptyList() else n.sh)) {
         if (c.bare || !s.inset || s.c.alpha <= 0f) continue

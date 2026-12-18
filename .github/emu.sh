@@ -12,8 +12,8 @@ open ""; sleep 45; shot t1-landing-before; timeout 30 adb shell dumpsys gfxinfo 
 open ""; sleep 40; tap 640 232; sleep 5; shot t4-search-open; tap 540 1250; sleep 3; timeout 20 adb shell input text "kira"; sleep 6; shot t4-search-typed
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after
 open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
-open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t5-roulette-before; timeout 20 adb shell input swipe 800 820 250 820 250; sleep 3; shot t5-roulette-after
-timeout 20 adb shell input swipe 540 1900 540 700 400; sleep 3; shot t6-scrolled; tap 270 1150; sleep 5; shot t6-card; timeout 20 adb shell input swipe 800 800 250 800 200; sleep 3; shot t6-photo-swiped; tap 540 800; sleep 3; shot t6-photo-full
+open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t5-roulette-before; timeout 20 adb shell input swipe 800 820 250 820 1500; sleep 3; shot t5-roulette-after
+timeout 20 adb shell input swipe 540 1900 540 700 400; sleep 3; shot t6-scrolled; tap 270 1150; sleep 5; shot t6-card; timeout 20 adb shell input swipe 800 800 250 800 1200; sleep 3; shot t6-photo-swiped; tap 540 800; sleep 3; shot t6-photo-full
 timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt
 timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt
 timeout 20 adb shell dumpsys package africa.wano.app | grep -i "versionCode\|versionName\|lastUpdate" > /tmp/emu/version.txt

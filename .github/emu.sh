@@ -2,7 +2,7 @@
 # taps the theme button on landing, a category screen and the Go sheet, with before/after screenshots
 set -x
 mkdir -p /tmp/emu
-timeout 180 adb install -g -r wano-native.apk
+timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk
 P=africa.wano.app/africa.wano.nativeapp.MainActivity
 S=https://wano-preview.wanoapp.workers.dev
 shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }
@@ -11,4 +11,4 @@ open() { timeout 20 adb shell am force-stop africa.wano.app; timeout 40 adb shel
 open ""; sleep 45; shot t1-landing-before; tap 1004 232; sleep 4; shot t1-landing-after
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after
 open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
-timeout 40 adb logcat -d -t 3000 | grep -E "AndroidRuntime|FATAL|Exception" | head -30 > /tmp/emu/errors.txt
+timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt

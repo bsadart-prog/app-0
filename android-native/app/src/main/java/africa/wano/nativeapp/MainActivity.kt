@@ -117,6 +117,7 @@ fun App() {
                 android.util.Log.d("WANO", "act label=" + a.label + " href=" + h)
                 if (goOpen && !a.label.equals("Go", true)) goOpen = false
                 when {
+                    a.id == "theme" -> ThemePref.set(ctx, !dark)   // the landing's sun/moon button
                     h != null && h.startsWith("#") -> {}
                     h == null && hubmap.containsKey(a.label) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(hubmap[a.label]!!).toString(), a.label)
                     h != null -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), a.label.ifBlank { "WANO" })

@@ -151,6 +151,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 val rip = remember { androidx.compose.animation.core.Animatable(1f) }; var ripPt by remember { mutableStateOf(Offset.Zero) }; val ripScope = androidx.compose.runtime.rememberCoroutineScope()   // every tap answers with a soft ring under the finger
                 fun go(x: Float, y: Float, fixedPass: Boolean) {
                     val sp = spNow
+                    android.util.Log.i("WANOTAP", "go x=$x y=$y s=$s fixedPass=$fixedPass scroll=${sc.value} live=${live != null} fixedN=${fixed.size} vh=${sp.vh} hPx=$hPx")
                     // the "WANO | Go" pill in the Go header is one button with two jobs: WANO takes you back to the category screen, Go opens the module switcher. Checked first, whatever sits under the finger.
                     run { val px = x / s; val py = (y + (if (fixedPass) 0f else sc.value.toFloat())) / s
                         if (live != null && py in 38f..98f && px in 108f..304f) { if (px < 232f) onBack() else live.switcher = true; return }
@@ -171,6 +172,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     }
                     val a = if (fixedPass) fixed.asReversed().firstNotNullOfOrNull { n -> hit(n, x / s, (y / s) - (if (n.fromBottom) hPx / s - sp.vh else 0f), 0f, cx, true) }
                             else hit(sp.root, x / s, (y + sc.value) / s, 0f, cx, false)
+                    android.util.Log.i("WANOTAP", "hit -> " + (if (a == null) "null" else "id=${a.id} sheet=${a.sheet != null} href=${a.href}"))
                     if (a == null) {
                         // the web draws its own round back arrow top-left and a Go button in the bar; neither carries an action in the compiled screen
                         val fx = x / s; val fy = if (fixedPass) y / s else (y + sc.value) / s
@@ -184,7 +186,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     }
                     if (a.id == "close") { cap = null; return }
                     if (a.id == "back") { onBack(); return }
-                    if (a.id == "theme") { ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row
+                    if (a.id == "theme") { android.util.Log.i("WANOTAP", "THEME toggle dark=${c.dark}"); ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row
                     a.sheet?.let { cap = it; return }
                     waParse(a)?.let { wa = it; return }
                     xParse(a)?.let { if (it.kind == "go") { if (xSel(ctx, it.hub).isNotEmpty()) link("#/" + it.cat + "-R", "Operations cockpit") else { android.widget.Toast.makeText(ctx, "Select your expertise first", android.widget.Toast.LENGTH_SHORT).show(); xr = it } } else xr = it; return }

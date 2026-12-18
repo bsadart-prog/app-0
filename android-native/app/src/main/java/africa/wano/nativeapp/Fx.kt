@@ -1,0 +1,158 @@
+package africa.wano.nativeapp
+
+import android.provider.Settings
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** Motion that WANO adds on top of the screens. All of it is skipped when the phone's "remove animations" setting is on. */
+object Fx {
+    @Composable
+    fun motion(): Boolean {
+        val ctx = LocalContext.current
+        return remember { try { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f } catch (e: Exception) { true } }
+    }
+}
+
+/** A segmented control whose highlight glides between the choices instead of jumping. */
+@Composable
+fun GlidePill(n: Int, sel: Int, hl: Color, track: Color, modifier: Modifier = Modifier, height: Dp = 46.dp, onSel: (Int) -> Unit, item: @Composable BoxScope.(Int, Boolean) -> Unit) {
+    val motion = Fx.motion()
+    BoxWithConstraints(modifier.fillMaxWidth().height(height).clip(CircleShape).background(track)) {
+        val seg = (maxWidth - 6.dp) / n
+        val x by animateDpAsState(seg * sel + 3.dp, if (motion) spring(dampingRatio = .72f, stiffness = 420f) else snap(), label = "glide")
+        Box(Modifier.offset(x = x, y = 3.dp).width(seg).height(height - 6.dp).clip(CircleShape).background(hl))
+        Row(Modifier.fillMaxSize().padding(horizontal = 3.dp)) {
+            for (i in 0 until n) Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clickable { onSel(i) }, contentAlignment = Alignment.Center) { item(i, i == sel) }
+        }
+    }
+}
+
+/** A number whose digits roll to the new value, like an odometer. */
+@Composable
+fun Odometer(value: Int, size: Int, weight: Int, color: Color, modifier: Modifier = Modifier) {
+    val motion = Fx.motion()
+    val s = java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value)
+    val h = (size * 1.28f).dp; val hPx = with(LocalDensity.current) { h.toPx() }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        s.forEachIndexed { i, ch ->
+            key(s.length - 1 - i) {
+                if (ch.isDigit()) {
+                    val a by animateFloatAsState((ch - '0').toFloat(), if (motion) tween(560, easing = FastOutSlowInEasing) else snap(), label = "odo")
+                    Box(Modifier.height(h).clipToBounds2(), contentAlignment = Alignment.TopCenter) {
+                        Column(Modifier.requiredHeight(h * 10).offset { IntOffset(0, (-a * hPx).roundToInt()) }) {
+                            for (d in 0..9) Box(Modifier.height(h), contentAlignment = Alignment.Center) { Text("$d", style = t(size, weight, color)) }
+                        }
+                    }
+                } else Box(Modifier.height(h), contentAlignment = Alignment.Center) { Text(ch.toString(), style = t(size, weight, color)) }
+            }
+        }
+    }
+}
+private fun Modifier.clipToBounds2(): Modifier = this.clip(androidx.compose.ui.graphics.RectangleShape)
+
+/**
+ * A button that needs a deliberate press: a fill sweeps across while held and the action fires when it is full.
+ * Let go early and it drains back. A plain tap through TalkBack (or switch access) confirms at once.
+ */
+@Composable
+fun HoldButton(label: String, holdLabel: String, bg: Color, fg: Color, modifier: Modifier = Modifier, holdMs: Int = 650, onConfirm: () -> Unit) {
+    val p = remember { Animatable(0f) }; val scope = rememberCoroutineScope(); val hap = LocalHapticFeedback.current
+    val motion = Fx.motion()
+    var held by remember { mutableStateOf(false) }
+    Box(modifier.clip(CircleShape).background(bg)
+        .drawBehind { drawRect(fg.copy(alpha = .22f), size = Size(size.width * p.value, size.height)) }
+        .semantics { role = Role.Button; onClick { onConfirm(); true } }
+        .pointerInput(Unit) {
+            detectTapGestures(onPress = {
+                held = true
+                val job = scope.launch { p.snapTo(0f); p.animateTo(1f, tween(if (motion) holdMs else 1, easing = LinearEasing)); hap.performHapticFeedback(HapticFeedbackType.LongPress); onConfirm() }
+                val ok = tryAwaitRelease()
+                held = false
+                if (!(p.value >= 1f)) { job.cancel(); scope.launch { p.animateTo(0f, tween(220)) } } else scope.launch { p.snapTo(0f) }
+                ok
+            })
+        }.padding(horizontal = 22.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
+        Text(if (held) holdLabel else label, style = t(15, 700, fg))
+    }
+}
+
+/** A circle that closes, then a tick that draws itself. */
+@Composable
+fun CheckDraw(color: Color, size: Dp = 64.dp, modifier: Modifier = Modifier) {
+    val motion = Fx.motion()
+    val ring = remember { Animatable(if (motion) 0f else 1f) }; val tick = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) { if (motion) { ring.animateTo(1f, tween(380, easing = FastOutSlowInEasing)); tick.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) } }
+    Canvas(modifier.size(size)) {
+        val w = this.size.width; val sw = w * .07f
+        drawArc(color, -90f, 360f * ring.value, false, topLeft = Offset(sw, sw), size = Size(w - 2 * sw, w - 2 * sw), style = Stroke(sw, cap = StrokeCap.Round))
+        val path = Path().apply { moveTo(w * .30f, w * .52f); lineTo(w * .44f, w * .66f); lineTo(w * .71f, w * .37f) }
+        val seg = Path(); val pm = PathMeasure(); pm.setPath(path, false)
+        pm.getSegment(0f, pm.length * tick.value, seg, true)
+        drawPath(seg, color, style = Stroke(sw * 1.15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** A switch whose thumb stretches as it travels and settles with a little give. */
+@Composable
+fun SquashSwitch(on: Boolean, onColor: Color, offColor: Color, modifier: Modifier = Modifier, onToggle: () -> Unit) {
+    val motion = Fx.motion()
+    val sq = remember { Animatable(0f) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(on) { if (first) { first = false } else if (motion) { sq.snapTo(1f); sq.animateTo(0f, spring(dampingRatio = .45f, stiffness = 260f)) } }
+    val track by animateColorAsState(if (on) onColor else offColor, if (motion) tween(200) else snap(), label = "trk")
+    val w = (16f + 9f * sq.value.coerceIn(0f, 1.3f)).dp; val hh = (16f - 3f * sq.value.coerceIn(0f, 1.3f)).dp
+    Box(modifier.size(34.dp, 20.dp).clip(CircleShape).background(track).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { onToggle() }.padding(2.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.offset(x = if (on) 30.dp - w else 0.dp).size(w, hh).clip(CircleShape).background(Color.White))
+    }
+}
+
+/** A shimmering stand-in shaped like a screen (header, banner, cards) while the real one loads. */
+@Composable
+fun SkeletonScreen(modifier: Modifier = Modifier) {
+    val c = LocalWano.current; val motion = Fx.motion()
+    val ph by rememberInfiniteTransition(label = "sk").animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "skp")
+    val base = c.text.copy(alpha = .07f); val hi = c.text.copy(alpha = .14f)
+    fun Modifier.sh(): Modifier = this.drawBehind {
+        drawRect(base)
+        if (motion) { val x = (ph * 2.2f - .6f) * size.width; drawRect(Brush.horizontalGradient(listOf(Color.Transparent, hi, Color.Transparent), x, x + size.width * .6f)) }
+    }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(92.dp, 44.dp).clip(CircleShape).sh()); Box(Modifier.weight(1f).height(44.dp).clip(CircleShape).sh()); Box(Modifier.size(44.dp).clip(CircleShape).sh())
+        }
+        Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(28.dp)).sh())
+        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(26.dp)).sh())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(3) { Box(Modifier.weight(1f).height(38.dp).clip(CircleShape).sh()) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { repeat(2) { Box(Modifier.weight(1f).height(170.dp).clip(RoundedCornerShape(20.dp)).sh()) } }
+    }
+}

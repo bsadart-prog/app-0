@@ -74,7 +74,7 @@ private val SHORT = setOf("Businesses near you", "Hub Stacks", "All Go services"
 
 /** The header Menu: slides in from the left over a dim, shows the short list first, finds everything when you type. onRoute(route, title) gets the web route string. */
 @Composable
-fun MenuDrawer(village: String?, onClose: () -> Unit, onRoute: (String, String) -> Unit) {
+fun MenuDrawer(village: String?, onClose: () -> Unit, onPerf: () -> Unit = {}, onRoute: (String, String) -> Unit) {
     val c = LocalWano.current
     var q by remember { mutableStateOf("") }
     var shown by remember { mutableStateOf(false) }
@@ -97,6 +97,7 @@ fun MenuDrawer(village: String?, onClose: () -> Unit, onRoute: (String, String) 
             val ql = q.trim().lowercase()
             val groups = MENU.map { g -> Triple(g.first, g.second, g.third.filter { if (ql.isEmpty()) it.t in SHORT else (it.t + " " + it.s).lowercase().contains(ql) }) }.filter { it.third.isNotEmpty() }
             LazyColumn(Modifier.fillMaxSize()) {
+                if (ql == "speed") item(key = "perf") { Text("Run the 10-second speed check", style = t(15, 800, c.teal), modifier = Modifier.fillMaxWidth().clickable { onClose(); onPerf() }.padding(20.dp)) }
                 if (groups.isEmpty()) item { Text("Nothing matches. Try another word.", style = t(14, 500, c.muted), modifier = Modifier.padding(20.dp)) }
                 groups.forEach { g ->
                     item(key = "h" + g.first) { Text(g.first.uppercase(), style = t(12, 700, c.muted, 1.4), modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp)) }

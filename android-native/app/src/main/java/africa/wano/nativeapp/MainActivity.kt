@@ -58,6 +58,7 @@ fun App() {
     LaunchedEffect(Unit) { upd = Update.newer(ctx) }
     var stack by remember { mutableStateOf<List<Dest>>(emptyList()) }
     val hubList = remember { Api.hubs(ctx) }
+    var perfOn by remember { mutableStateOf(false) }
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     fun push(d: Dest) { stack = stack + d }
     fun openUrl(url: String, label: String) {
@@ -111,11 +112,11 @@ fun App() {
     SideEffect { NavGeo.px = navB }
     // test hook: `am start -n ... --es wano_open <url>` opens that screen (used by the CI emulator run, harmless otherwise)
     val actx = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.getStringExtra("wano_open")?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } }
+    LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.let { it0 -> if (it0.getBooleanExtra("wano_dbg", false)) Dbg.on = true; it0.getStringExtra("wano_open")?.takeIf { it.startsWith(Cfg.SITE + "/") }?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } } }   // test hook: only our own site, whoever sends the intent
     Box(Modifier.fillMaxSize().background(c.bg).pointerInput(Unit) {
         // diagnostic: every raw touch at the very top of the app, before any screen sees it
         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); val ch = e.changes.firstOrNull() ?: continue
-            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press || e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) android.util.Log.i("WANOTAP", "ROOT ${e.type} x=${ch.position.x} y=${ch.position.y}") } }
+            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press || e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("ROOT ${e.type} x=${ch.position.x} y=${ch.position.y}") } }
     }) {
         spec?.let { sp ->
             SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false) { a ->
@@ -151,7 +152,7 @@ fun App() {
             }
         }
         if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f)) { }; androidx.compose.material3.Text("Back", style = t(15, 700, c.teal), modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp).clickable { profile = false }) }
-        if (menu) MenuDrawer(village, { menu = false }) { r, title ->
+        if (menu) MenuDrawer(village, { menu = false }, { perfOn = true }) { r, title ->
             menu = false
             when {
                 r.startsWith("@") -> NavBus.scroll.value = r
@@ -182,6 +183,7 @@ fun App() {
                 }
             }
         }
+        if (perfOn) PerfCheck { perfOn = false }
         if (splash) Splash(spec != null) { splash = false }
     }
     BackHandler(enabled = profile && pages.isEmpty()) { profile = false }

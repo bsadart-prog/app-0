@@ -110,6 +110,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
     var failed by remember(url) { mutableStateOf(false) }
     var wa by remember(url) { mutableStateOf<WaReq?>(null) }
     var xr by remember(url) { mutableStateOf<XReq?>(null) }
+    var capOrg by remember(url) { mutableStateOf(androidx.compose.ui.geometry.Offset(.5f, .85f)) }   // where the tap landed: the sheet grows from there
     var cap by remember(url) { mutableStateOf<Node?>(null) }   // the sheet a button opened on the web, read at compile time
     val link: (String, String) -> Unit = { h, tt -> onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, tt) }   // the sheet a data-a button of the web opens (call, message, book, report...)
     var tryN by remember { mutableIntStateOf(0) }
@@ -121,8 +122,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
         val base = spec
         if (base == null) {
-            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                if (!failed) WanoLoader(size = 108.dp)
+            Box(Modifier.fillMaxSize().then(if (failed) Modifier.padding(24.dp) else Modifier), contentAlignment = Alignment.Center) {
+                if (!failed) SkeletonScreen()
                 else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("This screen is not on this phone yet.", style = t(15, 700, c.text))
                     Text("It is built from the live site; if the page is new it appears after the next screen build.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
@@ -162,7 +163,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 val rip = remember { androidx.compose.animation.core.Animatable(1f) }; var ripPt by remember { mutableStateOf(Offset.Zero) }; val ripScope = androidx.compose.runtime.rememberCoroutineScope()   // every tap answers with a soft ring under the finger
                 fun go(x: Float, y: Float, fixedPass: Boolean) {
                     val sp = spNow
-                    android.util.Log.i("WANOTAP", "go x=$x y=$y s=$s fixedPass=$fixedPass scroll=${sc.value} live=${live != null} fixedN=${fixed.size} vh=${sp.vh} hPx=$hPx")
+                    Dbg.i("go x=$x y=$y s=$s fixedPass=$fixedPass scroll=${sc.value} live=${live != null} fixedN=${fixed.size} vh=${sp.vh} hPx=$hPx")
                     // the "WANO | Go" pill in the Go header is one button with two jobs: WANO takes you back to the category screen, Go opens the module switcher. Checked first, whatever sits under the finger.
                     run { val px = x / s; val py = (y + (if (fixedPass) 0f else sc.value.toFloat())) / s
                         if (live != null && py in 38f..98f && px in 108f..304f) { if (px < 232f) onBack() else live.switcher = true; return }
@@ -183,7 +184,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     }
                     val a = if (fixedPass) fixed.asReversed().firstNotNullOfOrNull { n -> hit(n, x / s, (y / s) - (if (n.fromBottom) hPx / s - sp.vh else 0f), 0f, cx, true) }
                             else hit(sp.root, x / s, (y + sc.value) / s, 0f, cx, false)
-                    android.util.Log.i("WANOTAP", "hit -> " + (if (a == null) "null" else "id=${a.id} sheet=${a.sheet != null} href=${a.href}"))
+                    Dbg.i("hit -> " + (if (a == null) "null" else "id=${a.id} sheet=${a.sheet != null} href=${a.href}"))
                     if (a == null) {
                         // the web draws its own round back arrow top-left and a Go button in the bar; neither carries an action in the compiled screen
                         val fx = x / s; val fy = if (fixedPass) y / s else (y + sc.value) / s
@@ -192,13 +193,13 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (fixedPass) { go(x, y, false) }   // nothing fixed was hit: the tap belongs to the page underneath
                         else if (live != null && fx in 105f..305f && fy in 40f..115f) live.switcher = true   // the "WAN Go" pill picks the Go module, as on the web
                         else if (fx <= 78f && fy <= 84f) onBack()
-                        else if (x >= ctx.resources.displayMetrics.widthPixels - 78f * s && fy <= 84f) { android.util.Log.i("WANOTAP", "THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
+                        else if (x >= ctx.resources.displayMetrics.widthPixels - 78f * s && fy <= 84f) { Dbg.i("THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
                         return
                     }
                     if (a.id == "close") { cap = null; return }
                     if (a.id == "back") { onBack(); return }
-                    if (a.id == "theme") { android.util.Log.i("WANOTAP", "THEME toggle dark=${c.dark}"); ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row
-                    a.sheet?.let { cap = it; return }
+                    if (a.id == "theme") { Dbg.i("THEME toggle dark=${c.dark}"); ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row
+                    a.sheet?.let { capOrg = androidx.compose.ui.geometry.Offset((x / ctx.resources.displayMetrics.widthPixels).coerceIn(0f, 1f), (y / hPx).coerceIn(0f, 1f)); cap = it; return }
                     waParse(a)?.let { wa = it; return }
                     xParse(a)?.let { if (it.kind == "go") { if (xSel(ctx, it.hub).isNotEmpty()) link("#/" + it.cat + "-R", "Operations cockpit") else { android.widget.Toast.makeText(ctx, "Select your expertise first", android.widget.Toast.LENGTH_SHORT).show(); xr = it } } else xr = it; return }
                     val h = a.href
@@ -210,7 +211,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
                     Column(Modifier.fillMaxWidth().pointerInput(base) {
                         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final); val ch = e.changes.firstOrNull() ?: continue
-                            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) android.util.Log.i("WANOTAP", "PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
+                            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
                     }.pointerInput(base) {
                         var inBar = false
                         if (live != null) detectHorizontalDragGestures(
@@ -288,7 +289,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     if (bizI != null) {
                         var bpage by remember(sn) { mutableStateOf(false) }
                         DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }
-                        BizSheet(bizI, cx, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
+                        BizSheet(bizI, cx, capOrg, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
                     } else {
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
                     val off = hPx / s - sp.vh

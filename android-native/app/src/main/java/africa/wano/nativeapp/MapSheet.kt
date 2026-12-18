@@ -347,15 +347,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             }
             if (err != null) Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x29FF7864)).padding(horizontal = 12.dp, vertical = 10.dp)) { Text(err!!, style = t(14, 400, ink)) }
             if (st == Sh.Choose) {
-                Row(Modifier.fillMaxWidth().clip(CircleShape).background(ov.copy(alpha = .07f)).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf("GoBoda", "GoCab", "GoHitch").forEachIndexed { i, n ->
-                        val on = live.mode == i
-                        Box(Modifier.weight(1f).clip(CircleShape).background(if (on) mc else Color.Transparent).clickable { live.mode = i }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                RideGlyph(i, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f))
-                                Text(n, style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f)))
-                            }
-                        }
+                GlidePill(3, live.mode, mc, ov.copy(alpha = .07f), onSel = { live.mode = it }) { i, on ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        RideGlyph(i, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f))
+                        Text(listOf("GoBoda", "GoCab", "GoHitch")[i], style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f)))
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -373,10 +368,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.Bottom) { Text(live.fareAt(dist, if (m == 2) 0 else tip), style = t(28, 600, ink)); Text(" UGX", style = t(12, 400, ink.copy(alpha = .65f)), modifier = Modifier.padding(bottom = 4.dp)) }
+                            Row(verticalAlignment = Alignment.Bottom) { Odometer(live.fareAt(dist, if (m == 2) 0 else tip).filter { it.isDigit() }.toIntOrNull() ?: 0, 28, 600, ink); Text(" UGX", style = t(12, 400, ink.copy(alpha = .65f)), modifier = Modifier.padding(bottom = 4.dp)) }
                             Text("Estimated · " + (if (dist < 10) "%.1f".format(dist) else Math.round(dist).toString()) + " km · " + eta + " min" + (if (tip > 0 && m != 2) " · tip included" else ""), style = t(12, 400, ink.copy(alpha = .65f)))
                         }
-                        Box(Modifier.clip(CircleShape).background(mc).clickable { confirm() }.padding(horizontal = 22.dp, vertical = 14.dp)) { Text(if (m == 2) "Book a seat" else "Confirm ride", style = t(15, 600, Color(0xFF1A0D08))) }
+                        HoldButton(if (m == 2) "Hold to book a seat" else "Hold to confirm", "Keep holding…", mc, Color(0xFF1A0D08)) { confirm() }
                     }
                     if (m == 2) Text("Hitch seats are priced 40 to 60% under the hail fare and are not affected by Peak.", style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 12.dp))
                     else {
@@ -386,7 +381,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Row(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tm = !tm }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(if (tm) mc else ov.copy(alpha = .2f)).padding(2.dp)) { Box(Modifier.size(16.dp).offset(x = if (tm) 14.dp else 0.dp).clip(CircleShape).background(Color.White)) }
+                                SquashSwitch(tm, mc, ov.copy(alpha = .2f)) { tm = !tm }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
                             PeakPill(Modifier.padding(start = 10.dp)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
@@ -544,7 +539,7 @@ private fun PeakPill(mod: Modifier, tap: () -> Unit) {
     val amber = Color(0xFFFF9A3C)
     Row(mod, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("⚡ Peak Mode", style = t(13, 500, if (on) amber else Color.Gray), modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() })
-        Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(if (on) amber else Color.Gray.copy(alpha = .3f)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { on = !on }.padding(2.dp)) { Box(Modifier.size(16.dp).offset(x = if (on) 14.dp else 0.dp).clip(CircleShape).background(Color.White)) }
+        SquashSwitch(on, amber, Color.Gray.copy(alpha = .3f)) { on = !on }
     }
 }
 

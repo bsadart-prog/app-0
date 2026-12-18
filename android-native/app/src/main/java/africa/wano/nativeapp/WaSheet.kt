@@ -89,6 +89,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
             }
             if (step == 1) {
                 Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CheckDraw(c.teal, 64.dp, Modifier.padding(bottom = 12.dp))
                     Text(doneH, style = t(20, 800, c.text)); Text(doneS, style = t(14, 500, c.muted), modifier = Modifier.padding(top = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 Go("Done") { onClose() }

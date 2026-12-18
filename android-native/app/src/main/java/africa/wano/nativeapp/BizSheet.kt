@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -109,16 +110,19 @@ private fun PhotoPager(photos: List<Node>, cx: Cx, idx: Int, onIdx: (Int) -> Uni
  * The photos swipe and grow to full screen; "more like this" scrolls; the sheet grows upward from just above the bottom bar (never over it).
  */
 @Composable
-internal fun BizSheet(info: BizInfo, cx: Cx, page: Boolean, onPage: (Boolean) -> Unit, onClose: () -> Unit, onAct: (Act) -> Unit, onSimilar: (String) -> Unit) {
+internal fun BizSheet(info: BizInfo, cx: Cx, origin: Offset, page: Boolean, onPage: (Boolean) -> Unit, onClose: () -> Unit, onAct: (Act) -> Unit, onSimilar: (String) -> Unit) {
     val c = LocalWano.current; val d = LocalDensity.current; val dn = d.density
     var idx by remember(info) { mutableIntStateOf(0) }
     var full by remember(info) { mutableStateOf(false) }
     BackHandler { if (full) full = false else if (page) onPage(false) else onClose() }
     val screenH = LocalConfiguration.current.screenHeightDp.dp
+    val motion = Fx.motion()
+    val enter = remember(info) { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(info) { if (motion) enter.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .82f, stiffness = 380f)) }
     val photoH by animateDpAsState(if (full) screenH * .72f else if (page) 340.dp else 280.dp, tween(280), label = "ph")
     val rad by animateDpAsState(if (full) 0.dp else 20.dp, tween(280), label = "rad")
-    Box(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { if (full) full = false else onClose() } }) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(if (page || full) Modifier.fillMaxHeight(.94f) else Modifier.heightIn(max = screenH * .86f))
+    Box(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).background(Color(0x99000000).copy(alpha = .6f * enter.value.coerceIn(0f, 1f))).pointerInput(Unit) { detectTapGestures { if (full) full = false else onClose() } }) {
+        Column(Modifier.align(Alignment.BottomCenter).graphicsLayer { val k = .55f + .45f * enter.value; scaleX = k; scaleY = k; alpha = enter.value.coerceIn(0f, 1f); transformOrigin = androidx.compose.ui.graphics.TransformOrigin(origin.x, origin.y) }.fillMaxWidth().then(if (page || full) Modifier.fillMaxHeight(.94f) else Modifier.heightIn(max = screenH * .86f))
             .background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (page || full) Text("‹  Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { if (full) full = false else onPage(false) }.padding(top = 6.dp, bottom = 6.dp, end = 12.dp))

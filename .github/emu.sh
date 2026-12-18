@@ -2,7 +2,7 @@
 # taps the theme button on landing, a category screen and the Go sheet, with before/after screenshots
 set -x
 mkdir -p /tmp/emu
-timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk
+timeout 20 adb logcat -G 16M; timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk
 P=africa.wano.app/africa.wano.nativeapp.MainActivity
 S=https://wano-preview.wanoapp.workers.dev
 shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }

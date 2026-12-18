@@ -1,0 +1,13 @@
+Tasks: 322 total,   2 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2892080K used,   158564K free,    22104K buffers
+ Swap:  2287976K total,   423936K used,  1864040K free,  1277592K cached
+200%cpu 130%user  74%nice  74%sys  85%idle   0%iow   0%irq   4%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3618 u0_a192      20   0  13G 355M  84M R  114  11.9   0:03.19 africa.wano.app
+ 1410 u0_a131      20   0  14G 215M 155M S 18.5   7.2   0:03.35 com.google.android.gms.persistent
+  518 system       18  -2  16G 362M 259M S 14.8  12.1   0:21.00 system_server
+ 4390 u0_a130      20   0  13G 137M 100M S 11.1   4.6   0:00.31 com.google.android.apps.messaging
+ 1466 u0_a131      20   0  14G 222M 168M S 11.1   7.4   0:02.38 com.google.android.gms
+ 3321 u0_a116      20   0  13G  73M  47M S  7.4   2.4   0:00.01 com.android.traceur
+ 1637 u0_a125      20   0  14G 256M 218M S  7.4   8.5   0:01.11 com.google.android.as
+ 1628 u0_a176      20   0  13G  96M  66M S  7.4   3.2   0:00.27 com.google.android.providers.media.module

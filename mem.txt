@@ -1,0 +1,4 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 60269 Realtime: 60269
+
+** MEMINFO in pid 3787 [africa.wano.app] **

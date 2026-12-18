@@ -1,0 +1,13 @@
+Tasks: 322 total,   1 running, 321 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2920528K used,   130116K free,    16212K buffers
+ Swap:  2287976K total,   313088K used,  1974888K free,  1062236K cached
+200%cpu  78%user  37%nice  96%sys  15%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3787 u0_a192      20   0  13G 484M  84M S 74.0  16.2   0:04.58 africa.wano.app
+ 2852 u0_a131      20   0  14G 194M 120M S 25.9   6.5   0:01.57 com.google.android.gms.unstable
+  520 system       18  -2  15G 360M 246M S 22.2  12.0   0:22.38 system_server
+ 1449 u0_a131      20   0  14G 327M 244M S 18.5  10.9   0:02.36 com.google.android.gms
+ 1396 u0_a131      20   0  14G 269M 183M S 11.1   9.0   0:03.86 com.google.android.gms.persistent
+  833 u0_a167      20   0  14G 234M 145M S 11.1   7.8   0:02.94 com.android.systemui
+ 4613 shell        20   0  10G 5.2M 4.2M R  7.4   0.1   0:00.01 top -b -n 1 -m 8
+ 1093 u0_a169      20   0  13G 187M 112M S  7.4   6.2   0:02.77 com.google.android.apps.nexuslauncher

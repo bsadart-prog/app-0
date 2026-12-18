@@ -27,6 +27,7 @@ jobs:
           profile: pixel_6
           ram-size: 3072M
           disable-animations: true
+          emulator-options: -no-window -gpu off -no-snapshot -noaudio -no-boot-anim
           script: timeout 600 bash .github/emu.sh || true
       - name: Publish
         if: always()

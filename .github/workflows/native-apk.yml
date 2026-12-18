@@ -40,8 +40,11 @@ jobs:
         run: |
           python3 landing/home/build_preview.py | tail -1
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.spec.json 412
-          WANO_THEME=light NODE_PATH=/tmp/pw/node_modules node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.light.spec.json 412
+          cd "$GITHUB_WORKSPACE"
+          # the browser sometimes stalls for ever on a hosted runner (two builds sat 20-40 min): each pass gets 4 min and up to 3 tries
+          try3() { for i in 1 2 3; do timeout 240 "$@" && return 0; echo "attempt $i stalled or failed, retrying"; pkill -f headless_shell || true; done; return 1; }
+          NODE_PATH=/tmp/pw/node_modules try3 node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.spec.json 412
+          WANO_THEME=light NODE_PATH=/tmp/pw/node_modules try3 node pipeline/native/dom2spec.js "file://$GITHUB_WORKSPACE/landing/home/home-preview.html" android-native/app/src/main/assets/home.light.spec.json 412
       - name: Build the release APK
         working-directory: android-native
         env:

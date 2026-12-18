@@ -110,7 +110,7 @@ private fun PhotoPager(photos: List<Node>, cx: Cx, idx: Int, onIdx: (Int) -> Uni
  */
 @Composable
 internal fun BizSheet(info: BizInfo, cx: Cx, page: Boolean, onPage: (Boolean) -> Unit, onClose: () -> Unit, onAct: (Act) -> Unit, onSimilar: (String) -> Unit) {
-    val c = LocalWano.current; val d = LocalDensity.current
+    val c = LocalWano.current; val d = LocalDensity.current; val dn = d.density
     var idx by remember(info) { mutableIntStateOf(0) }
     var full by remember(info) { mutableStateOf(false) }
     BackHandler { if (full) full = false else if (page) onPage(false) else onClose() }
@@ -121,7 +121,7 @@ internal fun BizSheet(info: BizInfo, cx: Cx, page: Boolean, onPage: (Boolean) ->
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(if (page || full) Modifier.fillMaxHeight(.94f) else Modifier.heightIn(max = screenH * .86f))
             .background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (page || full) Text("‹  Back", style = t(15, 700, c.teal), modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { if (full) full = false else onPage(false) }.padding(vertical = 6.dp, end = 12.dp))
+                if (page || full) Text("‹  Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { if (full) full = false else onPage(false) }.padding(top = 6.dp, bottom = 6.dp, end = 12.dp))
                 Spacer(Modifier.weight(1f))
                 info.acts["flag"]?.let { a -> Text("Report", style = t(12, 600, c.muted), modifier = Modifier.clickable { onAct(a) }.padding(8.dp)) }
                 Text("×", style = t(26, 500, c.muted), modifier = Modifier.clip(CircleShape).clickable { onClose() }.padding(horizontal = 12.dp))
@@ -153,7 +153,7 @@ internal fun BizSheet(info: BizInfo, cx: Cx, page: Boolean, onPage: (Boolean) ->
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             info.similar.forEach { s ->
                                 Canvas(Modifier.size(s.w.dp, s.h.dp).clip(RoundedCornerShape(14.dp)).clickable { onSimilar(firstNameOf(s)) }) {
-                                    withTransform({ scale(density, density, Offset.Zero); translate(-s.x, -s.y) }) { drawNode(s, 0f, 1f, cx, true) }
+                                    withTransform({ scale(dn, dn, Offset.Zero); translate(-s.x, -s.y) }) { drawNode(s, 0f, 1f, cx, true) }
                                 }
                             }
                         }

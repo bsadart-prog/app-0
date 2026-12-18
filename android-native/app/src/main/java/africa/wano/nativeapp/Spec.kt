@@ -126,7 +126,9 @@ class Orbit(val n: Int, val nodes: List<Map<String, Node>>, val panels: List<Pai
     val names: List<String?> = panels.map { p -> p?.first?.let { r -> try { findEName(r) } catch (e: Exception) { null } } }
 }
 object HubColors { @Volatile var byName: Map<String, Long> = emptyMap() }
-private fun findEName(r: Node): String? { fun f(n: Node): Node? = if (n.eid == "obName") n else n.ch.firstNotNullOfOrNull { f(it) }; fun t(n: Node): String? = n.tx?.t ?: n.ch.firstNotNullOfOrNull { t(it) }; return f(r)?.let { t(it) } }
+private fun findEName(r: Node): String? = findE(r, "obName")?.let { firstTxt(it) }
+private fun firstTxt(n: Node): String? = n.tx?.t ?: n.ch.firstNotNullOfOrNull { firstTxt(it) }
+private fun firstCol(n: Node): androidx.compose.ui.graphics.Color? = n.tx?.c ?: n.ch.firstNotNullOfOrNull { firstCol(it) }
 object OrbitParser {
     fun parse(text: String): Orbit {
         val j = JSONObject(text); val n = j.getInt("N"); val na = j.getJSONArray("nodes"); val pa = j.getJSONArray("panels")
@@ -144,11 +146,12 @@ object OrbitParser {
 private fun findE(n: Node, e: String): Node? = if (n.eid == e) n else n.ch.firstNotNullOfOrNull { findE(it, e) }
 private fun addOpenHub(root: Node) {
     try {
-        val name = findE(root, "obName")?.let { fun tt(n: Node): String? = n.tx?.t ?: n.ch.firstNotNullOfOrNull { tt(it) }; tt(it) } ?: return
+        val nameNode = findE(root, "obName") ?: return
+        val name = firstTxt(nameNode) ?: return
         val cnt = findE(root, "obCount") ?: return
-        val nc = findE(root, "obName")?.let { fun cc(n: Node): androidx.compose.ui.graphics.Color? = n.tx?.c ?: n.ch.firstNotNullOfOrNull { cc(it) }; cc(it) } ?: androidx.compose.ui.graphics.Color.White
+        val nc = firstCol(nameNode) ?: androidx.compose.ui.graphics.Color.White
         fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
-        val tc = fun(n: Node): String? { fun t2(m: Node): String? = m.tx?.t ?: m.ch.firstNotNullOfOrNull { t2(it) }; return t2(n) }(cnt) ?: ""
+        val tc = firstTxt(cnt) ?: ""
         val x = cnt.x + tc.length * 6.4f + 12f
         val hid = 900000 + name.hashCode().and(0xffff)
         val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y - 0.5f).put("w", 52).put("h", 15)

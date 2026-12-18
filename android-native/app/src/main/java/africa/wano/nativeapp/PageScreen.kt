@@ -136,6 +136,17 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             val imgs = remember(base) { mutableStateMapOf<String, ImageBitmap>() }
             val hs = remember(base) { mutableStateMapOf<Int, Float>() }
             val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.light = !c.dark } }
+            // the expertise picker: what was chosen is written into the field itself, so a chosen row is visibly locked in
+            LaunchedEffect(base, xr) {
+                fun xs(n: Node, out: MutableList<Node>) { val x = n.act?.let { xParse(it) }; if (x != null && x.kind != "go" && x.roles.startsWith("[")) out.add(n) else n.ch.forEach { xs(it, out) } }
+                fun firstTx(n: Node): Node? = if (n.tx != null) n else n.ch.firstNotNullOfOrNull { firstTx(it) }
+                val l = ArrayList<Node>(); xs(base.root, l)
+                for (f in l) { val x = xParse(f.act!!)!!; val tn = firstTx(f) ?: continue; val sel = xSel(ctx, x.hub)
+                    val names = try { val a = org.json.JSONArray(x.roles); (0 until a.length()).flatMap { i -> val rs = a.getJSONArray(i).getJSONArray(2); (0 until rs.length()).map { rs.getJSONArray(it) } }.filter { sel.contains(it.getString(0)) }.map { it.getString(1) } } catch (e: Exception) { emptyList() }
+                    if (names.isEmpty()) cx.over.remove(tn.id) else cx.over[tn.id] = "✓  " + names.take(2).joinToString(", ") + (if (names.size > 2) "  +" + (names.size - 2) else "")
+                }
+                cx.redraw.intValue++
+            }
             val fixed = ArrayList<Node>().also { fixedOf(sp.root, it) }.filter { !it.fromBottom }   // the bar and Go button are the landing's, laid over the screen by NavLayer
             LaunchedEffect(base) {
                 val urls = HashSet<String>(); collect(base.root, urls)
@@ -222,6 +233,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
                             Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+                            cx.redraw.intValue
                                 clipRect(0f, 0f, size.width, size.height) {
                                     withTransform({ scale(s, s, Offset.Zero); translate(0f, -top) }) { drawRect(sp.bg, size = androidx.compose.ui.geometry.Size(sp.w, sp.h)); drawNode(sp.root, 0f, 1f, cx, false) }
                                 }
@@ -253,6 +265,22 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             if (false) drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to base, 1f to base, startY = gt, endY = gb), Offset(0f, gt), androidx.compose.ui.geometry.Size(sp.w, gb - gt))
                         }
                         fixed.forEach { n -> withTransform({ translate(0f, if (n.fromBottom) hPx / s - sp.vh else 0f) }) { drawNode(n, 0f, 1f, cx, true) } } }
+                }
+                // the logo's map pin breathes on the web: two rings leave it in turn. Drawn natively over the header, on its own small layer.
+                run {
+                    fun logoOf(n: Node): Node? = if (n.svg != null && n.y < 120f && n.h in 10f..40f && n.w in 36f..120f && n.svg.vb.size >= 4 && n.svg.vb[2] in 280f..360f) n else n.ch.firstNotNullOfOrNull { logoOf(it) }
+                    val logo = fixed.firstNotNullOfOrNull { logoOf(it) }
+                    if (logo != null) {
+                        var tt by remember { mutableFloatStateOf(0f) }
+                        LaunchedEffect(logo) { while (true) { androidx.compose.runtime.withFrameNanos { tt = (it / 1_000_000L % 1_000_000L) / 1000f } } }
+                        val ring = sp.ac ?: c.teal
+                        Canvas(Modifier.fillMaxSize()) {
+                            val px = (logo.x + logo.w * .86f) * s; val py = (logo.y + logo.h * .42f) * s
+                            for (k in 0..1) { val p = ((tt / 2.4f) + k * .5f) % 1f
+                                drawCircle(ring.copy(alpha = .55f * (1f - p)), radius = (logo.h * .18f + logo.h * .62f * p) * s, center = Offset(px, py), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6f * s * (1f - p * .6f))) }
+                            drawCircle(ring.copy(alpha = .22f + .12f * kotlin.math.sin(tt * 2.6f)), radius = logo.h * .16f * s, center = Offset(px, py))
+                        }
+                    }
                 }
                 Canvas(Modifier.fillMaxSize()) { val q = rip.value; if (q < 1f) drawCircle((if (c.dark) Color.White else Color.Black).copy(alpha = .2f * (1f - q)), 16.dp.toPx() + 44.dp.toPx() * q, ripPt) }
                 cap?.let { sn ->

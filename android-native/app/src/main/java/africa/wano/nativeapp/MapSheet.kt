@@ -278,16 +278,17 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     val mv = remember { MapLibre.getInstance(ctx); MapView(ctx) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var styled by remember { mutableStateOf(false) }
+    var styleGen by remember { mutableIntStateOf(0) }   // every rebuilt style starts with empty sources: the route, pins and beacon are drawn again
     DisposableEffect(mv) { mv.onCreate(null); mv.onStart(); mv.onResume(); onDispose { mv.onPause(); mv.onStop(); mv.onDestroy() } }
     LaunchedEffect(tiles, dark, mcL) {
         val tl = tiles ?: return@LaunchedEffect
         mv.getMapAsync { m ->
             map = m; m.uiSettings.isLogoEnabled = false; m.uiSettings.isAttributionEnabled = false; m.uiSettings.isRotateGesturesEnabled = false; m.uiSettings.isTiltGesturesEnabled = false
-            m.setStyle(Style.Builder().fromJson(styleJson(tl.url, dark, mcHex))) { styled = true }
+            m.setStyle(Style.Builder().fromJson(styleJson(tl.url, dark, mcHex))) { styled = true; styleGen++ }
         }
     }
-    val sheetPx = with(d) { (if (st == Sh.Choose) 360.dp else 250.dp).toPx() }
-    LaunchedEffect(styled, route, sheetPx) {
+    val sheetPx = with(d) { (if (st == Sh.Choose) 420.dp else 250.dp).toPx() }
+    LaunchedEffect(styled, styleGen, route, sheetPx) {
         val m = map ?: return@LaunchedEffect; if (!styled) return@LaunchedEffect
         m.getStyle { s ->
             s.getSourceAs<GeoJsonSource>("rt")?.setGeoJson(fc(feat(route)))
@@ -297,7 +298,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
         try { m.easeCamera(CameraUpdateFactory.newLatLngBounds(b.build(), with(d) { 44.dp.toPx().toInt() }, with(d) { (sbPx + 90.dp.toPx()).toInt() }, with(d) { 44.dp.toPx().toInt() }, sheetPx.toInt() + with(d) { 24.dp.toPx().toInt() }), 650) } catch (e: Exception) { }
     }
     // the beacon: a bright dot runs pickup to drop-off along the glowing route, a soft ring pulsing out of it
-    LaunchedEffect(styled, route, st) {
+    LaunchedEffect(styled, styleGen, route, st) {
         val m = map ?: return@LaunchedEffect; if (!styled || st == Sh.Ride) { m?.getStyle { s -> s.getSourceAs<GeoJsonSource>("bc")?.setGeoJson(fc()) }; return@LaunchedEffect }
         val t0 = System.nanoTime()
         while (true) {
@@ -309,7 +310,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             delay(50)
         }
     }
-    LaunchedEffect(prog, st, styled) {
+    LaunchedEffect(prog, st, styled, styleGen) {
         val m = map ?: return@LaunchedEffect; if (!styled) return@LaunchedEffect
         m.getStyle { s -> s.getSourceAs<GeoJsonSource>("veh")?.setGeoJson(if (st == Sh.Ride || st == Sh.Match) { val p = along(route, if (st == Sh.Ride) prog else 0f); fc(pt(p[0], p[1], "{}")) } else fc()) }
     }
@@ -379,11 +380,11 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     if (m == 2) Text("Hitch seats are priced 40 to 60% under the hail fare and are not affected by Peak.", style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 12.dp))
                     else {
-                        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.padding(top = 22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text("Add a thank-you tip", style = t(12, 400, ink.copy(alpha = .7f)))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0, 500, 1000, 2000).forEach { v -> Chip(if (v == 0) "None" else "+" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(v), tip == v, mc, ink, ov, Modifier.weight(1f), 99.dp) { tip = v } } }
                         }
-                        Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Row(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tm = !tm }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(if (tm) mc else ov.copy(alpha = .2f)).padding(2.dp)) { Box(Modifier.size(16.dp).offset(x = if (tm) 14.dp else 0.dp).clip(CircleShape).background(Color.White)) }
                                 Text("Track Me", style = t(13, 400, ink))

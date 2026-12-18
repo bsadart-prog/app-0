@@ -57,6 +57,21 @@ internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: Snapsh
     var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
+    private val shCache = HashMap<String, ImageBitmap>()
+    /** the blurred silhouette of a rounded box, made once and kept (white at full strength: the caller tints it with alpha) */
+    fun shadowImg(w: Float, h: Float, r: Float, blur: Float, col: Color, pad: Float): ImageBitmap? {
+        val key = "${w.toInt()}x${h.toInt()}r${r.toInt()}b${blur.toInt()}c${col.toArgb()}"
+        shCache[key]?.let { return it }
+        return try {
+            val bw = Math.ceil((w + 2 * pad).toDouble()).toInt().coerceAtLeast(2); val bh = Math.ceil((h + 2 * pad).toDouble()).toInt().coerceAtLeast(2)
+            val bm = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = col.toArgb(); maskFilter = android.graphics.BlurMaskFilter((blur / 2f).coerceAtLeast(1f), android.graphics.BlurMaskFilter.Blur.NORMAL) }
+            android.graphics.Canvas(bm).drawRoundRect(pad, pad, pad + w, pad + h, r.coerceAtMost(minOf(w, h) / 2f), r.coerceAtMost(minOf(w, h) / 2f), p)
+            if (shCache.size > 160) shCache.clear()
+            bm.asImageBitmap().also { shCache[key] = it }
+        } catch (e: Throwable) { null }
+    }
+    val redraw = androidx.compose.runtime.mutableIntStateOf(0)   // bump to repaint cached screens after an override changed
     val rep = HashMap<Int, Node>()                       // nodes swapped for another look (the hub panel of the hub in front)
     val gaps = ArrayList<Pair<Float, Float>>()           // (y, dy): everything from y down moves by dy (hidden ticker slot, opened hub panel)
     val tick = mutableIntStateOf(0)                      // 30 fps heartbeat for the radar
@@ -164,12 +179,19 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                 val g = s.s
                 drawRoundRect(s.c.copy(alpha = (s.c.alpha * a * dark).coerceIn(0f, 1f)), Offset(n.x + ox + s.x - g, n.y + s.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(cr + g))
             } else {
-                val steps = 9
-                for (i in steps downTo 1) {
-                    val t = i / steps.toFloat()
-                    val g = s.b * t * .62f + s.s
-                    val al = s.c.alpha * a * dark * (1.6f / steps) * (1f - t * .55f)
-                    drawRoundRect(s.c.copy(alpha = al.coerceIn(0f, 1f)), Offset(n.x + ox + s.x - g, n.y + s.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(cr + g))
+                // a real gaussian shadow, rendered once per size/colour into a small picture and reused: smooth, follows the card's own corners, costs one drawImage per frame
+                val sp = s.s; val pad = (s.b * 1.6f).coerceAtLeast(4f)
+                val bw = n.w + 2 * sp; val bh = n.h + 2 * sp
+                val img = if ((bw + 2 * pad) * (bh + 2 * pad) <= 420_000f) c.shadowImg(bw, bh, cr + sp, s.b, s.c.copy(alpha = 1f), pad) else null
+                if (img != null) drawImage(img, androidx.compose.ui.unit.IntOffset(Math.round(n.x + ox + s.x - sp - pad), Math.round(n.y + s.y - sp - pad)), alpha = (s.c.alpha * a * dark).coerceIn(0f, 1f))
+                else {
+                    val steps = 9
+                    for (i in steps downTo 1) {
+                        val t = i / steps.toFloat()
+                        val g = s.b * t * .62f + s.s
+                        val al = s.c.alpha * a * dark * (1.6f / steps) * (1f - t * .55f)
+                        drawRoundRect(s.c.copy(alpha = al.coerceIn(0f, 1f)), Offset(n.x + ox + s.x - g, n.y + s.y - g), androidx.compose.ui.geometry.Size(n.w + 2 * g, n.h + 2 * g), CornerRadius(cr + g))
+                    }
                 }
             }
         }

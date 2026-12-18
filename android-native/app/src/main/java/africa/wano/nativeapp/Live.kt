@@ -147,6 +147,16 @@ internal fun frontOf(ang: Float, n: Int): Int = placeAll(n, ang, OrbitGeo(412f))
 internal fun glyphOf(n: Node): Node? { var k = 0; var hit: Node? = null; fun w(x: Node) { if (hit != null) return; if (x.svg != null && x.id >= 1000000) { k++; if (k == 2) { hit = x; return } }; x.ch.forEach { w(it) } }; w(n); return hit }
 
 internal fun DrawScope.drawOrbit(o: Orbit, ang: Float, front: Int, g: OrbitGeo, c: Cx) {
+    // the spotlight: a soft pool of the front hub's own colour behind it. It slides to the next hub's colour as the ring turns.
+    run {
+        val ps = placeAll(o.n, ang, g)
+        for (p in ps) { val near = (p.d - .88f) / .12f; if (near <= 0f) continue
+            val col = o.names.getOrNull(p.i)?.let { HubColors.byName[it] }?.let { Color(it or 0xFF000000L) } ?: continue
+            val look = o.nodes[p.i]["front"] ?: continue
+            val ctr = Offset(look.x + look.w / 2f + p.x, look.y + look.h / 2f + p.y - 4f); val rad = 118f
+            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = .52f * near), col.copy(alpha = .22f * near), Color.Transparent), ctr, rad), rad, ctr)
+        }
+    }
     for (p in placeAll(o.n, ang, g).sortedBy { it.k }) {
         val look = o.nodes[p.i][if (p.i == front) "front" else if (p.k > .84f) "lab" else "plain"] ?: continue
         val cx = look.x + look.w / 2f; val cy = look.y + look.h / 2f

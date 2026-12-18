@@ -58,6 +58,7 @@ fun App() {
     LaunchedEffect(Unit) { upd = Update.newer(ctx) }
     var stack by remember { mutableStateOf<List<Dest>>(emptyList()) }
     val hubList = remember { Api.hubs(ctx) }
+    SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     fun push(d: Dest) { stack = stack + d }
     fun openUrl(url: String, label: String) {
         val d = destFor(url, label, hubList)

@@ -121,15 +121,44 @@ object SpecParser {
 }
 
 /** The hub orbit: every folder in its three looks, and each hub's category panel closed and open (see dom2spec.js). */
-class Orbit(val n: Int, val nodes: List<Map<String, Node>>, val panels: List<Pair<Node, Node>?>, val tools: Pair<Node, Node>? = null, val hdrC: Node? = null)
+class Orbit(val n: Int, val nodes: List<Map<String, Node>>, val panels: List<Pair<Node, Node>?>, val tools: Pair<Node, Node>? = null, val hdrC: Node? = null) {
+    /** each hub's name as its panel prints it (the spotlight takes the hub's own colour from it) */
+    val names: List<String?> = panels.map { p -> p?.first?.let { r -> try { findEName(r) } catch (e: Exception) { null } } }
+}
+object HubColors { @Volatile var byName: Map<String, Long> = emptyMap() }
+private fun findEName(r: Node): String? { fun f(n: Node): Node? = if (n.eid == "obName") n else n.ch.firstNotNullOfOrNull { f(it) }; fun t(n: Node): String? = n.tx?.t ?: n.ch.firstNotNullOfOrNull { t(it) }; return f(r)?.let { t(it) } }
 object OrbitParser {
     fun parse(text: String): Orbit {
         val j = JSONObject(text); val n = j.getInt("N"); val na = j.getJSONArray("nodes"); val pa = j.getJSONArray("panels")
         val nodes = (0 until n).map { i -> val o = na.getJSONObject(i); mapOf("front" to SpecParser.node(o.getJSONObject("front")), "lab" to SpecParser.node(o.getJSONObject("lab")), "plain" to SpecParser.node(o.getJSONObject("plain"))) }
         val panels = (0 until n).map { i -> val o = pa.optJSONObject(i); if (o == null) null else SpecParser.node(o.getJSONObject("closed")) to SpecParser.node(o.getJSONObject("open")) }
+        // the web adds an "Open hub" link beside the category count at run time; it is not in the compiled panel, so it is added here and opens the hub's own screen
+        panels.forEach { pr -> pr?.let { listOf(it.first, it.second).forEach { root -> addOpenHub(root) } } }
         val to = j.optJSONObject("tools")
         val tools = if (to == null || !to.has("closed") || to.isNull("closed")) null else SpecParser.node(to.getJSONObject("closed")) to SpecParser.node(to.getJSONObject("open"))
         val hc = j.optJSONObject("hdrC")?.let { try { SpecParser.node(it) } catch (e: Exception) { null } }
         return Orbit(n, nodes, panels, tools, hc)
     }
+}
+
+private fun findE(n: Node, e: String): Node? = if (n.eid == e) n else n.ch.firstNotNullOfOrNull { findE(it, e) }
+private fun addOpenHub(root: Node) {
+    try {
+        val name = findE(root, "obName")?.let { fun tt(n: Node): String? = n.tx?.t ?: n.ch.firstNotNullOfOrNull { tt(it) }; tt(it) } ?: return
+        val cnt = findE(root, "obCount") ?: return
+        val nc = findE(root, "obName")?.let { fun cc(n: Node): androidx.compose.ui.graphics.Color? = n.tx?.c ?: n.ch.firstNotNullOfOrNull { cc(it) }; cc(it) } ?: androidx.compose.ui.graphics.Color.White
+        fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
+        val tc = fun(n: Node): String? { fun t2(m: Node): String? = m.tx?.t ?: m.ch.firstNotNullOfOrNull { t2(it) }; return t2(n) }(cnt) ?: ""
+        val x = cnt.x + tc.length * 6.4f + 12f
+        val hid = 900000 + name.hashCode().and(0xffff)
+        val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y - 0.5f).put("w", 52).put("h", 15)
+            .put("tx", JSONObject().put("t", "Open hub").put("fs", 11).put("fw", 600).put("c", rgba(1f)).put("ls", 0))
+        val j = JSONObject().put("id", hid).put("x", x).put("y", cnt.y - 3f).put("w", 70).put("h", 21)
+            .put("r", JSONArray().put(11).put(11).put(11).put(11))
+            .put("bg", JSONArray().put(JSONObject().put("k", "c").put("c", rgba(.14f))))
+            .put("bd", JSONArray().put(1).put(rgba(.4f)))
+            .put("a", JSONObject().put("h", JSONObject.NULL).put("id", "openhub").put("tx", "hub:" + name))
+            .put("ch", JSONArray().put(label))
+        (cnt.ch as? MutableList<Node>)?.add(SpecParser.node(j))
+    } catch (e: Exception) { }
 }

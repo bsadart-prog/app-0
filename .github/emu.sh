@@ -1,20 +1,14 @@
 #!/bin/bash
-# runs inside the emulator: installs the release APK, opens the landing and a few screens, saves screenshots + the error log
+# taps the theme button on landing, a category screen and the Go sheet, with before/after screenshots
 set -x
 mkdir -p /tmp/emu
 timeout 180 adb install -g -r wano-native.apk
-adb logcat -c
+P=africa.wano.app/africa.wano.nativeapp.MainActivity
 S=https://wano-preview.wanoapp.workers.dev
-shot() { sleep "$2"; timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; timeout 30 adb logcat -d -t 1500 > /tmp/emu/log-$1.txt; }
-timeout 40 adb shell am start -n africa.wano.app/africa.wano.nativeapp.MainActivity
-shot landing 45
-timeout 20 adb shell top -b -n 1 -m 8 > /tmp/emu/top.txt
-timeout 20 adb shell dumpsys meminfo africa.wano.app > /tmp/emu/mem.txt
-for pair in "cat|$S/hub-food-groceries/#/H3-C01" "hub|$S/hub-food-groceries/#/H3-001" "gosheet|$S/go/Go/go-sheet.html"; do
-  n=${pair%%|*}; u=${pair#*|}
-  timeout 20 adb shell am force-stop africa.wano.app
-  timeout 40 adb shell am start -n africa.wano.app/africa.wano.nativeapp.MainActivity --es wano_open "$u"
-  shot $n 40
-done
-timeout 40 adb logcat -d -t 4000 > /tmp/emu/logcat.txt
-grep -E "AndroidRuntime|FATAL|Exception|Pages" /tmp/emu/logcat.txt | head -60 > /tmp/emu/errors.txt
+shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }
+tap() { timeout 20 adb shell input tap $1 $2; }
+open() { timeout 20 adb shell am force-stop africa.wano.app; timeout 40 adb shell am start -n $P ${1:+--es wano_open "$1"}; }
+open ""; sleep 45; shot t1-landing-before; tap 1004 232; sleep 4; shot t1-landing-after
+open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after
+open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
+timeout 40 adb logcat -d -t 3000 | grep -E "AndroidRuntime|FATAL|Exception" | head -30 > /tmp/emu/errors.txt

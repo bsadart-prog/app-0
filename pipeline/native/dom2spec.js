@@ -17,7 +17,18 @@ function extractInPage(OPT) {
       Array.from(document.body.querySelectorAll('*')).forEach(el => {
         if (el.closest('svg')) return; const cs0 = getComputedStyle(el); if (cs0.display === 'none') return;
         ['::before', '::after'].forEach(wh => {
-          const ps = getComputedStyle(el, wh); if (!ps || ps.content !== '""' || ps.display === 'none' || ps.position === 'absolute' || ps.position === 'fixed' || ps.float !== 'none') return;
+          const ps = getComputedStyle(el, wh); if (!ps || ps.display === 'none' || ps.position === 'absolute' || ps.position === 'fixed' || ps.float !== 'none') return;
+          const tm = /^"([^"\\]+)"$/.exec(ps.content || '');   // generated TEXT ("Back", "›", "•"): becomes a real text element
+          if (tm) {
+            if (ps.transform !== 'none' || ps.animationName !== 'none' || ps.visibility === 'hidden' || parseFloat(ps.opacity) === 0) return;
+            const sp = document.createElement('span'); sp.setAttribute('data-wn-pe', wh); sp.textContent = tm[1];
+            ['display', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'color', 'letterSpacing', 'textTransform', 'lineHeight', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'paddingLeft', 'paddingRight', 'opacity', 'flexShrink', 'whiteSpace'].forEach(k => { sp.style[k] = ps[k] });
+            if (sp.style.display === 'inline' || sp.style.display === 'block' && cs0.display.indexOf('flex') >= 0) sp.style.display = cs0.display.indexOf('flex') >= 0 ? 'block' : 'inline';
+            if (wh === '::before') el.insertBefore(sp, el.firstChild); else el.appendChild(sp);
+            el.setAttribute('data-wn-hp', ((el.getAttribute('data-wn-hp') || '') + ' ' + (wh === '::before' ? 'b' : 'a')).trim());
+            return;
+          }
+          if (ps.content !== '""') return;
           if (ps.transform !== 'none' || ps.animationName !== 'none' || (ps.maskImage && ps.maskImage !== 'none')) return;
           const w = parseFloat(ps.width), h = parseFloat(ps.height); if (!(w > 0 && h > 0)) return;
           const paint = (ps.backgroundColor !== 'rgba(0, 0, 0, 0)' && ps.backgroundColor !== 'transparent') || (ps.backgroundImage && ps.backgroundImage !== 'none'); if (!paint) return;

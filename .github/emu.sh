@@ -8,6 +8,7 @@ S=https://wano-preview.wanoapp.workers.dev
 shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }
 tap() { timeout 20 adb shell input tap $1 $2; }
 open() { timeout 20 adb shell am force-stop africa.wano.app; timeout 40 adb shell am start -n $P --ez wano_dbg true ${1:+--es wano_open "$1"}; }
+open ""; sleep 40; tap 345 2120; sleep 6; shot t0-fav; tap 925 2120; sleep 6; shot t0-profile; tap 150 2120; sleep 6; shot t0-home
 open ""; sleep 45; shot t1-landing-before; timeout 30 adb shell dumpsys gfxinfo africa.wano.app | head -30 > /tmp/emu/gfx-landing.txt; tap 1004 232; sleep 4; shot t1-landing-after
 open ""; sleep 40; tap 640 232; sleep 5; shot t4-search-open; tap 540 1250; sleep 3; timeout 20 adb shell input text "kira"; sleep 6; shot t4-search-typed
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after

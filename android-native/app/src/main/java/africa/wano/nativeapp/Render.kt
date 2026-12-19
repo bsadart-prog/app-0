@@ -271,8 +271,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     // the roulette, the web's wheel (feel.js): a = distance from the middle in card widths; tilt 34deg toward the middle, scale -10%, dim -40%
                     val mx = k.x + ox + shift + k.w / 2f; val my = k.y + k.h / 2f + g
                     val aa = ((mx - (n.x + ox + n.w / 2f)) / k.w).coerceIn(-1.3f, 1.3f); val q = min(1f, abs(aa))
-                    val mt = android.graphics.Matrix(); val cam = android.graphics.Camera(); cam.save(); cam.rotateY(aa * 34f); cam.getMatrix(mt); cam.restore()
-                    val myl = k.y + k.h / 2f; mt.preTranslate(-mx, -myl); mt.postScale(1f - q * .1f, 1f - q * .1f); mt.postTranslate(mx, myl)
+                    val myl = k.y + k.h / 2f; val mt = kitMatrix(aa, mx, myl)
                     drawIntoCanvas { cv -> val nc = cv.nativeCanvas; nc.save(); nc.translate(0f, g); nc.concat(mt); drawNode(k, ox + shift + po, a * (1f - .4f * q), c, fixedPass); nc.restore() }
                 }
                 else if (g != 0f) withTransform({ translate(0f, g) }) { drawNode(k, ox + shift + po, a, c, fixedPass) }
@@ -367,6 +366,14 @@ internal fun collect(n: Node, out: MutableSet<String>) {
     n.ch.forEach { collect(it, out) }
 }
 internal fun vscrolls(n: Node, out: MutableList<Node>, intoFixed: Boolean) { if (n.vs > 0f) out.add(n); n.ch.forEach { if (intoFixed || !it.fixed) vscrolls(it, out, intoFixed) } }
+/** The web's wheel (feel.js): perspective(900px) rotateY(-a*34deg) scale(1-q*.1), about the card's own centre. a = distance from the middle in card widths. Camera's sign is fixed by KitTest, which checks the near edge. */
+internal fun kitMatrix(aa: Float, mx: Float, my: Float): android.graphics.Matrix {
+    val q = min(1f, abs(aa)); val mt = android.graphics.Matrix(); val cam = android.graphics.Camera()
+    cam.setLocation(0f, 0f, -900f / 72f); cam.save(); cam.rotateY(KIT_SIGN * aa * 34f); cam.getMatrix(mt); cam.restore()
+    mt.preTranslate(-mx, -my); mt.postScale(1f - q * .1f, 1f - q * .1f); mt.postTranslate(mx, my)
+    return mt
+}
+internal const val KIT_SIGN = 1f
 internal fun hscrolls(n: Node, out: MutableList<Node>) { if (n.hs != null) out.add(n); n.ch.forEach { hscrolls(it, out) } }
 
 internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Boolean, ng: Boolean = false): Act? {

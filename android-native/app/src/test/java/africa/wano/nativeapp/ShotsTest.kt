@@ -74,4 +74,18 @@ class ShotsTest {
         }
         val o = File("build/shots/live.txt"); o.parentFile!!.mkdirs(); o.writeText("parsed " + n + " files, " + bad + " failed\n" + out.toString())
     }
+
+    /** Roulette geometry against the web's rule: a card to the right of the middle (a>0) is rotateY(-a*34deg) in CSS = its RIGHT edge nearer the viewer (taller), left edge farther. Prints the numbers; asserts the near edge. */
+    @Test fun kitTilt() {
+        val sb = StringBuilder()
+        for (a in listOf(-1f, -.5f, 0f, .5f, 1f)) {
+            val m = kitMatrix(a, 100f, 100f); val l = floatArrayOf(0f, 0f, 0f, 200f); val r = floatArrayOf(200f, 0f, 200f, 200f)
+            m.mapPoints(l); m.mapPoints(r)
+            sb.append("a=$a  leftEdgeH=${l[3] - l[1]}  rightEdgeH=${r[3] - r[1]}  leftX=${l[0]} rightX=${r[0]}\n")
+            if (a > .4f) org.junit.Assert.assertTrue("a=$a right edge must be nearer (taller): $sb", (r[3] - r[1]) > (l[3] - l[1]))
+            if (a < -.4f) org.junit.Assert.assertTrue("a=$a left edge must be nearer (taller): $sb", (l[3] - l[1]) > (r[3] - r[1]))
+        }
+        val f = File("build/shots/kit-tilt.txt"); f.parentFile!!.mkdirs(); f.writeText(sb.toString())
+    }
+    @Test fun groceriesKit2() = shot("groceries-kit2", "groceries.dark.json", true, 0f, 2)
 }

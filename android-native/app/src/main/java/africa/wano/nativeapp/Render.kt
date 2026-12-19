@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
-    var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     private val shCache = HashMap<String, ImageBitmap>()
@@ -295,7 +295,9 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             }
             n.ch.forEachIndexed { i, k -> if (i > fi) sub(k, i) }
         } }
-        if (n.clip) clipPath(path(n, ox)) { body() } else body()
+        val vo = if (n.vs > 0f) (c.vy[n.id] ?: 0f).coerceIn(0f, n.vs) else 0f
+        val body2: DrawScope.() -> Unit = if (vo != 0f) { { withTransform({ translate(0f, -vo) }) { body() } } } else body
+        if (n.clip) clipPath(path(n, ox)) { body2() } else body2()
         c.qdAnim = q0
     }
 }
@@ -364,6 +366,7 @@ internal fun collect(n: Node, out: MutableSet<String>) {
     n.img?.let { if (it.isNotBlank()) out.add(it) }; n.bgImg?.let { if (it.isNotBlank()) out.add(it) }; n.cv?.let { out.add(it) }
     n.ch.forEach { collect(it, out) }
 }
+internal fun vscrolls(n: Node, out: MutableList<Node>, intoFixed: Boolean) { if (n.vs > 0f) out.add(n); n.ch.forEach { if (intoFixed || !it.fixed) vscrolls(it, out, intoFixed) } }
 internal fun hscrolls(n: Node, out: MutableList<Node>) { if (n.hs != null) out.add(n); n.ch.forEach { hscrolls(it, out) } }
 
 internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Boolean, ng: Boolean = false): Act? {
@@ -373,13 +376,14 @@ internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Bool
     val inside = x >= n.x + ox && x <= n.x + ox + n.w && y >= n.y && y <= n.y + n.h
     if (n.clip && !inside) return null
     val track = n.eid == "bbTrack"
+    val vyOf = if (n.vs > 0f) (c.vy[n.id] ?: 0f).coerceIn(0f, n.vs) else 0f
     val shift = if (n.hs != null && !track) -(c.hs[n.id] ?: 0f) else 0f
     val cur = if (track) (((c.hs[n.id] ?: 0f) / c.pageW).roundToInt() % max(1, c.pageCount) + max(1, c.pageCount)) % max(1, c.pageCount) else -1
     for (i in n.ch.indices.reversed()) {
         if (track && i != cur) continue
         if (n.eid == "frCard" && i > 0 && c.goLive) continue
         val k = n.ch[i]; val g = if (ng || fixedPass || k.fixed) 0f else c.dyFor(k, n); val po = if (track) -i * c.pageW else 0f
-        hit(k, x, y - g, ox + shift + po, c, fixedPass, ng)?.let { return it }
+        hit(k, x, y - g + vyOf, ox + shift + po, c, fixedPass, ng)?.let { return it }
     }
     return if (inside) n.act?.takeIf { !c.skipInert || it.sheet != null || it.id != null || it.href != null } else null   // screens only: a button with nothing behind it lets the tap fall to the card under it (the nav bar keeps its label-only acts)
 }

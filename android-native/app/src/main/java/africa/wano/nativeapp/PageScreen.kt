@@ -8,6 +8,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -231,6 +235,19 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                                 vt.resetTracking(); tgt = l.filter { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h && (it.hs ?: 0f) > it.w + 1f && it.eid != "bbTrack" }.minByOrNull { it.w * it.h }; tgt?.let { if (it.eid == "hbKit") startI = nearest(it) } },
                             onDragEnd = { val vx = vt.calculateVelocity().x / s; tgt?.let { settle(it, vx) }; tgt = null }, onDragCancel = { tgt?.let { settle(it) }; tgt = null },
                             onHorizontalDrag = { ch, dx -> vt.addPosition(ch.uptimeMillis, ch.position); tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
+                    }.pointerInput(base) {
+                        // a box that scrolls inside itself (the web's overflow-y:auto sheets): a vertical drag that starts on it moves its content, not the page
+                        awaitEachGesture {
+                            val d0 = awaitFirstDown(requireUnconsumed = false)
+                            val px = d0.position.x / s; val sy = (d0.position.y - sc.value) / s; val cy = d0.position.y / s
+                            val fl = ArrayList<Node>(); fixed.forEach { vscrolls(it, fl, true) }
+                            val pl = ArrayList<Node>(); vscrolls(spNow.root, pl, false)
+                            val tgt = (fl.filter { px >= it.x && px <= it.x + it.w && sy >= it.y && sy <= it.y + it.h } + pl.filter { px >= it.x && px <= it.x + it.w && cy >= it.y && cy <= it.y + it.h }).minByOrNull { it.w * it.h } ?: return@awaitEachGesture
+                            val moved = awaitVerticalTouchSlopOrCancellation(d0.id) { ch, _ -> ch.consume() } ?: return@awaitEachGesture
+                            Dbg.i("VSCROLL start node=${tgt.id} vs=${tgt.vs} at=${cx.vy[tgt.id] ?: 0f}")
+                            cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - moved.positionChange().y / s).coerceIn(0f, tgt.vs)
+                            verticalDrag(moved.id) { ch -> cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - ch.positionChange().y / s).coerceIn(0f, tgt.vs); ch.consume() }
+                        }
                     }.pointerInput(base) { detectTapGestures { o -> ripPt = Offset(o.x, o.y - sc.value); ripScope.launch { rip.snapTo(0f); rip.animateTo(1f, androidx.compose.animation.core.tween(460)) }; go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)

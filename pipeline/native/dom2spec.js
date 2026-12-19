@@ -216,6 +216,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if (cs.boxShadow && cs.boxShadow !== 'none') { const sh = splitTop(cs.boxShadow).map(s => { const c = s.match(COL); const inset = /inset/.test(s); const n = s.replace(COL, '').replace('inset', '').trim().split(/\s+/).map(num); return c ? { x: n[0] || 0, y: n[1] || 0, b: n[2] || 0, s: n[3] || 0, c: c[0], i: inset ? 1 : 0 } : null }).filter(Boolean); if (sh.length) node.sh = sh }
     const ox = cs.overflowX, oy = cs.overflowY; if ((ox !== 'visible' || oy !== 'visible') && (node.r || ox === 'hidden' || ox === 'auto' || ox === 'scroll' || oy === 'hidden')) node.cl = 1;
     if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2) { node.hs = { cw: el.scrollWidth }; node.cl = 1 }
+    if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 4) { node.vs = Math.round(el.scrollHeight - el.clientHeight); node.cl = 1 }   // a box that scrolls inside itself (the Go chooser sheet)
     const a = actOf(el); if (a) node.a = a;
     if (OPT.anim && ANIM.has(el) && tag !== 'svg' || (OPT.anim && ANIM.has(el) && tag === 'svg')) node.an = anOut(el);
     // a Go mode's small glyph (tile bubble, ride button, selector row): his picture replaces it. The mode is read from the label of the tile the glyph sits in.

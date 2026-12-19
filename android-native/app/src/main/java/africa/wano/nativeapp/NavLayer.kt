@@ -100,9 +100,13 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
                     val fx = o.x / s; val fy = o.y / s + topU
                     if (fabN != null && fx >= fabN.x - 6f && fx <= fabN.x + fabN.w + 6f && fy - shift >= fabN.y - 6f && fy - shift <= fabN.y + fabN.h + 24f) { onNav("Go"); return@detectTapGestures }
                     val a = nodes.asReversed().firstNotNullOfOrNull { n -> hit(n, fx, fy - shift, 0f, cx, true) }
-                    Dbg.i("NAV tap fx=${fx.toInt()} fy=${fy.toInt()} shift=${shift.toInt()} topU=${topU.toInt()} act=${a?.label} nodes=${nodes.size}")
-                    if (a == null) nodes.forEach { n -> Dbg.i("NAV node x=${n.x.toInt()} y=${n.y.toInt()} w=${n.w.toInt()} h=${n.h.toInt()} fixed=${n.fixed} clip=${n.clip} ch=${n.ch.size} act=${n.act?.label}/${n.act?.id}/${n.act?.href}"); n.ch.take(8).forEach { k -> Dbg.i("NAV  kid x=${k.x.toInt()} y=${k.y.toInt()} w=${k.w.toInt()} h=${k.h.toInt()} ch=${k.ch.size} act=${k.act?.label}") } }
-                    if (a != null) onNav(a.label)
+                    // a thumb is wider than a glyph: anywhere on the bar, the nearest button by column answers (Go keeps its own round hit)
+                    val bar = navN
+                    val near = if (a == null && bar != null && fy - shift >= bar.y - 14f && fy - shift <= bar.y + bar.h + 14f && fx >= bar.x - 8f && fx <= bar.x + bar.w + 8f)
+                        bar.ch.filter { it.act != null }.minByOrNull { Math.abs(it.x + it.w / 2f - fx) }?.act else null
+                    Dbg.i("NAV tap fx=${fx.toInt()} fy=${fy.toInt()} act=${a?.label} near=${near?.label}")
+                    val a2 = a ?: near
+                    if (a2 != null) onNav(a2.label)
                 }
             })
     }

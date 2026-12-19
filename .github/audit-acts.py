@@ -56,3 +56,18 @@ print("\n--- dead actions (page label, button text) ---")
 for kd, c in dead.items():
     print(kd, sum(c.values()))
     for (lab, tx), n in c.most_common(12): print("    ", lab, "|", tx[:50], "x", n)
+
+# --- where does the Go chooser sheet ("MOVE ME") live in the compiled screen? ---
+def find(n, txt, path, out):
+    t = (n.get("tx") or {}); s = t.get("t") if isinstance(t, dict) else None
+    here = path + [n]
+    if s and txt in s: out.append(here)
+    for c in n.get("ch", []): find(c, txt, here, out)
+print("\n--- go chooser sheet ancestry ---")
+for k in ["go__Go__go-sheet.html@m=boda", "go__Go__go-sheet.html@m=charter-water", "go__Go__go-sheet.html@m=cab", "go__Go__go-sheet.html"]:
+    t = get(BASE + urllib.parse.quote(k) + ".dark.json")
+    if not t: continue
+    j = json.loads(t); out = []; find(j["root"], "MOVE ME", [], out)
+    print(k, "found", len(out), "page h", j.get("h"), "vh", j.get("vh"))
+    for p in out[:1]:
+        for n in p: print("   ", {q: n.get(q) for q in ("x", "y", "w", "h", "fx", "fb", "cl", "hs", "vs", "eid")})

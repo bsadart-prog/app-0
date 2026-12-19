@@ -24,7 +24,7 @@ class Act(val href: String?, val id: String?, val label: String, val sheet: Node
 class Node(
     val id: Int, val x: Float, val y: Float, val w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
-    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val bds: List<Pair<Float, Color>>? = null
+    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
 class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
 
@@ -114,7 +114,7 @@ object SpecParser {
         return Node(
             j.optInt("id"), f(j, "x"), f(j, "y"), f(j, "w"), f(j, "h"), f(j, "o", 1f), j.optInt("fx") == 1, j.optInt("fb") == 1 || (j.optInt("fx") == 1 && f(j, "y") + f(j, "h") / 2f > 450f), r, bgs, bd, sh,
             j.optInt("cl") == 1, j.optJSONObject("hs")?.optDouble("cw")?.toFloat(), act, svg, j.optJSONObject("im")?.optString("u"),
-            j.optJSONObject("bi")?.optString("u"), j.optString("cv").ifEmpty { null }, tx, ch, j.optString("eid").ifEmpty { null }, anims(j.optJSONArray("an")), j.optInt("ell") == 1, f(j, "rot"),
+            j.optJSONObject("bi")?.optString("u"), j.optString("cv").ifEmpty { null }, tx, ch, j.optString("eid").ifEmpty { null }, anims(j.optJSONArray("an")), j.optInt("ell") == 1, f(j, "rot"), f(j, "vs"),
             j.optJSONArray("bds")?.let { b -> (0 until b.length()).map { i -> val e = b.getJSONArray(i); e.optDouble(0).toFloat() to Css.color(e.optString(1)) } }
         )
     }
@@ -152,11 +152,11 @@ private fun addOpenHub(root: Node) {
         val nc = firstCol(nameNode) ?: androidx.compose.ui.graphics.Color.White
         fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
         val tc = firstTxt(cnt) ?: ""
-        val x = cnt.x + 104f
+        val x = cnt.x + 118f
         val hid = 900000 + name.hashCode().and(0xffff)
-        val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y - 0.5f).put("w", 52).put("h", 15)
+        val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y + 10.5f).put("w", 52).put("h", 15)
             .put("tx", JSONObject().put("t", "Open hub").put("fs", 11).put("fw", 600).put("c", rgba(1f)).put("ls", 0))
-        val j = JSONObject().put("id", hid).put("x", x).put("y", cnt.y - 3f).put("w", 70).put("h", 21)
+        val j = JSONObject().put("id", hid).put("x", x).put("y", cnt.y + 8f).put("w", 70).put("h", 21)
             .put("r", JSONArray().put(11).put(11).put(11).put(11))
             .put("bg", JSONArray().put(JSONObject().put("k", "c").put("c", rgba(.14f))))
             .put("bd", JSONArray().put(1).put(rgba(.4f)))

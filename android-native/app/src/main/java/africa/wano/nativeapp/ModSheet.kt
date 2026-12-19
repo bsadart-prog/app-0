@@ -37,11 +37,13 @@ internal fun ModSheet(live: GoLive, onOpen: (String, String) -> Unit) {
     if (a <= 0.01f && !live.switcher) return
     BackHandler(live.switcher) { live.switcher = false }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .45f * a)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { live.switcher = false }) {
+        val navDp = with(androidx.compose.ui.platform.LocalDensity.current) { (if (NavGeo.px > 50f) NavGeo.px else 300f).toDp() }   // the sheet ends where the bar begins, so nothing of it sits behind the bar
+        Box(Modifier.fillMaxSize().padding(bottom = navDp), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { translationY = (1f - a) * size.height * .5f; alpha = a }
+            Modifier.fillMaxWidth().graphicsLayer { translationY = (1f - a) * size.height * .5f; alpha = a }
                 .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(c.bg)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
-                .verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 150.dp)
+                .verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 22.dp)
         ) {
             MODS.forEach { (g, list) ->
                 Text(g, style = t(12, 600, c.muted), modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
@@ -64,6 +66,7 @@ internal fun ModSheet(live: GoLive, onOpen: (String, String) -> Unit) {
                 }
             }
             Text("Account and settings", style = t(14, 600, c.text), modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).clickable { live.switcher = false; onOpen("/go/Go/169-settings-master.html", "Account and settings") }.padding(14.dp))
+        }
         }
     }
 }

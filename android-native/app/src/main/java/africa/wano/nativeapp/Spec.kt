@@ -152,7 +152,7 @@ private fun addOpenHub(root: Node) {
         val nc = firstCol(nameNode) ?: androidx.compose.ui.graphics.Color.White
         fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
         val tc = firstTxt(cnt) ?: ""
-        val x = cnt.x + tc.length * 9f + 18f
+        val x = cnt.x + 104f
         val hid = 900000 + name.hashCode().and(0xffff)
         val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y - 0.5f).put("w", 52).put("h", 15)
             .put("tx", JSONObject().put("t", "Open hub").put("fs", 11).put("fw", 600).put("c", rgba(1f)).put("ls", 0))

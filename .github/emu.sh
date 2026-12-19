@@ -2,7 +2,7 @@
 # taps the theme button on landing, a category screen and the Go sheet, with before/after screenshots
 set -x
 mkdir -p /tmp/emu
-timeout 20 adb logcat -G 16M; timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk
+timeout 20 adb logcat -G 16M; timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk; (timeout 3000 adb logcat -s WANOTAP:I WANO:D > /tmp/emu/taps.txt 2>&1 &)
 P=africa.wano.app/africa.wano.nativeapp.MainActivity
 S=https://wano-preview.wanoapp.workers.dev
 shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }
@@ -18,7 +18,7 @@ open "$S/hub-food-groceries/#/H3-C01"; sleep 40; timeout 20 adb shell input swip
 open ""; sleep 45; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 5; shot t10-scrolled; tap 200 1617; sleep 15; shot t10-cat; timeout 20 adb shell input swipe 540 1900 540 900 1200; sleep 5; shot t10-cat-scrolled; tap 400 1250; sleep 6; shot t10-biz; tap 150 2120; sleep 10; shot t10-home
 open ""; sleep 40; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 4; tap 200 1617; sleep 12; tap 150 2120; sleep 8; shot t10-home0
 timeout 120 python3 .github/audit-acts.py > /tmp/emu/audit.txt 2>&1 || true
-timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt
+
 timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt
 timeout 20 adb shell dumpsys package africa.wano.app | grep -i "versionCode\|versionName\|lastUpdate" > /tmp/emu/version.txt
 timeout 20 adb shell wm size > /tmp/emu/wm.txt; timeout 20 adb shell wm density >> /tmp/emu/wm.txt

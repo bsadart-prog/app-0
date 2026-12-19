@@ -14,6 +14,8 @@ open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208
 open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t5-roulette-before; timeout 20 adb shell input swipe 800 820 250 820 1500; sleep 3; shot t5-roulette-after
 timeout 20 adb shell input swipe 540 1900 540 700 400; sleep 3; shot t6-scrolled; tap 270 1150; sleep 5; shot t6-card; timeout 20 adb shell input swipe 800 800 250 800 1200; sleep 3; shot t6-photo-swiped; tap 540 800; sleep 3; shot t6-photo-full
+open "$S/hub-faith/#/H13-001"; sleep 40; shot t7-faith-hub; timeout 20 adb shell input swipe 540 1700 540 600 1200; sleep 3; shot t7-faith-scrolled
+open "$S/hub-barter/#/H17-001"; sleep 40; shot t8-barter-hub; timeout 20 adb shell input swipe 540 1700 540 600 1200; sleep 3; shot t8-barter-scrolled
 timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt
 timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt
 timeout 20 adb shell dumpsys package africa.wano.app | grep -i "versionCode\|versionName\|lastUpdate" > /tmp/emu/version.txt

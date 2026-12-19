@@ -79,7 +79,7 @@ class ShotsTest {
     @Test fun kitTilt() {
         val sb = StringBuilder()
         for (a in listOf(-1f, -.5f, 0f, .5f, 1f)) {
-            val m = kitMatrix(a, 100f, 100f); val l = floatArrayOf(0f, 0f, 0f, 200f); val r = floatArrayOf(200f, 0f, 200f, 200f)
+            val m = kitMatrix(a, 100f, 100f, 100f, 100f); val l = floatArrayOf(0f, 0f, 0f, 200f); val r = floatArrayOf(200f, 0f, 200f, 200f)
             m.mapPoints(l); m.mapPoints(r)
             sb.append("a=$a  leftEdgeH=${l[3] - l[1]}  rightEdgeH=${r[3] - r[1]}  leftX=${l[0]} rightX=${r[0]}\n")
             if (a > .4f) org.junit.Assert.assertTrue("a=$a right edge must be nearer (taller): $sb", (r[3] - r[1]) > (l[3] - l[1]))

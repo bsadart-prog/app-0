@@ -11,7 +11,7 @@ class Shadow(val x: Float, val y: Float, val b: Float, val s: Float, val c: Colo
 class Kf(val o: Float, val e: String, val v: FloatArray)   // v = tx, ty, sx, sy, rotation(deg), opacity (NaN when the keyframe leaves it alone)
 class Anim(val d: Float, val de: Float, val di: String, val fl: String, val k: List<Kf>, val hasO: Boolean, val bo: Float, val ox: Float, val oy: Float, val pm: FloatArray?, val ci: FloatArray?)
 class Shape(val d: String, val m: FloatArray?, val fill: Color?, val stroke: Color?, val sw: Float, val o: Float, val cap: String, val join: String, val evenOdd: Boolean, val an: List<Anim> = emptyList(), val da: FloatArray? = null, val dsp: Float = 0f)
-class Svg(val vb: FloatArray, val shapes: List<Shape>)
+class Svg(val vb: FloatArray, val shapes: List<Shape>, val slice: Boolean = false)
 
 /** WANO's own cab glyph: a car under the WANO location pin. It replaces the stock taxi icon everywhere the Go card shows GoCab. */
 const val WANO_CAB_D = "M12 .6a3.2 3.2 0 0 1 3.2 3.2c0 2.2-3.2 4.6-3.2 4.6S8.8 6 8.8 3.8A3.2 3.2 0 0 1 12 .6zm0 2.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM5.6 11.1c.3-.8 1-1.3 1.8-1.3h9.2c.8 0 1.5.5 1.8 1.3l.6 1.6c1.2.2 2 1.2 2 2.4v3.2a.9.9 0 0 1-.9.9h-1.2a2.6 2.6 0 0 1-5.2 0H9.3a2.6 2.6 0 0 1-5.2 0H2.9a.9.9 0 0 1-.9-.9v-3.2c0-1.2.8-2.2 2-2.4zM8 11.4l-.9 2.1h9.8L16 11.4zM6.7 17.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm10.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"
@@ -105,7 +105,7 @@ object SpecParser {
                 val fill = if (s.isNull("f")) null else Css.color(s.optString("f")).let { c -> c.copy(alpha = c.alpha * f(s, "fo", 1f)) }
                 val stroke = if (s.isNull("s")) null else Css.color(s.optString("s")).let { c -> c.copy(alpha = c.alpha * f(s, "so", 1f)) }
                 Shape(s.getString("d"), if (m != null) FloatArray(6) { m.optDouble(it).toFloat() } else null, fill, stroke, f(s, "sw"), f(s, "o", 1f), s.optString("cap"), s.optString("join"), s.optInt("eo") == 1, anims(s.optJSONArray("an")), s.optJSONArray("da")?.let { a -> FloatArray(a.length()) { a.optDouble(it).toFloat() }.takeIf { it.size >= 2 } }, s.optDouble("dsp", 0.0).toFloat())
-            })
+            }, sj.optString("par").contains("slice"))
         } else null
         val t = j.optJSONObject("tx")
         val tx = if (t != null && t.has("t")) Tx(t.getString("t"), f(t, "fs", 14f), t.optInt("fw", 400), Css.color(t.optString("c")), f(t, "ls"), t.optInt("it") == 1, t.optInt("td") == 1) else null

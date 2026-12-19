@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -157,7 +158,9 @@ internal object Geo {
         return r
     }
 
-    fun kind(e: GeoE): String = if (e.pl) (e.lab.ifBlank { "Place" }) + (if (e.d.isNotEmpty()) " · " + e.d else "") + (if (e.ap) " · area" else "") else if (e.dist) "District" else if (e.t.isNotEmpty()) e.t + " · " + e.d else if (e.k == 1) "Parish · " + e.d else if (e.k == 2) "Sub-county · " + e.d else "Village · " + e.d + (if (e.ap) " · area" else "")
+    /** the second line is only where it is (the district); what KIND of result it is shows as a small coloured dot, never as words like Village or Place */
+    fun kind(e: GeoE): String = if (e.dist) "" else e.d
+    fun dotOf(e: GeoE): Long = if (e.pl) 0xFFF27D6B else if (e.dist) 0xFFE0A93B else if (e.k == 0) 0xFF2FB59A else 0xFF8A94A0
 
     /** The backend's own named places (landmarks, stages, buildings). */
     /** null = the server could not be reached or took too long (never the same as "no such place"); a list, possibly empty, is the server's real answer. The place search scans the server's latitude bands and can take several seconds, so it gets a long read window. */
@@ -420,7 +423,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
                 if (idx > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(sep))
                 val km = Geo.road(live.gpsLa, live.gpsLo, e.la, e.lo)
                 Row(Modifier.fillMaxWidth().height(px(55f)).clickable { if (live.focus == 1) live.pickFrom(e) else live.pickTo(e) }.padding(horizontal = px(14f)), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text(e.n, style = TextStyle(fontFamily = Figtree, fontSize = sz(14.5f), fontWeight = FontWeight.SemiBold, color = ink), maxLines = 1); Text(Geo.kind(e), style = TextStyle(fontFamily = Figtree, fontSize = sz(11.5f), color = faint), maxLines = 1) }
+                    Box(Modifier.padding(end = px(10f)).size(px(8f)).clip(CircleShape).background(Color(Geo.dotOf(e)))); Column(Modifier.weight(1f)) { Text(e.n, style = TextStyle(fontFamily = Figtree, fontSize = sz(14.5f), fontWeight = FontWeight.SemiBold, color = ink), maxLines = 1); if (Geo.kind(e).isNotEmpty()) Text(Geo.kind(e), style = TextStyle(fontFamily = Figtree, fontSize = sz(11.5f), color = faint), maxLines = 1) }
                     Text((if (e.ap || e.k != 0 || e.dist) "~" else "") + (if (km < 10) "%.1f".format(km) else Math.round(km).toString()) + " km", style = TextStyle(fontFamily = Figtree, fontSize = sz(12f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1) }
                 idx++ }
             if (rows == 0 && noteOn) { if (live.dlNote == "Loading places" || live.dlNote == "Looking") Box(Modifier.fillMaxWidth().padding(px(8f)), contentAlignment = Alignment.Center) { WanoLoader(size = 28.dp) } else Text(live.dlNote!!, style = TextStyle(fontFamily = Figtree, fontSize = sz(12.5f), color = faint), modifier = Modifier.padding(px(14f))) }

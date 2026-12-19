@@ -305,7 +305,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
         fun route(a: Act) { if (!internalAct(a)) onAct(a) }
 
         // the page's own background: a slow warm-to-mint wash with a coral glow, fixed to the screen so content glides over it
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().perf("bgwash")) {
             val w = size.width; val h = size.height
             if (dark) {
                 drawRect(Brush.verticalGradient(0f to Color(0xFF08130F), .55f to Color(0xFF060D0A), 1f to Color(0xFF040806)))
@@ -394,7 +394,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                     }
                 }
             ) {
-                if (track != null) Canvas(Modifier.absoluteOffset { IntOffset((track.x * s).roundToInt(), ((track.y - topShift) * s).roundToInt()) }.size(with(d) { (track.w * s).toDp() }, with(d) { ((track.h + topShift) * s).toDp() })) {
+                if (track != null) Canvas(Modifier.perf("ticker").absoluteOffset { IntOffset((track.x * s).roundToInt(), ((track.y - topShift) * s).roundToInt()) }.size(with(d) { (track.w * s).toDp() }, with(d) { ((track.h + topShift) * s).toDp() })) {
                     cx.tick.intValue; ads.size
                     cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; cx.anim = true
                     withTransform({ scale(s, s, Offset.Zero); translate(-track.x, -track.y + topShift) }) {
@@ -429,7 +429,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         cx.l1 = false; cx.anim = false
                     }
                 }
-                Canvas(Modifier.fillMaxSize()) {
+                Canvas(Modifier.fillMaxSize().perf("page")) {
                     front; open; tickV.intValue; cx.anim = false; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
                     withTransform({ scale(s, s, Offset.Zero) }) {
                         val gl = goHdr?.ch?.getOrNull(3)
@@ -456,13 +456,13 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         if (gl != null) { cx.skip.remove(gl.id); val an0 = cx.anim; cx.anim = true; withTransform({ translate(0f, dyAt(gl.y)) }) { drawNode(gl, 0f, 1f, cx, false) }; cx.anim = an0 }   // rides with the card: the opened hub panel pushes the card down, and the cascade goes with it
                     }
                 }
-                if (goGeo != null) Canvas(Modifier.absoluteOffset { IntOffset(0, ((goGeo.top + dyAt(goGeo.top)) * s).roundToInt()) }.size(mw, with(d) { ((goGeo.bottom - goGeo.top) * s).toDp() })) {
+                if (goGeo != null) Canvas(Modifier.absoluteOffset { IntOffset(0, ((goGeo.top + dyAt(goGeo.top)) * s).roundToInt()) }.size(mw, with(d) { ((goGeo.bottom - goGeo.top) * s).toDp() }).perf("gocard")) {
                     goTick.intValue
                     withTransform({ scale(s, s, Offset.Zero); translate(0f, -goGeo.top) }) { drawGoCard(goGeo, goMode, goKm, goShown, cx, ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f, goInfo) }
                 }
                 if (orbit != null && stageN != null) {
                     val g = remember(stageN) { OrbitGeo(stageN.w) }
-                    Canvas(Modifier.absoluteOffset { IntOffset(0, ((stageN.y + dyAt(stageN.y)) * s).roundToInt()) }.size(mw, with(d) { (stageN.h * s).toDp() })) {
+                    Canvas(Modifier.absoluteOffset { IntOffset(0, ((stageN.y + dyAt(stageN.y)) * s).roundToInt()) }.size(mw, with(d) { (stageN.h * s).toDp() }).perf("orbit")) {
                         withTransform({ scale(s, s, Offset.Zero); translate(-stageN.x, -stageN.y) }) { orbTick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; val q = if (popT0 == 0L) 1f else ((System.nanoTime() - popT0) / 1e6f / 340f).coerceIn(0f, 1f); val u = q - 1f; cx.pop = .8f + .2f * (1f + 2.70158f * u * u * u + 1.70158f * u * u); drawOrbit(orbit, ang, front, g, cx) }
                     }
                 }
@@ -472,7 +472,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
             }
         }
         // fixed layer: header, ticker pinned under it, bottom bar and the Go button stay put whatever the page does
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().perf("fixed")) {
             tickV.intValue; logoTick.intValue; cx.hdrA = hdrA; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero) }) {
                 drawRect((hdrC?.bg?.firstOrNull()?.c ?: (if (dark) Color(0xFF050A08) else Color(0xFFF4F2EC))).let { it.copy(alpha = (it.alpha * 1.05f).coerceAtMost(1f) * hdrA) }, Offset.Zero, androidx.compose.ui.geometry.Size(spec.w, topShift + 2f))   // the header runs edge to edge under the status bar once the page scrolls, in the theme's own colour
@@ -531,7 +531,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                 }
             }
         }
-        if (fabN != null && ownNav) Canvas(Modifier.absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
+        if (fabN != null && ownNav) Canvas(Modifier.perf("fab").absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + fixedShiftBottom - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
             fabTick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f) }
         }

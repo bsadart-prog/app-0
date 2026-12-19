@@ -220,20 +220,20 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             onHorizontalDrag = { ch, dx -> if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
                     }.pointerInput(base) {
                         // every sideways row of a compiled screen now moves under the finger (the roulette snaps card by card, chip rows run free)
-                        var tgt: Node? = null
+                        var tgt: Node? = null; val vt = androidx.compose.ui.input.pointer.util.VelocityTracker(); var startI = 0
                         fun kt(n: Node, i: Int) = (n.ch[i].x + n.ch[i].w / 2f - (n.x + n.w / 2f)).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w))
                         fun nearest(n: Node): Int { val cur = cx.hs[n.id] ?: 0f; return n.ch.indices.minByOrNull { Math.abs(kt(n, it) - cur) } ?: 0 }
-                        fun settle(n: Node) { if (n.eid != "hbKit" || n.ch.isEmpty()) return; val i = nearest(n); val from = cx.hs[n.id] ?: 0f; val to = kt(n, i); cx.kitCurS.intValue = i
+                        fun settle(n: Node, vx: Float = 0f) { if (n.eid != "hbKit" || n.ch.isEmpty()) return; val cur0 = cx.hs[n.id] ?: 0f; val proj = cur0 - vx * .2f; val i = n.ch.indices.minByOrNull { Math.abs(kt(n, it) - proj) }!!.coerceIn(startI - 2, startI + 2).coerceIn(0, n.ch.size - 1); val from = cx.hs[n.id] ?: 0f; val to = kt(n, i); cx.kitCurS.intValue = i
                             ripScope.launch { androidx.compose.animation.core.animate(from, to, animationSpec = androidx.compose.animation.core.tween(260)) { v, _ -> cx.hs[n.id] = v } } }
                         detectHorizontalDragGestures(
                             onDragStart = { o -> val x = o.x / s; val y = o.y / s; val l = ArrayList<Node>(); hscrolls(spNow.root, l)
-                                tgt = l.filter { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h && (it.hs ?: 0f) > it.w + 1f && it.eid != "bbTrack" }.minByOrNull { it.w * it.h } },
-                            onDragEnd = { tgt?.let { settle(it) }; tgt = null }, onDragCancel = { tgt?.let { settle(it) }; tgt = null },
-                            onHorizontalDrag = { ch, dx -> tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
+                                vt.resetTracking(); tgt = l.filter { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h && (it.hs ?: 0f) > it.w + 1f && it.eid != "bbTrack" }.minByOrNull { it.w * it.h }; tgt?.let { if (it.eid == "hbKit") startI = nearest(it) } },
+                            onDragEnd = { val vx = vt.calculateVelocity().x / s; tgt?.let { settle(it, vx) }; tgt = null }, onDragCancel = { tgt?.let { settle(it) }; tgt = null },
+                            onHorizontalDrag = { ch, dx -> vt.addPosition(ch.uptimeMillis, ch.position); tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
                     }.pointerInput(base) { detectTapGestures { o -> ripPt = Offset(o.x, o.y - sc.value); ripScope.launch { rip.snapTo(0f); rip.animateTo(1f, androidx.compose.animation.core.tween(460)) }; go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
-                            Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+                            Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.perf("tile")) {
                             cx.redraw.intValue
                                 clipRect(0f, 0f, size.width, size.height) {
                                     withTransform({ scale(s, s, Offset.Zero); translate(0f, -top) }) { drawRect(sp.bg, size = androidx.compose.ui.geometry.Size(sp.w, sp.h)); drawNode(sp.root, 0f, 1f, cx, false) }
@@ -276,10 +276,9 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         LaunchedEffect(logo) { while (true) { androidx.compose.runtime.withFrameNanos { tt = (it / 1_000_000L % 1_000_000L) / 1000f } } }
                         val ring = sp.ac ?: c.teal
                         Canvas(Modifier.fillMaxSize()) {
-                            val px = (logo.x + logo.w * .86f) * s; val py = (logo.y + logo.h * .42f) * s
-                            for (k in 0..1) { val p = ((tt / 2.4f) + k * .5f) % 1f
-                                drawCircle(ring.copy(alpha = .55f * (1f - p)), radius = (logo.h * .18f + logo.h * .62f * p) * s, center = Offset(px, py), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6f * s * (1f - p * .6f))) }
-                            drawCircle(ring.copy(alpha = .22f + .12f * kotlin.math.sin(tt * 2.6f)), radius = logo.h * .16f * s, center = Offset(px, py))
+                            val px = (logo.x + logo.w * .86f) * s; val py = (logo.y + logo.h * .80f) * s   // the pin's tip: the ripples spread on the ground beneath it
+                            for (k in 0..1) { val p = ((tt / 2.4f) + k * .5f) % 1f; val rw = (logo.h * .10f + logo.h * .75f * p) * s; val rh = rw * .36f
+                                drawOval(ring.copy(alpha = .6f * (1f - p)), Offset(px - rw, py - rh), androidx.compose.ui.geometry.Size(rw * 2f, rh * 2f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f * s * (1f - p * .6f))) }
                         }
                     }
                 }

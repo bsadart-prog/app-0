@@ -157,3 +157,20 @@ fun SkeletonScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { repeat(2) { Box(Modifier.weight(1f).height(170.dp).clip(RoundedCornerShape(20.dp)).sh()) } }
     }
 }
+
+/** WANO's own pin (the favicon): outline pin with its dot; two ellipse ripples spread on the ground beneath the tip. */
+@androidx.compose.runtime.Composable
+fun WanoPin(size: androidx.compose.ui.unit.Dp, color: androidx.compose.ui.graphics.Color, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "pin")
+    val t by tr.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2600, easing = androidx.compose.animation.core.LinearEasing)), label = "pt")
+    androidx.compose.foundation.Canvas(modifier.size(size)) {
+        val u = this.size.minDimension / 100f
+        for (k in 0..1) { val p = (t + k * .5f) % 1f; val sc = .12f + .88f * p
+            drawOval(color.copy(alpha = .9f * (1f - p)), androidx.compose.ui.geometry.Offset((50f - 26f * sc) * u, (77f - 7.5f * sc) * u), androidx.compose.ui.geometry.Size(52f * sc * u, 15f * sc * u), style = androidx.compose.ui.graphics.drawscope.Stroke(2.2f * u)) }
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(50f * u, 75f * u); lineTo(66.77f * u, 55.24f * u)
+            arcTo(androidx.compose.ui.geometry.Rect(28f * u, 19f * u, 72f * u, 63f * u), 36f, 288f, false); close() }
+        drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(7f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawCircle(color, 6.5f * u * (1f + .3f * kotlin.math.sin(t * 6.2832f).coerceAtLeast(0f)), androidx.compose.ui.geometry.Offset(50f * u, 41f * u))
+    }
+}

@@ -71,8 +71,9 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
         val shift = (hPx / s - spec.vh) - bottomInsetPx / s
         val topU = minOf(navN?.y ?: 9999f, fabN?.y ?: 9999f) + shift - 8f
         // the strip above the bar takes this screen's own colour, so no screen shows a foreign seam
-        Canvas(Modifier.fillMaxSize()) {
-            tick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
+        Canvas(Modifier.fillMaxSize().perf("navbar")) {
+            // drawn once and kept: only the Go button's rings move (they have their own small layer below). Redrawing the whole bar 30 times a second was the standing cost on every screen.
+            cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero) }) {
                 val gb = hPx / s; val gt = gb - (84f + bottomInsetPx / s); val base = c.bg.copy(alpha = if (c.dark) .88f else .92f)
                 drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to base, 1f to base, startY = gt, endY = gb), Offset(0f, gt), androidx.compose.ui.geometry.Size(spec.w, gb - gt))
@@ -86,7 +87,7 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
             }
         }
         if (fabN != null) {
-            Canvas(Modifier.absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + shift - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
+            Canvas(Modifier.perf("navfab").absoluteOffset { IntOffset(((fabN.x - 48f) * s).roundToInt(), ((fabN.y + shift - 48f) * s).roundToInt()) }.size(with(d) { ((fabN.w + 96f) * s).toDp() }, with(d) { ((fabN.h + 96f) * s).toDp() })) {
                 tick.intValue; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
                 withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, cx.time) }
             }

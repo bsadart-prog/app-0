@@ -153,8 +153,8 @@ internal fun DrawScope.drawOrbit(o: Orbit, ang: Float, front: Int, g: OrbitGeo, 
         for (p in ps) { val near = (p.d - .88f) / .12f; if (near <= 0f) continue
             val col = o.names.getOrNull(p.i)?.let { HubColors.byName[it] }?.let { Color(it or 0xFF000000L) } ?: continue
             val look = o.nodes[p.i]["front"] ?: continue
-            val ctr = Offset(look.x + look.w / 2f + p.x, look.y + look.h / 2f + p.y - 4f); val rad = 118f
-            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = .52f * near), col.copy(alpha = .22f * near), Color.Transparent), ctr, rad), rad, ctr)
+            val ctr = Offset(look.x + look.w / 2f + p.x, look.y + look.h / 2f + p.y - 4f); val rad = 74f
+            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = .55f * near), col.copy(alpha = .18f * near), Color.Transparent), ctr, rad), rad, ctr)
         }
     }
     for (p in placeAll(o.n, ang, g).sortedBy { it.k }) {

@@ -267,10 +267,13 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             else {
                 val g = if (!fixedPass && !k.fixed) c.dyFor(k, n) else 0f
                 if (n.eid == "hbKit") {
-                    // the roulette: the centred card is full size, the rest sit back (the web's coverflow)
+                    // the roulette, the web's wheel (feel.js): a = distance from the middle in card widths; tilt 34deg toward the middle, scale -10%, dim -40%
                     val mx = k.x + ox + shift + k.w / 2f; val my = k.y + k.h / 2f + g
-                    val dd = min(1f, abs(mx - (n.x + ox + n.w / 2f)) / (n.w * .62f)); val f = 1f - .12f * dd
-                    withTransform({ translate(0f, g); scale(f, f, Offset(mx, k.y + k.h / 2f)) }) { drawNode(k, ox + shift + po, a * (1f - .35f * dd), c, fixedPass) }
+                    val aa = ((mx - (n.x + ox + n.w / 2f)) / k.w).coerceIn(-1.3f, 1.3f); val q = min(1f, abs(aa))
+                    val m = androidx.compose.ui.graphics.Matrix().apply {
+                        translate(mx, my); val pm = androidx.compose.ui.graphics.Matrix(); pm.values[11] = -1f / 900f; timesAssign(pm)
+                        rotateY(-aa * 34f); scale(1f - q * .1f, 1f - q * .1f, 1f); translate(-mx, -my) }
+                    withTransform({ translate(0f, g); transform(m) }) { drawNode(k, ox + shift + po, a * (1f - .4f * q), c, fixedPass) }
                 }
                 else if (g != 0f) withTransform({ translate(0f, g) }) { drawNode(k, ox + shift + po, a, c, fixedPass) }
                 else drawNode(k, ox + shift + po, a, c, fixedPass)

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package africa.wano.nativeapp
 
 import androidx.activity.compose.BackHandler
@@ -24,6 +25,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -330,8 +333,8 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             .widthIn(max = 376.dp).height(38.dp).clip(CircleShape)
             .background(if (dark) Color(0xF2101814) else Color(0xF5FFFFFF)).border(1.dp, if (dark) Color(0x42FFFFFF) else Color(0x383C2D14), CircleShape)   // frosted on the web (blur 20 + saturate): a phone map cannot blur what is under it, so the glass is made solid enough that map labels never compete with the text
             .padding(start = 8.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Box(Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(mc.copy(alpha = .35f)), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).clip(CircleShape).background(if (dark) Color.White else Color(0xFF1A1306))) }
-            Text(live.hereName + "  to  " + to.n, style = t(13, 500, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            WanoPin(26.dp, androidx.compose.ui.graphics.Color(0xFFF27D6B))
+            Text(live.hereName + "  to  " + to.n, style = t(13, 500, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.weight(1f, fill = false).clipToBounds().basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp))
             Box(Modifier.size(28.dp).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0x1F1A1306)).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(13.dp).drawBehind { val c = if (dark) Color.White else Color(0xFF1A1306); val w = 2.dp.toPx(); drawLine(c, Offset(0f, 0f), Offset(size.width, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round); drawLine(c, Offset(size.width, 0f), Offset(0f, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round) })
             }

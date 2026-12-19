@@ -272,7 +272,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     val aa = ((mx - (n.x + ox + n.w / 2f)) / k.w).coerceIn(-1.3f, 1.3f); val q = min(1f, abs(aa))
                     val m = androidx.compose.ui.graphics.Matrix().apply {
                         translate(mx, my); val pm = androidx.compose.ui.graphics.Matrix(); pm.values[11] = -1f / 900f; timesAssign(pm)
-                        rotateY(-aa * 34f); scale(1f - q * .1f, 1f - q * .1f, 1f); translate(-mx, -my) }
+                        rotateY(aa * 34f); scale(1f - q * .1f, 1f - q * .1f, 1f); translate(-mx, -my) }
                     withTransform({ translate(0f, g); transform(m) }) { drawNode(k, ox + shift + po, a * (1f - .4f * q), c, fixedPass) }
                 }
                 else if (g != 0f) withTransform({ translate(0f, g) }) { drawNode(k, ox + shift + po, a, c, fixedPass) }

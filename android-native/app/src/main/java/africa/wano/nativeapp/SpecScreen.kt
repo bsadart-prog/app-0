@@ -429,8 +429,9 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         cx.l1 = false; cx.anim = false
                     }
                 }
+                val cullBucket by remember { derivedStateOf { (scroll.value / (hPx * .8f)).toInt().coerceAtLeast(0) } }   // the page is recorded for a window of a few screens and re-recorded only when the scroll leaves it
                 Canvas(Modifier.fillMaxSize().perf("page")) {
-                    front; open; tickV.intValue; cx.anim = false; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
+                    front; open; tickV.intValue; cx.anim = false; run { val b = cullBucket; val hs0 = hPx / s; cx.cullTop = b * .8f * hs0 - 1.3f * hs0; cx.cullBot = b * .8f * hs0 + 2.3f * hs0 }; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
                     withTransform({ scale(s, s, Offset.Zero) }) {
                         val gl = goHdr?.ch?.getOrNull(3)
                         if (gl != null) cx.skip.add(gl.id)

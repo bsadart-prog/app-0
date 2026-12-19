@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
-    val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     private val shCache = HashMap<String, ImageBitmap>()
@@ -264,6 +264,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             val po = if (track) i * c.pageW else 0f
             if (n.eid == "frCard" && i > 0 && c.goLive) { }
             else if (track && abs(po + shift) > c.pageW) { }      // a slide that is two pages away is not drawn
+            else if (!fixedPass && !k.fixed && c.cullBot > c.cullTop && k.y + c.dyFor(k, n) + k.h + 90f < c.cullTop || !fixedPass && !k.fixed && c.cullBot > c.cullTop && k.y + c.dyFor(k, n) - 90f > c.cullBot) { }   // far above or below the screen: not recorded at all (landing only)
             else {
                 val g = if (!fixedPass && !k.fixed) c.dyFor(k, n) else 0f
                 if (n.eid == "hbKit") {
@@ -380,7 +381,7 @@ internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Bool
         val k = n.ch[i]; val g = if (ng || fixedPass || k.fixed) 0f else c.dyFor(k, n); val po = if (track) -i * c.pageW else 0f
         hit(k, x, y - g, ox + shift + po, c, fixedPass, ng)?.let { return it }
     }
-    return if (inside) n.act else null
+    return if (inside) n.act?.takeIf { it.sheet != null || it.id != null || it.href != null } else null   // an act with nothing behind it (the web's un-captured buttons) lets the tap fall to the card under it
 }
 
 

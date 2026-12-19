@@ -4,7 +4,8 @@ import json, re, sys, urllib.request, urllib.parse, collections
 SITE = "https://wano-preview.wanoapp.workers.dev"; BASE = "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/"
 def get(u):
     try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "wano-audit"}), timeout=30).read().decode()
-    except Exception as e: return None
+    except Exception as e:
+        print("  GET fail", u[-70:], e); return None
 def key(url):
     u = urllib.parse.urlparse(url); p = u.path.lstrip("/")
     if not p: return None

@@ -196,6 +196,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         else if (x >= ctx.resources.displayMetrics.widthPixels - 78f * s && fy <= 84f) { Dbg.i("THEME toggle (corner)"); ThemePref.set(ctx, !c.dark) }   // the round sun/moon button in the Go header, as on the web
                         return
                     }
+                    if (a.id != null && a.id.startsWith("af")) { val sp0 = ctx.getSharedPreferences("wano", 0); sp0.edit().putStringSet("saved.af", (sp0.getStringSet("saved.af", emptySet()) ?: emptySet()) + (title + "|" + a.label)).apply(); android.widget.Toast.makeText(ctx, "Saved on this phone", android.widget.Toast.LENGTH_SHORT).show(); return }
                     if (a.id == "close") { cap = null; return }
                     if (a.id == "back") { onBack(); return }
                     if (a.id == "theme") { Dbg.i("THEME toggle dark=${c.dark}"); ThemePref.set(ctx, !c.dark); return }   // the web's "Light / dark" row

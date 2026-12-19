@@ -136,7 +136,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             val spNow by rememberUpdatedState(sp)
             val imgs = remember(base) { mutableStateMapOf<String, ImageBitmap>() }
             val hs = remember(base) { mutableStateMapOf<Int, Float>() }
-            val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.light = !c.dark } }
+            val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.skipInert = true; it.light = !c.dark } }
             // the expertise picker: what was chosen is written into the field itself, so a chosen row is visibly locked in
             LaunchedEffect(base, xr) {
                 fun xs(n: Node, out: MutableList<Node>) { val x = n.act?.let { xParse(it) }; if (x != null && x.kind != "go" && x.roles.startsWith("[")) out.add(n) else n.ch.forEach { xs(it, out) } }

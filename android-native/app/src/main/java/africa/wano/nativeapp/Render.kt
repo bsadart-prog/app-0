@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
-    var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     private val shCache = HashMap<String, ImageBitmap>()
@@ -381,7 +381,7 @@ internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Bool
         val k = n.ch[i]; val g = if (ng || fixedPass || k.fixed) 0f else c.dyFor(k, n); val po = if (track) -i * c.pageW else 0f
         hit(k, x, y - g, ox + shift + po, c, fixedPass, ng)?.let { return it }
     }
-    return if (inside) n.act?.takeIf { it.sheet != null || it.id != null || it.href != null } else null   // an act with nothing behind it (the web's un-captured buttons) lets the tap fall to the card under it
+    return if (inside) n.act?.takeIf { !c.skipInert || it.sheet != null || it.id != null || it.href != null } else null   // screens only: a button with nothing behind it lets the tap fall to the card under it (the nav bar keeps its label-only acts)
 }
 
 

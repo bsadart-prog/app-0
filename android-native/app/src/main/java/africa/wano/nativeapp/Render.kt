@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
-    var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    val skipAnim = HashSet<Int>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     private val shCache = HashMap<String, ImageBitmap>()
@@ -320,6 +320,7 @@ private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
         translate(n.x + ox + (n.w - vw * sc) / 2, n.y + (n.h - vh * sc) / 2); scale(sc, sc, Offset.Zero); translate(-s.vb[0], -s.vb[1])
     }) {
         for (sh in s.shapes) {
+            if (!c.anim && sh.an.isNotEmpty() && n.id in c.skipAnim) continue   // the header logo's frozen ripple frames: the app draws the live ripple under the pin tip itself
             val p = c.paths.getOrPut(sh.d) { try { PathParser().parsePathString(sh.d).toPath() } catch (e: Exception) { Path() } }
             p.fillType = if (sh.evenOdd) PathFillType.EvenOdd else PathFillType.NonZero
             val fa = if (c.anim && sh.an.isNotEmpty()) shapeAnim(sh, c.time).second else 1f

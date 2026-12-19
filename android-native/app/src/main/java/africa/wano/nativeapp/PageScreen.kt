@@ -274,9 +274,10 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     if (logo != null) {
                         var tt by remember { mutableFloatStateOf(0f) }
                         LaunchedEffect(logo) { while (true) { androidx.compose.runtime.withFrameNanos { tt = (it / 1_000_000L % 1_000_000L) / 1000f } } }
-                        val ring = sp.ac ?: c.teal
+                        val ring = sp.ac ?: c.teal; LaunchedEffect(logo) { if (cx.skipAnim.add(logo.id)) cx.redraw.intValue++ }
                         Canvas(Modifier.fillMaxSize()) {
                             val px = (logo.x + logo.w * .86f) * s; val py = (logo.y + logo.h * .80f) * s   // the pin's tip: the ripples spread on the ground beneath it
+                            drawCircle(ring, logo.h * .085f * s * (1f + .3f * kotlin.math.sin(tt * 2.6f).coerceAtLeast(0f)), Offset(px, (logo.y + logo.h * .42f) * s))
                             for (k in 0..1) { val p = ((tt / 2.4f) + k * .5f) % 1f; val rw = (logo.h * .10f + logo.h * .75f * p) * s; val rh = rw * .36f
                                 drawOval(ring.copy(alpha = .6f * (1f - p)), Offset(px - rw, py - rh), androidx.compose.ui.geometry.Size(rw * 2f, rh * 2f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f * s * (1f - p * .6f))) }
                         }

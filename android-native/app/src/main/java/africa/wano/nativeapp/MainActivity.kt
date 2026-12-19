@@ -173,6 +173,7 @@ fun App() {
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
+                Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
                 fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false }
                 when {
                     label.equals("Home", true) -> clear()

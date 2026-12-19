@@ -16,8 +16,7 @@ open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t5-roulette-before; timeou
 timeout 20 adb shell input swipe 540 1900 540 700 400; sleep 3; shot t6-scrolled; tap 270 1150; sleep 5; shot t6-card; timeout 20 adb shell input swipe 800 800 250 800 1200; sleep 3; shot t6-photo-swiped; tap 540 800; sleep 3; shot t6-photo-full
 open "$S/hub-food-groceries/#/H3-C01"; sleep 40; timeout 20 adb shell input swipe 540 1900 540 900 1200; sleep 4; tap 400 1250; sleep 6; shot t9-biz-tap1; tap 400 1100; sleep 6; shot t9-biz-tap2; tap 150 2120; sleep 10; shot t9-home-tap
 open ""; sleep 45; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 5; shot t10-scrolled; tap 200 1617; sleep 15; shot t10-cat; timeout 20 adb shell input swipe 540 1900 540 900 1200; sleep 5; shot t10-cat-scrolled; tap 400 1250; sleep 6; shot t10-biz; tap 150 2120; sleep 10; shot t10-home
-open "$S/hub-faith/#/H13-001"; sleep 40; shot t7-faith-hub; timeout 20 adb shell input swipe 540 1700 540 600 1200; sleep 3; shot t7-faith-scrolled
-open "$S/hub-barter/#/H17-001"; sleep 40; shot t8-barter-hub; timeout 20 adb shell input swipe 540 1700 540 600 1200; sleep 3; shot t8-barter-scrolled
+open ""; sleep 40; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 4; tap 200 1617; sleep 12; tap 150 2120; sleep 8; shot t10-home0
 timeout 120 python3 .github/audit-acts.py > /tmp/emu/audit.txt 2>&1 || true
 timeout 40 adb logcat -d -s WANOTAP:I WANO:D > /tmp/emu/taps.txt
 timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt

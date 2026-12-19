@@ -100,6 +100,7 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
                     val fx = o.x / s; val fy = o.y / s + topU
                     if (fabN != null && fx >= fabN.x - 6f && fx <= fabN.x + fabN.w + 6f && fy - shift >= fabN.y - 6f && fy - shift <= fabN.y + fabN.h + 24f) { onNav("Go"); return@detectTapGestures }
                     val a = nodes.asReversed().firstNotNullOfOrNull { n -> hit(n, fx, fy - shift, 0f, cx, true) }
+                    Dbg.i("NAV tap fx=${fx.toInt()} fy=${fy.toInt()} act=${a?.label}")
                     if (a != null) onNav(a.label)
                 }
             })

@@ -47,13 +47,30 @@ object CrashLog {
                 }
             }
         }.apply { isDaemon = true; name = "wano-watchdog" }.start()
+        // where the main thread spends its time: a sample every 50 ms, busy samples counted by the first WANO frame and the leaf frame
+        Thread {
+            val mt = Looper.getMainLooper().thread; val hot = HashMap<String, Int>(); var busy = 0; var all = 0; var n = 0
+            while (true) {
+                try { Thread.sleep(50) } catch (_: Throwable) { }
+                val st = mt.stackTrace; all++
+                if (st.isNotEmpty() && st[0].methodName != "nativePollOnce" && st[0].className != "android.os.MessageQueue") {
+                    busy++
+                    val mine = st.firstOrNull { it.className.startsWith("africa.wano") }
+                    val k = (mine?.let { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" } ?: "(framework)") + "  <-  " + st[0].className.substringAfterLast('.') + "." + st[0].methodName
+                    hot[k] = (hot[k] ?: 0) + 1
+                }
+                if (++n % 200 == 0) try {
+                    File(dir, "perf.txt").writeText("MAIN THREAD LOAD last session: busy $busy of $all samples (${busy * 100 / all.coerceAtLeast(1)}%)\n" + hot.entries.sortedByDescending { it.value }.take(14).joinToString("\n") { "${it.value}  ${it.key}" })
+                } catch (_: Throwable) { }
+            }
+        }.apply { isDaemon = true; name = "wano-sampler" }.start()
     }
 
     fun pending(): String? = try {
-        listOf("crash.txt", "hang.txt").mapNotNull { n -> File(dir, n).takeIf { it.exists() }?.readText() }.joinToString("\n\n").ifBlank { null }
+        listOf("crash.txt", "hang.txt", "perf.txt").mapNotNull { n -> File(dir, n).takeIf { it.exists() }?.readText() }.joinToString("\n\n").ifBlank { null }
     } catch (_: Throwable) { null }
 
-    fun clear() { try { File(dir, "crash.txt").delete(); File(dir, "hang.txt").delete() } catch (_: Throwable) { } }
+    fun clear() { try { File(dir, "crash.txt").delete(); File(dir, "hang.txt").delete(); File(dir, "perf.txt").delete() } catch (_: Throwable) { } }
 }
 
 @Composable

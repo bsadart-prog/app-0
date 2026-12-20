@@ -7,6 +7,8 @@ android {
     namespace = "africa.wano.nativeapp"
     compileSdk = 34
     defaultConfig {
+        // phones sold here are arm64 or 32-bit arm; x86 is emulators only and cost 23 MB of the download and install scan
+        ndk { abiFilters += (System.getenv("WANO_ABIS") ?: "arm64-v8a,armeabi-v7a").split(",") }
         applicationId = "africa.wano.app"
         minSdk = 24
         targetSdk = 34

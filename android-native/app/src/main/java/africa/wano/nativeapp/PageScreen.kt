@@ -214,6 +214,9 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript") && !h.startsWith("tel:") && !h.startsWith("mailto:")) onLink(try { java.net.URI(url).resolve(h).toString() } catch (e: Exception) { h }, a.label.ifBlank { title })
                     else if (h != null && (h.startsWith("tel:") || h.startsWith("mailto:"))) try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h))) } catch (e: Exception) { }
                 }
+                val hph = remember(sp) { var f = false; fun w(n: Node) { if (n.eid?.startsWith("hph") == true) f = true; n.ch.forEach { w(it) } }; w(sp.root); f }
+                val heroTick = remember { mutableIntStateOf(0) }
+                LaunchedEffect(hph) { if (hph) while (true) { kotlinx.coroutines.delay(60); cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; heroTick.intValue++ } }
                 Box(Modifier.fillMaxSize().verticalScroll(sc)) {
                     // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
                     val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
@@ -240,6 +243,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             onHorizontalDrag = { ch, dx -> vt.addPosition(ch.uptimeMillis, ch.position); tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
                     }.pointerInput(base) {
                         // the distance slider: a finger on it sets the value at once and then follows, like the web's range input
+                        if (live == null) return@pointerInput   // an awaitEachGesture that returns before it suspends spins the main thread forever
                         awaitEachGesture {
                             val lv = live ?: return@awaitEachGesture
                             val d0 = awaitFirstDown(requireUnconsumed = false)
@@ -267,7 +271,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
                             Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.perf("tile")) {
-                            cx.redraw.intValue
+                            cx.redraw.intValue; if (hph && i < 2) heroTick.intValue
                                 clipRect(0f, 0f, size.width, size.height) {
                                     withTransform({ scale(s, s, Offset.Zero); translate(0f, -top) }) { drawRect(sp.bg, size = androidx.compose.ui.geometry.Size(sp.w, sp.h)); drawNode(sp.root, 0f, 1f, cx, false) }
                                 }

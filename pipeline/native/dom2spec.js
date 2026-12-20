@@ -242,7 +242,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if (tag === 'input' || tag === 'textarea') { node.inp = { ph: el.placeholder || '', v: el.value || '', type: el.type || 'text' }; node.tx = { fs: num(cs.fontSize), fw: FW(num(cs.fontWeight)), c: cs.color }; return node }
     const ch = [];
     el.childNodes.forEach(c => {
-      if (c.nodeType === 3) { const ls = textLines(c, cs); ls.forEach(l => ch.push({ id: ++nid, x: l.x, y: l.y, w: l.w, h: l.h, tx: { t: l.t, fs: num(cs.fontSize), fw: FW(num(cs.fontWeight)), c: cs.color, ls: num(cs.letterSpacing), f: /figtree/i.test(cs.fontFamily) ? 1 : 0, it: cs.fontStyle === 'italic' ? 1 : 0, td: cs.textDecorationLine.includes('underline') ? 1 : 0 } })) }
+      if (c.nodeType === 3) { const ls = textLines(c, cs); ls.forEach(l => ch.push({ id: ++nid, x: l.x, y: l.y, w: l.w, h: l.h, tx: { t: l.t, fs: num(cs.fontSize), fw: FW(num(cs.fontWeight)), c: cs.color, ls: num(cs.letterSpacing), f: /black ops/i.test(cs.fontFamily) ? 2 : /figtree/i.test(cs.fontFamily) ? 1 : 0, it: cs.fontStyle === 'italic' ? 1 : 0, td: cs.textDecorationLine.includes('underline') ? 1 : 0 } })) }
       else if (c.nodeType === 1) { const n = build(c, depth + 1); if (n) ch.push(n) }
     });
     pseudoNodes(el, cs, r, fixed).forEach(n => { if (n.pe === '::before') ch.unshift(n); else ch.push(n) });
@@ -250,7 +250,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     // a box that paints nothing and holds nothing is dropped; keep action boxes
     if (!node.bg && !node.bd && !node.bds && !node.sh && !node.bi && !node.ch && !node.a && !node.hs) return null;
     if (el.getAttribute('data-wn')) node.k = el.getAttribute('data-wn');
-    if (el.id) node.eid = el.id; else if (el.classList && el.classList.contains('hb-kit')) node.eid = 'hbKit'; else if (el.classList && el.classList.contains('hb-cfd')) node.eid = 'hbDots'; else if (el.classList && el.classList.contains('hm-sheet')) node.eid = 'hmSheet';
+    if (el.id) node.eid = el.id; else if (el.classList && el.classList.contains('lk-ph')) { const sib = [...el.parentElement.children].filter(x => x.classList.contains('lk-ph')); node.eid = 'hph' + sib.indexOf(el) + '_' + sib.length; node.o = 1 } else if (el.classList && el.classList.contains('hb-kit')) node.eid = 'hbKit'; else if (el.classList && el.classList.contains('hb-cfd')) node.eid = 'hbDots'; else if (el.classList && el.classList.contains('hm-sheet')) node.eid = 'hmSheet';
     return node;
   }
   if (OPT.target) return build(document.getElementById(OPT.target), 0);
@@ -269,7 +269,7 @@ async function main() {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: w, height: 900 } });
   await p.route('**/v1/**', r => r.abort());
   await p.route('**/v1/ticker*', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ items: [{ kind: 'Market', text: 'Maize prices down at the market today' }] }) }));
-  await p.goto(url); await p.waitForTimeout(2500);
+  await p.goto(url); try { const fb = require('fs').readFileSync(require('path').join(__dirname, 'BlackOpsOne.ttf')).toString('base64'); await p.addStyleTag({ content: "@font-face{font-family:'Black Ops One';src:url(data:font/ttf;base64," + fb + ")}" }); await p.evaluate(() => document.fonts.load("20px 'Black Ops One'")) } catch (e) { } await p.waitForTimeout(2500);
   const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 500) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(120) } await p.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('.wp-off').forEach(e => e.classList.remove('wp-off')) }); await p.waitForTimeout(1500);
   await p.evaluate(() => { document.getAnimations().forEach(a => { try { const t = a.effect && a.effect.getComputedTiming(); if (t && t.iterations === Infinity) { } else a.finish() } catch (e) { } }) }); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelectorAll('.hm-sec').forEach(e => { e.style.setProperty('opacity', '1', 'important'); e.style.setProperty('transform', 'none', 'important') }));

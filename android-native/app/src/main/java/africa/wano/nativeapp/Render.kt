@@ -172,7 +172,13 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         }
         return
     }
-    val a = a0 * n.o * (if (n.eid == "hdrBg") c.hdrA else 1f)
+    var a = a0 * n.o * (if (n.eid == "hdrBg") c.hdrA else 1f)
+    val hp = n.eid
+    if (hp != null && hp.startsWith("hph")) {   // the hero's three phrases take turns: each holds, then fades into the next
+        val u = hp.substring(3).split('_'); val i = u[0].toIntOrNull() ?: 0; val cnt = (u.getOrNull(1)?.toIntOrNull() ?: 1).coerceAtLeast(1)
+        val ph = (c.time / 3f) % cnt; var dd = Math.abs(ph - i); if (dd > cnt / 2f) dd = cnt - dd
+        a *= ((.5f - dd) / .15f).coerceIn(0f, 1f)
+    }
     if (n.w <= 0f && n.h <= 0f && n.tx == null && n.ch.isEmpty()) return
     if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
     // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
@@ -366,11 +372,11 @@ private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
 
 private fun DrawScope.drawTx(t0: Tx, n: Node, ox: Float, a: Float, c: Cx) {
     val ov = c.over[n.id]
-    val t = if (ov != null) Tx(ov, t0.fs, t0.fw, t0.c, t0.ls, t0.italic, t0.underline) else t0
-    val lay = c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + t.fs.hashCode()) {
+    val t = if (ov != null) Tx(ov, t0.fs, t0.fw, t0.c, t0.ls, t0.italic, t0.underline, t0.ff) else t0
+    val lay = c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + t.fs.hashCode() + t.ff * 7) {
         c.tm.measure(
             androidx.compose.ui.text.AnnotatedString(t.t),
-            TextStyle(fontFamily = Figtree, fontSize = (t.fs / c.fontScalePx).sp, fontWeight = FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls / c.fontScalePx).sp,
+            TextStyle(fontFamily = if (t.ff == 2) BlackOps else Figtree, fontSize = (t.fs / c.fontScalePx).sp, fontWeight = if (t.ff == 2) FontWeight.Normal else FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls / c.fontScalePx).sp,
                 fontStyle = if (t.italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal, textDecoration = if (t.underline) TextDecoration.Underline else null),
             softWrap = false, maxLines = 1, overflow = TextOverflow.Visible
         )

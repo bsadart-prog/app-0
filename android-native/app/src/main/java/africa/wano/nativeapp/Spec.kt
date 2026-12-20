@@ -18,7 +18,7 @@ const val WANO_CAB_D = "M12 .6a3.2 3.2 0 0 1 3.2 3.2c0 2.2-3.2 4.6-3.2 4.6S8.8 6
 /** The stock Material taxi glyph (what every app uses) wherever it appears in a compiled screen: the Go card tab, the Go sheet tile, menus. Matched by its path so no screen needs listing. */
 fun isStockCab(sv: Svg?): Boolean = sv?.shapes?.firstOrNull()?.d?.startsWith("m5 11 1.5-4.5h11") == true
 fun wanoCab(orig: Svg?): Svg? { val o = orig?.shapes?.firstOrNull() ?: return orig; return Svg(floatArrayOf(0f, 0f, 24f, 24f), listOf(Shape(WANO_CAB_D, null, o.fill ?: o.stroke, null, 0f, o.o, "butt", "miter", true))) }
-class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float, val italic: Boolean, val underline: Boolean)
+class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float, val italic: Boolean, val underline: Boolean, val ff: Int = 1)
 class Act(val href: String?, val id: String?, val label: String, val sheet: Node? = null)
 
 class Node(
@@ -108,7 +108,7 @@ object SpecParser {
             }, sj.optString("par").contains("slice"))
         } else null
         val t = j.optJSONObject("tx")
-        val tx = if (t != null && t.has("t")) Tx(t.getString("t"), f(t, "fs", 14f), t.optInt("fw", 400), Css.color(t.optString("c")), f(t, "ls"), t.optInt("it") == 1, t.optInt("td") == 1) else null
+        val tx = if (t != null && t.has("t")) Tx(t.getString("t"), f(t, "fs", 14f), t.optInt("fw", 400), Css.color(t.optString("c")), f(t, "ls"), t.optInt("it") == 1, t.optInt("td") == 1, t.optInt("f", 1)) else null
         val cA = j.optJSONArray("ch")
         val ch = if (cA == null) emptyList() else (0 until cA.length()).map { node(cA.getJSONObject(it)) }
         return Node(

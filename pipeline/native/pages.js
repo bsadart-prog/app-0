@@ -40,7 +40,7 @@ async function captureSheets(p, url) {
       try {
         await p.route('**/v1/**', r => /\/v1\/businesses/.test(r.request().url()) ? r.continue() : r.abort());   // real listings are read at compile time; everything else stays out
         await p.addInitScript(t => { try { localStorage.setItem('wano-theme', t) } catch (e) { } }, theme);
-        await p.goto(url, { waitUntil: 'load', timeout: 25000 }); await p.waitForTimeout(1500);
+        await p.goto(url, { waitUntil: 'load', timeout: 25000 }); try { const fb = require('fs').readFileSync(require('path').join(__dirname, 'BlackOpsOne.ttf')).toString('base64'); await p.addStyleTag({ content: "@font-face{font-family:'Black Ops One';src:url(data:font/ttf;base64," + fb + ")}" }); await p.evaluate(() => document.fonts.load("20px 'Black Ops One'")) } catch (e) { } await p.waitForTimeout(1500);
         if (/[?&]open=1/.test(url)) { await p.evaluate(() => { const b = document.querySelector('.lk-cta'); if (b) b.click() }); await p.waitForTimeout(900) }   // the screen as it is after "Find a seat" opened its gate
         const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 600) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60) }
         await p.evaluate(async () => { const hw = document.querySelector('.lk-how'); if (hw) { hw.scrollIntoView({ block: 'center' }); for (let i = 0; i < 80 && hw.classList.contains('lk-typing') || (i < 8 && hw); i++) await new Promise(r => setTimeout(r, 120)) } });   // "How it works" types itself line by line: wait until every line is written
@@ -63,7 +63,7 @@ async function captureSheets(p, url) {
   const MODE = process.env.WANO_HUB_ROUTES || 'cbr';
   for (const s of seeds.slice()) { const m = new URL(s).pathname.match(/^\/(hub-[a-z0-9-]+)\/$/); if (!m) continue;
     try { const mod = await (await fetch(base + '/' + m[1] + '/module.json')).json(); const ids = Object.keys(mod.routes || {});
-      const ok = id => MODE === 'all' || (MODE === 'r' ? /-R(-\d+)?$/.test(id) : MODE === 'c' ? /^H\d+-(001|C\d+)$/.test(id) : (/^H\d+-(001|C\d+(-B-\d+)?)$/.test(id) || (MODE === 'cbr' && /-R(-\d+)?$/.test(id))));
+      const ok = id => MODE === 'all' || (MODE === 'r' ? /-R(-\d+)?$/.test(id) : (/^H\d+-(001|C\d+(-B-\d+)?)$/.test(id) || (MODE === 'cbr' && /-R(-\d+)?$/.test(id))));
       ids.filter(ok).forEach(id => { const u = base + '/' + m[1] + '/#/' + id; if (!seen.has(u)) { seen.add(u); queue.push(u) } }) } catch (e) { bad.push(s + ' module.json ' + String(e.message).slice(0, 40)) } }
   let active = 0;
   const workers = Array.from({ length: 4 }, async () => { while (done.length + bad.length < MAX) { const u = queue.shift(); if (!u) { if (!active) return; await new Promise(r => setTimeout(r, 300)); continue } active++; try { await one(u) } finally { active-- } } });

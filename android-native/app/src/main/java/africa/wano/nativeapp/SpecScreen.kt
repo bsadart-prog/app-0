@@ -330,7 +330,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         val inOrb = orbit != null && stageN != null && py >= stageN.y + stageDy && py <= stageN.y + stageDy + stageN.h
                         val goDy = goGeo?.let { dyAt(it.top) } ?: 0f
                         val inGoSlider = goGeo != null && px >= goGeo.range!!.x - 6f && px <= goGeo.range.x + goGeo.range.w + 6f && py >= goGeo.range.y + goDy - 8f && py <= goGeo.range.y + goDy + goGeo.range.h + 8f
-                        if (inGoSlider && goGeo != null) goKm = goGeo.kmAt(px)
+                        if (inGoSlider && goGeo != null) { goKm = goGeo.kmAt(px); down.consume() }
                         val rbx = reachBar?.x ?: 0f; val rby = reachBar?.y ?: 0f
                         val inReach = false
                         val inReachSlider = inReach && ReachGeo.onSlider(px - rbx, py - rby)
@@ -340,6 +340,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                         while (true) {
                             val ev = awaitPointerEvent(PointerEventPass.Main)
                             val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            if (inGoSlider && goGeo != null) { if (ch.changedToUp()) { ch.consume(); break }; goKm = goGeo.kmAt(ch.position.x / s); ch.consume(); continue }
                             if (ch.isConsumed && !dragging) break
                             run { val dd = ch.position - down.position; if (abs(dd.x) > slop || abs(dd.y) > slop) moved = true }   // a finger that travelled is a scroll, never a tap
                             if (ch.changedToUp()) {

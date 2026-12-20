@@ -25,6 +25,8 @@ val DarkColors = WanoColors(true, Color(0xFF0A1410), Color(0xFF101F19), Color(0x
 val LightColors = WanoColors(false, Color(0xFFF6F4EF), Color(0xFFFFFFFF), Color(0xFFEFEBE3), Color(0x1A0A1410), Color(0xFF0A1410), Color(0xFF5A6B63), Color(0xFFE0604D), Color(0xFF0F8F80))
 val LocalWano = staticCompositionLocalOf { DarkColors }
 
+val BlackOps = FontFamily(Font(R.font.blackopsone, FontWeight.Normal))
+
 val Figtree = FontFamily(
     Font(R.font.figtree_w300, FontWeight.W300), Font(R.font.figtree_w400, FontWeight.W400), Font(R.font.figtree_w500, FontWeight.W500),
     Font(R.font.figtree_w600, FontWeight.W600), Font(R.font.figtree_w700, FontWeight.W700), Font(R.font.figtree_w800, FontWeight.W800), Font(R.font.figtree_w900, FontWeight.W900)

@@ -87,6 +87,7 @@ internal object Geo {
             val usedFall = out == null || out.isEmpty()
             if (out == null || out.isEmpty()) { out = ArrayList(); FALL.forEach { out.add(GeoE(it.first, it.second, it.third, d = if (it.first == "Kampala") "" else "Kampala")) } }
             idx = out
+            android.util.Log.i("WANO", "geo names=" + out.size + " fallback=" + usedFall)
             loading = false
             if (had) fetch()
             else if (usedFall) { for (k in 1..6) { kotlinx.coroutines.delay(4000L * k); if (fetch()) { try { idx = parse(f) } catch (e: Exception) { }; break } } }   // a first download that failed is retried, not given up on for the whole session

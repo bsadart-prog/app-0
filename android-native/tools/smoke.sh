@@ -1,0 +1,38 @@
+#!/bin/bash
+# The gate. The exact build is installed on an emulator and used; hard failures stop the release, soft findings are printed in the summary.
+set -x
+adb wait-for-device
+for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+sleep 20
+for k in 1 2 3; do adb shell input keyevent KEYCODE_ENTER; sleep 1; done; adb shell input keyevent KEYCODE_HOME; sleep 8
+mkdir -p smoke; P=africa.wano.app; HARD=0; SOFT=""
+shot() { adb exec-out screencap -p > "smoke/$1.png"; }
+adb install -r wano-native-full.apk || { echo "INSTALL FAILED" > smoke/result.txt; exit 1; }
+adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
+adb shell cmd uimode night yes
+adb emu geo fix 32.5825 0.3476
+adb logcat -c
+adb shell am start -W -n $P/africa.wano.nativeapp.MainActivity
+sleep 70; shot 01_landing
+adb emu geo fix 32.5825 0.3476; sleep 15; shot 02_landing_located
+# scroll the landing, open a hub card, a category, then a business
+for k in 1 2 3; do adb shell input swipe 540 1900 540 1000 300; sleep 2; done; shot 03_scrolled
+adb shell input tap 540 1500; sleep 8; shot 04_after_tap
+adb shell input tap 540 1200; sleep 8; shot 05_after_tap2
+adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
+# Go: open, type a place
+adb shell input tap 540 2150; sleep 3; shot 06_go
+adb shell input tap 540 1165; sleep 2; adb shell input text kam; sleep 15; shot 07_go_search
+adb logcat -d > smoke/logcat.txt
+adb logcat -d -s WANO:I WANOCRASH:E AndroidRuntime:E > smoke/app.txt
+# ---- verdicts
+alive=$(adb shell pidof $P | tr -d '\r')
+[ -z "$alive" ] && { echo "HARD: app process is not running (crashed or killed)"; HARD=1; }
+grep -q "FATAL EXCEPTION" smoke/logcat.txt && { echo "HARD: FATAL EXCEPTION"; grep -A12 "FATAL EXCEPTION" smoke/logcat.txt | head -30; HARD=1; }
+grep -q "ANR in $P" smoke/logcat.txt && { echo "HARD: ANR"; HARD=1; }
+grep -q "WANOCRASH" smoke/logcat.txt && { echo "HARD: main thread hang reported"; HARD=1; }
+V=$(grep -o "village=[^ ]*.*" smoke/app.txt | tail -1); echo "location: ${V:-NO village line}"; case "$V" in ""|village=null*) SOFT="$SOFT\nlocation did not resolve a village";; esac
+G=$(grep -o "geo names=[0-9]* fallback=[a-z]*" smoke/app.txt | tail -1); echo "search data: ${G:-NOT LOADED}"; case "$G" in ""|*fallback=true*) SOFT="$SOFT\nplace-search data not loaded";; esac
+{ echo "hard=$HARD"; echo "location: ${V:-none}"; echo "search: ${G:-none}"; printf "soft:$SOFT\n"; } > smoke/result.txt
+cat smoke/result.txt
+exit $HARD

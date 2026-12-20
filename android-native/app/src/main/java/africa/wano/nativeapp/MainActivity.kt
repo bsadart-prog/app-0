@@ -94,7 +94,7 @@ fun App() {
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
         if (Locate.granted(ctx)) {
-            suspend fun settle(l: android.location.Location) { Locate.village(l.latitude, l.longitude)?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
+            suspend fun settle(l: android.location.Location) { val vv = Locate.village(l.latitude, l.longitude); android.util.Log.i("WANO", "village=" + vv + " at " + l.latitude + "," + l.longitude); vv?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
             Locate.last(ctx)?.let { settle(it) }                                                   // instant answer from the phone's last position
             kotlinx.coroutines.withTimeoutOrNull(15_000) { Locate.fix(ctx) }?.let { settle(it) }   // then a fresh fix
         } else locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))

@@ -43,7 +43,7 @@ object CrashLog {
                     try {
                         val raw = Looper.getMainLooper().thread.stackTrace; if (raw.isNotEmpty() && raw[0].methodName == "nativePollOnce") { reported = false; continue }
                         val st = raw.joinToString("\n") { "  at $it" }
-                        File(dir, "hang.txt").writeText("HANG (main thread silent ${(System.currentTimeMillis() - lastBeat) / 1000}s) at ${java.util.Date()}\n$st".take(6000))
+                        android.util.Log.e("WANOCRASH", "HANG"); File(dir, "hang.txt").writeText("HANG (main thread silent ${(System.currentTimeMillis() - lastBeat) / 1000}s) at ${java.util.Date()}\n$st".take(6000))
                     } catch (_: Throwable) { }
                 }
             }

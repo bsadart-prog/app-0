@@ -9,7 +9,7 @@ dismiss() { for k in 1 2 3; do adb shell input keyevent KEYCODE_ENTER; sleep 1; 
 dismiss; sleep 10
 mkdir -p shots
 P=africa.wano.app
-adb install -r wano-native.apk
+adb install -r wano-native-full.apk
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION
 adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
 adb emu geo fix 32.5825 0.3476

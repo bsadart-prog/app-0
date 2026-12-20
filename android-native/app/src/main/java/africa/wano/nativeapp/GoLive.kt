@@ -433,11 +433,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         }
     }
     LaunchedEffect(live.wantTo) { if (live.wantTo > 0) try { tReq.requestFocus() } catch (e: Exception) { } }
-    live.sliderRect(sp)?.let { sr ->
-        Box(Modifier.offset { IntOffset((sr[0] * s).roundToInt(), ((sr[1] - 10f) * s).roundToInt()) }.size(px(sr[2]), px(sr[3] + 20f)).pointerInput(sp) {
-            awaitEachGesture { val down = awaitFirstDown(); live.km = live.kmAtX(sr, down.position.x / s + sr[0]); down.consume()
-                do { val ev = awaitPointerEvent(); val ch = ev.changes.firstOrNull() ?: break; if (ch.pressed) { live.km = live.kmAtX(sr, ch.position.x / s + sr[0]); ch.consume() } } while (ch.pressed) } })
-    }
+    // the distance slider's drag lives in PageScreen (keyed on the page, not on the spec that changes with every km step)
     LaunchedEffect(live.mapOpen) { if (live.mapOpen) { onMap(); live.mapOpen = false } }
     LaunchedEffect(live.focus) { }
     // the home / work chips and the Go button reach here through taps handled by the page; see PageScreen

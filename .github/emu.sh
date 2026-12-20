@@ -1,24 +1,28 @@
 #!/bin/bash
-# taps the theme button on landing, a category screen and the Go sheet, with before/after screenshots
+# crash hunt: opens the pages the user reports as freezing, and after each dumps crash buffer + main-thread stacks
 set -x
 mkdir -p /tmp/emu
-timeout 20 adb logcat -G 16M; timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk; (timeout 3000 adb logcat -s WANOTAP:I WANO:D > /tmp/emu/taps.txt 2>&1 &)
-timeout 150 python3 .github/audit-acts.py > /tmp/emu/audit.txt 2>&1 || true
+timeout 20 adb logcat -G 16M; timeout 20 adb logcat -c; timeout 180 adb install -g -r wano-native.apk
 P=africa.wano.app/africa.wano.nativeapp.MainActivity
 S=https://wano-preview.wanoapp.workers.dev
 shot() { timeout 30 adb exec-out screencap -p > /tmp/emu/$1.png; }
 tap() { timeout 20 adb shell input tap $1 $2; }
-open() { timeout 20 adb shell am force-stop africa.wano.app; timeout 40 adb shell am start -n $P --ez wano_dbg true ${1:+--es wano_open "$1"}; }
-open ""; sleep 40; tap 345 2230; sleep 6; shot t0-fav; tap 925 2230; sleep 6; shot t0-profile; tap 150 2230; sleep 6; shot t0-home
-open ""; sleep 45; shot t1-landing-before; timeout 30 adb shell dumpsys gfxinfo africa.wano.app | head -30 > /tmp/emu/gfx-landing.txt; tap 1004 232; sleep 4; shot t1-landing-after
-open ""; sleep 40; tap 640 232; sleep 5; shot t4-search-open; tap 540 1250; sleep 3; timeout 20 adb shell input text "kira"; sleep 6; shot t4-search-typed
-open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t2-cat-before; tap 972 208; sleep 4; shot t2-cat-after
-open "$S/go/Go/go-sheet.html"; sleep 40; shot t3-go-before; tap 972 208; sleep 4; shot t3-go-after
-open "$S/hub-food-groceries/#/H3-C01"; sleep 40; shot t5-roulette-before; timeout 20 adb shell input swipe 800 820 250 820 1500; sleep 3; shot t5-roulette-after
-timeout 20 adb shell input swipe 540 1900 540 700 400; sleep 3; shot t6-scrolled; tap 270 1150; sleep 5; shot t6-card; timeout 20 adb shell input swipe 800 800 250 800 1200; sleep 3; shot t6-photo-swiped; tap 540 800; sleep 3; shot t6-photo-full
-open ""; sleep 45; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 5; shot t10-scrolled; tap 200 1617; sleep 15; shot t10-cat; timeout 20 adb shell input swipe 540 1900 540 900 1200; sleep 5; shot t10-cat-scrolled; tap 400 1250; sleep 6; shot t10-biz; tap 150 2230; sleep 10; shot t10-home
-open ""; sleep 40; timeout 20 adb shell input swipe 540 1900 540 1000 1200; sleep 4; tap 200 1617; sleep 12; tap 150 2230; sleep 8; shot t10-home0
-
-timeout 40 adb logcat -d | grep -i "wano" | tail -80 > /tmp/emu/wano-all.txt
-timeout 20 adb shell dumpsys package africa.wano.app | grep -i "versionCode\|versionName\|lastUpdate" > /tmp/emu/version.txt
-timeout 20 adb shell wm size > /tmp/emu/wm.txt; timeout 20 adb shell wm density >> /tmp/emu/wm.txt
+open() { timeout 20 adb shell am force-stop africa.wano.app; timeout 20 adb logcat -c; timeout 40 adb shell am start -n $P --ez wano_dbg true ${1:+--es wano_open "$1"}; }
+probe() { # name
+  sleep 35; shot $1-a
+  PID=$(adb shell pidof africa.wano.app | tr -d '\r'); echo "$1 pid=$PID" >> /tmp/emu/summary.txt
+  if [ -z "$PID" ]; then echo "$1 DEAD" >> /tmp/emu/summary.txt; else adb shell kill -3 $PID; sleep 3; fi
+  timeout 40 adb logcat -d > /tmp/emu/$1-log.txt 2>&1
+  grep -n "FATAL EXCEPTION" -A25 /tmp/emu/$1-log.txt | head -60 > /tmp/emu/$1-crash.txt
+  grep -n "\"main\" prio" -A30 /tmp/emu/$1-log.txt | head -50 > /tmp/emu/$1-main.txt
+  grep -i "ANR in\|Application Not Responding" /tmp/emu/$1-log.txt | head -3 > /tmp/emu/$1-anr.txt
+}
+open "$S/go/GoEmergency/GE-003-goemergency-home.html"; probe ge003
+open "$S/go/Go/go-sheet.html"; probe gosheet
+open "$S/go/GoRelay/GC-001-landing.html"; probe relay
+open "$S/go/Go/134-ferry-browse.html"; probe ferry
+open "$S/hub-food-groceries/#/H3-C01"; probe cat
+tap 400 1250; probe biz
+open ""; probe landing
+tap 540 2230; sleep 6; shot fab; probe fab
+timeout 40 adb logcat -d | grep -i "AndroidRuntime\|wano" | tail -150 > /tmp/emu/wano-all.txt

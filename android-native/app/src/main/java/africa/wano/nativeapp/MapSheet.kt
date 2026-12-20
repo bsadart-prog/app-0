@@ -190,7 +190,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     val eta = max(3, Math.round(dist * 3.4f))
     var st by remember { mutableStateOf(Sh.Choose) }
     var low by remember { mutableStateOf(false) }
-    var tip by remember { mutableIntStateOf(0) }; var tm by remember { mutableStateOf(false) }
+    var tip by remember { mutableIntStateOf(0) }; var tipOpen by remember { mutableStateOf(false) }; var tm by remember { mutableStateOf(false) }
     var pm by remember { mutableIntStateOf(0) }; var rate by remember { mutableIntStateOf(4) }
     var prog by remember { mutableFloatStateOf(0f) }
     var lastTrip by remember { mutableStateOf<String?>(null) }
@@ -356,7 +356,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                         Text(listOf("GoBoda", "GoCab", "GoHitch")[i], style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink.copy(alpha = .65f)))
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
             }
             when (st) {
                 Sh.Choose -> {
@@ -366,11 +366,13 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     if (m == 1) {
                         val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
-                        Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CLN.forEachIndexed { i, n -> Chip(n, live.cls == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.cls = i } } }
-                        run { val ctx = androidx.compose.ui.platform.LocalContext.current; val slug = listOf("cabpearl", "cabrwenzori", "cabexecutive")[live.cls]
+                        Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CLN.forEachIndexed { i, n -> Chip(n, live.cls == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.cls = i } } }
+                        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val ctx = androidx.compose.ui.platform.LocalContext.current; val slug = listOf("cabpearl", "cabrwenzori", "cabexecutive")[live.cls]
                             val bm = remember(slug) { try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Throwable) { null } }
-                            if (bm != null) androidx.compose.foundation.Image(bm, CLN[live.cls], Modifier.fillMaxWidth().height(84.dp).padding(bottom = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
-                        Text(CLN[live.cls] + ": " + CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(bottom = 6.dp))
+                            if (bm != null) androidx.compose.foundation.Image(bm, CLN[live.cls], Modifier.width(84.dp).height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                            Text(CLN[live.cls] + ": " + CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)))
+                        }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
@@ -381,16 +383,18 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     if (m == 2) Text("Hitch seats are priced 40 to 60% under the hail fare and are not affected by Peak.", style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 12.dp))
                     else {
-                        Column(Modifier.padding(top = 22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Text("Add a thank-you tip", style = t(12, 400, ink.copy(alpha = .7f)))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0, 500, 1000, 2000).forEach { v -> Chip(if (v == 0) "None" else "+" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(v), tip == v, mc, ink, ov, Modifier.weight(1f), 99.dp) { tip = v } } }
-                        }
-                        Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Row(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tm = !tm }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SquashSwitch(tm, mc, ov.copy(alpha = .2f)) { tm = !tm }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
-                            PeakPill(Modifier.padding(start = 10.dp)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
+                            Box(Modifier.clip(CircleShape).border(1.dp, if (tip > 0) mc.copy(alpha = .8f) else ov.copy(alpha = .16f), CircleShape).background(if (tip > 0) mc.copy(alpha = .18f) else Color.Transparent).clickable { tipOpen = !tipOpen }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                Text(if (tip > 0) "Tip +" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(tip) else "+ Tip", style = t(13, 500, if (tip > 0) mc else ink))
+                            }
+                            PeakPill(Modifier) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
+                        }
+                        androidx.compose.animation.AnimatedVisibility(tipOpen) {
+                            Row(Modifier.padding(top = 6.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0, 500, 1000, 2000).forEach { v -> Chip(if (v == 0) "None" else "+" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(v), tip == v, mc, ink, ov, Modifier.weight(1f), 99.dp) { tip = v; tipOpen = false } } }
                         }
                     }
                 }

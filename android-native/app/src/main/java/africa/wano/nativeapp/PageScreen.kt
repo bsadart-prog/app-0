@@ -317,7 +317,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
                 run {   // the Go landing's little map, live like the web's: the route's dots flow, riders drift, rings leave the green dot
                     val mv = live?.mapSvg
-                    val mapN = if (live != null && mv != null) remember(spNow) { fun f(n: Node): Node? = if (n.svg != null && n.svg.vb.size >= 4 && n.svg.vb[2] == 360f && n.svg.vb[3] == 96f) n else n.ch.firstNotNullOfOrNull { f(it) }; f(spNow.root) } else null
+                    val mapN = if (live != null && mv != null) remember(spNow) { findGoMap(spNow.root) } else null
                     if (mapN != null && mv != null) {
                         val mcx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = spNow.w; it.light = !c.dark; it.anim = true } }
                         var mt by remember { mutableFloatStateOf(0f) }
@@ -347,3 +347,5 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
         }
     }
 }
+
+private fun findGoMap(n: Node): Node? = if (n.svg != null && n.svg.vb.size >= 4 && n.svg.vb[2] == 360f && n.svg.vb[3] == 96f) n else n.ch.firstNotNullOfOrNull { findGoMap(it) }

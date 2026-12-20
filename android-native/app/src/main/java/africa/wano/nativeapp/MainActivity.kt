@@ -97,8 +97,11 @@ fun App() {
             suspend fun settle(l: android.location.Location) { Locate.village(l.latitude, l.longitude)?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
             Locate.last(ctx)?.let { settle(it) }                                                   // instant answer from the phone's last position
             kotlinx.coroutines.withTimeoutOrNull(15_000) { Locate.fix(ctx) }?.let { settle(it) }   // then a fresh fix
-        } else if (locTick == 0) locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+        } else locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
     }
+    // asked again each time the app comes back to the front (Android shows nothing once the person has refused for good), so a first refusal is never the end of location
+    val lo = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lo) { val ob = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !Locate.granted(ctx)) locTick++ }; lo.lifecycle.addObserver(ob); onDispose { lo.lifecycle.removeObserver(ob) } }
     val d = androidx.compose.ui.platform.LocalDensity.current
     // status-bar icons follow the screen's theme (dark icons on the light screens, light on dark), and the phone adds no grey scrim under the gesture bar
     val sysView = androidx.compose.ui.platform.LocalView.current; val darkNow = c.dark

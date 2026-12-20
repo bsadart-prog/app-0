@@ -159,7 +159,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             LaunchedEffect(base) {
                 val urls = HashSet<String>(); collect(base.root, urls)
                 for (u in urls) try {
-                    if (u.startsWith("asset:")) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) }?.let { imgs[u] = it.asImageBitmap() } }
+                    if (u.startsWith("asset:")) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } }
                     else if (u.startsWith("data:")) { val b = Base64.decode(u.substringAfter("base64,"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { imgs[u.take(80) + u.length] = it.asImageBitmap() } }
                     else { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(java.net.URI(url).resolve(u).toString()).allowHardware(false).size(1200).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { imgs[u] = it.asImageBitmap() } }
                 } catch (e: Exception) { }

@@ -84,10 +84,12 @@ internal object Geo {
             val had = f.exists() && f.length() > 1000
             if (!had) fetch()
             var out: ArrayList<GeoE>? = try { if (f.exists()) parse(f) else null } catch (e: Exception) { null }
+            val usedFall = out == null || out.isEmpty()
             if (out == null || out.isEmpty()) { out = ArrayList(); FALL.forEach { out.add(GeoE(it.first, it.second, it.third, d = if (it.first == "Kampala") "" else "Kampala")) } }
             idx = out
             loading = false
             if (had) fetch()
+            else if (usedFall) { for (k in 1..6) { kotlinx.coroutines.delay(4000L * k); if (fetch()) { try { idx = parse(f) } catch (e: Exception) { }; break } } }   // a first download that failed is retried, not given up on for the whole session
         }
         loading = false
     }

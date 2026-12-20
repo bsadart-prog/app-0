@@ -207,7 +207,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
         orbit?.let { o -> o.nodes.forEach { m -> m.values.forEach { collect(it, urls) } }; o.panels.forEach { p -> p?.let { collect(it.first, urls); collect(it.second, urls) } } }
         for (u in urls) {
             try {
-                if (u.startsWith("asset:")) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) }?.let { imgs[u] = it.asImageBitmap() } }
+                if (u.startsWith("asset:")) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } }
                 else if (u.startsWith("data:")) { val b = Base64.decode(u.substringAfter("base64,"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { imgs[u.take(80) + u.length] = it.asImageBitmap() } }
                 else { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(CoilSize.ORIGINAL).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { imgs[u] = it.asImageBitmap() } }
             } catch (e: Exception) { }

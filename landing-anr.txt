@@ -1,0 +1,1 @@
+12-20 02:03:43.230   521   542 W InputManager-JNI: Input channel object '96248f3 Application Not Responding: africa.wano.app (client)' was disposed without first being removed with the input manager!

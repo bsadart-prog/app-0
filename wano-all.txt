@@ -1,0 +1,150 @@
+12-20 02:03:43.646  6700  6700 I africa.wano.app: Using CollectorTypeCC GC.
+12-20 02:03:43.647  6700  6700 W africa.wano.app: Unexpected CPU variant for x86: x86_64.
+12-20 02:03:43.647  6700  6700 W africa.wano.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-20 02:03:43.649  6700  6700 E africa.wano.app: Not starting debugger since process cannot load the jdwp agent.
+12-20 02:03:43.681   837   870 V WindowManagerShell: Transition requested: android.os.BinderProxy@31fb0d9 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=africa.wano.app/africa.wano.nativeapp.MainActivity } baseActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} topActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} origActivity=null realActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} numActivities=1 lastActiveTime=303072 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d369a9e} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{790297f africa.wano.nativeapp.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-20 02:03:43.699   521  2092 D CoreBackPreview: Window{cb460fd u0 Splash Screen africa.wano.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@64a1043, mPriority=0, mIsAnimationCallback=false}
+12-20 02:03:43.847  6700  6700 D nativeloader: Configuring clns-6 for other apk /data/app/~~8THr_8PYpj3UfQ5aC7kv_g==/africa.wano.app-ntkxlIaier0lVh6qlVeZ7g==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~8THr_8PYpj3UfQ5aC7kv_g==/africa.wano.app-ntkxlIaier0lVh6qlVeZ7g==/lib/x86_64:/data/app/~~8THr_8PYpj3UfQ5aC7kv_g==/africa.wano.app-ntkxlIaier0lVh6qlVeZ7g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/africa.wano.app
+12-20 02:03:43.964  6700  6700 V GraphicsEnvironment: ANGLE GameManagerService for africa.wano.app: false
+12-20 02:03:43.965  6700  6700 V GraphicsEnvironment: africa.wano.app is not listed in per-application setting
+12-20 02:03:44.094   521   541 V WindowManager: Sent Transition #13 createdAt=12-20 02:03:43.496 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=africa.wano.app/africa.wano.nativeapp.MainActivity } baseActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} topActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} origActivity=null realActivity=ComponentInfo{africa.wano.app/africa.wano.nativeapp.MainActivity} numActivities=1 lastActiveTime=303072 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f698f84 Task{552ba8d #13 type=standard A=10192:africa.wano.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{dc4836d africa.wano.nativeapp.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-20 02:03:44.096   521   541 V WindowManager:     info={id=13 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f698f84 Task{552ba8d #13 type=standard A=10192:africa.wano.app}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0x8e41416 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{c6040f2 Task{a5778ae #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x30dba30 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-20 02:03:44.316   521  2083 D CoreBackPreview: Window{1c4af95 u0 africa.wano.app/africa.wano.nativeapp.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e9f5576, mPriority=0, mIsAnimationCallback=false}
+12-20 02:03:44.562   521   541 I ActivityTaskManager: Displayed africa.wano.app/africa.wano.nativeapp.MainActivity for user 0: +1s91ms
+12-20 02:03:44.685   521  2093 W InputManager-JNI: Input channel object 'cb460fd Splash Screen africa.wano.app (client)' was disposed without first being removed with the input manager!
+12-20 02:03:44.686   521  1879 D CoreBackPreview: Window{cb460fd u0 Splash Screen africa.wano.app EXITING}: Setting back callback null
+12-20 02:03:44.691   521  2083 I ImeTracker: africa.wano.app:d3d2200c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-20 02:03:44.691   521  2083 I ImeTracker: africa.wano.app:d3d2200c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-20 02:03:44.697  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=africa.wano.app fieldId=0 fieldName=null extras=null}, false)
+12-20 02:03:46.949  6700  6705 I africa.wano.app: Compiler allocated 4332KB to compile void africa.wano.nativeapp.RenderKt.drawNode(c0.e, africa.wano.nativeapp.Node, float, float, africa.wano.nativeapp.Cx, boolean, boolean)
+12-20 02:03:46.958  6700  6706 I africa.wano.app: NativeAlloc concurrent copying GC freed 2289409(56MB) AllocSpace objects, 25(3812KB) LOS objects, 26% free, 68MB/92MB, paused 86us,29us total 1.598s
+12-20 02:03:48.652  6700  6705 I africa.wano.app: Compiler allocated 4332KB to compile void africa.wano.nativeapp.RenderKt.drawNode(c0.e, africa.wano.nativeapp.Node, float, float, africa.wano.nativeapp.Cx, boolean, boolean)
+12-20 02:03:49.091  6700  6706 I africa.wano.app: Background young concurrent copying GC freed 1483449(37MB) AllocSpace objects, 31(1868KB) LOS objects, 23% free, 70MB/92MB, paused 268us,12us total 1.195s
+12-20 02:03:49.196  6700  6705 I africa.wano.app: JIT allocated 57KB for compiled code of void africa.wano.nativeapp.TargetCardKt.TargetCard(float, boolean, java.lang.String, Y2.a, Y2.c, T.o, H.n, int, int)
+12-20 02:03:49.196  6700  6705 I africa.wano.app: Compiler allocated 10MB to compile void africa.wano.nativeapp.TargetCardKt.TargetCard(float, boolean, java.lang.String, Y2.a, Y2.c, T.o, H.n, int, int)
+12-20 02:03:50.755  6700  6762 D ProfileInstaller: Skipping profile installation for africa.wano.app
+12-20 02:03:51.837  6700  6700 I WANOTAP : PERF page       draws=9 avg=18.3ms max=33.9ms total=165ms
+12-20 02:03:51.838  6700  6700 I WANOTAP : PERF gocard     draws=13 avg=4.6ms max=16.9ms total=59ms
+12-20 02:03:51.838  6700  6700 I WANOTAP : PERF fixed      draws=13 avg=2.9ms max=10.8ms total=38ms
+12-20 02:03:51.838  6700  6700 I WANOTAP : PERF ticker     draws=9 avg=4.1ms max=8.6ms total=37ms
+12-20 02:03:51.838  6700  6700 I WANOTAP : PERF orbit      draws=9 avg=4.0ms max=14.0ms total=36ms
+12-20 02:03:51.848  6700  6700 I WANOTAP : PERF navfab     draws=10 avg=3.5ms max=33.0ms total=35ms
+12-20 02:03:51.849  6700  6700 I WANOTAP : PERF navbar     draws=10 avg=2.7ms max=19.1ms total=27ms
+12-20 02:03:51.849  6700  6700 I WANOTAP : PERF bgwash     draws=14 avg=0.1ms max=0.2ms total=2ms
+12-20 02:03:51.916  6700  6705 I africa.wano.app: JIT allocated 57KB for compiled code of void africa.wano.nativeapp.TargetCardKt.TargetCard(float, boolean, java.lang.String, Y2.a, Y2.c, T.o, H.n, int, int)
+12-20 02:03:51.917  6700  6705 I africa.wano.app: Compiler allocated 10MB to compile void africa.wano.nativeapp.TargetCardKt.TargetCard(float, boolean, java.lang.String, Y2.a, Y2.c, T.o, H.n, int, int)
+12-20 02:03:58.039  6700  6700 I WANOTAP : PERF navfab     draws=16 avg=2.0ms max=30.1ms total=33ms
+12-20 02:03:58.039  6700  6700 I WANOTAP : PERF fixed      draws=16 avg=1.9ms max=4.3ms total=31ms
+12-20 02:03:58.039  6700  6700 I WANOTAP : PERF gocard     draws=16 avg=1.9ms max=6.2ms total=31ms
+12-20 02:03:58.046  6700  6700 I WANOTAP : PERF navbar     draws=16 avg=0.8ms max=5.7ms total=13ms
+12-20 02:03:58.046  6700  6700 I WANOTAP : PERF page       draws=3 avg=4.0ms max=5.3ms total=12ms
+12-20 02:03:58.046  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.9ms max=1.4ms total=2ms
+12-20 02:03:58.046  6700  6700 I WANOTAP : PERF bgwash     draws=16 avg=0.1ms max=0.2ms total=2ms
+12-20 02:03:58.046  6700  6700 I WANOTAP : PERF ticker     draws=3 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:00.380  6700  6705 I africa.wano.app: JIT allocated 50KB for compiled code of void africa.wano.nativeapp.SpecScreenKt.SpecScreen(africa.wano.nativeapp.Spec, africa.wano.nativeapp.Orbit, int, int, java.lang.String, Y2.a, Y2.c, boolean, Y2.c, H.n, int, int)
+12-20 02:04:00.381  6700  6705 I africa.wano.app: Compiler allocated 9050KB to compile void africa.wano.nativeapp.SpecScreenKt.SpecScreen(africa.wano.nativeapp.Spec, africa.wano.nativeapp.Orbit, int, int, java.lang.String, Y2.a, Y2.c, boolean, Y2.c, H.n, int, int)
+12-20 02:04:00.420  6700  6705 I africa.wano.app: JIT allocated 56KB for compiled code of void africa.wano.nativeapp.SpecScreenKt$SpecScreen$29.invoke(s.t, H.n, int)
+12-20 02:04:00.420  6700  6705 I africa.wano.app: Compiler allocated 8011KB to compile void africa.wano.nativeapp.SpecScreenKt$SpecScreen$29.invoke(s.t, H.n, int)
+12-20 02:04:04.293  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=2.1ms max=6.2ms total=31ms
+12-20 02:04:04.299  6700  6700 I WANOTAP : PERF fixed      draws=16 avg=1.8ms max=4.4ms total=28ms
+12-20 02:04:04.299  6700  6700 I WANOTAP : PERF navbar     draws=16 avg=1.6ms max=14.6ms total=25ms
+12-20 02:04:04.299  6700  6700 I WANOTAP : PERF page       draws=2 avg=9.9ms max=17.6ms total=20ms
+12-20 02:04:04.299  6700  6700 I WANOTAP : PERF navfab     draws=16 avg=0.2ms max=0.3ms total=2ms
+12-20 02:04:04.305  6700  6700 I WANOTAP : PERF bgwash     draws=16 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:04.305  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.4ms max=0.4ms total=1ms
+12-20 02:04:04.305  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:10.945  6700  6700 I WANOTAP : PERF fixed      draws=16 avg=1.3ms max=4.5ms total=21ms
+12-20 02:04:10.946  6700  6700 I WANOTAP : PERF gocard     draws=16 avg=1.2ms max=4.1ms total=19ms
+12-20 02:04:10.946  6700  6700 I WANOTAP : PERF page       draws=5 avg=3.8ms max=5.5ms total=19ms
+12-20 02:04:10.946  6700  6700 I WANOTAP : PERF navbar     draws=16 avg=0.5ms max=3.4ms total=9ms
+12-20 02:04:10.946  6700  6700 I WANOTAP : PERF navfab     draws=16 avg=0.3ms max=3.6ms total=6ms
+12-20 02:04:10.946  6700  6700 I WANOTAP : PERF bgwash     draws=16 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:10.947  6700  6700 I WANOTAP : PERF orbit      draws=1 avg=0.3ms max=0.3ms total=0ms
+12-20 02:04:10.947  6700  6700 I WANOTAP : PERF ticker     draws=5 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF fixed      draws=16 avg=1.8ms max=6.2ms total=30ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF gocard     draws=16 avg=1.0ms max=3.9ms total=16ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF page       draws=3 avg=2.3ms max=3.1ms total=7ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF navfab     draws=16 avg=0.4ms max=2.2ms total=6ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF navbar     draws=16 avg=0.3ms max=0.5ms total=5ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF bgwash     draws=16 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.4ms max=0.4ms total=1ms
+12-20 02:04:17.002  6700  6700 I WANOTAP : PERF ticker     draws=3 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.5ms max=7.1ms total=22ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=1.1ms max=9.4ms total=16ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=0.9ms max=3.7ms total=14ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.8ms max=10.8ms total=12ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF page       draws=2 avg=5.1ms max=5.2ms total=10ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.4ms max=3.2ms total=5ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.6ms max=0.9ms total=1ms
+12-20 02:04:23.008  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:25.440  6700  6705 I africa.wano.app: JIT allocated 56KB for compiled code of void africa.wano.nativeapp.SpecScreenKt$SpecScreen$29.invoke(s.t, H.n, int)
+12-20 02:04:25.440  6700  6705 I africa.wano.app: Compiler allocated 8011KB to compile void africa.wano.nativeapp.SpecScreenKt$SpecScreen$29.invoke(s.t, H.n, int)
+12-20 02:04:26.048  6700  6700 I WANOTAP : ROOT Press x=540.0 y=2230.0
+12-20 02:04:26.049  6700  6700 I WANOTAP : ROOT Release x=540.0 y=2230.0
+12-20 02:04:26.049  6700  6700 I WANOTAP : NAV onNav label=Go stack=0 pages=0 goOpen=false
+12-20 02:04:26.404  6700  6706 I africa.wano.app: Background concurrent copying GC freed 1946321(57MB) AllocSpace objects, 25(5332KB) LOS objects, 44% free, 29MB/53MB, paused 47us,12us total 181.727ms
+12-20 02:04:29.558  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.3ms max=3.1ms total=20ms
+12-20 02:04:29.559  6700  6700 I WANOTAP : PERF tile       draws=8 avg=1.6ms max=6.5ms total=13ms
+12-20 02:04:29.559  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=0.8ms max=1.6ms total=12ms
+12-20 02:04:29.559  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=0.3ms max=0.5ms total=5ms
+12-20 02:04:29.559  6700  6700 I WANOTAP : PERF page       draws=2 avg=2.4ms max=2.5ms total=5ms
+12-20 02:04:29.562  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.3ms max=3.2ms total=4ms
+12-20 02:04:29.562  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.1ms max=0.1ms total=2ms
+12-20 02:04:29.562  6700  6700 I WANOTAP : PERF orbit      draws=1 avg=0.4ms max=0.4ms total=0ms
+12-20 02:04:29.562  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:29.669  6700  6705 I africa.wano.app: JIT allocated 50KB for compiled code of void africa.wano.nativeapp.SpecScreenKt.SpecScreen(africa.wano.nativeapp.Spec, africa.wano.nativeapp.Orbit, int, int, java.lang.String, Y2.a, Y2.c, boolean, Y2.c, H.n, int, int)
+12-20 02:04:29.669  6700  6705 I africa.wano.app: Compiler allocated 9050KB to compile void africa.wano.nativeapp.SpecScreenKt.SpecScreen(africa.wano.nativeapp.Spec, africa.wano.nativeapp.Orbit, int, int, java.lang.String, Y2.a, Y2.c, boolean, Y2.c, H.n, int, int)
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.1ms max=4.0ms total=17ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=1.1ms max=4.2ms total=17ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF page       draws=2 avg=5.3ms max=5.7ms total=11ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF tile       draws=4 avg=2.4ms max=4.6ms total=10ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=0.4ms max=0.7ms total=6ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.1ms max=0.5ms total=2ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.3ms max=0.4ms total=1ms
+12-20 02:04:35.987  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF tile       draws=4 avg=17.7ms max=66.9ms total=71ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.1ms max=4.9ms total=17ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=0.9ms max=4.1ms total=14ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF page       draws=3 avg=4.3ms max=5.9ms total=13ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=0.5ms max=1.4ms total=7ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.4ms max=3.1ms total=6ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:42.247  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.3ms max=0.3ms total=1ms
+12-20 02:04:42.248  6700  6700 I WANOTAP : PERF ticker     draws=3 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:49.079  6700  6700 I WANOTAP : PERF gocard     draws=17 avg=1.7ms max=6.7ms total=29ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF fixed      draws=17 avg=1.7ms max=5.1ms total=28ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF page       draws=2 avg=9.7ms max=14.4ms total=19ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF navbar     draws=17 avg=0.9ms max=3.8ms total=16ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF tile       draws=4 avg=1.3ms max=2.2ms total=5ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF navfab     draws=17 avg=0.3ms max=2.5ms total=5ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF bgwash     draws=17 avg=0.2ms max=2.4ms total=3ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.9ms max=1.4ms total=2ms
+12-20 02:04:49.083  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:04:51.506  6700  6706 I africa.wano.app: NativeAlloc concurrent copying GC freed 668193(19MB) AllocSpace objects, 38(1548KB) LOS objects, 45% free, 28MB/52MB, paused 42us,10us total 142.286ms
+12-20 02:04:55.085  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.0ms max=2.8ms total=16ms
+12-20 02:04:55.085  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.8ms max=9.9ms total=11ms
+12-20 02:04:55.085  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=0.8ms max=6.8ms total=11ms
+12-20 02:04:55.087  6700  6700 I WANOTAP : PERF page       draws=3 avg=3.2ms max=4.6ms total=10ms
+12-20 02:04:55.089  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=0.6ms max=0.8ms total=9ms
+12-20 02:04:55.089  6700  6700 I WANOTAP : PERF tile       draws=4 avg=1.5ms max=2.9ms total=6ms
+12-20 02:04:55.089  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.1ms max=0.1ms total=1ms
+12-20 02:04:55.089  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.3ms max=0.4ms total=1ms
+12-20 02:04:55.089  6700  6700 I WANOTAP : PERF ticker     draws=3 avg=0.0ms max=0.0ms total=0ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF fixed      draws=15 avg=1.3ms max=3.9ms total=19ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF gocard     draws=15 avg=0.8ms max=3.6ms total=13ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF page       draws=2 avg=4.2ms max=4.9ms total=8ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF navbar     draws=15 avg=0.3ms max=0.3ms total=4ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF navfab     draws=15 avg=0.1ms max=0.4ms total=2ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF bgwash     draws=15 avg=0.1ms max=0.1ms total=1ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF orbit      draws=1 avg=0.3ms max=0.3ms total=0ms
+12-20 02:05:01.356  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms
+12-20 02:05:07.738  6700  6700 I WANOTAP : PERF gocard     draws=16 avg=1.7ms max=8.9ms total=28ms
+12-20 02:05:07.738  6700  6700 I WANOTAP : PERF fixed      draws=16 avg=1.1ms max=4.8ms total=17ms
+12-20 02:05:07.738  6700  6700 I WANOTAP : PERF tile       draws=4 avg=1.8ms max=4.1ms total=7ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF page       draws=2 avg=3.4ms max=5.2ms total=7ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF navbar     draws=16 avg=0.3ms max=0.4ms total=5ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF navfab     draws=16 avg=0.3ms max=3.1ms total=5ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF bgwash     draws=16 avg=0.1ms max=0.1ms total=1ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF orbit      draws=2 avg=0.3ms max=0.4ms total=1ms
+12-20 02:05:07.739  6700  6700 I WANOTAP : PERF ticker     draws=2 avg=0.0ms max=0.0ms total=0ms

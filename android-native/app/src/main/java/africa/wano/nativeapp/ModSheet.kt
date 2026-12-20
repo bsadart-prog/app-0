@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.dp
 private class Mod(val name: String, val slug: String, val color: Color, val url: String, val ride: Int = -1)
 private const val GP = "/go/Go/"
 private val MODS = listOf(
-    "Move me" to listOf(Mod("GoBoda", "go-boda", Color(0xFFFF7A59), "", 0), Mod("GoCab", "go-cab", Color(0xFFFFB84C), "", 1), Mod("GoHitch", "go-hitch", Color(0xFF2DD6C1), "", 2), Mod("GoBus", "go-bus", Color(0xFF7DD3FC), GP + "089-search-routes.html")),
-    "Move stuff" to listOf(Mod("GoErrands", "go-tuma", Color(0xFFFF9A3C), GP + "029-list-shopping-input.html"), Mod("GoRelay", "go-relay", Color(0xFF2DD6C1), "/go/GoRelay/GC-001-landing.html"), Mod("GoRunners", "go-runners", Color(0xFFD69650), GP + "050-browse-runners-nearby.html"), Mod("GoHeavy", "go-truck", Color(0xFF7DB2E8), GP + "077-post-job.html")),
-    "More ways to move" to listOf(Mod("GoFreight", "go-freight", Color(0xFF7DB2E8), GP + "106-post-cargo.html"), Mod("GoCharter", "go-charter", Color(0xFFFFB84C), GP + "120-browse-charters.html"), Mod("GoWater", "go-water", Color(0xFF50A0FF), GP + "134-ferry-browse.html"), Mod("GoCharter Water", "go-speedboat", Color(0xFF28D6BE), GP + "140-speedboat-browse.html"), Mod("GoMaterials", "go-materials", Color(0xFFEDC978), GP + "062-category-browse.html")),
-    "SOS" to listOf(Mod("GoEmergency", "go-sos", Color(0xFFFF3B30), "/go/GoEmergency/GE-003-goemergency-home.html"), Mod("Track Me", "go-trackme", Color(0xFFFF7A59), GP + "146-trackme-setup.html")),
+    "Move me" to listOf(Mod("GoBoda", "goboda", Color(0xFFFF7A59), "", 0), Mod("GoCab", "gocab", Color(0xFFFFB84C), "", 1), Mod("GoHitch", "gohitch", Color(0xFF2DD6C1), "", 2), Mod("GoBus", "gobus", Color(0xFF7DD3FC), GP + "089-search-routes.html")),
+    "Move stuff" to listOf(Mod("GoErrands", "goerrands", Color(0xFFFF9A3C), GP + "029-list-shopping-input.html"), Mod("GoRelay", "gorelay", Color(0xFF2DD6C1), "/go/GoRelay/GC-001-landing.html"), Mod("GoRunners", "gorunners", Color(0xFFD69650), GP + "050-browse-runners-nearby.html"), Mod("GoHeavy", "goheavy", Color(0xFF7DB2E8), GP + "077-post-job.html")),
+    "More ways to move" to listOf(Mod("GoFreight", "gofreight", Color(0xFF7DB2E8), GP + "106-post-cargo.html"), Mod("GoCharter", "gocharter", Color(0xFFFFB84C), GP + "120-browse-charters.html"), Mod("GoWater", "gowater", Color(0xFF50A0FF), GP + "134-ferry-browse.html"), Mod("GoCharter Water", "gocharterwater", Color(0xFF28D6BE), GP + "140-speedboat-browse.html"), Mod("GoMaterials", "gomaterials", Color(0xFFEDC978), GP + "062-category-browse.html")),
+    "SOS" to listOf(Mod("GoEmergency", "goemergency", Color(0xFFFF3B30), "/go/GoEmergency/GE-003-goemergency-home.html"), Mod("Track Me", "go-trackme", Color(0xFFFF7A59), GP + "146-trackme-setup.html")),
 )
 
 /** The Go module switcher: rises from the bottom as on the web (modsw.js), one pick and it folds away. */
@@ -59,7 +59,7 @@ internal fun ModSheet(live: GoLive, onOpen: (String, String) -> Unit) {
                                         if (m.ride >= 0) { live.mode = m.ride; live.barX = 0f } else onOpen(m.url, m.name)
                                     }.padding(vertical = 12.dp, horizontal = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
-                            ) { GoIco(m.slug, m.name, m.color, 38); Text(m.name, style = t(11, 600, c.text), modifier = Modifier.padding(top = 6.dp), maxLines = 1) }
+                            ) { ModPic(m.slug, m.name, m.color); Text(m.name, style = t(11, 600, c.text), modifier = Modifier.padding(top = 6.dp), maxLines = 1) }
                         }
                         repeat((if (g == "SOS") 2 else 4) - row.size) { Spacer(Modifier.weight(1f)) }
                     }
@@ -68,5 +68,16 @@ internal fun ModSheet(live: GoLive, onOpen: (String, String) -> Unit) {
             Text("Account and settings", style = t(14, 600, c.text), modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).clickable { live.switcher = false; onOpen("/go/Go/169-settings-master.html", "Account and settings") }.padding(14.dp))
         }
         }
+    }
+}
+
+/** the chooser's picture for a module: his own image from assets/goico, shown whole (never cropped or re-tinted); a tinted initial only where he has not supplied one */
+@Composable
+private fun ModPic(slug: String, label: String, tint: Color) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val bm = remember(slug) { try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Throwable) { null } }
+    Box(Modifier.size(width = 64.dp, height = 40.dp), contentAlignment = Alignment.Center) {
+        if (bm != null) androidx.compose.foundation.Image(bm, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else Box(Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tint.copy(alpha = .18f)), contentAlignment = Alignment.Center) { Text(label.removePrefix("Go").take(1).uppercase(), style = t(16, 800, tint)) }
     }
 }

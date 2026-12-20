@@ -367,6 +367,9 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     if (m == 1) {
                         val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
                         Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CLN.forEachIndexed { i, n -> Chip(n, live.cls == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.cls = i } } }
+                        run { val ctx = androidx.compose.ui.platform.LocalContext.current; val slug = listOf("cabpearl", "cabrwenzori", "cabexecutive")[live.cls]
+                            val bm = remember(slug) { try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Throwable) { null } }
+                            if (bm != null) androidx.compose.foundation.Image(bm, CLN[live.cls], Modifier.fillMaxWidth().height(84.dp).padding(bottom = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
                         Text(CLN[live.cls] + ": " + CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(bottom = 6.dp))
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

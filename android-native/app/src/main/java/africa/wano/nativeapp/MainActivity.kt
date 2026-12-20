@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        CrashLog.install(applicationContext)
         ThemePref.load(this)
         // the locality index is fetched and read in the background as the app opens, so Go never waits on it
         Pages.dir = java.io.File(applicationContext.filesDir, "pages").also { it.mkdirs() }
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Default) { try { Geo.load(applicationContext) } catch (e: Exception) { }
             // a ride in progress lights the Go button even before Go is opened (background activity)
             try { Auth.load(applicationContext); if (!Auth.token.isNullOrBlank()) { val (c, j) = Auth.api("GET", "/v1/go/active"); val st = j?.optJSONObject("trip")?.optString("st"); if (c in 200..299 && st != null) FabState.set(if (st == "started") "green" else "orange") } } catch (e: Exception) { } }
-        setContent { WanoTheme { App() } }
+        setContent { WanoTheme { Box { App(); CrashBanner() } } }
     }
 }
 

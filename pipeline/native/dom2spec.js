@@ -221,8 +221,8 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     if (OPT.anim && ANIM.has(el) && tag !== 'svg' || (OPT.anim && ANIM.has(el) && tag === 'svg')) node.an = anOut(el);
     // a Go mode's small glyph (tile bubble, ride button, selector row): his picture replaces it. The mode is read from the label of the tile the glyph sits in.
     if (tag === 'svg' && r.width <= 60 && r.height <= 60 && r.width >= 12) {
-      const SL = { GoBoda: 'goboda', GoCab: 'gocab', GoHitch: 'gohitch', GoBus: 'gobus', GoErrands: 'goerrands', GoRelay: 'gorelay', GoRunners: 'gorunners', GoHeavy: 'goheavy', GoFreight: 'gofreight', GoCharter: 'gocharter', GoWater: 'gowater', GoMaterials: 'gomaterials', GoEmergency: 'goemergency' };
-      let slug = null, hold = null; for (let a = el.parentElement, d = 0; a && d < 4 && !slug; a = a.parentElement, d++) { const t = (a.textContent || '').replace(/\s+/g, ' ').trim(); if (t.length > 70) break; const m = /^(Go[A-Z][a-z]+)( Water)?/.exec(t); if (m && !m[2] && SL[m[1]]) { slug = SL[m[1]]; hold = a } }
+      const SL = { GoBoda: 'goboda', GoCab: 'gocab', GoHitch: 'gohitch', GoBus: 'gobus', GoErrands: 'goerrands', GoRelay: 'gorelay', GoRunners: 'gorunners', GoHeavy: 'goheavy', GoFreight: 'gofreight', GoCharter: 'gocharter', GoWater: 'gowater', GoMaterials: 'gomaterials', GoEmergency: 'goemergency', GoTow: 'gotow', GoAssist: 'goassistroad', GoMed: 'gomed', GoFire: 'gofire' };
+      let slug = null, hold = null; for (let a = el.parentElement, d = 0; a && d < 4 && !slug; a = a.parentElement, d++) { const t = (a.textContent || '').replace(/\s+/g, ' ').trim(); if (t.length > (/GoEmergency/.test(document.title || '') ? 220 : 70)) break; const cm = /^(Pearl|Rwenzori|Nile|Executive)\b/.exec(t); if (cm) { slug = { Pearl: 'cabpearl', Rwenzori: 'cabrwenzori', Nile: 'cabexecutive', Executive: 'cabexecutive' }[cm[1]]; hold = a; break } const m = /^(Go[A-Z][a-z]+)( Water)?/.exec(t); if (m && m[1] === 'GoCharter' && m[2]) { slug = 'gocharterwater'; hold = a } else if (m && !m[2] && SL[m[1]]) { slug = SL[m[1]]; hold = a } }
       if (slug && !el.closest('.lk-sc')) { const pr = el.parentElement.getBoundingClientRect(); const bubble = pr.width <= 64 && pr.height <= 64 && pr.width >= r.width;   // inside a tinted bubble: fill the bubble, else the glyph's own box
         const bx = bubble ? pr : r; const w = bubble ? bx.width : r.width * 1.7, h = bubble ? bx.height : r.height * 1.25; node.x = round(bx.left + bx.width / 2 - w / 2 + (fixed ? 0 : SX)); node.y = round(bx.top + bx.height / 2 - h / 2 + (fixed ? 0 : SY)); node.w = round(w); node.h = round(h);
         node.im = { u: 'asset:goico/' + slug, fit: 'contain' }; return node }
@@ -237,7 +237,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
         tch.push({ id: ++nid, x: round(b.left + SX), y: round(b.top + SY), w: round(b.width), h: round(b.height), tx: { t: s, fs: round(num(tcs.fontSize) * sc), fw: FW(num(tcs.fontWeight)), c: tcs.fill, ls: 0, f: /figtree/i.test(tcs.fontFamily) ? 1 : 0, it: 0, td: 0 } }) });
       if (tch.length) node.ch = tch;
       return node }
-    if (tag === 'img') { node.im = { u: el.currentSrc || el.src, fit: cs.objectFit }; return node }
+    if (tag === 'img') { const da = el.getAttribute('data-asset'); node.im = da ? { u: 'asset:' + da, fit: 'contain' } : { u: el.currentSrc || el.src, fit: cs.objectFit }; return node }
     if (tag === 'canvas') { try { node.cv = el.toDataURL('image/png') } catch (e) { } return node }
     if (tag === 'input' || tag === 'textarea') { node.inp = { ph: el.placeholder || '', v: el.value || '', type: el.type || 'text' }; node.tx = { fs: num(cs.fontSize), fw: FW(num(cs.fontWeight)), c: cs.color }; return node }
     const ch = [];

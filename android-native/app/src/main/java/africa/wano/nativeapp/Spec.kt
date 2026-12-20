@@ -104,7 +104,7 @@ object SpecParser {
                 val s = shp.getJSONObject(i); val m = s.optJSONArray("m")
                 val fill = if (s.isNull("f")) null else Css.color(s.optString("f")).let { c -> c.copy(alpha = c.alpha * f(s, "fo", 1f)) }
                 val stroke = if (s.isNull("s")) null else Css.color(s.optString("s")).let { c -> c.copy(alpha = c.alpha * f(s, "so", 1f)) }
-                Shape(s.getString("d"), if (m != null) FloatArray(6) { m.optDouble(it).toFloat() } else null, fill, stroke, f(s, "sw"), f(s, "o", 1f), s.optString("cap"), s.optString("join"), s.optInt("eo") == 1, anims(s.optJSONArray("an")), s.optJSONArray("da")?.let { a -> FloatArray(a.length()) { a.optDouble(it).toFloat() }.takeIf { it.size >= 2 } }, s.optDouble("dsp", 0.0).toFloat())
+                Shape(s.getString("d").let { d -> if (d.startsWith("M1.4 16.2V8a2.4 2.4 0 0 1 2.4-2.4h12.3")) "M7.5 3h9A3.5 3.5 0 0 1 20 6.5V16a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16V6.5A3.5 3.5 0 0 1 7.5 3zM4 12h16M9 6.6h6M8 15h.01M16 15h.01M7 17.5v3M17 17.5v3" else d }, if (m != null) FloatArray(6) { m.optDouble(it).toFloat() } else null, fill, stroke, f(s, "sw"), f(s, "o", 1f), s.optString("cap"), s.optString("join"), s.optInt("eo") == 1, anims(s.optJSONArray("an")), s.optJSONArray("da")?.let { a -> FloatArray(a.length()) { a.optDouble(it).toFloat() }.takeIf { it.size >= 2 } }, s.optDouble("dsp", 0.0).toFloat())
             }, sj.optString("par").contains("slice"))
         } else null
         val t = j.optJSONObject("tx")
@@ -152,7 +152,7 @@ private fun addOpenHub(root: Node) {
         val nc = firstCol(nameNode) ?: androidx.compose.ui.graphics.Color.White
         fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
         val tc = firstTxt(cnt) ?: ""
-        val ob = findE(root, "obOpen"); val x = (ob?.x ?: 352f) - 8f - 70f; val py = nameNode.y + 1f   // the name's line, right beside the expand arrow
+        val ob = findE(root, "obOpen"); val x = (ob?.x ?: 352f) - 8f - 70f; val py = (ob?.let { it.y + it.h / 2f } ?: (nameNode.y + 22f)) - 10.5f   // centred on the pointer button, just left of it
         val hid = 900000 + name.hashCode().and(0xffff)
         val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", py + 2.5f).put("w", 52).put("h", 15)
             .put("tx", JSONObject().put("t", "Open hub").put("fs", 11).put("fw", 600).put("c", rgba(1f)).put("ls", 0))

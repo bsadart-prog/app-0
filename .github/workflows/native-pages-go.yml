@@ -1,0 +1,57 @@
+name: native-pages-go
+# Compiles the WANO web screens (dark + light) into native display lists and puts them on the public bucket for the native app's PageScreen. Runs only when .github/native-pages.trigger changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/native-pages-go.trigger']
+permissions: { contents: read }
+concurrency: { group: native-pages-go, cancel-in-progress: false }
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Secrets present? (fail in seconds, not after the long compile)
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN is empty. Add it under Settings > Secrets and variables > Actions > Secrets (exact name, repository secret, not a Variable)"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID is empty. Same place, exact name."; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Token can write to the bucket? (fail in seconds)
+        run: |
+          echo ok > /tmp/probe.txt
+          npx --yes wrangler@4 r2 object put wano-tiles/pages/_probe.txt --file /tmp/probe.txt --remote
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Assemble the site locally (last full site + the rebuilt hubs) so screens do not depend on the preview deploy
+        run: |
+          set -e
+          PUB=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev
+          curl -sSf "$PUB/wano-bundle.json" -o /tmp/bundle.json
+          curl -sSf "$(python3 -c "import json;print(json.load(open('/tmp/bundle.json'))['url'])")" -o /tmp/bundle.zip
+          mkdir /tmp/site && unzip -q /tmp/bundle.zip -d /tmp/site
+          rm -rf /tmp/site/hub-*; unzip -q native/webdata.zip -d /tmp/site
+          rm -rf /tmp/site/go; unzip -q native/godata.zip -d /tmp/site   # the Go screens come from the repo's current build, never from an older bundle
+          ls /tmp/site/go/Go | wc -l
+          ls -d /tmp/site/hub-* | wc -l
+          cd /tmp/site && (nohup python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 2; curl -sSf http://localhost:8765/hub-food-groceries/s/H3-C01.html | grep -c hb-kit
+      - name: Compile every reachable screen
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 wrangler@4 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node pipeline/native/pages.js http://localhost:8765 /tmp/pages pipeline/native/pages.go.seeds.txt 20 412 | tee /tmp/pages.log
+          du -sh /tmp/pages; ls /tmp/pages | wc -l
+          ls -l /tmp/pages | grep 'go__Go__\(089\|go-sheet\)' | awk '{print $5, $9}'
+      - name: Publish
+        run: |
+          cd /tmp/pages
+          mkdir -p /tmp/gz
+          # gzip: the phone downloads a tenth of the bytes (the bucket serves Content-Encoding gzip, the phone unpacks it on the fly)
+          # each file is retried (Cloudflare answers an occasional 500); a file that still fails is listed, and the step goes red only then
+          ls | xargs -P 12 -I{} sh -c 'gzip -9 -c "{}" > "/tmp/gz/{}" && for t in 1 2 3 4; do /tmp/pw/node_modules/.bin/wrangler r2 object put "wano-tiles/pages/{}" --file "/tmp/gz/{}" --content-type application/json --content-encoding gzip --remote >/dev/null 2>&1 && exit 0; sleep $((t*3)); done; echo "UPLOAD FAILED {}" >> /tmp/failed.txt; exit 1' || true
+          if [ -s /tmp/failed.txt ]; then echo "::error::$(wc -l < /tmp/failed.txt) files not uploaded"; head -20 /tmp/failed.txt; exit 1; fi
+          { echo "### Native screens"; tail -3 /tmp/pages.log; } >> "$GITHUB_STEP_SUMMARY"

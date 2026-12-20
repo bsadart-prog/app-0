@@ -1,0 +1,68 @@
+package africa.wano.nativeapp
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.io.File
+
+/**
+ * Evidence for the next build: when the app dies or hangs on a real phone, the stack is written down and shown on the next launch,
+ * so a screenshot of it is enough to find the cause. A hang is a main thread that does not answer for 4 seconds.
+ */
+object CrashLog {
+    private var dir: File? = null
+    @Volatile private var lastBeat = System.currentTimeMillis()
+    @Volatile private var reported = false
+
+    fun install(ctx: Context) {
+        dir = ctx.filesDir
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try { File(dir, "crash.txt").writeText("CRASH on thread ${t.name} at ${java.util.Date()}\n" + android.util.Log.getStackTraceString(e).take(6000)) } catch (_: Throwable) { }
+            prev?.uncaughtException(t, e)
+        }
+        val main = Handler(Looper.getMainLooper())
+        Thread {
+            while (true) {
+                main.post { lastBeat = System.currentTimeMillis(); reported = false }
+                try { Thread.sleep(1000) } catch (_: Throwable) { }
+                if (System.currentTimeMillis() - lastBeat > 4000 && !reported) {
+                    reported = true
+                    try {
+                        val st = Looper.getMainLooper().thread.stackTrace.joinToString("\n") { "  at $it" }
+                        File(dir, "hang.txt").writeText("HANG (main thread silent ${(System.currentTimeMillis() - lastBeat) / 1000}s) at ${java.util.Date()}\n$st".take(6000))
+                    } catch (_: Throwable) { }
+                }
+            }
+        }.apply { isDaemon = true; name = "wano-watchdog" }.start()
+    }
+
+    fun pending(): String? = try {
+        listOf("crash.txt", "hang.txt").mapNotNull { n -> File(dir, n).takeIf { it.exists() }?.readText() }.joinToString("\n\n").ifBlank { null }
+    } catch (_: Throwable) { null }
+
+    fun clear() { try { File(dir, "crash.txt").delete(); File(dir, "hang.txt").delete() } catch (_: Throwable) { } }
+}
+
+@Composable
+fun CrashBanner() {
+    var txt by remember { mutableStateOf(CrashLog.pending()) }
+    val t = txt ?: return
+    Column(Modifier.fillMaxSize().background(Color(0xEE101010)).padding(16.dp).padding(top = 28.dp)) {
+        Text("WANO caught a problem last time", color = Color(0xFFFFB84C), fontSize = 18.sp)
+        Text("Screenshot this and send it. Tap here to close.", color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp).clickable { CrashLog.clear(); txt = null })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { Text(t, color = Color(0xFFDDDDDD), fontSize = 10.sp, lineHeight = 13.sp) }
+    }
+}

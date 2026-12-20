@@ -1,0 +1,14 @@
+goboda 512x405 visible=112484 of 207360 premul=true
+gocab 512x244 visible=90030 of 124928 premul=true
+gohitch 512x495 visible=115221 of 253440 premul=true
+gobus 512x289 visible=113081 of 147968 premul=true
+goerrands 512x451 visible=136802 of 230912 premul=true
+gorelay 640x375 visible=176076 of 240000 premul=true
+gorunners 512x384 visible=110049 of 196608 premul=true
+gofreight 640x245 visible=107370 of 156800 premul=true
+gocharter 640x407 visible=209521 of 260480 premul=true
+gowater 640x236 visible=83210 of 151040 premul=true
+goemergency 624x640 visible=309409 of 399360 premul=true
+gocab 512x244 visible=90030 of 124928 premul=true
+cabpearl 640x247 visible=108943 of 158080 premul=true
+drew 1236x2700

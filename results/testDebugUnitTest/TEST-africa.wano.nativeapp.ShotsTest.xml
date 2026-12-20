@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="africa.wano.nativeapp.ShotsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-20T16:56:24" hostname="runnervmee2he" time="8.905">
+  <properties/>
+  <testcase name="groceriesKit2" classname="africa.wano.nativeapp.ShotsTest" time="7.194"/>
+  <testcase name="groceriesSwiped" classname="africa.wano.nativeapp.ShotsTest" time="0.546"/>
+  <testcase name="groceriesMid" classname="africa.wano.nativeapp.ShotsTest" time="0.493"/>
+  <testcase name="groceriesTop" classname="africa.wano.nativeapp.ShotsTest" time="0.529"/>
+  <testcase name="liveParse" classname="africa.wano.nativeapp.ShotsTest" time="0.081"/>
+  <testcase name="headerHits" classname="africa.wano.nativeapp.ShotsTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -152,11 +152,11 @@ private fun addOpenHub(root: Node) {
         val nc = firstCol(nameNode) ?: androidx.compose.ui.graphics.Color.White
         fun rgba(a: Float) = "rgba(${(nc.red * 255).toInt()},${(nc.green * 255).toInt()},${(nc.blue * 255).toInt()},$a)"
         val tc = firstTxt(cnt) ?: ""
-        val x = cnt.x + 118f
+        val ob = findE(root, "obOpen"); val x = (ob?.x ?: 352f) - 8f - 70f; val py = nameNode.y + 1f   // the name's line, right beside the expand arrow
         val hid = 900000 + name.hashCode().and(0xffff)
-        val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", cnt.y + 10.5f).put("w", 52).put("h", 15)
+        val label = JSONObject().put("id", hid + 1).put("x", x + 10f).put("y", py + 2.5f).put("w", 52).put("h", 15)
             .put("tx", JSONObject().put("t", "Open hub").put("fs", 11).put("fw", 600).put("c", rgba(1f)).put("ls", 0))
-        val j = JSONObject().put("id", hid).put("x", x).put("y", cnt.y + 8f).put("w", 70).put("h", 21)
+        val j = JSONObject().put("id", hid).put("x", x).put("y", py).put("w", 70).put("h", 21)
             .put("r", JSONArray().put(11).put(11).put(11).put(11))
             .put("bg", JSONArray().put(JSONObject().put("k", "c").put("c", rgba(.14f))))
             .put("bd", JSONArray().put(1).put(rgba(.4f)))

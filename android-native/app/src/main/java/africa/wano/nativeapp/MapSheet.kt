@@ -365,7 +365,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                         listOf("On a motobike", "In a car").forEachIndexed { i, n -> Chip(n, live.hv == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.hv = i } }
                     }
                     if (m == 1) {
-                        val CLN = listOf("Pearl", "Rwenzori", "Nile"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
+                        val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
                         Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CLN.forEachIndexed { i, n -> Chip(n, live.cls == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.cls = i } } }
                         Text(CLN[live.cls] + ": " + CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(bottom = 6.dp))
                     }

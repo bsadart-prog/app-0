@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.drawLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +58,9 @@ internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: Snapsh
     var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
+    var gctx: androidx.compose.ui.graphics.GraphicsContext? = null; var noLayers = false; private val layers = HashMap<Int, androidx.compose.ui.graphics.layer.GraphicsLayer>()
+    /** one off-screen layer per roulette card, for the blur of the cards out of focus (needs Android 12+; older phones just see them faded) */
+    fun layerFor(id: Int): androidx.compose.ui.graphics.layer.GraphicsLayer? { if (noLayers || android.os.Build.VERSION.SDK_INT < 31) return null; val g = gctx ?: return null; return layers.getOrPut(id) { g.createGraphicsLayer() } }
     private val shCache = HashMap<String, ImageBitmap>()
     /** the blurred silhouette of a rounded box, made once and kept (white at full strength: the caller tints it with alpha) */
     fun shadowImg(w: Float, h: Float, r: Float, blur: Float, col: Color, pad: Float): ImageBitmap? {
@@ -115,6 +119,11 @@ private fun DrawScope.animNode(n: Node, ox: Float, a0: Float, c: Cx, fp: Boolean
 }
 
 internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass: Boolean, noAn: Boolean = false) {
+    if (n.act?.id == "openhub" && n.bd != null) {   // the Open hub pill breathes: a soft glow that swells and fades
+        val ph = ((System.nanoTime() / 1_000_000L) % 2400L) / 2400f; val pu = (0.5f + 0.5f * kotlin.math.sin(ph * 6.2831855f))
+        val gc = n.bd.second.copy(alpha = 1f)
+        for (i in 1..3) drawRoundRect(gc.copy(alpha = (.16f - i * .04f) * (.35f + .65f * pu) * a0), Offset(n.x + ox - i * 2.2f * (.5f + pu), n.y - i * 2.2f * (.5f + pu)), androidx.compose.ui.geometry.Size(n.w + i * 4.4f * (.5f + pu), n.h + i * 4.4f * (.5f + pu)), androidx.compose.ui.geometry.CornerRadius(n.h / 2f + i * 2.2f))
+    }
     if (n.fixed && !fixedPass) return
     if (c.hideTk && n.eid == "tk") return
     if (n.eid == "ghGo" && !c.ghIn && !c.bare) {
@@ -268,11 +277,25 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             else {
                 val g = if (!fixedPass && !k.fixed) c.dyFor(k, n) else 0f
                 if (n.eid == "hbKit") {
-                    // the roulette, the web's wheel (feel.js): a = distance from the middle in card widths; tilt 34deg toward the middle, scale -10%, dim -40%
-                    val mx = k.x + ox + shift + k.w / 2f; val my = k.y + k.h / 2f + g
-                    val aa = ((mx - (n.x + ox + n.w / 2f)) / k.w).coerceIn(-1.3f, 1.3f); val q = min(1f, abs(aa))
-                    val myl = k.y + k.h / 2f; val mt = kitMatrix(aa, mx, myl, k.w / 2f, k.h / 2f)
-                    drawIntoCanvas { cv -> val nc = cv.nativeCanvas; nc.save(); nc.translate(0f, g); nc.concat(mt); drawNode(k, ox + shift + po, a * (1f - .4f * q), c, fixedPass); nc.restore() }
+                    // "Carousel depth" (the transition video, item 9): the card in the middle is full size, sharp, lifted on a soft shadow; its neighbours are smaller, faded and out of focus, tucked part-way behind it. No tilt. Nearest is drawn last.
+                    val kw = k.w; val mx = k.x + ox + shift + kw / 2f
+                    val aa = ((mx - (n.x + ox + n.w / 2f)) / kw).coerceIn(-3f, 3f); val ab = abs(aa); val q1 = min(1f, ab); val q2 = (ab - 1f).coerceIn(0f, 1f)
+                    val dist = if (ab <= 1f) .84f * kw * ab else .84f * kw + (ab - 1f) * .58f * kw
+                    val dx = (if (aa < 0f) -dist else dist) - aa * kw
+                    val sc = 1f - .2f * q1 - .1f * q2; val al = a * (1f - .38f * q1 - .3f * q2); val blur = 5.5f * q1 + 3f * q2
+                    val cxm = mx + dx; val cym = k.y + k.h / 2f
+                    if (q1 < .5f) { val sh = (1f - q1 * 2f) * .1f; for (i in 1..4) drawRoundRect(Color.Black.copy(alpha = sh), Offset(k.x + ox + shift + 5f - i * 2f, k.y + g + 6f + i * 3.5f), androidx.compose.ui.geometry.Size(kw - 10f + i * 4f, k.h - 6f), androidx.compose.ui.geometry.CornerRadius(20f)) }
+                    val gl = if (blur > .2f) c.layerFor(k.id) else null
+                    var done = false
+                    if (gl != null) try {
+                        val lw = Math.ceil(kw.toDouble()).toInt() + 40; val lh = Math.ceil(k.h.toDouble()).toInt() + 40
+                        gl.record(androidx.compose.ui.unit.IntSize(lw, lh)) { withTransform({ translate(20f - (k.x + ox + shift + po), 20f - k.y) }) { drawNode(k, ox + shift + po, 1f, c, fixedPass) } }
+                        gl.topLeft = androidx.compose.ui.unit.IntOffset(Math.round(cxm - kw / 2f - 20f), Math.round(k.y + g - 20f))
+                        gl.pivotOffset = Offset(20f + kw / 2f, 20f + k.h / 2f); gl.scaleX = sc; gl.scaleY = sc; gl.alpha = al.coerceIn(0f, 1f)
+                        gl.renderEffect = androidx.compose.ui.graphics.BlurEffect(blur, blur, androidx.compose.ui.graphics.TileMode.Decal)
+                        drawLayer(gl); done = true
+                    } catch (e: Throwable) { c.noLayers = true }
+                    if (!done) withTransform({ translate(dx, g); scale(sc, sc, Offset(mx, cym)) }) { drawNode(k, ox + shift + po, al, c, fixedPass) }
                 }
                 else if (g != 0f) withTransform({ translate(0f, g) }) { drawNode(k, ox + shift + po, a, c, fixedPass) }
                 else drawNode(k, ox + shift + po, a, c, fixedPass)
@@ -281,7 +304,8 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         val q0 = c.qdAnim; if (n.eid == "qd") c.qdAnim = true   // the four Quattro cards keep hopping, eager to shuffle out, like the web's qc-eager
         // a list that fades into the page (the web's bottom "mask" strip): instead of painting a colour over it, which never matches the page behind (a seam in the dark theme), what was drawn before the strip is faded out in place, so the real page shows through
         val fi = if (fixedPass || c.bare) -1 else n.ch.indexOfFirst { isFadeStrip(it) }
-        val body: DrawScope.() -> Unit = if (fi < 0) { { n.ch.forEachIndexed { i, k -> sub(k, i) } } } else { {
+        val kitOrder = if (n.eid == "hbKit") n.ch.indices.sortedByDescending { abs((n.ch[it].x + ox + shift + n.ch[it].w / 2f) - (n.x + ox + n.w / 2f)) } else emptyList()
+        val body: DrawScope.() -> Unit = if (fi < 0) { { if (kitOrder.isNotEmpty()) kitOrder.forEach { sub(n.ch[it], it) } else n.ch.forEachIndexed { i, k -> sub(k, i) } } } else { {
             val f = n.ch[fi]; val gF = c.dyFor(f, n)
             drawIntoCanvas { cv ->
                 val bounds = androidx.compose.ui.geometry.Rect(-20000f, -20000f, 20000f, 40000f)
@@ -366,21 +390,6 @@ internal fun collect(n: Node, out: MutableSet<String>) {
     n.ch.forEach { collect(it, out) }
 }
 internal fun vscrolls(n: Node, out: MutableList<Node>, intoFixed: Boolean) { if (n.vs > 0f) out.add(n); n.ch.forEach { if (intoFixed || !it.fixed) vscrolls(it, out, intoFixed) } }
-/** The web's wheel (feel.js): perspective(900px) rotateY(-a*34deg) scale(1-q*.1), about the card's own centre. a = distance from the middle in card widths. Camera's sign is fixed by KitTest, which checks the near edge. */
-internal fun kitMatrix(aa: Float, mx: Float, my: Float, hw: Float, hh: Float): android.graphics.Matrix {
-    // CSS: perspective(900) rotateY(th) with th = -a*34deg; a point (x,y) of the card (relative to its centre) goes to z = -x*sin(th), x' = x*cos(th); everything is scaled by P/(P - z). Computed here for the 4 corners, then the canvas is warped to them.
-    val q = min(1f, abs(aa)); val th = Math.toRadians((-aa * 34f).toDouble()); val cs = Math.cos(th).toFloat(); val sn = Math.sin(th).toFloat(); val P = 900f
-    val sc = 1f - q * .1f
-    val xs = floatArrayOf(-hw, hw, hw, -hw); val ys = floatArrayOf(-hh, -hh, hh, hh)
-    val src = FloatArray(8); val dst = FloatArray(8)
-    for (i in 0..3) {
-        val z = -xs[i] * sn; val f = P / (P - z)
-        src[i * 2] = mx + xs[i]; src[i * 2 + 1] = my + ys[i]
-        dst[i * 2] = mx + xs[i] * cs * f * sc; dst[i * 2 + 1] = my + ys[i] * f * sc
-    }
-    val mt = android.graphics.Matrix(); mt.setPolyToPoly(src, 0, dst, 0, 4); return mt
-}
-internal const val KIT_SIGN = 1f
 internal fun hscrolls(n: Node, out: MutableList<Node>) { if (n.hs != null) out.add(n); n.ch.forEach { hscrolls(it, out) } }
 
 internal fun hit(n0: Node, x: Float, y: Float, ox: Float, c: Cx, fixedPass: Boolean, ng: Boolean = false): Act? {
@@ -424,3 +433,6 @@ private fun DrawScope.drawChildCard(n: Node, ox: Float, a: Float, c: Cx, fp: Boo
     }
     drawNode(lab, ox, a, c, fp)
 }
+
+/** The Go landing's little map, drawn on its own layer with its animations running (dotted route flowing, riders drifting, rings leaving the green dot) */
+internal fun DrawScope.drawLiveSvg(sv: Svg, n: Node, c: Cx) = drawSvg(sv, n, 0f, 1f, c)

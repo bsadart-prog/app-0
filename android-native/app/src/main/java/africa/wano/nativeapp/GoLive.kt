@@ -207,6 +207,7 @@ internal class GoLive(val greetName: String?) {
     var mode by mutableIntStateOf(0)            // 0 GoBoda, 1 GoCab, 2 GoHitch
     var km by mutableFloatStateOf(7f)
     var switcher by mutableStateOf(false)
+    var mapSvg: Svg? = null                     // the little map with its animations; the page keeps only the still parts, the screen draws the moving ones on top
     var barX by mutableFloatStateOf(0f)         // the 'More ways to move' row, swiped sideways
     var cls by mutableIntStateOf(0)             // Pearl, Rwenzori, Nile
     var hv by mutableIntStateOf(0)              // Hitch: 0 motobike, 1 car
@@ -244,7 +245,7 @@ internal class GoLive(val greetName: String?) {
     }
     fun mc(): Long = mcOf()
     fun note(): String {
-        val CLN = listOf("Pearl", "Rwenzori", "Nile"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
+        val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
         return when (mode) { 0 -> "GoBoda, ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
             1 -> "GoCab ${CLN[cls]} (${CLD[cls]}), ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
             else -> "Hitch ${if (hv == 0) "motobike" else "car"} seat, ${kmTxt().removeSuffix(" km")} km. An estimate that moves with fuel and demand." }
@@ -281,6 +282,8 @@ internal class GoLive(val greetName: String?) {
         for (e in listOf("ghCls", "ghHv")) findEid(root, e)?.let { g -> g.ch.getOrNull(0)?.let { tmplOn[e] = it }; g.ch.getOrNull(1)?.let { tmplOff[e] = it } }
         fun mod(n: Node): Node {
             var k = n
+            if (n.tx?.t == "Nile") return setTx(n, "Executive")
+            n.svg?.let { sv -> if (sv.vb.size >= 4 && sv.vb[2] == 360f && sv.vb[3] == 96f && sv.shapes.any { it.an.isNotEmpty() || it.dsp != 0f }) { mapSvg = sv; return n.cp(svg = Svg(sv.vb, sv.shapes.filter { it.an.isEmpty() && it.dsp == 0f }, sv.slice)) } }
             when (n.eid) {
                 "ghHi" -> return setTx(n, greeting())
                 "ghRiders" -> return setTx(n, (if (mode == 1) max(2, riders - 2) else riders).toString())

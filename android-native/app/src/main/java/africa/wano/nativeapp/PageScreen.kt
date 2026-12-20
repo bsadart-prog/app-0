@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.verticalDrag
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -141,7 +142,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             val spNow by rememberUpdatedState(sp)
             val imgs = remember(base) { mutableStateMapOf<String, ImageBitmap>() }
             val hs = remember(base) { mutableStateMapOf<Int, Float>() }
-            val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.skipInert = true; it.light = !c.dark } }
+            val gctx = androidx.compose.ui.platform.LocalGraphicsContext.current
+            val cx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = sp.w; it.skipInert = true; it.light = !c.dark; it.gctx = gctx } }
             // the expertise picker: what was chosen is written into the field itself, so a chosen row is visibly locked in
             LaunchedEffect(base, xr) {
                 fun xs(n: Node, out: MutableList<Node>) { val x = n.act?.let { xParse(it) }; if (x != null && x.kind != "go" && x.roles.startsWith("[")) out.add(n) else n.ch.forEach { xs(it, out) } }
@@ -237,6 +239,17 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             onDragEnd = { val vx = vt.calculateVelocity().x / s; tgt?.let { settle(it, vx) }; tgt = null }, onDragCancel = { tgt?.let { settle(it) }; tgt = null },
                             onHorizontalDrag = { ch, dx -> vt.addPosition(ch.uptimeMillis, ch.position); tgt?.let { n -> ch.consume(); cx.hs[n.id] = ((cx.hs[n.id] ?: 0f) - dx / s).coerceIn(0f, maxOf(0f, (n.hs ?: n.w) - n.w)); if (n.eid == "hbKit" && n.ch.isNotEmpty()) cx.kitCurS.intValue = nearest(n) } })
                     }.pointerInput(base) {
+                        // the distance slider: a finger on it sets the value at once and then follows, like the web's range input
+                        awaitEachGesture {
+                            val lv = live ?: return@awaitEachGesture
+                            val d0 = awaitFirstDown(requireUnconsumed = false)
+                            val sr = lv.sliderRect(spNow) ?: return@awaitEachGesture
+                            val px = d0.position.x / s; val py = d0.position.y / s
+                            if (py < sr[1] - 14f || py > sr[1] + sr[3] + 14f || px < sr[0] - 12f || px > sr[0] + sr[2] + 12f) return@awaitEachGesture
+                            lv.km = lv.kmAtX(sr, px); d0.consume()
+                            drag(d0.id) { ch -> lv.km = lv.kmAtX(sr, ch.position.x / s); ch.consume() }
+                        }
+                    }.pointerInput(base) {
                         // a box that scrolls inside itself (the web's overflow-y:auto sheets): a vertical drag that starts on it moves its content, not the page
                         awaitEachGesture {
                             val d0 = awaitFirstDown(requireUnconsumed = false)
@@ -249,7 +262,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - moved.positionChange().y / s).coerceIn(0f, tgt.vs)
                             verticalDrag(moved.id) { ch -> cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - ch.positionChange().y / s).coerceIn(0f, tgt.vs); ch.consume() }
                         }
-                    }.pointerInput(base) { detectTapGestures { o -> ripPt = Offset(o.x, o.y - sc.value); ripScope.launch { rip.snapTo(0f); rip.animateTo(1f, androidx.compose.animation.core.tween(460)) }; go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
+                    }.pointerInput(base) { detectTapGestures { o -> go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
                             Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.perf("tile")) {
@@ -302,7 +315,18 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         }
                     }
                 }
-                Canvas(Modifier.fillMaxSize()) { val q = rip.value; if (q < 1f) drawCircle((if (c.dark) Color.White else Color.Black).copy(alpha = .2f * (1f - q)), 16.dp.toPx() + 44.dp.toPx() * q, ripPt) }
+                run {   // the Go landing's little map, live like the web's: the route's dots flow, riders drift, rings leave the green dot
+                    val mv = live?.mapSvg
+                    val mapN = if (live != null && mv != null) remember(spNow) { fun f(n: Node): Node? = if (n.svg != null && n.svg.vb.size >= 4 && n.svg.vb[2] == 360f && n.svg.vb[3] == 96f) n else n.ch.firstNotNullOfOrNull { f(it) }; f(spNow.root) } else null
+                    if (mapN != null && mv != null) {
+                        val mcx = remember(base) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = spNow.w; it.light = !c.dark; it.anim = true } }
+                        var mt by remember { mutableFloatStateOf(0f) }
+                        val vis = (mapN.y + mapN.h) * s - sc.value > 0f && mapN.y * s - sc.value < hPx
+                        LaunchedEffect(vis) { if (vis) while (true) { androidx.compose.runtime.withFrameNanos { mt = (it / 1_000_000L % 1_000_000L) / 1000f } } }
+                        Canvas(Modifier.fillMaxSize()) { mt; mcx.time = mt
+                            clipRect(0f, 96f * s, size.width, size.height) { withTransform({ translate(0f, -sc.value.toFloat()); scale(s, s, Offset.Zero) }) { drawLiveSvg(mv, mapN, mcx) } } }
+                    }
+                }
                 cap?.let { sn ->
                     val bizI = remember(sn) { if (isBizSheet(sn)) bizInfo(sn) else null }
                     if (bizI != null) {

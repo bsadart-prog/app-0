@@ -1,0 +1,25 @@
+# Calls the servers the app depends on from a build machine and publishes the status codes on the "probe" branch.
+name: probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/probe.trigger']
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          mkdir -p /tmp/out; O=/tmp/out/probe.txt; : > $O
+          p() { echo "== $1" >> $O; curl -s -m 25 -A "Mozilla/5.0 (Linux; Android 13; WANO-Native)" -D - -o /tmp/b "$1" | head -12 >> $O; echo "body bytes: $(stat -c %s /tmp/b)" >> $O; head -c 300 /tmp/b >> $O; echo >> $O; }
+          A=https://wano-api.wanoapp.workers.dev; S=https://wano-preview.wanoapp.workers.dev
+          p "$A/v1/businesses?hub=H3"
+          p "$A/v1/businesses/search?q=boda"
+          p "$A/v1/ticker"
+          p "$S/home/hubmap.js"
+          p "$S/home/geo/cells/0_0.json"
+          p "$S/hub-food-groceries/d/_feed.json"
+          p "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/index.json"
+          cd /tmp/out && git init -q -b probe && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm probe && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe

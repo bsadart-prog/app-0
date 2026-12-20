@@ -60,7 +60,7 @@ internal fun ModSheet(live: GoLive, onOpen: (String, String) -> Unit) {
                                         if (m.ride >= 0) { live.mode = m.ride; live.barX = 0f } else onOpen(m.url, m.name)
                                     }.padding(vertical = 12.dp, horizontal = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
-                            ) { ModPic(m.slug, m.name, m.color); Text(m.name, style = t(11, 600, c.text), modifier = Modifier.padding(top = 6.dp), maxLines = 1) }
+                            ) { ModPic(m.slug, m.name, m.color); Text(m.name, style = t(11, 600, c.text), modifier = Modifier.padding(top = 6.dp), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                         }
                         repeat((if (g == "SOS") 2 else 4) - row.size) { Spacer(Modifier.weight(1f)) }
                     }

@@ -63,7 +63,7 @@ async function captureSheets(p, url) {
   const MODE = process.env.WANO_HUB_ROUTES || 'cbr';
   for (const s of seeds.slice()) { const m = new URL(s).pathname.match(/^\/(hub-[a-z0-9-]+)\/$/); if (!m) continue;
     try { const mod = await (await fetch(base + '/' + m[1] + '/module.json')).json(); const ids = Object.keys(mod.routes || {});
-      const ok = id => MODE === 'all' || (MODE === 'r' ? /-R(-\d+)?$/.test(id) : (/^H\d+-(001|C\d+(-B-\d+)?)$/.test(id) || (MODE === 'cbr' && /-R(-\d+)?$/.test(id))));
+      const ok = id => MODE === 'all' || (MODE === 'r' ? /-R(-\d+)?$/.test(id) : MODE === 'c' ? /^H\d+-(001|C\d+)$/.test(id) : (/^H\d+-(001|C\d+(-B-\d+)?)$/.test(id) || (MODE === 'cbr' && /-R(-\d+)?$/.test(id))));
       ids.filter(ok).forEach(id => { const u = base + '/' + m[1] + '/#/' + id; if (!seen.has(u)) { seen.add(u); queue.push(u) } }) } catch (e) { bad.push(s + ' module.json ' + String(e.message).slice(0, 40)) } }
   let active = 0;
   const workers = Array.from({ length: 4 }, async () => { while (done.length + bad.length < MAX) { const u = queue.shift(); if (!u) { if (!active) return; await new Promise(r => setTimeout(r, 300)); continue } active++; try { await one(u) } finally { active-- } } });

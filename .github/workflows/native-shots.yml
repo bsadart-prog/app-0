@@ -49,7 +49,7 @@ jobs:
         id: draw
         working-directory: android-native
         continue-on-error: true
-        run: gradle :app:testDebugUnitTest --tests '*ShotsTest*' --no-daemon --console=plain 2>&1 | tail -60
+        run: gradle :app:testDebugUnitTest --tests '*ShotsTest*' --tests '*UiTest*' --no-daemon --console=plain 2>&1 | tail -60
       - name: Publish
         if: always()
         run: |

@@ -1,8 +1,1 @@
 /go/Go/089-search-routes.html
-/go/GoEmergency/GE-076-gomed-request.html
-/go/GoEmergency/GE-016-goassist-request.html
-/hub-faith/
-/hub-civic/
-/hub-professional-financial/
-/hub-mobility-auto/
-/hub-farming-production/

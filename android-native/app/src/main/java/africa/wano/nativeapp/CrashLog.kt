@@ -58,11 +58,13 @@ object CrashLog {
 
 @Composable
 fun CrashBanner() {
-    var txt by remember { mutableStateOf(CrashLog.pending()) }
+    // read once and wiped at once, so it never comes back on the next opens
+    var txt by remember { mutableStateOf(CrashLog.pending()?.also { CrashLog.clear() }) }
     val t = txt ?: return
-    Column(Modifier.fillMaxSize().background(Color(0xEE101010)).padding(16.dp).padding(top = 28.dp)) {
-        Text("WANO caught a problem last time", color = Color(0xFFFFB84C), fontSize = 18.sp)
-        Text("Screenshot this and send it. Tap here to close.", color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp).clickable { CrashLog.clear(); txt = null })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { Text(t, color = Color(0xFFDDDDDD), fontSize = 10.sp, lineHeight = 13.sp) }
+    val lines = t.lines().filter { !it.contains("android.view.") && !it.contains("com.android.internal") && !it.contains("android.app.") }.take(30).joinToString("\n")
+    Column(Modifier.fillMaxSize().background(Color(0xF2101010)).clickable { txt = null }.padding(16.dp).padding(top = 28.dp)) {
+        Text("Tap anywhere to close", color = Color(0xFFFFB84C), fontSize = 18.sp)
+        Text("Caught last time. Screenshot, then close.", color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
+        Text(lines, color = Color(0xFFDDDDDD), fontSize = 10.sp, lineHeight = 13.sp)
     }
 }

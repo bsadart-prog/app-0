@@ -229,7 +229,7 @@ function bizCtx() { if (bizCtx.v) return bizCtx.v; let n = '', c = ''; try { con
     }
     if (tag === 'svg' && el.parentElement && el.parentElement.classList.contains('lk-sc')) {   // a Go mode's hero picture: his own image replaces the drawn illustration
       const mm = /(Go[A-Za-z]+)/.exec(document.title || ''); const slug = mm && mm[1].toLowerCase();
-      if (slug && ['goboda','gocab','gohitch','gobus','goerrands','gorelay','gorunners','goheavy','gofreight','gocharter','gowater','gomaterials','goemergency'].includes(slug)) { node.im = { u: 'asset:goico/' + slug, fit: 'contain' }; return node }
+      if (slug && ['goboda','gocab','gohitch','gobus','goerrands','gorelay','gorunners','goheavy','gofreight','gocharter','gowater','gomaterials','goemergency'].includes(slug)) { node.im = { u: 'asset:goico/' + (slug === 'gobus' ? 'herobus' : slug), fit: 'contain' }; return node }
     }
     if (tag === 'svg') { node.s = svgNode(el, r);
       // SVG <text> (price tags, badges): the path walker skips it, so emit it as ordinary text children

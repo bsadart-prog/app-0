@@ -173,7 +173,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         return
     }
     val a = a0 * n.o * (if (n.eid == "hdrBg") c.hdrA else 1f)
-    if (n.w <= 0f && n.h <= 0f && n.tx == null) return
+    if (n.w <= 0f && n.h <= 0f && n.tx == null && n.ch.isEmpty()) return
     if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
     // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
     val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn" || n.eid == "hmSheet") emptyList() else n.sh

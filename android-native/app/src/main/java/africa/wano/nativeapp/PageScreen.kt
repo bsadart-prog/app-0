@@ -247,7 +247,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             val px = d0.position.x / s; val py = d0.position.y / s
                             if (py < sr[1] - 14f || py > sr[1] + sr[3] + 14f || px < sr[0] - 12f || px > sr[0] + sr[2] + 12f) return@awaitEachGesture
                             lv.km = lv.kmAtX(sr, px); d0.consume()
-                            drag(d0.id) { ch -> lv.km = lv.kmAtX(sr, ch.position.x / s); ch.consume() }
+                            // follow the finger and swallow the release too: the tap handler under this one otherwise fires on lift and snaps the slider to where the finger left it
+                            while (true) { val ev = awaitPointerEvent(); val ch = ev.changes.firstOrNull { it.id == d0.id } ?: break; ch.consume(); if (!ch.pressed) break; lv.km = lv.kmAtX(sr, ch.position.x / s) }
                         }
                     }.pointerInput(base) {
                         // a box that scrolls inside itself (the web's overflow-y:auto sheets): a vertical drag that starts on it moves its content, not the page
@@ -260,7 +261,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                             val moved = awaitVerticalTouchSlopOrCancellation(d0.id) { ch, _ -> ch.consume() } ?: return@awaitEachGesture
                             Dbg.i("VSCROLL start node=${tgt.id} vs=${tgt.vs} at=${cx.vy[tgt.id] ?: 0f}")
                             cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - moved.positionChange().y / s).coerceIn(0f, tgt.vs)
-                            verticalDrag(moved.id) { ch -> cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - ch.positionChange().y / s).coerceIn(0f, tgt.vs); ch.consume() }
+                            while (true) { val ev = awaitPointerEvent(); val ch = ev.changes.firstOrNull { it.id == moved.id } ?: break; ch.consume(); if (!ch.pressed) break; cx.vy[tgt.id] = ((cx.vy[tgt.id] ?: 0f) - ch.positionChange().y / s).coerceIn(0f, tgt.vs) }
                         }
                     }.pointerInput(base) { detectTapGestures { o -> go(o.x, o.y - sc.value, fixed.isNotEmpty()) } }) {
                         for (i in 0 until nT) {

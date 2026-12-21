@@ -25,6 +25,7 @@ object CrashLog {
     private var dir: File? = null
     @Volatile private var lastBeat = System.currentTimeMillis()
     @Volatile private var reported = false
+    @Volatile private var fg = 0   // started activities: a backgrounded app is frozen by the system, which is not a hang
 
     fun install(ctx: Context) {
         dir = ctx.filesDir
@@ -33,12 +34,21 @@ object CrashLog {
             try { File(dir, "crash.txt").writeText("CRASH on thread ${t.name} at ${java.util.Date()}\n" + android.util.Log.getStackTraceString(e).take(6000)) } catch (_: Throwable) { }
             prev?.uncaughtException(t, e)
         }
+        (ctx.applicationContext as? android.app.Application)?.registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(a: android.app.Activity) { fg++; lastBeat = System.currentTimeMillis(); reported = false }
+            override fun onActivityStopped(a: android.app.Activity) { fg = maxOf(0, fg - 1) }
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityResumed(a: android.app.Activity) { lastBeat = System.currentTimeMillis(); reported = false }
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
         val main = Handler(Looper.getMainLooper())
         Thread {
             while (true) {
                 main.post { lastBeat = System.currentTimeMillis(); reported = false }
                 try { Thread.sleep(1000) } catch (_: Throwable) { }
-                if (System.currentTimeMillis() - lastBeat > 4000 && !reported) {
+                if (fg > 0 && System.currentTimeMillis() - lastBeat > 4000 && !reported) {
                     reported = true
                     try {
                         val raw = Looper.getMainLooper().thread.stackTrace; if (raw.isNotEmpty() && raw[0].methodName == "nativePollOnce") { reported = false; continue }

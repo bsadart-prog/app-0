@@ -126,8 +126,8 @@ private fun styleJson(tiles: String, dark: Boolean, mc: String): String {
  {"id":"rt-glow","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,6,14,9,17,12],"line-opacity":0.5,"line-blur":5}},
  {"id":"rt-case","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#000000","line-width":["interpolate",["linear"],["zoom"],8,3,14,5,17,7],"line-opacity":0.3}},
  {"id":"rt","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,1.6,14,2.8,17,4]}},
- {"id":"pin-pulse","type":"circle","source":"pins","paint":{"circle-radius":16,"circle-color":"$mc","circle-opacity":0.22}},
- {"id":"pin","type":"circle","source":"pins","paint":{"circle-radius":["case",["==",["get","k"],"to"],8,7],"circle-color":"$mc","circle-stroke-color":"#ffffff","circle-stroke-width":["case",["==",["get","k"],"to"],2,0]}},
+ {"id":"pin-pulse","type":"circle","source":"pins","paint":{"circle-radius":16,"circle-color":["case",["==",["get","k"],"to"],"#F4FFFA","#FF8A75"],"circle-opacity":0.28}},
+ {"id":"pin","type":"circle","source":"pins","paint":{"circle-radius":["case",["==",["get","k"],"to"],8,7],"circle-color":["case",["==",["get","k"],"to"],"#F4FFFA","#FF7A66"],"circle-stroke-color":["case",["==",["get","k"],"to"],"#1A1306","#ffffff"],"circle-stroke-width":2}},
  {"id":"pin-n","type":"symbol","source":"pins","layout":{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-anchor":"top","text-offset":[0,1],"text-optional":true,"text-max-width":8},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.5}},
  {"id":"bc-halo","type":"circle","source":"bc","filter":["has","r"],"paint":{"circle-radius":["get","r"],"circle-color":"$mc","circle-opacity":["*",["get","o"],0.22],"circle-stroke-color":"$mc","circle-stroke-width":1.6,"circle-stroke-opacity":["get","o"]}},
  {"id":"bc-dot","type":"circle","source":"bc","filter":["!",["has","r"]],"paint":{"circle-radius":4.5,"circle-color":"#ffffff","circle-stroke-color":"$mc","circle-stroke-width":2.5}},
@@ -338,9 +338,9 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             .padding(start = 8.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             StaticPin(22.dp, Color(0xFFF27D6B))
             // the pickup stays put; only a destination too long for its window scrolls
-            Text(live.hereName, style = t(13, 600, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 130.dp))
+            Text(live.hereName, style = t(13, 700, if (dark) Color(0xFFFF8A75) else Color(0xFFD2452F)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 130.dp))
             Text("to", style = t(13, 400, (if (dark) Color.White else Color(0xFF1A1306)).copy(alpha = .6f)), maxLines = 1)
-            Box(Modifier.weight(1f).clipToBounds()) { Text(to.n, style = t(13, 500, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp)) }
+            Box(Modifier.weight(1f).clipToBounds()) { Text(to.n, style = t(13, 700, if (dark) Color(0xFFF4FFFA) else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp)) }
             Box(Modifier.size(28.dp).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0x1F1A1306)).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(13.dp).drawBehind { val c = if (dark) Color.White else Color(0xFF1A1306); val w = 2.dp.toPx(); drawLine(c, Offset(0f, 0f), Offset(size.width, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round); drawLine(c, Offset(size.width, 0f), Offset(0f, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round) })
             }

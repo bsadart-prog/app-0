@@ -137,8 +137,12 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
     }
     if (n.eid == "localityLabel" && !c.llIn) {
         // the village name under the logo, a tidy bit larger (1.16x), growing from its left edge so it stays under the W
-        val tn = n.ch.firstOrNull { it.tx != null }; val dx = if (!c.llCx.isNaN() && tn != null) c.llCx - (tn.x + ox + tn.w / 2f) else 0f   // dead centre under the logo above it
-        c.llIn = true; try { withTransform({ translate(dx, 0f); scale(1.16f, 1.16f, Offset(if (tn != null) tn.x + ox + tn.w / 2f else n.x + ox + 3.8f, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.llIn = false }
+        val tn = n.ch.firstOrNull { it.tx != null }
+        // the text is drawn from its left edge, so the centre must come from the width of the name actually shown (a long village is wider than the compiled placeholder)
+        val tw = if (tn?.tx != null) { val t0 = tn.tx; val s = c.over[tn.id] ?: t0.t; val lay = c.tm.measure(androidx.compose.ui.text.AnnotatedString(s), TextStyle(fontFamily = Figtree, fontSize = (t0.fs / c.fontScalePx).sp, fontWeight = FontWeight(t0.fw.coerceIn(100, 900)), letterSpacing = (t0.ls / c.fontScalePx).sp), softWrap = false, maxLines = 1, overflow = TextOverflow.Visible); lay.size.width.toFloat() } else 0f
+        val mid = if (tn != null) tn.x + ox + tw / 2f else n.x + ox + 3.8f
+        val dx = if (!c.llCx.isNaN() && tn != null) c.llCx - mid else 0f   // dead centre under the logo above it
+        c.llIn = true; try { withTransform({ translate(dx, 0f); scale(1.16f, 1.16f, Offset(mid, n.y + n.h / 2f)) }) { drawNode(n, ox, a0, c, fixedPass, noAn) } } finally { c.llIn = false }
         return
     }
     if (n.eid == "obOpen" && !c.obIn && !c.bare) {

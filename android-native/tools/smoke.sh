@@ -21,7 +21,7 @@ for k in 1 2 3 4; do adb emu geo fix 32.5825 0.3476; sleep 8; done; shot 02_land
 for k in 1 2 3; do adb shell input swipe 540 1900 540 1000 300; sleep 2; done; shot 03_scrolled
 adb shell input tap 540 1500; sleep 8; shot 04_after_tap
 adb shell input tap 540 1200; sleep 8; shot 05_after_tap2
-adb shell input tap 200 1905; sleep 12; shot 05b_category; adb shell input swipe 540 1700 540 700 400; sleep 2; shot 05c_category_scrolled; adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_open https://wano-preview.wanoapp.workers.dev/hub-food-groceries/; sleep 22; shot 05b_category; adb shell input swipe 540 1700 540 700 400; sleep 2; shot 05c_category_scrolled; adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

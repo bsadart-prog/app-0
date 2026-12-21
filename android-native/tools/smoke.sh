@@ -12,7 +12,7 @@ shot() { timeout 40 adb exec-out screencap -p > "smoke/$1.png"; }
 timeout 240 adb install -g -r wano-native-full.apk || { echo "INSTALL FAILED" > smoke/result.txt; exit 1; }
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
 adb shell cmd uimode night yes
-adb emu geo fix 32.5825 0.3476
+adb shell cmd location set-location-enabled true; adb shell settings put secure location_mode 3; adb emu geo fix 32.5825 0.3476
 adb logcat -c
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity
 sleep 60; shot 01_landing

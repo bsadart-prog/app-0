@@ -90,6 +90,7 @@ fun App() {
     }
     // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
     var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
+    var faith by remember { mutableStateOf(false) }; var faithHub by remember { mutableStateOf("") }
     var locTick by remember { mutableIntStateOf(0) }
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
@@ -139,7 +140,7 @@ fun App() {
                     a.id == "theme" -> ThemePref.set(ctx, !dark)   // the landing's sun/moon button
                     h != null && h.startsWith("#") -> {}
                     h == null && hubmap.containsKey(a.label) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(hubmap[a.label]!!).toString(), a.label)
-                    h == null && quattroHexa(a.label, hubmap) != null -> quattroHexa(a.label, hubmap)!!.let { (n, r) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(r).toString(), n) }
+                    h == null && quattroHexa(a.label, hubmap) != null -> quattroHexa(a.label, hubmap)!!.let { (n, r) -> faithHub = java.net.URI(Cfg.SITE + "/home/").resolve(r).toString(); if (n == "Faith") faith = true else openUrl(faithHub, n) }
                     h != null -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), a.label.ifBlank { "WANO" })
                     a.label.equals("Favorites", true) || a.label.equals("Favourites", true) || a.label.equals("Saved", true) -> push(Dest.DFavs)
                     a.label.equals("Menu", true) -> menu = true
@@ -178,6 +179,7 @@ fun App() {
         }
         if (qr) QrScreen { qr = false }
         if (adv) AdvertiseScreen(village) { adv = false }
+        if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(faithHub, "Faith") }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
         pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }) { pages = pages.dropLast(1) } }

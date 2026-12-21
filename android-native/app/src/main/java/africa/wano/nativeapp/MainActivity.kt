@@ -96,7 +96,15 @@ fun App() {
         if (Locate.granted(ctx)) {
             suspend fun settle(l: android.location.Location) { val vv = Locate.village(l.latitude, l.longitude); android.util.Log.i("WANO", "village=" + vv + " at " + l.latitude + "," + l.longitude); vv?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
             Locate.last(ctx)?.let { settle(it) }                                                   // instant answer from the phone's last position
-            kotlinx.coroutines.withTimeoutOrNull(15_000) { Locate.fix(ctx) }?.let { settle(it) }   // then a fresh fix
+            // then a fresh fix: a cold GPS can need a minute, so keep trying (and say so in the log) until one arrives
+            var tries = 0
+            while (tries < 12 && village == null) {
+                tries++
+                val f = kotlinx.coroutines.withTimeoutOrNull(20_000) { Locate.fix(ctx) }
+                android.util.Log.i("WANO", "locate try=$tries fix=" + (f != null))
+                if (f != null) { settle(f); if (village != null) break }
+                kotlinx.coroutines.delay(4_000)
+            }
         } else locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
     }
     // asked again each time the app comes back to the front (Android shows nothing once the person has refused for good), so a first refusal is never the end of location

@@ -16,15 +16,15 @@ adb emu geo fix 32.5825 0.3476
 adb logcat -c
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity
 sleep 60; shot 01_landing
-adb emu geo fix 32.5825 0.3476; sleep 15; shot 02_landing_located
+for k in 1 2 3 4; do adb emu geo fix 32.5825 0.3476; sleep 8; done; shot 02_landing_located
 # scroll the landing, open a hub card, a category, then a business
 for k in 1 2 3; do adb shell input swipe 540 1900 540 1000 300; sleep 2; done; shot 03_scrolled
 adb shell input tap 540 1500; sleep 8; shot 04_after_tap
 adb shell input tap 540 1200; sleep 8; shot 05_after_tap2
-adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
+adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go
-adb shell input tap 540 1165; sleep 2; adb shell input text kam; sleep 12; shot 07_go_search
+adb shell input tap 540 330; sleep 3; shot 06b_go_after; adb shell input text kam; sleep 12; shot 07_go_search
 adb logcat -d -t 4000 > smoke/logcat.txt
 adb logcat -d -s WANO:I WANOCRASH:E AndroidRuntime:E > smoke/app.txt
 # ---- verdicts

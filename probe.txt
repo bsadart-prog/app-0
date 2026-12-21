@@ -1,0 +1,194 @@
+== https://wano-api.wanoapp.workers.dev/v1/businesses?hub=H3
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:09 GMT
+content-type: application/json
+content-length: 559
+access-control-allow-origin: https://wano-preview.wanoapp.workers.dev
+cache-control: public, max-age=30
+strict-transport-security: max-age=31536000
+vary: origin
+access-control-allow-headers: authorization,content-type,idempotency-key
+access-control-allow-methods: GET,POST,PUT,OPTIONS
+content-security-policy: default-src 'none'; frame-ancestors 'none'
+cross-origin-resource-policy: cross-origin
+body bytes: 559
+{"businesses":[{"id":"B-A2DAD79B","hub":"H3","cat":"H3-C02","role":"H3-C02-R-1","name":"Blu Shoppers Supermarket","about":"Blu Shoppers Supermarket  is a supermarket owner / director in Kijjabijo B, Wakiso. Open Every day, 8am–11:30pm.","area":"Kira Division","village":"Kijjabijo B","district":"Wa
+== https://wano-api.wanoapp.workers.dev/v1/businesses/search?q=boda
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:09 GMT
+content-type: application/json
+content-length: 17
+access-control-allow-origin: https://wano-preview.wanoapp.workers.dev
+cache-control: public, max-age=20
+strict-transport-security: max-age=31536000
+vary: origin
+access-control-allow-headers: authorization,content-type,idempotency-key
+access-control-allow-methods: GET,POST,PUT,OPTIONS
+content-security-policy: default-src 'none'; frame-ancestors 'none'
+cross-origin-resource-policy: cross-origin
+body bytes: 17
+{"businesses":[]}
+== https://wano-api.wanoapp.workers.dev/v1/ticker
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 164
+access-control-allow-origin: https://wano-preview.wanoapp.workers.dev
+cache-control: public, max-age=60
+strict-transport-security: max-age=31536000
+vary: origin
+access-control-allow-headers: authorization,content-type,idempotency-key
+access-control-allow-methods: GET,POST,PUT,OPTIONS
+content-security-policy: default-src 'none'; frame-ancestors 'none'
+cross-origin-resource-policy: cross-origin
+body bytes: 164
+{"items":[{"kind":"Announcement","text":"Wano Ambassadors registration in progress"},{"kind":"Alert","text":"Pricing structures coming in soon. Watch the space!"}]}
+== https://wano-preview.wanoapp.workers.dev/home/hubmap.js
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: text/javascript
+content-length: 12062
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "acfacc59d30ac1f6aa17defecda129a6"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 12062
+window.WANO_HUBMAP={"Accounting & Tax": "../hub-professional-financial/#/H7-C09", "Agent Banking": "../hub-professional-financial/#/H7-C02", "Anglican (Church of Uganda)": "../hub-faith/#/H13-C03", "Animal Feed": "../hub-farming-production/#/H4-C08", "Aquatics": "../hub-sports/#/H14-C09", "Architect
+== https://wano-preview.wanoapp.workers.dev/home/geo/names.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 3198587
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "403e85921d05d6c582077ba087f3fbcb"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 3198587
+{"d":[["Abim",2.624,33.665,[["ABONGEPACH",2.7096,33.6142,1],["ADAGKOLO",2.7123,33.6357],["ADWAL CENTRAL",2.7096,33.6142,1],["ADWAL EAST",2.7096,33.6142,1],["ADWAL NORTH",2.7096,33.6142,1],["ADWAL WEST",2.7096,33.6142,1],["Ajukuna",2.6939,33.6272],["AJWOK-ODINYO",2.7096,33.6142,1],["Amita Prison (Abo
+== https://wano-preview.wanoapp.workers.dev/home/geo/cells/11_162.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 46844
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "79e69a3a1804826ca5f88bbd5d1fdf47"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 46844
+[["Kalule",0.3733,32.5598,"","","Kampala"],["Mutebi Zone",0.2939,32.5663,"","","Kampala"],["Natete Central A Zone",0.2978,32.5312,"","","Kampala"],["Erisa",0.3624,32.5781,"Kyebando","Kawempe Division","Kampala"],["Lubiri Triangle",0.3044,32.5711,"Kisenyi Ii","Kampala Central","Kampala"],["Seguku",0.
+== https://wano-preview.wanoapp.workers.dev/home/geo/cells/11_161.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 14437
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "0094ba55069aeda7adc57e22268d7406"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 14437
+[["Kiwawu",0.3845,32.2289,"Kamuli","Kamuli","Kasanda"],["Katende",0.2433,32.3769,"Bukoto I","Nakawa","Kampala"],["Kabasanda",0.2745,32.2069,"","","Butambala"],["Kabyuma A",0.3357,32.2076,"","","Mityana"],["Membe Makuku",0.2123,32.3401,"","","Mpigi"],["Luwule",0.2049,32.3969,"SOKOLO","Kasanje","Wakis
+== https://wano-preview.wanoapp.workers.dev/home/geo/index.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 36930
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "08cf076d1ab13a4b6286e12c4b2f4e12"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 36930
+{"d":[{"n":"Abim","f":"abim","s":["Abim","Abim Town Council","Alerek","Atunga","Awach","Camkok","Kiru Town Council","Lotukei","Magamaga","Morulem","Nyakwae","Opopongo","Other villages"],"c":526},{"n":"Adjumani","f":"adjumani","s":["Adjumani Town Council","Adropi","Arinyapi","Ciforo","Dzaipi","Itirik
+== https://wano-preview.wanoapp.workers.dev/hub-food-groceries/d/_feed.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:10 GMT
+content-type: application/json
+content-length: 5970
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "774645c6137e5b5b5c6b5426eb2e1b6c"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 5970
+{"H3-C01":[["b","Nakawa Fresh Groceries","Fruit, vegetables and staples","Open now",0,"H3-C01-B-1","order",true],["p","Matooke bunch, 15 kg","Delivered in about 40 minutes","Delivers",2,"H3-C01-B-2","order",true],["b","Kisaasi Family Store","Rice, flour, oil and sugar by the bag","Verified",3,"H3-C0
+== https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/index.json
+HTTP/1.1 200 OK
+Date: Mon, 21 Dec 2026 09:29:11 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Last-Modified: Sun, 20 Dec 2026 20:55:38 GMT
+ETag: W/"1cfca872251514484ef4db7274a4b78a"
+Vary: Origin
+Server: cloudflare
+CF-RAY: a6d5dc644f1a59b5-LAX
+
+body bytes: 102
+{"n":2,"pages":["go__Go__089-search-routes.html","go__Go__089-search-routes.html@open=1"],"failed":[]}
+== https://wano-preview.wanoapp.workers.dev/go/assets/vibe/tiles.json
+HTTP/2 200 
+date: Mon, 21 Dec 2026 09:29:11 GMT
+content-type: application/json
+content-length: 77
+cf-cache-status: MISS
+cache-control: public, max-age=0, must-revalidate
+etag: "916d8d5c983569b32bc5c1ae1e81a946"
+strict-transport-security: max-age=31536000
+content-security-policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.workers.dev https://*.r2.dev https://api.open-meteo.com https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; report-uri https://wano-api.wanoapp.workers.dev/v1/csp
+cross-origin-opener-policy: same-origin-allow-popups
+permissions-policy: geolocation=(self), camera=(self), microphone=(), payment=()
+body bytes: 77
+{"url": "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/uganda.pmtiles"}
+== pmtiles HEAD
+HTTP/1.1 200 OK
+Date: Mon, 21 Dec 2026 09:29:11 GMT
+Content-Type: application/octet-stream
+Content-Length: 232507882
+Connection: keep-alive
+Accept-Ranges: bytes
+ETag: "625db5963ac96efb530289ea1c30c15a"
+Last-Modified: Sat, 31 Oct 2026 00:08:11 GMT
+Vary: Origin
+Server: cloudflare
+CF-RAY: a6d5dc66f8c7be08-LAX
+
+== pmtiles range header 16KB
+code 206 bytes 16384 time 0.093432s ttfb 0.092221s
+== pmtiles range 2MB mid-file
+code 206 bytes 2000001 time 0.182315s
+== https://router.project-osrm.org/route/v1/driving/32.58,0.34;32.62,0.40?overview=false
+HTTP/2 200 
+server: nginx
+date: Mon, 21 Dec 2026 09:29:12 GMT
+content-type: application/json; charset=UTF-8
+content-length: 597
+access-control-allow-origin: *
+access-control-allow-methods: GET
+access-control-allow-headers: X-Requested-With, Content-Type
+content-disposition: inline; filename="response.json"
+
+body bytes: 597
+{"code":"Ok","routes":[{"legs":[{"steps":[],"weight":842.3,"summary":"","duration":824.6,"distance":10455.2}],"weight_name":"routability","weight":842.3,"duration":824.6,"distance":10455.2}],"waypoints":[{"hint":"opJGgEN-P4UeAAAADwAAAMAAAAANAQAAQJmqQdxkG0EtqARDmNY7Qx4AAAAPAAAAwAAAAA0BAABDHwAAMiHxAUw

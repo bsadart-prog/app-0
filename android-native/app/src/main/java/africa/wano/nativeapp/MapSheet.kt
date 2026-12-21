@@ -344,7 +344,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
         val slide by animateSheet(low)
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { translationY = (1f - ((sheetIn - .45f) / .55f).coerceIn(0f, 1f)) * size.height + slide * size.height * .62f }
             .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to (if (dark) Color(0xE60E1612) else Color(0xF0FFFCF6)), .8f to (if (dark) Color(0xE60E1612) else Color(0xF0FFFCF6)), 1f to (if (dark) Color(0x000E1612) else Color(0x00FFFCF6))))   // the bottom fades out right behind the nav, so the map keeps its view
-            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp + 96.dp)) {
+            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp + 118.dp)) {
             Box(Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { low = !low }.padding(top = 4.dp, bottom = 10.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(38.dp).height(4.dp).clip(RoundedCornerShape(9.dp)).background(ink.copy(alpha = .25f)))
             }
@@ -361,18 +361,11 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             when (st) {
                 Sh.Choose -> {
                     val m = live.mode
-                    if (m == 2) Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("On a motobike", "In a car").forEachIndexed { i, n -> Chip(n, live.hv == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.hv = i } }
-                    }
+                    if (m == 2) VehicleDial(listOf("hitchbike", "hitchcar"), listOf("On a motobike", "In a car"), live.hv, mc, ink, listOf(1.06f, 1.65f)) { live.hv = it }
                     if (m == 1) {
                         val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
-                        Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CLN.forEachIndexed { i, n -> Chip(n, live.cls == i, mc, ink, ov, Modifier.weight(1f), 14.dp) { live.cls = i } } }
-                        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            val ctx = androidx.compose.ui.platform.LocalContext.current; val slug = listOf("cabpearl", "cabrwenzori", "cabexecutive")[live.cls]
-                            val bm = remember(slug) { try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Throwable) { null } }
-                            if (bm != null) androidx.compose.foundation.Image(bm, CLN[live.cls], Modifier.width(84.dp).height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                            Text(CLN[live.cls] + ": " + CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)))
-                        }
+                        VehicleDial(listOf("cabpearl", "cabrwenzori", "cabexecutive"), CLN, live.cls, mc, ink, listOf(2.6f, 2.6f, 2.6f)) { live.cls = it }
+                        Text(CLD[live.cls], style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {

@@ -32,7 +32,13 @@ class MainActivity : ComponentActivity() {
         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Default) { try { Geo.load(applicationContext) } catch (e: Exception) { }
             // a ride in progress lights the Go button even before Go is opened (background activity)
             try { Auth.load(applicationContext); if (!Auth.token.isNullOrBlank()) { val (c, j) = Auth.api("GET", "/v1/go/active"); val st = j?.optJSONObject("trip")?.optString("st"); if (c in 200..299 && st != null) FabState.set(if (st == "started") "green" else "orange") } } catch (e: Exception) { } }
-        setContent { WanoTheme { Box { App(); CrashBanner() } } }
+        setContent {
+            // fixed-height rows, pills and the price odometer are laid out at 1.0: a larger system font clipped and overlapped them
+            val dn = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dn.density, minOf(dn.fontScale, 1f))) {
+                WanoTheme { Box { App(); CrashBanner() } }
+            }
+        }
     }
 }
 

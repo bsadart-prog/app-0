@@ -138,8 +138,13 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
             }
         } else {
-            val sp = if (live == null) base else remember(base, live.mode, live.km, live.barX, live.cls, live.hv, live.riders, live.dlH, live.fares, live.dest, live.focus, c.dark) { live.view(base, tm, d.density * d.fontScale, !c.dark) }
+            val sp = if (live == null) base else remember(base, live.mode, live.km, live.barX, live.cls, live.hv, live.dialP, live.riders, live.dlH, live.fares, live.dest, live.focus, c.dark) { live.view(base, tm, d.density * d.fontScale, !c.dark) }
             val spNow by rememberUpdatedState(sp)
+            if (live != null) LaunchedEffect(live.cls, live.hv, live.mode) {
+                val target = (if (live.mode == 1) live.cls else live.hv).toFloat()
+                val an = androidx.compose.animation.core.Animatable(live.dialP)
+                if (kotlin.math.abs(live.dialP - target) > 1.5f) live.dialP = target else an.animateTo(target, androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { live.dialP = value }
+            }
             val imgs = remember(base) { mutableStateMapOf<String, ImageBitmap>() }
             val hs = remember(base) { mutableStateMapOf<Int, Float>() }
             val gctx = androidx.compose.ui.platform.LocalGraphicsContext.current
@@ -157,7 +162,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             }
             val fixed = ArrayList<Node>().also { fixedOf(sp.root, it) }.filter { !it.fromBottom }   // the bar and Go button are the landing's, laid over the screen by NavLayer
             LaunchedEffect(base) {
-                val urls = HashSet<String>(); collect(base.root, urls)
+                val urls = HashSet<String>(); collect(base.root, urls); if (live != null) urls.addAll(GoLive.DIAL_URLS)
                 for (u in urls) try {
                     if (u.startsWith("asset:")) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } }
                     else if (u.startsWith("data:")) { val b = Base64.decode(u.substringAfter("base64,"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { imgs[u.take(80) + u.length] = it.asImageBitmap() } }

@@ -63,7 +63,7 @@ fun GlidePill(n: Int, sel: Int, hl: Color, track: Color, modifier: Modifier = Mo
 fun Odometer(value: Int, size: Int, weight: Int, color: Color, modifier: Modifier = Modifier) {
     val motion = Fx.motion()
     val s = java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value)
-    val h = (size * 1.28f).dp; val hPx = with(LocalDensity.current) { h.toPx() }
+    val h = with(LocalDensity.current) { (size * 1.28f).sp.toDp() }; val hPx = with(LocalDensity.current) { h.toPx() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         s.forEachIndexed { i, ch ->
             key(s.length - 1 - i) {

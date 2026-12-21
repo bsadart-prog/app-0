@@ -290,7 +290,10 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     val dx = (if (aa < 0f) -dist else dist) - aa * kw
                     val sc = 1f - .2f * q1 - .1f * q2; val al = a * (1f - .38f * q1 - .3f * q2); val blur = 5.5f * q1 + 3f * q2
                     val cxm = mx + dx; val cym = k.y + k.h / 2f
-                    if (q1 < .5f) { val sh = (1f - q1 * 2f) * .1f; for (i in 1..4) drawRoundRect(Color.Black.copy(alpha = sh), Offset(k.x + ox + shift + 5f - i * 2f, k.y + g + 6f + i * 3.5f), androidx.compose.ui.geometry.Size(kw - 10f + i * 4f, k.h - 6f), androidx.compose.ui.geometry.CornerRadius(20f)) }
+                    if (q1 < .5f) { val sh = (1f - q1 * 2f) * .1f
+                        // the shadow is only ever seen AROUND the card: the card is translucent in the light theme, so a shadow under it greyed the whole card and the words on it
+                        val hole = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(k.x + ox + shift, k.y + g, k.x + ox + shift + kw, k.y + g + k.h, androidx.compose.ui.geometry.CornerRadius(22f))) }
+                        clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) { for (i in 1..4) drawRoundRect(Color.Black.copy(alpha = sh), Offset(k.x + ox + shift + 5f - i * 2f, k.y + g + 6f + i * 3.5f), androidx.compose.ui.geometry.Size(kw - 10f + i * 4f, k.h - 6f), androidx.compose.ui.geometry.CornerRadius(20f)) } }
                     val gl = if (blur > .2f) c.layerFor(k.id) else null
                     var done = false
                     if (gl != null) try {

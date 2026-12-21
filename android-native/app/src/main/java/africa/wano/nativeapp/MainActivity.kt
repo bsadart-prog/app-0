@@ -131,6 +131,7 @@ fun App() {
                     a.id == "theme" -> ThemePref.set(ctx, !dark)   // the landing's sun/moon button
                     h != null && h.startsWith("#") -> {}
                     h == null && hubmap.containsKey(a.label) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(hubmap[a.label]!!).toString(), a.label)
+                    h == null && quattroHexa(a.label, hubmap) != null -> quattroHexa(a.label, hubmap)!!.let { (n, r) -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(r).toString(), n) }
                     h != null -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), a.label.ifBlank { "WANO" })
                     a.label.equals("Favorites", true) || a.label.equals("Favourites", true) || a.label.equals("Saved", true) -> push(Dest.DFavs)
                     a.label.equals("Menu", true) -> menu = true
@@ -192,4 +193,13 @@ fun App() {
         if (splash) Splash(spec != null) { splash = false }
     }
     BackHandler(enabled = profile && pages.isEmpty()) { profile = false }
+}
+
+
+/** Quattro and HEXA landing cards carry a long label ("FaithPrayer times, events..."): match by the hub name it starts with. */
+fun quattroHexa(label: String, hubmap: Map<String, String>): Pair<String, String>? {
+    val names = listOf("News & Announcements", "State of Affairs", "Barter Trade", "Free Stuff", "Classifieds", "MealShare", "Sports", "Faith", "Civic", "UID")
+    val n = names.firstOrNull { label.startsWith(it) } ?: return null
+    val r = hubmap["hub:$n"] ?: hubmap[n] ?: return null
+    return n to r
 }

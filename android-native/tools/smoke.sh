@@ -2,7 +2,7 @@
 # The gate. The exact build is installed on an emulator and used; hard failures stop the release, soft findings are printed in the summary.
 set -x
 mkdir -p smoke
-adb() { timeout 90 command adb "$@"; }
+ADB_BIN=$(command -v adb); adb() { timeout 90 "$ADB_BIN" "$@"; }
 timeout 300 adb wait-for-device
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 20
@@ -25,7 +25,7 @@ adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go
 adb shell input tap 540 1165; sleep 2; adb shell input text kam; sleep 12; shot 07_go_search
-adb logcat -d > smoke/logcat.txt
+adb logcat -d -t 4000 > smoke/logcat.txt
 adb logcat -d -s WANO:I WANOCRASH:E AndroidRuntime:E > smoke/app.txt
 # ---- verdicts
 alive=$(adb shell pidof $P | tr -d '\r')

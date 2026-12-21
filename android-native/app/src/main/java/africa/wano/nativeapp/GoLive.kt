@@ -214,11 +214,12 @@ internal class GoLive(val greetName: String?) {
     var barX by mutableFloatStateOf(0f)         // the 'More ways to move' row, swiped sideways
     var cls by mutableIntStateOf(0)             // Pearl, Rwenzori, Nile
     var hv by mutableIntStateOf(0)              // Hitch: 0 motobike, 1 car
+    var bk by mutableIntStateOf(0)              // GoBoda: 0 boda, 1 GoTuk, 2 GoRick
     var dialP by mutableFloatStateOf(0f)        // the vehicle dial's position (fractional while it turns)
     companion object { val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar").map { "asset:goico/$it" } }
-    fun dialSel(): Int = if (mode == 1) cls else hv
-    fun dialN(): Int = if (mode == 1) 3 else 2
-    fun dialStep(by: Int) { val n = dialN(); val v = ((dialSel() + by) % n + n) % n; if (mode == 1) cls = v else hv = v }
+    fun dialSel(): Int = if (mode == 1) cls else if (mode == 0) bk else hv
+    fun dialN(): Int = if (mode == 1 || mode == 0) 3 else 2
+    fun dialStep(by: Int) { val n = dialN(); val v = ((dialSel() + by) % n + n) % n; if (mode == 1) cls = v else if (mode == 0) bk = v else hv = v }
     var fares by mutableStateOf(Fares.DEFAULT)
     var riders by mutableIntStateOf(6)
     var fromTxt by mutableStateOf("My location"); var toTxt by mutableStateOf("")
@@ -249,12 +250,12 @@ internal class GoLive(val greetName: String?) {
         val f = fares
         if (mode == 2) { val b = f.of(if (hv == 1) 1 else 0, d); return fmt(rnd(b * .4f, 100f)) + "–" + fmt(rnd(b * .6f, 100f)) }
         val m = floatArrayOf(1f, 1.5f, 1.75f)
-        return fmt(rnd(if (mode == 0) f.of(0, d) else f.of(1, d) * m[cls], 100f) + tip)
+        return fmt(rnd(if (mode == 0) f.bike(bk, d) else f.of(1, d) * m[cls], 100f) + tip)
     }
     fun mc(): Long = mcOf()
     fun note(): String {
         val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")
-        return when (mode) { 0 -> "GoBoda, ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
+        return when (mode) { 0 -> listOf("GoBoda", "GoTuk (up to 3 riders)", "GoRick (light cargo)")[bk.coerceIn(0, 2)] + ", ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
             1 -> "GoCab ${CLN[cls]} (${CLD[cls]}), ${kmTxt().removeSuffix(" km")} km. Priced by distance, not guesswork."
             else -> "Hitch ${if (hv == 0) "motobike" else "car"} seat, ${kmTxt().removeSuffix(" km")} km. An estimate that moves with fuel and demand." }
     }

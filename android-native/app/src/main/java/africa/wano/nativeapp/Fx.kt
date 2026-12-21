@@ -59,26 +59,12 @@ fun GlidePill(n: Int, sel: Int, hl: Color, track: Color, modifier: Modifier = Mo
     }
 }
 
-/** A number whose digits roll to the new value, like an odometer. */
+/** A number that counts smoothly to its new value. (The per-digit odometer clipped and overlapped on some phones; one line of text cannot.) */
 @Composable
 fun Odometer(value: Int, size: Int, weight: Int, color: Color, modifier: Modifier = Modifier) {
     val motion = Fx.motion()
-    val s = java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value)
-    val h = with(LocalDensity.current) { (size * 1.28f).sp.toDp() }; val hPx = with(LocalDensity.current) { h.toPx() }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        s.forEachIndexed { i, ch ->
-            key(s.length - 1 - i) {
-                if (ch.isDigit()) {
-                    val a by animateFloatAsState((ch - '0').toFloat(), if (motion) tween(560, easing = FastOutSlowInEasing) else snap(), label = "odo")
-                    Box(Modifier.height(h).clipToBounds2(), contentAlignment = Alignment.TopCenter) {
-                        Column(Modifier.requiredHeight(h * 10).offset { IntOffset(0, (-a * hPx).roundToInt()) }) {
-                            for (d in 0..9) Box(Modifier.height(h), contentAlignment = Alignment.Center) { Text("$d", style = t(size, weight, color)) }
-                        }
-                    }
-                } else Box(Modifier.height(h), contentAlignment = Alignment.Center) { Text(ch.toString(), style = t(size, weight, color)) }
-            }
-        }
-    }
+    val v by animateIntAsState(value, if (motion) tween(520, easing = FastOutSlowInEasing) else snap(), label = "odo")
+    Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(v), style = t(size, weight, color), maxLines = 1, softWrap = false, modifier = modifier)
 }
 private fun Modifier.clipToBounds2(): Modifier = this.clip(androidx.compose.ui.graphics.RectangleShape)
 
@@ -173,5 +159,16 @@ fun WanoPin(size: androidx.compose.ui.unit.Dp, color: androidx.compose.ui.graphi
             arcTo(androidx.compose.ui.geometry.Rect(28f * u, 19f * u, 72f * u, 63f * u), 36f, 288f, false); close() }
         drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(7f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(color, 6.5f * u * (1f + .3f * kotlin.math.sin(t * 6.2832f).coerceAtLeast(0f)), androidx.compose.ui.geometry.Offset(50f * u, 41f * u))
+    }
+}
+
+/** The map's pickup mark: one clean solid pin, no pulsing rings (the animated logo pin smeared at small size). */
+@Composable
+fun StaticPin(size: androidx.compose.ui.unit.Dp, color: Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val u = this.size.minDimension / 100f
+        val p = androidx.compose.ui.graphics.Path().apply { moveTo(50f * u, 94f * u); cubicTo(22f * u, 62f * u, 20f * u, 46f * u, 20f * u, 38f * u); arcTo(androidx.compose.ui.geometry.Rect(20f * u, 6f * u, 80f * u, 66f * u), 180f, 180f, false); cubicTo(80f * u, 46f * u, 78f * u, 62f * u, 50f * u, 94f * u); close() }
+        drawPath(p, color)
+        drawCircle(Color.White, 12f * u, androidx.compose.ui.geometry.Offset(50f * u, 36f * u))
     }
 }

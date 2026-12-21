@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.imageLoader
@@ -203,7 +204,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
         }
     }
     LaunchedEffect(spec, orbit) {
-        val urls = HashSet<String>(); collect(spec.root, urls)
+        val urls = HashSet<String>(); collect(spec.root, urls); for (h in HUB_PICS) urls.add("asset:ico/hub-$h")
         orbit?.let { o -> o.nodes.forEach { m -> m.values.forEach { collect(it, urls) } }; o.panels.forEach { p -> p?.let { collect(it.first, urls); collect(it.second, urls) } } }
         for (u in urls) {
             try {
@@ -445,6 +446,16 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                                 drawRoundRect(Brush.linearGradient(listOf(col.copy(alpha = .20f), col.copy(alpha = .04f)), Offset(k.x, yy), Offset(k.x + k.w, yy + k.h)), Offset(k.x, yy), Size(k.w, k.h), CornerRadius(20f))
                                 drawRoundRect(col.copy(alpha = .30f), Offset(k.x + .5f, yy + .5f), Size(k.w - 1f, k.h - 1f), CornerRadius(20f), style = Stroke(1f))
                             }
+                            // each hub's own picture on its card: Quattro on the right of the wide cards, HEXA across the empty top of the narrow ones
+                            fun pic(h: String, k: Node, wide: Boolean) {
+                                val im = imgs["asset:ico/hub-$h"] ?: return; val yy = k.y + dyAt(k.y)
+                                val box = if (wide) Size(96f, 92f) else Size(150f, 52f)
+                                val bx = if (wide) k.x + k.w - box.width - 12f else k.x + 14f; val by = if (wide) yy + (k.h - box.height) / 2f else yy + 8f
+                                val sc = minOf(box.width / im.width, box.height / im.height); val w = im.width * sc; val hh = im.height * sc
+                                drawImage(im, IntOffset.Zero, IntSize(im.width, im.height), IntOffset((bx + (if (wide) (box.width - w) / 2f else 0f)).roundToInt(), (by + (box.height - hh) / 2f).roundToInt()), IntSize(w.roundToInt(), hh.roundToInt()), alpha = 1f)
+                            }
+                            qdBand?.ch?.filter { it.bg.isNotEmpty() && it.w > 150f && it.h > 100f }?.forEachIndexed { i, k -> HUB_PICS.getOrNull(i)?.let { pic(it, k, true) } }
+                            hxBand?.ch?.filter { it.bg.isNotEmpty() && it.w > 150f && it.h > 100f }?.forEachIndexed { i, k -> HUB_PICS.getOrNull(4 + i)?.let { pic(it, k, false) } }
                             val now = System.currentTimeMillis()
                             ripples.removeAll { now - it.third > 1100 }
                             for ((rx, ry, t0) in ripples) {
@@ -637,3 +648,5 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
 
 /** Orbit order (see HUBS in the web page) -> picture in assets/ico. */
 internal val HUB_ICONS = listOf("house", "hub-h2", "grocery", "hub-h4", "car", "phone", "briefcase", "gradcap", "mannequin", "hub-h11", "hub-h12", "hub-h10")
+
+private val HUB_PICS = listOf("h13", "h14", "h15", "h16", "h17", "h18", "h19", "h20", "h21", "h22")

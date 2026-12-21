@@ -38,7 +38,7 @@ fun VehicleDial(slugs: List<String>, names: List<String>, sel: Int, accent: Colo
                 val bm = remember(slugs[i]) { try { ctx.assets.open("goico/" + slugs[i] + ".webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Throwable) { null } } ?: continue
                 val sc = 1f - .42f * minOf(ar, 1f); val al = (1f - .72f * minOf(ar, 1f)).coerceIn(0f, 1f)
                 val h = 62.dp; val w = h * aspect[i]
-                Image(bm, names[i], Modifier.size(w, h).graphicsLayer { translationX = rel * 118.dp.toPx(); scaleX = sc; scaleY = sc; alpha = al }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (i != sel) onSel(i) }, contentScale = ContentScale.Fit)
+                Image(bm, names[i], Modifier.size(w, h).graphicsLayer { translationX = rel * 150.dp.toPx(); scaleX = sc; scaleY = sc; alpha = al }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (i != sel) onSel(i) }, contentScale = ContentScale.Fit)
             }
             Box(Modifier.align(Alignment.CenterStart).size(36.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { step(-1) }, contentAlignment = Alignment.Center) { Text("‹", style = t(26, 600, accent)) }
             Box(Modifier.align(Alignment.CenterEnd).size(36.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { step(1) }, contentAlignment = Alignment.Center) { Text("›", style = t(26, 600, accent)) }

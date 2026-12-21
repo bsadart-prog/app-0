@@ -278,13 +278,16 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     val here = doubleArrayOf(live.hereLo, live.hereLa); val dest = doubleArrayOf(to.lo, to.la)
     var tiles by remember { mutableStateOf<Tiles?>(null) }
     LaunchedEffect(Unit) { val t = MapCfg.load(); tiles = t; roadRoute(t.route, here, dest)?.let { route = it } }
-    val mv = remember { MapLibre.getInstance(ctx); MapView(ctx) }
+    val mv = remember { MapLibre.getInstance(ctx); try { org.maplibre.android.offline.OfflineManager.getInstance(ctx).setMaximumAmbientCacheSize(300_000_000L, null) } catch (e: Throwable) {}; MapView(ctx) }   // tiles seen once are kept (300 MB), so a known area opens at once
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var styled by remember { mutableStateOf(false) }
     var styleGen by remember { mutableIntStateOf(0) }   // every rebuilt style starts with empty sources: the route, pins and beacon are drawn again
     DisposableEffect(mv) { mv.onCreate(null); mv.onStart(); mv.onResume(); onDispose { mv.onPause(); mv.onStop(); mv.onDestroy() } }
-    LaunchedEffect(tiles, dark, mcL) {
+    var failTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(mv) { val l = MapView.OnDidFailLoadingMapListener { _ -> failTick++ }; mv.addOnDidFailLoadingMapListener(l); onDispose { mv.removeOnDidFailLoadingMapListener(l) } }
+    LaunchedEffect(tiles, dark, mcL, failTick) {
         val tl = tiles ?: return@LaunchedEffect
+        if (failTick > 0) { if (failTick > 6) return@LaunchedEffect; kotlinx.coroutines.delay(3000L * failTick) }   // a failed tile or style fetch is retried, slower each time
         mv.getMapAsync { m ->
             map = m; m.uiSettings.isLogoEnabled = false; m.uiSettings.isAttributionEnabled = false; m.uiSettings.isRotateGesturesEnabled = false; m.uiSettings.isTiltGesturesEnabled = false
             m.setStyle(Style.Builder().fromJson(styleJson(tl.url, dark, mcHex))) { styled = true; styleGen++ }
@@ -333,8 +336,11 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             .widthIn(max = 376.dp).height(38.dp).clip(CircleShape)
             .background(if (dark) Color(0xF2101814) else Color(0xF5FFFFFF)).border(1.dp, if (dark) Color(0x42FFFFFF) else Color(0x383C2D14), CircleShape)   // frosted on the web (blur 20 + saturate): a phone map cannot blur what is under it, so the glass is made solid enough that map labels never compete with the text
             .padding(start = 8.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            WanoPin(26.dp, androidx.compose.ui.graphics.Color(0xFFF27D6B))
-            Text(live.hereName + "  to  " + to.n, style = t(13, 500, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.weight(1f, fill = false).clipToBounds().basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp))
+            StaticPin(22.dp, Color(0xFFF27D6B))
+            // the pickup stays put; only a destination too long for its window scrolls
+            Text(live.hereName, style = t(13, 600, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 130.dp))
+            Text("to", style = t(13, 400, (if (dark) Color.White else Color(0xFF1A1306)).copy(alpha = .6f)), maxLines = 1)
+            Box(Modifier.weight(1f).clipToBounds()) { Text(to.n, style = t(13, 500, if (dark) Color.White else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp)) }
             Box(Modifier.size(28.dp).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0x1F1A1306)).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(13.dp).drawBehind { val c = if (dark) Color.White else Color(0xFF1A1306); val w = 2.dp.toPx(); drawLine(c, Offset(0f, 0f), Offset(size.width, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round); drawLine(c, Offset(size.width, 0f), Offset(0f, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round) })
             }
@@ -361,6 +367,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             when (st) {
                 Sh.Choose -> {
                     val m = live.mode
+                    if (m == 0) {
+                        VehicleDial(listOf("goboda", "gotuk", "gorick"), listOf("GoBoda", "GoTuk", "GoRick"), live.bk, mc, ink, listOf(1.26f, 1.07f, 1.73f)) { live.bk = it }
+                        Text(listOf("motorbike, 1 rider", "three-wheeler, up to 3 riders", "three-wheel cargo, light loads")[live.bk.coerceIn(0, 2)], style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
                     if (m == 2) VehicleDial(listOf("hitchbike", "hitchcar"), listOf("On a motobike", "In a car"), live.hv, mc, ink, listOf(1.06f, 1.65f)) { live.hv = it }
                     if (m == 1) {
                         val CLN = listOf("Pearl", "Rwenzori", "Executive"); val CLD = listOf("sedan, 4 seats", "suv, 5 seats, rough roads", "7-seater, up to 7 riders")

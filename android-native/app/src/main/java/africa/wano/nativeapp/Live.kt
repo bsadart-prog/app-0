@@ -260,6 +260,8 @@ class Fares(val boda: Tier, val cab: Tier, val roundTo: Float) {
         val raw = if (km < 1f) t.t1 else if (km <= 2f) t.t2 else t.base + t.perKm * (km - 2f)
         return Math.floor((raw / roundTo + 0.5f).toDouble()).toFloat() * roundTo
     }
+    /** GoBoda's three bikes: 0 boda, 1 GoTuk (three passengers), 2 GoRick (light cargo). The tuk and rick rates are ESTIMATES (boda x1.8 and x2.4) until the admin fare constants are set from real Kampala rates. */
+    fun bike(kind: Int, km: Float): Float { val m = floatArrayOf(1f, 1.8f, 2.4f)[kind.coerceIn(0, 2)]; return Math.floor((of(0, km) * m / roundTo + 0.5f).toDouble()).toFloat() * roundTo }
     companion object {
         val DEFAULT = Fares(Tier(1000f, 1500f, 2000f, 500f), Tier(10000f, 12000f, 12000f, 1500f), 100f)
         suspend fun load(): Fares {

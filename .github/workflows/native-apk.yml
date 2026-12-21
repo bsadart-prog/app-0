@@ -123,13 +123,14 @@ jobs:
           BUCKET=wano-tiles
           npx --yes wrangler@4 r2 object put "$BUCKET/wano-native.apk" --file wano-native.apk --content-type application/vnd.android.package-archive --remote
           npx --yes wrangler@4 r2 object put "$BUCKET/wano-native.json" --file wano-native.json --content-type application/json --remote
+          npx --yes wrangler@4 r2 object put "$BUCKET/wano-native-full.apk" --file wano-native-full.apk --content-type application/vnd.android.package-archive --remote
           { echo "### WANO native Android app"; echo; echo "Download on the phone: https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/wano-native.apk"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish as a release (always)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="b${{ github.run_number }}"
-          gh release create "$TAG" wano-native.apk wano-native.json --title "$TAG" --notes "build $TAG" --latest
+          gh release create "$TAG" wano-native.apk wano-native-full.apk wano-native.json --title "$TAG" --notes "build $TAG" --latest
           gh release list -L 4 | cut -d$'\t' -f1 | tail -n +4 | xargs -r -I{} gh release delete {} --cleanup-tag -y
           echo "APK: https://github.com/${{ github.repository }}/releases/latest/download/wano-native.apk" >> "$GITHUB_STEP_SUMMARY"
 

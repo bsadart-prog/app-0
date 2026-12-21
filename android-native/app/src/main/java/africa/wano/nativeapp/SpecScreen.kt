@@ -370,7 +370,7 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                                         val p = (((hs[track.id] ?: 0f) + px) / spec.w).toInt()
                                         if (p == 3) { done = true; onAct(Act(null, null, "Advertise")) } else if (p >= HERO_N && p - HERO_N < ads.size) { val a = ads[p - HERO_N]; done = true; if (a.route.isNotBlank()) onAct(Act(a.route, null, a.cta)) }
                                     }
-                                    if (!done) { for (b in listOf(qdBand, hxBand)) if (b != null && px >= b.x && px <= b.x + b.w && py >= b.y + dyAt(b.y) && py <= b.y + dyAt(b.y) + b.h) { ripples.add(Triple(px, py, System.currentTimeMillis())); break }; hit(spec.root, px, py, 0f, cx, false)?.let { route(it) } }
+                                    if (!done) { hit(spec.root, px, py, 0f, cx, false)?.let { route(it) } }
                                 }
                                 break
                             }

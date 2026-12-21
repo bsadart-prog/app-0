@@ -25,4 +25,10 @@ jobs:
           p "$S/home/geo/index.json"
           p "$S/hub-food-groceries/d/_feed.json"
           p "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/index.json"
+          p "$S/go/assets/vibe/tiles.json"
+          R2=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev
+          echo "== pmtiles HEAD" >> $O; curl -sI -m 25 "$R2/uganda.pmtiles" | head -12 >> $O
+          echo "== pmtiles range header 16KB" >> $O; curl -s -m 30 -r 0-16383 -o /tmp/r -w "code %{http_code} bytes %{size_download} time %{time_total}s ttfb %{time_starttransfer}s\n" "$R2/uganda.pmtiles" >> $O
+          echo "== pmtiles range 2MB mid-file" >> $O; curl -s -m 60 -r 20000000-22000000 -o /tmp/r -w "code %{http_code} bytes %{size_download} time %{time_total}s\n" "$R2/uganda.pmtiles" >> $O
+          p "https://router.project-osrm.org/route/v1/driving/32.58,0.34;32.62,0.40?overview=false"
           cd /tmp/out && git init -q -b probe && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm probe && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe

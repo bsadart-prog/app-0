@@ -1,19 +1,21 @@
 #!/bin/bash
 # The gate. The exact build is installed on an emulator and used; hard failures stop the release, soft findings are printed in the summary.
 set -x
-adb wait-for-device
+mkdir -p smoke
+adb() { timeout 90 command adb "$@"; }
+timeout 300 adb wait-for-device
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 20
 for k in 1 2 3; do adb shell input keyevent KEYCODE_ENTER; sleep 1; done; adb shell input keyevent KEYCODE_HOME; sleep 8
 mkdir -p smoke; P=africa.wano.app; HARD=0; SOFT=""
-shot() { adb exec-out screencap -p > "smoke/$1.png"; }
-adb install -r wano-native-full.apk || { echo "INSTALL FAILED" > smoke/result.txt; exit 1; }
+shot() { timeout 40 adb exec-out screencap -p > "smoke/$1.png"; }
+timeout 240 adb install -g -r wano-native-full.apk || { echo "INSTALL FAILED" > smoke/result.txt; exit 1; }
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
 adb shell cmd uimode night yes
 adb emu geo fix 32.5825 0.3476
 adb logcat -c
-adb shell am start -W -n $P/africa.wano.nativeapp.MainActivity
-sleep 70; shot 01_landing
+adb shell am start -n $P/africa.wano.nativeapp.MainActivity
+sleep 60; shot 01_landing
 adb emu geo fix 32.5825 0.3476; sleep 15; shot 02_landing_located
 # scroll the landing, open a hub card, a category, then a business
 for k in 1 2 3; do adb shell input swipe 540 1900 540 1000 300; sleep 2; done; shot 03_scrolled
@@ -22,7 +24,7 @@ adb shell input tap 540 1200; sleep 8; shot 05_after_tap2
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go
-adb shell input tap 540 1165; sleep 2; adb shell input text kam; sleep 15; shot 07_go_search
+adb shell input tap 540 1165; sleep 2; adb shell input text kam; sleep 12; shot 07_go_search
 adb logcat -d > smoke/logcat.txt
 adb logcat -d -s WANO:I WANOCRASH:E AndroidRuntime:E > smoke/app.txt
 # ---- verdicts

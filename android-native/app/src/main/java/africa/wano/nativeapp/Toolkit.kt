@@ -188,27 +188,31 @@ private fun CalcTool(tk: String, id: String, tool: JSONObject, accent: Color) {
     val c = LocalWano.current; val ctx = LocalContext.current; val key = "$tk:calc:$id"
     val ins = tool.getJSONArray("in")
     val vals = remember(key) { mutableStateMapOf<String, String>().also { m -> val saved = runCatching { JSONObject(sp(ctx).getString(key, "{}")!!) }.getOrDefault(JSONObject())
-        for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); val k = f.getString("k"); m[k] = saved.optString(k, if (f.has("o")) "0" else f.optString("d", "")) } } }
+        for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); val k = f.getString("k"); if (!m.containsKey(k)) m[k] = saved.optString(k, if (f.has("o")) "0" else f.optString("d", "")) } } }
     fun save() { sp(ctx).edit().putString(key, JSONObject(vals as Map<*, *>).toString()).apply() }
-    Note(tool.optString("lead"))
-    Card {
-        for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); val k = f.getString("k")
-            if (f.has("o")) { val o = f.getJSONArray("o"); Choice(f.optString("l"), (0 until o.length()).map { o.getJSONArray(it).getString(0) }, vals[k]?.toIntOrNull() ?: 0, accent) { vals[k] = it.toString(); save() } }
-            else Field(f.optString("l"), vals[k] ?: "", { vals[k] = it.filter { ch -> ch.isDigit() || ch == '.' }; save() }, f.optString("u"), true, accent, f.optString("d", "0")) }
-    }
+    // an input or output can be tied to one choice of a selector: "if": [selector key, index]
+    fun vis(o: JSONObject): Boolean { val a = o.optJSONArray("if") ?: return true; return (vals[a.getString(0)]?.toIntOrNull() ?: 0) == a.getInt(1) }
     val env = HashMap<String, Double>()
     for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); val k = f.getString("k")
         env[k] = if (f.has("o")) { val o = f.getJSONArray("o"); val ix = (vals[k]?.toIntOrNull() ?: 0).coerceIn(0, o.length() - 1); o.getJSONArray(ix).optDouble(1, 0.0) } else vals[k]?.toDoubleOrNull() ?: 0.0 }
     val outs = tool.getJSONArray("out")
+    Note(tool.optString("lead"))
+    // the answer sits ABOVE the inputs so it is always in view while you type
     Card {
         for (i in 0 until outs.length()) { val o = outs.getJSONObject(i)
             val r = Expr(o.getString("e"), env).eval(); env[o.optString("k", "o$i")] = r
+            if (!vis(o)) continue
             val big = o.optBoolean("big", false)
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(o.optString("l"), style = t(if (big) 17 else 15, if (big) 700 else 500, c.text), modifier = Modifier.weight(1f))
-                Text(fmtNum(r, o.optInt("dp", 0)) + (o.optString("u").let { if (it.isNotEmpty()) " $it" else "" }), style = t(if (big) 20 else 15, if (big) 800 else 600, if (big) accent else c.text))
+                Text(fmtNum(r, o.optInt("dp", 0)) + (o.optString("u").let { if (it.isNotEmpty()) " $it" else "" }), style = t(if (big) 22 else 15, if (big) 800 else 600, if (big) accent else c.text))
             }
         }
+    }
+    Card {
+        for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); val k = f.getString("k"); if (!vis(f)) continue
+            if (f.has("o")) { val o = f.getJSONArray("o"); Choice(f.optString("l"), (0 until o.length()).map { o.getJSONArray(it).getString(0) }, vals[k]?.toIntOrNull() ?: 0, accent) { vals[k] = it.toString(); save() } }
+            else Field(f.optString("l"), vals[k] ?: "", { vals[k] = it.filter { ch -> ch.isDigit() || ch == '.' }; save() }, f.optString("u"), true, accent, f.optString("d", "0")) }
     }
     Note(tool.optString("note"))
     Btn("Reset to starting values", accent, false) { for (i in 0 until ins.length()) { val f = ins.getJSONObject(i); vals[f.getString("k")] = if (f.has("o")) "0" else f.optString("d", "") }; save() }

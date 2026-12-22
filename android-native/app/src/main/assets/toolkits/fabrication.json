@@ -186,6 +186,45 @@
 ]
 }
 ]
+},
+{
+"id": "pro",
+"name": "Contractor and designer",
+"lead": "Specify once, get comparable quotes, track every package and close snags before retention.",
+"sections": [
+{
+"h": "Specify and budget",
+"ids": [
+"boq",
+"spec",
+"cover",
+"compare"
+]
+},
+{
+"h": "Procure and track",
+"ids": [
+"prog",
+"paysplit",
+"sitemeas",
+"supscore"
+]
+},
+{
+"h": "Hand over",
+"ids": [
+"fitcheck",
+"snag",
+"warranty"
+]
+},
+{
+"h": "Paperwork",
+"ids": [
+"tender"
+]
+}
+]
 }
 ],
 "tools": {
@@ -1836,9 +1875,48 @@
 "wsteel": {
 "t": "calc",
 "n": "Steel weight",
-"s": "Plate, bar, tube and pipe in kg",
-"lead": "Choose the shape, put in the sizes, read the weight. Steel is 7.85 g per cm3.",
+"s": "Plate, bar, tube, pipe and angle in kg",
+"lead": "Steel is 7.85 g per cm3. Pick the shape; only its sizes appear.",
+"note": "Weigh a metre of your delivery against this: a lighter tube is thinner than claimed.",
 "in": [
+{
+"k": "s",
+"l": "Shape",
+"o": [
+[
+"Plate or sheet",
+0
+],
+[
+"Round bar",
+1
+],
+[
+"Square bar",
+2
+],
+[
+"Flat bar",
+3
+],
+[
+"Square tube",
+4
+],
+[
+"Rectangular tube",
+5
+],
+[
+"Round pipe",
+6
+],
+[
+"Angle",
+7
+]
+]
+},
 {
 "k": "len",
 "l": "Length",
@@ -1852,83 +1930,374 @@
 "d": "1"
 },
 {
-"k": "a",
-"l": "Side or diameter (bars, tubes, pipes)",
+"k": "pw",
+"l": "Width",
 "u": "mm",
-"d": "40"
+"d": "1220",
+"if": [
+"s",
+0
+]
 },
 {
-"k": "b",
-"l": "Second side (flat bar, plate width)",
+"k": "pt",
+"l": "Thickness",
 "u": "mm",
-"d": "100"
+"d": "2",
+"if": [
+"s",
+0
+]
 },
 {
-"k": "t",
-"l": "Thickness or wall",
+"k": "rd",
+"l": "Diameter",
 "u": "mm",
-"d": "2"
+"d": "12",
+"if": [
+"s",
+1
+]
+},
+{
+"k": "sa",
+"l": "Side",
+"u": "mm",
+"d": "12",
+"if": [
+"s",
+2
+]
+},
+{
+"k": "fw",
+"l": "Width",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+3
+]
+},
+{
+"k": "ft",
+"l": "Thickness",
+"u": "mm",
+"d": "5",
+"if": [
+"s",
+3
+]
+},
+{
+"k": "qa",
+"l": "Side",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+4
+]
+},
+{
+"k": "qt",
+"l": "Wall",
+"u": "mm",
+"d": "2",
+"if": [
+"s",
+4
+]
+},
+{
+"k": "ra",
+"l": "Long side",
+"u": "mm",
+"d": "60",
+"if": [
+"s",
+5
+]
+},
+{
+"k": "rb",
+"l": "Short side",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+5
+]
+},
+{
+"k": "rt",
+"l": "Wall",
+"u": "mm",
+"d": "2",
+"if": [
+"s",
+5
+]
+},
+{
+"k": "od",
+"l": "Outside diameter",
+"u": "mm",
+"d": "48",
+"if": [
+"s",
+6
+]
+},
+{
+"k": "ot",
+"l": "Wall",
+"u": "mm",
+"d": "3",
+"if": [
+"s",
+6
+]
+},
+{
+"k": "aa",
+"l": "Leg A",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+7
+]
+},
+{
+"k": "ab",
+"l": "Leg B",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+7
+]
+},
+{
+"k": "at",
+"l": "Thickness",
+"u": "mm",
+"d": "4",
+"if": [
+"s",
+7
+]
 }
 ],
 "out": [
 {
-"l": "Plate: length x width x thickness",
-"e": "n*len*(b/1000)*t*7.85",
+"l": "Weight per metre",
+"e": "(pw/1000)*pt*7.85",
 "u": "kg",
-"dp": 1
+"dp": 3,
+"if": [
+"s",
+0
+]
 },
 {
-"l": "Round bar",
-"e": "n*len*a*a*.00617",
-"u": "kg",
-"dp": 1
-},
-{
-"l": "Square bar",
-"e": "n*len*a*a*.00785",
-"u": "kg",
-"dp": 1
-},
-{
-"l": "Flat bar (a wide, t thick)",
-"e": "n*len*a*t*.00785",
-"u": "kg",
-"dp": 1
-},
-{
-"l": "Square tube (a, wall t)",
-"e": "n*len*4*t*(a-t)*.00785",
+"l": "Total weight, plate or sheet",
+"e": "((pw/1000)*pt*7.85)*len*n",
 "u": "kg",
 "dp": 1,
-"big": true
+"big": true,
+"if": [
+"s",
+0
+]
 },
 {
-"l": "Rectangular tube (a x b, wall t)",
-"e": "n*len*2*t*(a+b-2*t)*.00785",
+"l": "Weight per metre",
+"e": "rd*rd*.00617",
 "u": "kg",
-"dp": 1
+"dp": 3,
+"if": [
+"s",
+1
+]
 },
 {
-"l": "Round pipe (outside diameter a)",
-"e": "n*len*pi*t*(a-t)*.00785",
+"l": "Total weight, round bar",
+"e": "(rd*rd*.00617)*len*n",
 "u": "kg",
-"dp": 1
+"dp": 1,
+"big": true,
+"if": [
+"s",
+1
+]
 },
 {
-"l": "Angle (a x b, thickness t)",
-"e": "n*len*t*(a+b-t)*.00785",
+"l": "Weight per metre",
+"e": "sa*sa*.00785",
 "u": "kg",
-"dp": 1
+"dp": 3,
+"if": [
+"s",
+2
+]
+},
+{
+"l": "Total weight, square bar",
+"e": "(sa*sa*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+2
+]
+},
+{
+"l": "Weight per metre",
+"e": "fw*ft*.00785",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+3
+]
+},
+{
+"l": "Total weight, flat bar",
+"e": "(fw*ft*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+3
+]
+},
+{
+"l": "Weight per metre",
+"e": "4*qt*(qa-qt)*.00785",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+4
+]
+},
+{
+"l": "Total weight, square tube",
+"e": "(4*qt*(qa-qt)*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+4
+]
+},
+{
+"l": "Weight per metre",
+"e": "2*rt*(ra+rb-2*rt)*.00785",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+5
+]
+},
+{
+"l": "Total weight, rectangular tube",
+"e": "(2*rt*(ra+rb-2*rt)*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+5
+]
+},
+{
+"l": "Weight per metre",
+"e": "pi*ot*(od-ot)*.00785",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+6
+]
+},
+{
+"l": "Total weight, round pipe",
+"e": "(pi*ot*(od-ot)*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+6
+]
+},
+{
+"l": "Weight per metre",
+"e": "at*(aa+ab-at)*.00785",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+7
+]
+},
+{
+"l": "Total weight, angle",
+"e": "(at*(aa+ab-at)*.00785)*len*n",
+"u": "kg",
+"dp": 1,
+"big": true,
+"if": [
+"s",
+7
+]
 }
-],
-"note": "Each line answers its own shape: read the one you need. Weigh a metre of your delivery against these numbers: a lighter tube is thinner than claimed."
+]
 },
 "walu": {
 "t": "calc",
 "n": "Aluminium weight",
 "s": "Plate, bar, tube and angle in kg",
 "lead": "Aluminium is 2.70 g per cm3, about a third of steel.",
+"note": "Window and door profiles have complex shapes: take their weight per metre from the supplier catalogue.",
 "in": [
+{
+"k": "s",
+"l": "Shape",
+"o": [
+[
+"Plate or sheet",
+0
+],
+[
+"Round bar",
+1
+],
+[
+"Flat bar",
+2
+],
+[
+"Square tube",
+3
+],
+[
+"Rectangular tube",
+4
+],
+[
+"Angle",
+5
+]
+]
+},
 {
 "k": "len",
 "l": "Length",
@@ -1942,58 +2311,264 @@
 "d": "1"
 },
 {
-"k": "a",
-"l": "Side or diameter",
+"k": "pw",
+"l": "Width",
 "u": "mm",
-"d": "40"
+"d": "1000",
+"if": [
+"s",
+0
+]
 },
 {
-"k": "b",
-"l": "Second side or plate width",
+"k": "pt",
+"l": "Thickness",
 "u": "mm",
-"d": "100"
+"d": "2",
+"if": [
+"s",
+0
+]
 },
 {
-"k": "t",
-"l": "Thickness or wall",
+"k": "rd",
+"l": "Diameter",
 "u": "mm",
-"d": "1.5"
+"d": "12",
+"if": [
+"s",
+1
+]
+},
+{
+"k": "fw",
+"l": "Width",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+2
+]
+},
+{
+"k": "ft",
+"l": "Thickness",
+"u": "mm",
+"d": "5",
+"if": [
+"s",
+2
+]
+},
+{
+"k": "qa",
+"l": "Side",
+"u": "mm",
+"d": "40",
+"if": [
+"s",
+3
+]
+},
+{
+"k": "qt",
+"l": "Wall",
+"u": "mm",
+"d": "1.5",
+"if": [
+"s",
+3
+]
+},
+{
+"k": "ra",
+"l": "Long side",
+"u": "mm",
+"d": "50",
+"if": [
+"s",
+4
+]
+},
+{
+"k": "rb",
+"l": "Short side",
+"u": "mm",
+"d": "25",
+"if": [
+"s",
+4
+]
+},
+{
+"k": "rt",
+"l": "Wall",
+"u": "mm",
+"d": "1.5",
+"if": [
+"s",
+4
+]
+},
+{
+"k": "aa",
+"l": "Leg A",
+"u": "mm",
+"d": "25",
+"if": [
+"s",
+5
+]
+},
+{
+"k": "ab",
+"l": "Leg B",
+"u": "mm",
+"d": "25",
+"if": [
+"s",
+5
+]
+},
+{
+"k": "at",
+"l": "Thickness",
+"u": "mm",
+"d": "2",
+"if": [
+"s",
+5
+]
 }
 ],
 "out": [
 {
-"l": "Plate",
-"e": "n*len*(b/1000)*t*2.7",
+"l": "Weight per metre",
+"e": "(pw/1000)*pt*2.7",
 "u": "kg",
-"dp": 2
+"dp": 3,
+"if": [
+"s",
+0
+]
 },
 {
-"l": "Flat bar (a wide, t thick)",
-"e": "n*len*a*t*.0027",
-"u": "kg",
-"dp": 2
-},
-{
-"l": "Square tube (a, wall t)",
-"e": "n*len*4*t*(a-t)*.0027",
+"l": "Total weight, plate or sheet",
+"e": "((pw/1000)*pt*2.7)*len*n",
 "u": "kg",
 "dp": 2,
-"big": true
+"big": true,
+"if": [
+"s",
+0
+]
 },
 {
-"l": "Rectangular tube (a x b)",
-"e": "n*len*2*t*(a+b-2*t)*.0027",
+"l": "Weight per metre",
+"e": "rd*rd*.0021206",
 "u": "kg",
-"dp": 2
+"dp": 3,
+"if": [
+"s",
+1
+]
 },
 {
-"l": "Angle (a x b)",
-"e": "n*len*t*(a+b-t)*.0027",
+"l": "Total weight, round bar",
+"e": "(rd*rd*.0021206)*len*n",
 "u": "kg",
-"dp": 2
+"dp": 2,
+"big": true,
+"if": [
+"s",
+1
+]
+},
+{
+"l": "Weight per metre",
+"e": "fw*ft*.0027",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+2
+]
+},
+{
+"l": "Total weight, flat bar",
+"e": "(fw*ft*.0027)*len*n",
+"u": "kg",
+"dp": 2,
+"big": true,
+"if": [
+"s",
+2
+]
+},
+{
+"l": "Weight per metre",
+"e": "4*qt*(qa-qt)*.0027",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+3
+]
+},
+{
+"l": "Total weight, square tube",
+"e": "(4*qt*(qa-qt)*.0027)*len*n",
+"u": "kg",
+"dp": 2,
+"big": true,
+"if": [
+"s",
+3
+]
+},
+{
+"l": "Weight per metre",
+"e": "2*rt*(ra+rb-2*rt)*.0027",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+4
+]
+},
+{
+"l": "Total weight, rectangular tube",
+"e": "(2*rt*(ra+rb-2*rt)*.0027)*len*n",
+"u": "kg",
+"dp": 2,
+"big": true,
+"if": [
+"s",
+4
+]
+},
+{
+"l": "Weight per metre",
+"e": "at*(aa+ab-at)*.0027",
+"u": "kg",
+"dp": 3,
+"if": [
+"s",
+5
+]
+},
+{
+"l": "Total weight, angle",
+"e": "(at*(aa+ab-at)*.0027)*len*n",
+"u": "kg",
+"dp": 2,
+"big": true,
+"if": [
+"s",
+5
+]
 }
-],
-"note": "Window and door profiles have complex shapes: take their weight per metre from the supplier's catalogue."
+]
 },
 "wglass": {
 "t": "calc",
@@ -3044,6 +3619,264 @@
 "p": "Auto-darkening helmets still need the right setting."
 }
 ]
+},
+"boq": {
+"t": "calc",
+"n": "Fabrication bill of quantities",
+"s": "Price many openings from one rate",
+"in": [
+{
+"k": "n",
+"l": "Number of identical openings",
+"u": "count",
+"d": "12"
+},
+{
+"k": "w",
+"l": "Width each",
+"u": "m",
+"d": "1.2"
+},
+{
+"k": "h",
+"l": "Height each",
+"u": "m",
+"d": "1.5"
+},
+{
+"k": "kind",
+"l": "Item",
+"o": [
+[
+"Steel window grille",
+90000
+],
+[
+"Aluminium window",
+220000
+],
+[
+"Aluminium door",
+280000
+],
+[
+"Steel gate",
+180000
+],
+[
+"Balustrade or railing",
+150000
+]
+]
+},
+{
+"k": "adj",
+"l": "Rate adjustment",
+"u": "%",
+"d": "0"
+},
+{
+"k": "vat",
+"l": "VAT",
+"u": "%",
+"d": "18"
+}
+],
+"out": [
+{
+"l": "Area each",
+"e": "w*h",
+"u": "m2",
+"dp": 2
+},
+{
+"l": "Total area",
+"e": "n*w*h",
+"u": "m2",
+"dp": 1
+},
+{
+"l": "Rate used",
+"e": "kind*(1+adj/100)",
+"u": "UGX per m2",
+"dp": 0
+},
+{
+"l": "Subtotal",
+"e": "n*w*h*kind*(1+adj/100)",
+"u": "UGX",
+"dp": 0,
+"k": "sub"
+},
+{
+"l": "VAT",
+"e": "sub*vat/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Total with VAT",
+"e": "sub*(1+vat/100)",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"lead": "For a quick budget line while the drawings are not ready.",
+"note": "The per-m2 rates are STARTER guides only: replace them with rates from the quotes you collect. Final prices must come from written quotes against one specification."
+},
+"spec": {
+"t": "guide",
+"n": "What a fabrication specification must say",
+"s": "So three shops quote the same thing",
+"blocks": [
+{
+"bul": [
+"Item list with exact sizes and quantities, each opening numbered on the drawing.",
+"Material and section sizes: steel tube sizes and wall thickness, aluminium series and profile, glass type and thickness.",
+"Finish: primer, topcoat or powder, RAL colour, film thickness.",
+"Hardware: hinges, locks, handles, closers, brand or equal.",
+"Tolerances and site measuring: who measures, gap allowed, who signs.",
+"Fixing method and who makes good the wall.",
+"Delivery date, working hours, site access and storage.",
+"Payment terms: deposit, stage payments, retention.",
+"Warranty length for structure, finish, glass and hardware.",
+"Samples or a mock-up to approve before the whole batch is made."
+]
+}
+]
+},
+"snag": {
+"t": "log",
+"n": "Snag list",
+"s": "Defects to fix before handover",
+"f": [
+{
+"k": "item",
+"l": "Defect",
+"t": "text"
+},
+{
+"k": "where",
+"l": "Location",
+"t": "text",
+"h": "Block B, window 4"
+},
+{
+"k": "by",
+"l": "Fix by",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Open",
+"Fixed, to check",
+"Closed"
+]
+}
+],
+"empty": "No defects listed."
+},
+"tender": {
+"t": "vault",
+"n": "Tender documents",
+"s": "What clients ask for, with expiry dates",
+"docs": [
+{
+"n": "Tax clearance certificate"
+},
+{
+"n": "Trading licence"
+},
+{
+"n": "Insurance (contractor's all-risk or liability)"
+},
+{
+"n": "Bid security or bank guarantee"
+},
+{
+"n": "Registration with the regulator or PPDA, if bidding for public work",
+"h": "Check the current requirement"
+},
+{
+"n": "Workplace registration (OSH Act)"
+}
+],
+"note": "Public and NGO tenders are lost on out-of-date documents more than on price."
+},
+"supscore": {
+"t": "log",
+"n": "Fabricator scorecard",
+"s": "Rate each shop after each job",
+"f": [
+{
+"k": "shop",
+"l": "Fabricator",
+"t": "text"
+},
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "ontime",
+"l": "Delivered on time",
+"t": "sel",
+"o": [
+"Yes",
+"Late",
+"Very late"
+]
+},
+{
+"k": "qual",
+"l": "Quality",
+"t": "sel",
+"o": [
+"Good",
+"Fair",
+"Poor"
+]
+},
+{
+"k": "fit",
+"l": "Fit on site",
+"t": "sel",
+"o": [
+"Right first time",
+"Small fixes",
+"Remade"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No jobs rated."
+},
+"prog": {
+"t": "pipe",
+"n": "Package programme",
+"s": "Each fabrication package from order to handover",
+"stages": [
+"Specification issued",
+"Quotes in",
+"Awarded",
+"Site measure signed",
+"Making",
+"Delivered",
+"Installed",
+"Snags closed"
+],
+"item": "Package",
+"hint": "e.g. Block A windows",
+"lead": "One row per package of work."
 }
 }
 }

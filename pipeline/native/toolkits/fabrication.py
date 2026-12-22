@@ -131,19 +131,36 @@ tool("fabstudio", "guide", "Size to estimate, step by step", "How a client's wid
 
 # ================================================================= WELDER / INSTALLER BENCH
 STEEL_SHAPES = [("Plate / sheet", 0), ("Round bar", 1), ("Square bar", 2), ("Flat bar", 3), ("Square tube", 4), ("Round pipe", 5)]
-tool("wsteel", "calc", "Steel weight", "Any common shape, in kg",
-     **{"in": [S("s", "Shape", STEEL_SHAPES), I("len", "Length", "m", 6), I("a", "Width / diameter / side", "mm", 40), I("b", "Second side (flat bar and plate)", "mm", 0), I("t", "Thickness or wall", "mm", 2), I("n", "Pieces", "count", 1)],
-        "out": [O("Weight per piece", "(s==0)*0", "", 0, k="z")]}, note="")
-# conditional shapes need switch logic the evaluator lacks: express each shape as its own output instead
-T["wsteel"] = dict(t="calc", n="Steel weight", s="Plate, bar, tube and pipe in kg", lead="Choose the shape, put in the sizes, read the weight. Steel is 7.85 g per cm3.",
-    **{"in": [I("len", "Length", "m", 6), I("n", "Pieces", "count", 1), I("a", "Side or diameter (bars, tubes, pipes)", "mm", 40), I("b", "Second side (flat bar, plate width)", "mm", 100), I("t", "Thickness or wall", "mm", 2)],
-       "out": [O("Plate: length x width x thickness", "n*len*(b/1000)*t*7.85", "kg", 1), O("Round bar", "n*len*a*a*.00617", "kg", 1), O("Square bar", "n*len*a*a*.00785", "kg", 1), O("Flat bar (a wide, t thick)", "n*len*a*t*.00785", "kg", 1),
-               O("Square tube (a, wall t)", "n*len*4*t*(a-t)*.00785", "kg", 1, big=True), O("Rectangular tube (a x b, wall t)", "n*len*2*t*(a+b-2*t)*.00785", "kg", 1), O("Round pipe (outside diameter a)", "n*len*pi*t*(a-t)*.00785", "kg", 1), O("Angle (a x b, thickness t)", "n*len*t*(a+b-t)*.00785", "kg", 1)]},
-    note="Each line answers its own shape: read the one you need. Weigh a metre of your delivery against these numbers: a lighter tube is thinner than claimed.")
-tool("walu", "calc", "Aluminium weight", "Plate, bar, tube and angle in kg", lead="Aluminium is 2.70 g per cm3, about a third of steel.",
-     **{"in": [I("len", "Length", "m", 6), I("n", "Pieces", "count", 1), I("a", "Side or diameter", "mm", 40), I("b", "Second side or plate width", "mm", 100), I("t", "Thickness or wall", "mm", 1.5)],
-        "out": [O("Plate", "n*len*(b/1000)*t*2.7", "kg", 2), O("Flat bar (a wide, t thick)", "n*len*a*t*.0027", "kg", 2), O("Square tube (a, wall t)", "n*len*4*t*(a-t)*.0027", "kg", 2, big=True), O("Rectangular tube (a x b)", "n*len*2*t*(a+b-2*t)*.0027", "kg", 2), O("Angle (a x b)", "n*len*t*(a+b-t)*.0027", "kg", 2)]},
-     note="Window and door profiles have complex shapes: take their weight per metre from the supplier's catalogue.")
+
+def shaped(id, title, sub, rho, shapes, lead, note, dp=1):
+    """shapes: list of (name, [(key,label,unit,default)], expression for kg per metre). Only the chosen shape's fields and answer are shown."""
+    ins = [S("s", "Shape", [(n, i) for i, (n, _, _) in enumerate(shapes)]), I("len", "Length", "m", 6), I("n", "Pieces", "count", 1)]
+    outs = []
+    for i, (n, fl, e) in enumerate(shapes):
+        for (k, l, u, d) in fl:
+            f = I(k, l, u, d); f["if"] = ["s", i]; ins.append(f)
+        o1 = O("Weight per metre", e, "kg", 3); o1["if"] = ["s", i]; outs.append(o1)
+        o2 = O("Total weight, " + n.lower(), "(" + e + ")*len*n", "kg", dp, big=True); o2["if"] = ["s", i]; outs.append(o2)
+    tool(id, "calc", title, sub, lead=lead, note=note, **{"in": ins, "out": outs})
+R = .00785
+shaped("wsteel", "Steel weight", "Plate, bar, tube, pipe and angle in kg", R, [
+  ("Plate or sheet", [("pw", "Width", "mm", 1220), ("pt", "Thickness", "mm", 2)], "(pw/1000)*pt*7.85"),
+  ("Round bar", [("rd", "Diameter", "mm", 12)], "rd*rd*.00617"),
+  ("Square bar", [("sa", "Side", "mm", 12)], "sa*sa*.00785"),
+  ("Flat bar", [("fw", "Width", "mm", 40), ("ft", "Thickness", "mm", 5)], "fw*ft*.00785"),
+  ("Square tube", [("qa", "Side", "mm", 40), ("qt", "Wall", "mm", 2)], "4*qt*(qa-qt)*.00785"),
+  ("Rectangular tube", [("ra", "Long side", "mm", 60), ("rb", "Short side", "mm", 40), ("rt", "Wall", "mm", 2)], "2*rt*(ra+rb-2*rt)*.00785"),
+  ("Round pipe", [("od", "Outside diameter", "mm", 48), ("ot", "Wall", "mm", 3)], "pi*ot*(od-ot)*.00785"),
+  ("Angle", [("aa", "Leg A", "mm", 40), ("ab", "Leg B", "mm", 40), ("at", "Thickness", "mm", 4)], "at*(aa+ab-at)*.00785")],
+  "Steel is 7.85 g per cm3. Pick the shape; only its sizes appear.", "Weigh a metre of your delivery against this: a lighter tube is thinner than claimed.")
+shaped("walu", "Aluminium weight", "Plate, bar, tube and angle in kg", 2.7, [
+  ("Plate or sheet", [("pw", "Width", "mm", 1000), ("pt", "Thickness", "mm", 2)], "(pw/1000)*pt*2.7"),
+  ("Round bar", [("rd", "Diameter", "mm", 12)], "rd*rd*.0021206"),
+  ("Flat bar", [("fw", "Width", "mm", 40), ("ft", "Thickness", "mm", 5)], "fw*ft*.0027"),
+  ("Square tube", [("qa", "Side", "mm", 40), ("qt", "Wall", "mm", 1.5)], "4*qt*(qa-qt)*.0027"),
+  ("Rectangular tube", [("ra", "Long side", "mm", 50), ("rb", "Short side", "mm", 25), ("rt", "Wall", "mm", 1.5)], "2*rt*(ra+rb-2*rt)*.0027"),
+  ("Angle", [("aa", "Leg A", "mm", 25), ("ab", "Leg B", "mm", 25), ("at", "Thickness", "mm", 2)], "at*(aa+ab-at)*.0027")],
+  "Aluminium is 2.70 g per cm3, about a third of steel.", "Window and door profiles have complex shapes: take their weight per metre from the supplier catalogue.", 2)
 tool("wglass", "calc", "Glass weight", "So you know what you are lifting", **{"in": [I("w", "Width", "mm", 900), I("h", "Height", "mm", 1200), I("t", "Thickness", "mm", 6), I("n", "Panes", "count", 1)],
         "out": [O("Area", "w/1000*h/1000*n", "m2", 2), O("Weight", "w/1000*h/1000*t*2.5*n", "kg", 1, big=True), O("People to lift (about 25 kg each)", "ceil(w/1000*h/1000*t*2.5*n/25)", "", 0)]}, note="Glass is about 2.5 kg per m2 per millimetre. Large panes need suction cups and two or more people.")
 tool("lenconv", "calc", "Length converter", "mm, inches and feet", **{"in": [I("mm", "Length", "mm", 1000)],
@@ -216,6 +233,24 @@ roles = [
    dict(h="On site", ids=ids("sitesafe", "trip", "sitemeas")),
    dict(h="Me and my work", ids=ids("certs", "train", "wage", "tools"))]),
 ]
+
+# ================================================================= CONTRACTOR / ARCHITECT SIDE (deliberation sections J and K)
+tool("boq", "calc", "Fabrication bill of quantities", "Price many openings from one rate",
+     **{"in": [I("n", "Number of identical openings", "count", 12), I("w", "Width each", "m", 1.2), I("h", "Height each", "m", 1.5), S("kind", "Item", [("Steel window grille", 90000), ("Aluminium window", 220000), ("Aluminium door", 280000), ("Steel gate", 180000), ("Balustrade or railing", 150000)]), I("adj", "Rate adjustment", "%", 0), I("vat", "VAT", "%", 18)],
+        "out": [O("Area each", "w*h", "m2", 2), O("Total area", "n*w*h", "m2", 1), O("Rate used", "kind*(1+adj/100)", "UGX per m2", 0), O("Subtotal", "n*w*h*kind*(1+adj/100)", "UGX", 0, k="sub"), O("VAT", "sub*vat/100", "UGX", 0), O("Total with VAT", "sub*(1+vat/100)", "UGX", 0, big=True)]},
+     lead="For a quick budget line while the drawings are not ready.", note="The per-m2 rates are STARTER guides only: replace them with rates from the quotes you collect. Final prices must come from written quotes against one specification.")
+tool("spec", "guide", "What a fabrication specification must say", "So three shops quote the same thing",
+     blocks=[dict(bul=["Item list with exact sizes and quantities, each opening numbered on the drawing.", "Material and section sizes: steel tube sizes and wall thickness, aluminium series and profile, glass type and thickness.", "Finish: primer, topcoat or powder, RAL colour, film thickness.", "Hardware: hinges, locks, handles, closers, brand or equal.", "Tolerances and site measuring: who measures, gap allowed, who signs.", "Fixing method and who makes good the wall.", "Delivery date, working hours, site access and storage.", "Payment terms: deposit, stage payments, retention.", "Warranty length for structure, finish, glass and hardware.", "Samples or a mock-up to approve before the whole batch is made."])])
+tool("snag", "log", "Snag list", "Defects to fix before handover", f=[F("item", "Defect"), F("where", "Location", h="Block B, window 4"), F("by", "Fix by", "date"), F("st", "Status", "sel", o=["Open", "Fixed, to check", "Closed"])], empty="No defects listed.")
+tool("tender", "vault", "Tender documents", "What clients ask for, with expiry dates", docs=[dict(n="Tax clearance certificate"), dict(n="Trading licence"), dict(n="Insurance (contractor's all-risk or liability)"), dict(n="Bid security or bank guarantee"), dict(n="Registration with the regulator or PPDA, if bidding for public work", h="Check the current requirement"), dict(n="Workplace registration (OSH Act)")], note="Public and NGO tenders are lost on out-of-date documents more than on price.")
+tool("supscore", "log", "Fabricator scorecard", "Rate each shop after each job", f=[F("shop", "Fabricator"), F("job", "Job"), F("ontime", "Delivered on time", "sel", o=["Yes", "Late", "Very late"]), F("qual", "Quality", "sel", o=["Good", "Fair", "Poor"]), F("fit", "Fit on site", "sel", o=["Right first time", "Small fixes", "Remade"]), F("on", "Date", "date")], empty="No jobs rated.")
+tool("prog", "pipe", "Package programme", "Each fabrication package from order to handover", stages=["Specification issued", "Quotes in", "Awarded", "Site measure signed", "Making", "Delivered", "Installed", "Snags closed"], item="Package", hint="e.g. Block A windows", lead="One row per package of work.")
+roles.append(dict(id="pro", name="Contractor and designer", lead="Specify once, get comparable quotes, track every package and close snags before retention.", sections=[
+   dict(h="Specify and budget", ids=["boq", "spec", "cover", "compare"]),
+   dict(h="Procure and track", ids=["prog", "paysplit", "sitemeas", "supscore"]),
+   dict(h="Hand over", ids=["fitcheck", "snag", "warranty"]),
+   dict(h="Paperwork", ids=["tender"])]))
+
 # measure tool shared: bench uses the same record tool
 spec = dict(id="fabrication", title="Fabrication & Welding", tag="Aluminium, welding, steel, glass and finishing", accent="#F3C969", roles=roles, tools=T)
 # sanity: every id referenced exists; every calc output expression parses with our own evaluator rules

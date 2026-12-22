@@ -1,0 +1,1275 @@
+{
+"id": "realestate",
+"title": "Real Estate",
+"tag": "Rent, let, list and buy",
+"accent": "#E2795A",
+"roles": [
+{
+"id": "tenant",
+"name": "Renting a home",
+"lead": "Find a place without being cheated: know the real cost, check the owner, keep your proof.",
+"sections": [
+{
+"h": "Plan",
+"ids": [
+"afford",
+"compare",
+"upfront"
+]
+},
+{
+"h": "Viewing and paying",
+"ids": [
+"viewing",
+"scam"
+]
+},
+{
+"h": "Living there",
+"ids": [
+"movein",
+"meters",
+"receipts",
+"rights"
+]
+},
+{
+"h": "Moving out",
+"ids": [
+"moveout",
+"tenvault"
+]
+}
+]
+},
+{
+"id": "landlord",
+"name": "Landlord and manager",
+"lead": "Collect rent, fill vacancies, fix things and stay within the law.",
+"sections": [
+{
+"h": "Rent",
+"ids": [
+"roll",
+"raise",
+"vacancy",
+"lets"
+]
+},
+{
+"h": "Tenants",
+"ids": [
+"screen",
+"landguide",
+"moveout"
+]
+},
+{
+"h": "Property",
+"ids": [
+"repairs",
+"expense"
+]
+},
+{
+"h": "Tax and papers",
+"ids": [
+"rentax",
+"lvault",
+"rights"
+]
+}
+]
+},
+{
+"id": "agent",
+"name": "Agent and broker",
+"lead": "Verify, list honestly, and keep your leads moving.",
+"sections": [
+{
+"h": "Before listing",
+"ids": [
+"verify",
+"upfront"
+]
+},
+{
+"h": "Leads and viewings",
+"ids": [
+"leads",
+"views",
+"commission"
+]
+},
+{
+"h": "Papers",
+"ids": [
+"avault"
+]
+}
+]
+},
+{
+"id": "buyer",
+"name": "Buyer and investor",
+"lead": "Check the land, check the numbers, keep the proof.",
+"sections": [
+{
+"h": "Numbers",
+"ids": [
+"afford",
+"mortgage",
+"yield",
+"rentax"
+]
+},
+{
+"h": "Before you buy",
+"ids": [
+"diligence",
+"tenure"
+]
+},
+{
+"h": "After you buy",
+"ids": [
+"props",
+"thesis",
+"bvault"
+]
+}
+]
+}
+],
+"tools": {
+"upfront": {
+"t": "calc",
+"n": "Total to pay before I move in",
+"s": "Rent in advance, deposit and fees together",
+"in": [
+{
+"k": "rent",
+"l": "Monthly rent",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "adv",
+"l": "Months of rent in advance",
+"u": "months",
+"d": "2"
+},
+{
+"k": "dep",
+"l": "Deposit",
+"u": "months of rent",
+"d": "1"
+},
+{
+"k": "fee",
+"l": "Broker or agent fee",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "other",
+"l": "Other fees (water, garbage, legal, keys)",
+"u": "UGX",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Rent in advance",
+"e": "rent*adv",
+"u": "UGX",
+"dp": 0,
+"k": "a"
+},
+{
+"l": "Deposit",
+"e": "rent*dep",
+"u": "UGX",
+"dp": 0,
+"k": "d"
+},
+{
+"l": "Total upfront",
+"e": "a+d+fee+other",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "t"
+},
+{
+"l": "That is this many months of rent",
+"e": "t/rent",
+"u": "months",
+"dp": 1
+}
+],
+"lead": "Ask for every charge in writing before you view or pay. Hidden fees are the most reported complaint.",
+"note": "The Landlord and Tenant Act 2022 limits rent in advance to 3 months unless you both agree to more. Amounts here are examples: put in what you were told."
+},
+"afford": {
+"t": "calc",
+"n": "What rent can I afford",
+"s": "A safe limit from your income",
+"in": [
+{
+"k": "inc",
+"l": "Monthly income that reaches you",
+"u": "UGX",
+"d": "1800000"
+},
+{
+"k": "debt",
+"l": "Loan and fixed payments",
+"u": "UGX",
+"d": "200000"
+},
+{
+"k": "pct",
+"l": "Share of income for rent",
+"u": "%",
+"d": "30"
+}
+],
+"out": [
+{
+"l": "Rent limit",
+"e": "inc*pct/100",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "r"
+},
+{
+"l": "Left after rent and fixed payments",
+"e": "inc-r-debt",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Upfront cash to save (3 months)",
+"e": "r*3",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "A rule of thumb: many advisers keep rent under 30 to 35% of take-home pay. Transport, water and power come on top."
+},
+"viewing": {
+"t": "check",
+"n": "At the viewing",
+"s": "Look at these before you say yes",
+"items": [
+"The person showing me the place is the owner, or has a letter or contract from the owner",
+"I have seen the water: run the taps, flush the toilet, check the tank or the supply",
+"Power: meter is on the unit, who pays and how (prepaid or shared)",
+"I visited in the rain or looked for flooding marks and drainage",
+"Roof, ceiling and walls: no damp, cracks or stains",
+"Doors, windows and locks close properly",
+"Security: gate, wall, lighting and the neighbours at night",
+"Mobile signal, road access and boda or taxi availability",
+"I know the real distance and travel time to work or school",
+"Everything I was promised is written in the agreement"
+],
+"note": "Take photos of the problems and send them to the landlord in writing."
+},
+"scam": {
+"t": "check",
+"n": "Before I pay anyone",
+"s": "These stop most rent fraud",
+"items": [
+"I have seen the place in person, not only photos",
+"The owner's name matches a land title, lease or letter from the owner, and their ID",
+"I called the owner on a number that was not given only by the agent",
+"The agent has a written authority from the owner",
+"I am not paying before viewing or under pressure ('someone else is coming')",
+"I pay by mobile money or bank, to the owner or the named agent: never to a personal number I cannot trace",
+"I get a receipt for every payment with date, amount, what it is for and the name of who received it",
+"I will have a written agreement within 14 days of moving in",
+"The listing is Verified on WANO and the verification is current"
+],
+"note": "If you are asked to pay a 'viewing fee' before you have seen a house, walk away."
+},
+"rights": {
+"t": "guide",
+"n": "My rights as a tenant",
+"s": "Landlord and Tenant Act 2022: the main points",
+"blocks": [
+{
+"h": "Agreement",
+"bul": [
+"Tenancies can be spoken, but the terms must be written down and given to the tenant within 14 days of moving in.",
+"Agreements of UGX 500,000 or more should be in writing; a spoken contract of that size may not be enforceable."
+]
+},
+{
+"h": "Money",
+"bul": [
+"Rent in advance is limited to 3 months unless you both agree to more.",
+"Rent cannot rise by more than 10% a year unless both sides agree. In a fixed term, no rise before it ends unless the agreement allows it.",
+"Ask for a receipt every time you pay."
+]
+},
+{
+"h": "The landlord must",
+"bul": [
+"Give you a home that is fit to live in and keep it in good repair.",
+"Let you live in peace (no entering or interfering without proper notice).",
+"Not discriminate when renting."
+]
+},
+{
+"h": "You must",
+"bul": [
+"Pay rent, take care of the place and report damage quickly.",
+"Not use it unlawfully or cause a nuisance.",
+"Get the landlord's consent before fixtures or alterations."
+]
+},
+{
+"h": "Arrears",
+"p": "If rent stays unpaid for more than 30 days the landlord may go to court or re-enter in the presence of a local council official and police. A landlord cannot lock you out alone. Arrears up to UGX 10 million can go through small claims."
+},
+{
+"h": "Important",
+"p": "This is a plain summary from public legal notes. Read the Act or ask a lawyer or legal-aid group for your case. Rules and notice periods have details not listed here."
+}
+]
+},
+"receipts": {
+"t": "log",
+"n": "Rent I have paid",
+"s": "Every payment with its receipt",
+"f": [
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "amt",
+"l": "Amount",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "how",
+"l": "Paid by",
+"t": "sel",
+"o": [
+"Mobile money",
+"Bank",
+"Cash"
+]
+},
+{
+"k": "rec",
+"l": "Receipt number",
+"t": "text"
+}
+],
+"empty": "No payments logged.",
+"sum": {
+"k": "amt",
+"l": "Paid in total",
+"u": " UGX"
+},
+"note": "Keep a screenshot of every mobile money confirmation."
+},
+"meters": {
+"t": "log",
+"n": "Meter readings",
+"s": "Power and water, at move-in and after",
+"f": [
+{
+"k": "m",
+"l": "Meter",
+"t": "sel",
+"o": [
+"Power",
+"Water"
+]
+},
+{
+"k": "rd",
+"l": "Reading",
+"t": "num"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No readings.",
+"note": "Take a photo of the meter next to the date on your phone."
+},
+"movein": {
+"t": "check",
+"n": "Move-in inspection",
+"s": "Do this on day one",
+"items": [
+"Photograph every room, wall, floor, ceiling, fitting and the compound",
+"Write down every existing defect and give the landlord a copy",
+"Test each light, socket, tap, shower, toilet and lock",
+"Record power and water meter readings",
+"Count and receive every key",
+"Agree what is included (furniture, fittings, parking)",
+"Ask for the emergency contact for repairs"
+],
+"note": "This is the evidence you will use to get your deposit back."
+},
+"moveout": {
+"t": "calc",
+"n": "Deposit at move-out",
+"s": "What is fair to deduct",
+"in": [
+{
+"k": "dep",
+"l": "Deposit paid",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "dmg",
+"l": "Damage beyond normal wear (agreed)",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "arr",
+"l": "Unpaid rent or bills",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "clean",
+"l": "Cleaning if left dirty (agreed)",
+"u": "UGX",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Total deductions",
+"e": "dmg+arr+clean",
+"u": "UGX",
+"dp": 0,
+"k": "x"
+},
+{
+"l": "Refund due",
+"e": "max(0,dep-x)",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "Still owed by you",
+"e": "max(0,x-dep)",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "Normal wear and tear (faded paint, small marks) should not come out of the deposit. Compare with your move-in photos and ask for receipts for repairs."
+},
+"tenvault": {
+"t": "vault",
+"n": "My tenancy papers",
+"s": "Keep them safe",
+"docs": [
+{
+"n": "Tenancy agreement",
+"h": "Write the end date"
+},
+{
+"n": "Landlord's ID or ownership proof"
+},
+{
+"n": "Move-in photos and inventory"
+},
+{
+"n": "Rent receipts"
+},
+{
+"n": "Utility bills and meter photos"
+},
+{
+"n": "Notice to move out (given or received)"
+}
+]
+},
+"compare": {
+"t": "log",
+"n": "Compare homes",
+"s": "Side by side",
+"f": [
+{
+"k": "place",
+"l": "Place",
+"t": "text"
+},
+{
+"k": "rent",
+"l": "Rent",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "up",
+"l": "Total upfront",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "min",
+"l": "Minutes to work",
+"t": "num",
+"u": "min"
+},
+{
+"k": "note",
+"l": "Notes",
+"t": "text"
+}
+],
+"empty": "Nothing saved yet."
+},
+"roll": {
+"t": "log",
+"n": "Rent roll",
+"s": "Who owes what",
+"f": [
+{
+"k": "unit",
+"l": "Unit",
+"t": "text"
+},
+{
+"k": "who",
+"l": "Tenant",
+"t": "text"
+},
+{
+"k": "rent",
+"l": "Rent",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "paid",
+"l": "Paid this month",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "due",
+"l": "Due date",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Paid",
+"Part paid",
+"Late",
+"Vacant"
+]
+}
+],
+"empty": "No units yet.",
+"sum": {
+"k": "rent",
+"l": "Rent roll per month",
+"u": " UGX"
+},
+"lead": "One row per unit. Update the paid column when money arrives."
+},
+"raise": {
+"t": "calc",
+"n": "Rent increase",
+"s": "How much can I ask without agreement",
+"in": [
+{
+"k": "rent",
+"l": "Current rent",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "want",
+"l": "Increase you want",
+"u": "%",
+"d": "8"
+}
+],
+"out": [
+{
+"l": "Highest without agreement (10%)",
+"e": "rent*1.1",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Your proposed new rent",
+"e": "rent*(1+want/100)",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "n"
+},
+{
+"l": "Raise in UGX",
+"e": "n-rent",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Within the 10% cap? (1 = yes)",
+"e": "min(1,floor(1.1*rent/n))",
+"u": "",
+"dp": 0
+}
+],
+"note": "The Landlord and Tenant Act 2022 caps yearly increases at 10% unless both sides agree, and in a fixed term there is no rise before it ends unless the agreement allows it. Give notice in writing."
+},
+"rentax": {
+"t": "calc",
+"n": "Rental income tax estimate",
+"s": "A planning figure, not a return",
+"in": [
+{
+"k": "gross",
+"l": "Rent received in the year",
+"u": "UGX",
+"d": "14400000"
+},
+{
+"k": "thr",
+"l": "Tax-free amount",
+"u": "UGX",
+"d": "2820000"
+},
+{
+"k": "rate",
+"l": "Rate",
+"u": "%",
+"d": "12"
+},
+{
+"k": "exp",
+"l": "Expenses you may deduct",
+"u": "UGX",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Taxable amount",
+"e": "max(0,gross-exp-thr)",
+"u": "UGX",
+"dp": 0,
+"k": "t"
+},
+{
+"l": "Estimated tax",
+"e": "t*rate/100",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "x"
+},
+{
+"l": "Per month, to set aside",
+"e": "x/12",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "Uses the 12% rate above UGX 2,820,000 a year from the deliberation. What expenses count and the rate can change: confirm with URA or a tax adviser before filing. Commercial rent can also carry VAT."
+},
+"vacancy": {
+"t": "calc",
+"n": "What an empty unit costs",
+"s": "Lost rent while vacant",
+"in": [
+{
+"k": "rent",
+"l": "Monthly rent",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "days",
+"l": "Days vacant",
+"u": "days",
+"d": "45"
+},
+{
+"k": "ad",
+"l": "Advertising and cleaning",
+"u": "UGX",
+"d": "50000"
+}
+],
+"out": [
+{
+"l": "Lost rent",
+"e": "rent*12/365*days",
+"u": "UGX",
+"dp": 0,
+"k": "l"
+},
+{
+"l": "Total cost of the vacancy",
+"e": "l+ad",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "A small discount that fills the unit a month earlier often pays for itself."
+},
+"repairs": {
+"t": "pipe",
+"n": "Repair requests",
+"s": "From report to checked",
+"stages": [
+"Reported",
+"Seen and photographed",
+"Quote received",
+"Approved",
+"Fixed",
+"Checked and closed"
+],
+"item": "Repair",
+"hint": "e.g. Unit 3 leaking tap",
+"lead": "Move each repair on as it happens.",
+"note": "Fix urgent things (water, power, security) first: the Act makes keeping the home in good repair the landlord's duty."
+},
+"expense": {
+"t": "log",
+"n": "Property expenses",
+"s": "Everything I spend per property",
+"f": [
+{
+"k": "prop",
+"l": "Property or unit",
+"t": "text"
+},
+{
+"k": "what",
+"l": "What for",
+"t": "text"
+},
+{
+"k": "amt",
+"l": "Amount",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No expenses.",
+"sum": {
+"k": "amt",
+"l": "Spent in total",
+"u": " UGX"
+}
+},
+"screen": {
+"t": "check",
+"n": "Screening a tenant",
+"s": "Fair and safe",
+"items": [
+"Photo ID seen and a copy kept (national ID or passport; registration papers for a company)",
+"Phone number confirmed by calling it",
+"Previous landlord called: rent paid on time, left the place in good order",
+"Employer or business confirmed, with proof of income",
+"Two references spoken to",
+"Number of people and any pets agreed",
+"Rent in advance and deposit agreed within the 3-month advance limit",
+"Written agreement ready to hand over within 14 days of move-in"
+],
+"note": "Keep personal data private and only for this tenancy (Data Protection and Privacy Act 2019). Do not refuse anyone because of tribe, religion, sex or other discrimination: the Act forbids it."
+},
+"lets": {
+"t": "pipe",
+"n": "Filling a vacancy",
+"s": "From empty to moved in",
+"stages": [
+"Vacant and cleaned",
+"Advertised",
+"Viewings",
+"Applicant screened",
+"Agreement signed",
+"Moved in"
+],
+"item": "Unit",
+"hint": "e.g. Unit 4B Ntinda"
+},
+"landguide": {
+"t": "guide",
+"n": "When rent is not paid",
+"s": "Stay within the law",
+"blocks": [
+{
+"bul": [
+"Talk first and agree a payment plan in writing.",
+"Send a written reminder, then a written demand with the amount and date.",
+"Keep every receipt, message and photo.",
+"If rent stays unpaid for more than 30 days the law allows going to court, or re-entering in the presence of a local council official and police.",
+"Do not lock out a tenant, cut water or power, or remove their belongings by yourself: that can turn a tenant's debt into your liability.",
+"Claims up to UGX 10 million can be heard under small claims procedure.",
+"Get a lawyer's advice before eviction: details such as notice periods are in the Act."
+]
+}
+]
+},
+"lvault": {
+"t": "vault",
+"n": "Landlord papers",
+"s": "Titles, insurance and renewals",
+"docs": [
+{
+"n": "Land title or lease",
+"h": "Make sure the name matches the owner"
+},
+{
+"n": "Building permit and occupation permit"
+},
+{
+"n": "Property insurance"
+},
+{
+"n": "Local government property rates"
+},
+{
+"n": "Trading licence (if you rent commercially)"
+},
+{
+"n": "Tenancy agreements"
+},
+{
+"n": "Electricity and water accounts"
+}
+]
+},
+"verify": {
+"t": "check",
+"n": "Verify a listing before it goes live",
+"s": "The seven checks",
+"items": [
+"Owner's ID matches the title, lease or letter of authority",
+"Title or lease searched with the lands office (current owner, no caveat, no mortgage)",
+"Owner called back on the number on the file",
+"I visited and the exact pin is correct",
+"Photos are mine or the owner's, of this property",
+"Every fee is written on the fee card: commission, deposit, advance",
+"Distance to roads, schools and markets measured, not guessed"
+],
+"note": "Fake listings and misstated distances are the two main reasons people stop trusting agents."
+},
+"commission": {
+"t": "calc",
+"n": "Commission and split",
+"s": "What do I earn",
+"in": [
+{
+"k": "rent",
+"l": "Monthly rent",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "pct",
+"l": "Your fee",
+"u": "% of one month's rent",
+"d": "50"
+},
+{
+"k": "share",
+"l": "Share to co-agent",
+"u": "%",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Total fee",
+"e": "rent*pct/100",
+"u": "UGX",
+"dp": 0,
+"k": "f"
+},
+{
+"l": "Co-agent",
+"e": "f*share/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "You keep",
+"e": "f-f*share/100",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "The fee is for you to agree with the owner in writing and show on the fee card. Never take a second fee from the tenant unless it was disclosed first."
+},
+"leads": {
+"t": "pipe",
+"n": "My leads",
+"s": "From enquiry to paid",
+"stages": [
+"Enquiry",
+"Viewing booked",
+"Viewed",
+"Offer",
+"Agreement",
+"Money received",
+"Closed"
+],
+"item": "Client",
+"hint": "e.g. Sarah, 2 bed Kira"
+},
+"views": {
+"t": "log",
+"n": "Viewings",
+"s": "Who saw what",
+"f": [
+{
+"k": "who",
+"l": "Client",
+"t": "text"
+},
+{
+"k": "prop",
+"l": "Property",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "out",
+"l": "Result",
+"t": "sel",
+"o": [
+"Interested",
+"Thinking",
+"Not interested",
+"Took it"
+]
+}
+],
+"empty": "No viewings."
+},
+"avault": {
+"t": "vault",
+"n": "Agent papers",
+"s": "Registration and licences",
+"docs": [
+{
+"n": "Business or agent registration"
+},
+{
+"n": "National ID"
+},
+{
+"n": "Trading licence"
+},
+{
+"n": "Letters of authority from owners"
+},
+{
+"n": "Insurance"
+}
+]
+},
+"mortgage": {
+"t": "calc",
+"n": "Mortgage and loan",
+"s": "Monthly payment and total cost",
+"in": [
+{
+"k": "price",
+"l": "Property price",
+"u": "UGX",
+"d": "250000000"
+},
+{
+"k": "dep",
+"l": "Deposit you pay",
+"u": "%",
+"d": "20"
+},
+{
+"k": "rate",
+"l": "Yearly interest rate",
+"u": "%",
+"d": "18"
+},
+{
+"k": "yrs",
+"l": "Years",
+"u": "years",
+"d": "15"
+}
+],
+"out": [
+{
+"l": "Loan",
+"e": "price*(1-dep/100)",
+"u": "UGX",
+"dp": 0,
+"k": "p"
+},
+{
+"l": "Monthly repayment",
+"e": "p*(rate/1200)/(1-(1+rate/1200)^(0-yrs*12))",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "m"
+},
+{
+"l": "Total repaid",
+"e": "m*yrs*12",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Interest paid",
+"e": "m*yrs*12-p",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "The interest rate is a STARTER figure: use the rate in the bank's offer. Does not include valuation, legal, insurance or stamp duty."
+},
+"yield": {
+"t": "calc",
+"n": "Rental yield",
+"s": "Gross, net and payback",
+"in": [
+{
+"k": "price",
+"l": "Price paid",
+"u": "UGX",
+"d": "250000000"
+},
+{
+"k": "rent",
+"l": "Monthly rent",
+"u": "UGX",
+"d": "1800000"
+},
+{
+"k": "occ",
+"l": "Months occupied a year",
+"u": "months",
+"d": "11"
+},
+{
+"k": "mgmt",
+"l": "Agent or manager fee",
+"u": "% of rent",
+"d": "10"
+},
+{
+"k": "costs",
+"l": "Rates, insurance and repairs a year",
+"u": "UGX",
+"d": "2400000"
+}
+],
+"out": [
+{
+"l": "Rent collected a year",
+"e": "rent*occ",
+"u": "UGX",
+"dp": 0,
+"k": "g"
+},
+{
+"l": "Gross yield",
+"e": "rent*12/price*100",
+"u": "%",
+"dp": 2
+},
+{
+"l": "Net income a year",
+"e": "g-g*mgmt/100-costs",
+"u": "UGX",
+"dp": 0,
+"k": "n"
+},
+{
+"l": "Net yield",
+"e": "n/price*100",
+"u": "%",
+"dp": 2,
+"big": true
+},
+{
+"l": "Years to earn the price back",
+"e": "price/n",
+"u": "years",
+"dp": 1
+}
+],
+"note": "Net yield here is before tax and loan interest. Use 'Rental income tax estimate' for tax."
+},
+"diligence": {
+"t": "check",
+"n": "Buying land or a house: due diligence",
+"s": "Before you pay a shilling",
+"items": [
+"The seller is the registered owner: ID matches the title, and they signed in front of a witness",
+"A search at the land registry shows who owns it, any caveat, mortgage or court case",
+"A licensed surveyor has opened the boundaries and marked the corners in my presence",
+"I know the tenure: freehold, mailo, leasehold or customary, and what that means for me",
+"If it is mailo land, I have checked for bibanja holders (people already living or farming there)",
+"Spouse or family consent has been given where required",
+"The local council (LC1) knows the seller and has written about the plot",
+"Roads, water and power are really there, not only promised",
+"Written agreement is checked by a lawyer and the payments are in stages",
+"Stamp duty is paid and the transfer is registered in my name before I finish paying"
+],
+"note": "Land disputes are the largest category of civil cases in Uganda. A lawyer's fee costs far less than a lost plot."
+},
+"tenure": {
+"t": "guide",
+"n": "Land tenure in Uganda",
+"s": "The four systems",
+"blocks": [
+{
+"rows": [
+[
+"Freehold",
+"Owned forever under a title"
+],
+[
+"Mailo",
+"Owned forever, but lawful occupants may hold rights on it"
+],
+[
+"Leasehold",
+"Owned for a fixed term from the owner or government"
+],
+[
+"Customary",
+"Held under local custom: needs extra care and local confirmation"
+]
+]
+},
+{
+"p": "Always ask which tenure the plot is, and make sure the seller can prove it. Confirm details with a lawyer or the lands office."
+}
+]
+},
+"props": {
+"t": "log",
+"n": "My properties",
+"s": "Value, rent and costs",
+"f": [
+{
+"k": "name",
+"l": "Property",
+"t": "text"
+},
+{
+"k": "val",
+"l": "Value",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "rent",
+"l": "Monthly rent",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "note",
+"l": "Notes",
+"t": "text"
+}
+],
+"empty": "No properties.",
+"sum": {
+"k": "val",
+"l": "Total value",
+"u": " UGX"
+}
+},
+"thesis": {
+"t": "log",
+"n": "Why I bought",
+"s": "Investment notes",
+"f": [
+{
+"k": "prop",
+"l": "Property",
+"t": "text"
+},
+{
+"k": "why",
+"l": "Reason",
+"t": "text"
+},
+{
+"k": "risk",
+"l": "Main risk",
+"t": "text"
+},
+{
+"k": "target",
+"l": "Target return",
+"t": "num",
+"u": "%"
+}
+],
+"empty": "No notes yet."
+},
+"bvault": {
+"t": "vault",
+"n": "Purchase papers",
+"s": "Everything that proves it is yours",
+"docs": [
+{
+"n": "Sale agreement"
+},
+{
+"n": "Title deed in my name"
+},
+{
+"n": "Survey report and plan"
+},
+{
+"n": "Proof of payments"
+},
+{
+"n": "Stamp duty receipt"
+},
+{
+"n": "Property insurance"
+}
+]
+}
+}
+}

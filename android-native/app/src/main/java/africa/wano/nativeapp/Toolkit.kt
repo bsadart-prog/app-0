@@ -39,7 +39,7 @@ import kotlin.math.*
 object Toolkits {
     fun load(ctx: Context, id: String): JSONObject? = try { JSONObject(ctx.assets.open("toolkits/$id.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { null }
     /** Landing routes that carry a toolkit: the category page's route id -> toolkit file. */
-    val byRoute = mapOf("H1-C04" to "fabrication", "H1-C02" to "construction")
+    val byRoute = mapOf("H1-C04" to "fabrication", "H1-C02" to "construction", "H1-C01" to "realestate")
     fun forUrl(url: String): String? = byRoute.entries.firstOrNull { Regex("#/" + it.key + "(?![0-9A-Za-z-])").containsMatchIn(url) }?.value
 }
 
@@ -105,7 +105,7 @@ fun ToolkitScreen(spec: JSONObject, initRole: Int = -1, initTool: String? = null
                     Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if (role == i) accent else c.surface2).clickable { role = i; sp(ctx).edit().putInt("$id:role", i).apply() }.padding(16.dp, 9.dp)) { Text(r.optString("name"), style = t(14, 700, if (role == i) Color(0xFF1A1306) else c.text)) } }
             }
             Box(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).padding(14.dp, 11.dp)) {
-                if (q.isEmpty()) Text("Search tools: weight, weld, quote, safety…", style = t(14, 500, c.muted))
+                if (q.isEmpty()) Text("Search tools…", style = t(14, 500, c.muted))
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = t(15, 600, c.text), cursorBrush = SolidColor(accent), modifier = Modifier.fillMaxWidth())
             }
             val r = roles.getJSONObject(role); val secs = r.getJSONArray("sections")

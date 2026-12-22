@@ -32,6 +32,10 @@ for spec in "0 concmix 20_c_mix" "0 permits 21_c_permits" "2 vdrop 22_c_vdrop" "
   adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit construction --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
 done
 adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit construction --ei wano_tkrole 0; sleep 9; shot 24_c_owner_home
+for spec in "0 upfront 30_re_upfront" "0 rights 31_re_rights" "1 raise 32_re_raise"; do
+  set -- $spec; adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit realestate --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
+done
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

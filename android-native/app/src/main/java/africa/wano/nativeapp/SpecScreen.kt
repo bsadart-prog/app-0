@@ -657,5 +657,5 @@ private fun dropGlyphs(n: Node, inBand: Boolean): Node {
     val band = inBand || n.eid == "qd" || n.eid == "hx"
     fun hasSvg(k: Node): Boolean = k.svg != null || k.ch.any { hasSvg(it) }
     val kids = n.ch.filter { !(band && it.w <= 46f && it.h <= 46f && it.w >= 36f && it.h >= 36f && hasSvg(it)) }.map { dropGlyphs(it, band) }
-    return if (kids.size == n.ch.size && kids.indices.all { kids[it] === n.ch[it] }) n else n.cp(ch = kids)
+    return if (kids.size == n.ch.size && kids.indices.all { kids[it] === n.ch[it] }) n else Node(n.id, n.x, n.y, n.w, n.h, n.o, n.fixed, n.fromBottom, n.r, n.bg, n.bd, n.sh, n.clip, n.hs, n.act, n.svg, n.img, n.bgImg, n.cv, n.tx, kids, n.eid, n.an, n.ell, n.rot, n.vs, n.bds)
 }

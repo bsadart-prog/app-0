@@ -39,7 +39,7 @@ import kotlin.math.*
 object Toolkits {
     fun load(ctx: Context, id: String): JSONObject? = try { JSONObject(ctx.assets.open("toolkits/$id.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { null }
     /** Landing routes that carry a toolkit: the category page's route id -> toolkit file. */
-    val byRoute = mapOf("H1-C04" to "fabrication")
+    val byRoute = mapOf("H1-C04" to "fabrication", "H1-C02" to "construction")
     fun forUrl(url: String): String? = byRoute.entries.firstOrNull { Regex("#/" + it.key + "(?![0-9A-Za-z-])").containsMatchIn(url) }?.value
 }
 

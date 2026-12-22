@@ -27,6 +27,11 @@ for spec in "0 est 10_tk_price" "0 hire 11_tk_hire" "1 quote 12_tk_quote" "1 wva
   adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit fabrication --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
 done
 adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit fabrication --ei wano_tkrole 1; sleep 9; shot 18_tk_workshop_home
+for spec in "0 concmix 20_c_mix" "0 permits 21_c_permits" "2 vdrop 22_c_vdrop" "3 invoice 23_c_invoice"; do
+  set -- $spec; adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit construction --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
+done
+adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit construction --ei wano_tkrole 0; sleep 9; shot 24_c_owner_home
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

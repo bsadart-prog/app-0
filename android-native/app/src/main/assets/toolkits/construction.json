@@ -1,0 +1,2371 @@
+{
+"id": "construction",
+"title": "Construction",
+"tag": "Build, supervise, survey and finish",
+"accent": "#E2975A",
+"roles": [
+{
+"id": "owner",
+"name": "Building my home",
+"lead": "For owners and developers: budget, hire, check each stage, pay safely, get the permits.",
+"sections": [
+{
+"h": "Plan and budget",
+"ids": [
+"cost",
+"loan",
+"hirepro"
+]
+},
+{
+"h": "Permits",
+"ids": [
+"permits",
+"approv"
+]
+},
+{
+"h": "Quantities",
+"ids": [
+"foundq",
+"concmix",
+"slabq",
+"blocks",
+"plaster",
+"roofq",
+"tilesq",
+"rebarw"
+]
+},
+{
+"h": "While it is built",
+"ids": [
+"stages",
+"stagechk",
+"paymile",
+"delivery",
+"change",
+"issues"
+]
+},
+{
+"h": "Handover",
+"ids": [
+"snag"
+]
+}
+]
+},
+{
+"id": "site",
+"name": "On site: foreman and fundi",
+"lead": "Daily tools for the people doing the work. Works with no signal.",
+"sections": [
+{
+"h": "Today",
+"ids": [
+"diary",
+"attend",
+"sitesafe"
+]
+},
+{
+"h": "Do it right",
+"ids": [
+"square",
+"batch",
+"curing"
+]
+},
+{
+"h": "Money",
+"ids": [
+"wages"
+]
+},
+{
+"h": "Materials and machines",
+"ids": [
+"delivery",
+"equip",
+"issues"
+]
+}
+]
+},
+{
+"id": "tech",
+"name": "Engineer, QS and surveyor",
+"lead": "Quick numbers for the field. A design still needs a registered professional.",
+"sections": [
+{
+"h": "Structure",
+"ids": [
+"beam",
+"rebarw",
+"slabq",
+"cubes"
+]
+},
+{
+"h": "Quantities",
+"ids": [
+"concmix",
+"blocks",
+"plaster",
+"roofq",
+"tilesq",
+"earth"
+]
+},
+{
+"h": "Survey",
+"ids": [
+"area4",
+"dist",
+"slope",
+"surveyg"
+]
+},
+{
+"h": "Services",
+"ids": [
+"vdrop",
+"head",
+"pool"
+]
+}
+]
+},
+{
+"id": "pro",
+"name": "Contractor and project manager",
+"lead": "Run the stages, get paid, track the budget and keep your papers current.",
+"sections": [
+{
+"h": "Run the job",
+"ids": [
+"diary",
+"stages",
+"submit",
+"risk"
+]
+},
+{
+"h": "Money",
+"ids": [
+"invoice",
+"paymile",
+"eac",
+"change"
+]
+},
+{
+"h": "People and subs",
+"ids": [
+"attend",
+"wages",
+"subscore",
+"equip"
+]
+},
+{
+"h": "Safety and paper",
+"ids": [
+"sitesafe",
+"incident",
+"tender"
+]
+},
+{
+"h": "Handover",
+"ids": [
+"snag",
+"approv"
+]
+}
+]
+}
+],
+"tools": {
+"cost": {
+"t": "calc",
+"n": "Budget my house",
+"s": "A first number before the architect and QS",
+"in": [
+{
+"k": "area",
+"l": "Floor area to build",
+"u": "m2",
+"d": "120"
+},
+{
+"k": "rate",
+"l": "Building rate you were told",
+"u": "UGX per m2",
+"d": "1300000"
+},
+{
+"k": "fees",
+"l": "Architect, engineer and QS fees",
+"u": "%",
+"d": "8"
+},
+{
+"k": "cont",
+"l": "Contingency",
+"u": "%",
+"d": "10"
+},
+{
+"k": "appr",
+"l": "Permits, utilities and connections",
+"u": "UGX",
+"d": "3000000"
+}
+],
+"out": [
+{
+"l": "Building cost",
+"e": "area*rate",
+"u": "UGX",
+"dp": 0,
+"k": "b"
+},
+{
+"l": "Professional fees",
+"e": "b*fees/100",
+"u": "UGX",
+"dp": 0,
+"k": "f"
+},
+{
+"l": "Contingency",
+"e": "b*cont/100",
+"u": "UGX",
+"dp": 0,
+"k": "c"
+},
+{
+"l": "Total to have ready",
+"e": "b+f+c+appr",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"lead": "Rates per square metre swing a lot with finishes. Use this to know the size of the number, then get a QS bill of quantities.",
+"note": "The rate is a STARTER figure, not a market price: replace it with what two or three builders or a QS give you for the same finish. Keep the contingency: nearly every build uses it."
+},
+"concmix": {
+"t": "calc",
+"n": "Concrete: cement, sand, stone",
+"s": "Quantities for a volume of concrete",
+"in": [
+{
+"k": "vol",
+"l": "Concrete needed",
+"u": "m3",
+"d": "3"
+},
+{
+"k": "sand",
+"l": "Sand",
+"o": [
+[
+"2 parts",
+2
+],
+[
+"1.5 parts",
+1.5
+],
+[
+"1 part",
+1
+],
+[
+"3 parts",
+3
+]
+]
+},
+{
+"k": "stone",
+"l": "Stone (aggregate)",
+"o": [
+[
+"4 parts",
+4
+],
+[
+"3 parts",
+3
+],
+[
+"2 parts",
+2
+],
+[
+"6 parts",
+6
+]
+]
+},
+{
+"k": "waste",
+"l": "Waste and spillage",
+"u": "%",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Total parts",
+"e": "1+sand+stone",
+"u": "",
+"dp": 1,
+"k": "p"
+},
+{
+"l": "Cement (50 kg bags)",
+"e": "ceil(vol*1.54*1440/p/50*(1+waste/100))",
+"u": "bags",
+"dp": 0,
+"big": true
+},
+{
+"l": "Sand",
+"e": "vol*1.54*sand/p*(1+waste/100)",
+"u": "m3",
+"dp": 2
+},
+{
+"l": "Stone",
+"e": "vol*1.54*stone/p*(1+waste/100)",
+"u": "m3",
+"dp": 2
+}
+],
+"lead": "Mix is cement : sand : stone by volume. Common choices: 1:1.5:3 for columns, beams and slabs; 1:2:4 for ordinary floors and footings; 1:3:6 for blinding.",
+"note": "Uses a dry-volume factor of 1.54 and 1440 kg per m3 of cement, standard in quantity work. Real yield varies with wet sand and how the stone is packed; ask your engineer for the mix on structural work."
+},
+"batch": {
+"t": "calc",
+"n": "Mixing by the bag on site",
+"s": "Sand, stone and water for one 50 kg bag",
+"in": [
+{
+"k": "sand",
+"l": "Sand",
+"o": [
+[
+"2 parts",
+2
+],
+[
+"1.5 parts",
+1.5
+],
+[
+"1 part",
+1
+],
+[
+"3 parts",
+3
+]
+]
+},
+{
+"k": "stone",
+"l": "Stone (aggregate)",
+"o": [
+[
+"4 parts",
+4
+],
+[
+"3 parts",
+3
+],
+[
+"2 parts",
+2
+],
+[
+"6 parts",
+6
+]
+]
+},
+{
+"k": "bags",
+"l": "Bags of cement in this batch",
+"u": "bags",
+"d": "1"
+},
+{
+"k": "wc",
+"l": "Water to cement ratio by weight",
+"u": "",
+"d": "0.5"
+}
+],
+"out": [
+{
+"l": "Sand",
+"e": "bags*34.7*sand",
+"u": "litres",
+"dp": 0
+},
+{
+"l": "Stone",
+"e": "bags*34.7*stone",
+"u": "litres",
+"dp": 0
+},
+{
+"l": "Water (less if sand is wet)",
+"e": "bags*50*wc",
+"u": "litres",
+"dp": 0
+},
+{
+"l": "Concrete made",
+"e": "bags*0.0347*(1+sand+stone)/1.54",
+"u": "m3",
+"dp": 2,
+"big": true
+}
+],
+"lead": "One 50 kg bag of cement is about 34.7 litres loose. Measure sand and stone in the same box or pan every time: that is how a mix stays the same.",
+"note": "Too much water is the commonest reason for weak concrete. Keep the ratio at or below the figure here."
+},
+"blocks": {
+"t": "calc",
+"n": "Blocks and mortar for walls",
+"s": "Count units from the wall area",
+"in": [
+{
+"k": "area",
+"l": "Wall area (one side)",
+"u": "m2",
+"d": "90"
+},
+{
+"k": "open",
+"l": "Doors and windows to subtract",
+"u": "m2",
+"d": "12"
+},
+{
+"k": "l",
+"l": "Block length",
+"u": "mm",
+"d": "450"
+},
+{
+"k": "h",
+"l": "Block height",
+"u": "mm",
+"d": "225"
+},
+{
+"k": "t",
+"l": "Block thickness",
+"u": "mm",
+"d": "150"
+},
+{
+"k": "j",
+"l": "Mortar joint",
+"u": "mm",
+"d": "10"
+},
+{
+"k": "waste",
+"l": "Breakage",
+"u": "%",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Net wall area",
+"e": "area-open",
+"u": "m2",
+"dp": 1,
+"k": "n"
+},
+{
+"l": "Blocks per m2",
+"e": "1/((l+j)/1000*(h+j)/1000)",
+"u": "",
+"dp": 1,
+"k": "u"
+},
+{
+"l": "Blocks to buy",
+"e": "ceil(n*u*(1+waste/100))",
+"u": "blocks",
+"dp": 0,
+"big": true
+},
+{
+"l": "Dry mortar (1:5 mix)",
+"e": "(n*t/1000-n*u*(l/1000*h/1000*t/1000))*1.3",
+"u": "m3",
+"dp": 2,
+"k": "m"
+},
+{
+"l": "Cement for mortar",
+"e": "ceil(m*1440/6/50)",
+"u": "bags",
+"dp": 0
+},
+{
+"l": "Sand for mortar",
+"e": "m*5/6",
+"u": "m3",
+"dp": 2
+}
+],
+"lead": "Common Ugandan block sizes are 450 x 225 with 150 mm (6 inch) or 225 mm (9 inch) thickness. Check the size your supplier makes: blocks vary.",
+"note": "Mortar is the joint volume with 30% added for the dry-to-wet factor and waste. For brick, enter about 230 x 75 x 110."
+},
+"plaster": {
+"t": "calc",
+"n": "Plaster and screed",
+"s": "Cement and sand for a surface",
+"in": [
+{
+"k": "area",
+"l": "Area to plaster (all faces)",
+"u": "m2",
+"d": "180"
+},
+{
+"k": "t",
+"l": "Thickness",
+"u": "mm",
+"d": "12"
+},
+{
+"k": "sand",
+"l": "Mix (cement 1 : sand)",
+"o": [
+[
+"1:4",
+4
+],
+[
+"1:3 (rich)",
+3
+],
+[
+"1:5",
+5
+]
+]
+}
+],
+"out": [
+{
+"l": "Dry volume",
+"e": "area*t/1000*1.3",
+"u": "m3",
+"dp": 2,
+"k": "v"
+},
+{
+"l": "Cement",
+"e": "ceil(v*1440/(1+sand)/50)",
+"u": "bags",
+"dp": 0,
+"big": true
+},
+{
+"l": "Sand",
+"e": "v*sand/(1+sand)",
+"u": "m3",
+"dp": 2
+}
+],
+"note": "Add 10% on uneven block walls, which take more plaster than the thickness shows."
+},
+"roofq": {
+"t": "calc",
+"n": "Roofing sheets",
+"s": "How many sheets for a pitched roof",
+"in": [
+{
+"k": "l",
+"l": "Building length",
+"u": "m",
+"d": "12"
+},
+{
+"k": "w",
+"l": "Building width",
+"u": "m",
+"d": "9"
+},
+{
+"k": "o",
+"l": "Overhang each side",
+"u": "m",
+"d": "0.5"
+},
+{
+"k": "p",
+"l": "Roof pitch",
+"u": "degrees",
+"d": "20"
+},
+{
+"k": "len",
+"l": "Sheet length",
+"u": "m",
+"d": "3"
+},
+{
+"k": "cw",
+"l": "Sheet cover width",
+"u": "m",
+"d": "0.8"
+},
+{
+"k": "lap",
+"l": "End lap",
+"u": "m",
+"d": "0.15"
+},
+{
+"k": "waste",
+"l": "Cutting waste",
+"u": "%",
+"d": "8"
+}
+],
+"out": [
+{
+"l": "Roof surface area",
+"e": "(l+2*o)*(w+2*o)*sqrt(1+tan(rad(p))^2)",
+"u": "m2",
+"dp": 0,
+"k": "a"
+},
+{
+"l": "Sheets",
+"e": "ceil(a/(cw*(len-lap))*(1+waste/100))",
+"u": "sheets",
+"dp": 0,
+"big": true
+}
+],
+"lead": "Roof area is the floor area plus overhang, stretched by the slope. Pick the cover width from the sheet maker, not the full width.",
+"note": "Ridge caps, flashings, nails and the timber or steel under the sheets are extra. Gauge 28 or thicker is common; check the maker's data."
+},
+"tilesq": {
+"t": "calc",
+"n": "Floor and wall tiles",
+"s": "Tiles and adhesive with waste",
+"in": [
+{
+"k": "area",
+"l": "Area to tile",
+"u": "m2",
+"d": "30"
+},
+{
+"k": "tw",
+"l": "Tile width",
+"u": "mm",
+"d": "600"
+},
+{
+"k": "th",
+"l": "Tile height",
+"u": "mm",
+"d": "600"
+},
+{
+"k": "waste",
+"l": "Waste and cuts",
+"u": "%",
+"d": "10"
+},
+{
+"k": "kg",
+"l": "Adhesive per m2",
+"u": "kg",
+"d": "4.5"
+}
+],
+"out": [
+{
+"l": "Tile area",
+"e": "tw*th/1000000",
+"u": "m2",
+"dp": 2,
+"k": "ta"
+},
+{
+"l": "Tiles",
+"e": "ceil(area/ta*(1+waste/100))",
+"u": "tiles",
+"dp": 0,
+"big": true
+},
+{
+"l": "Adhesive (25 kg bags)",
+"e": "ceil(area*kg/25)",
+"u": "bags",
+"dp": 0
+}
+],
+"note": "Add 15% for diagonal laying. Buy all tiles from one batch: shades differ between batches. Adhesive rate depends on the trowel size: read the bag."
+},
+"foundq": {
+"t": "calc",
+"n": "Strip foundation",
+"s": "Trench and footing concrete",
+"in": [
+{
+"k": "len",
+"l": "Total trench length (all walls)",
+"u": "m",
+"d": "60"
+},
+{
+"k": "w",
+"l": "Trench width",
+"u": "m",
+"d": "0.6"
+},
+{
+"k": "d",
+"l": "Trench depth",
+"u": "m",
+"d": "0.9"
+},
+{
+"k": "t",
+"l": "Concrete footing thickness",
+"u": "m",
+"d": "0.2"
+},
+{
+"k": "sw",
+"l": "Soil swell (loosening)",
+"u": "%",
+"d": "25"
+}
+],
+"out": [
+{
+"l": "Soil to dig",
+"e": "len*w*d",
+"u": "m3",
+"dp": 1,
+"k": "s"
+},
+{
+"l": "Loose soil to move",
+"e": "s*(1+sw/100)",
+"u": "m3",
+"dp": 1
+},
+{
+"l": "Footing concrete",
+"e": "len*w*t",
+"u": "m3",
+"dp": 1,
+"big": true
+}
+],
+"note": "Depth and width come from your engineer and the soil: this only counts quantities. Never build on a fill or soft pocket without checking."
+},
+"slabq": {
+"t": "calc",
+"n": "Slab concrete and steel",
+"s": "A solid slab, floor or roof",
+"in": [
+{
+"k": "l",
+"l": "Length",
+"u": "m",
+"d": "8"
+},
+{
+"k": "w",
+"l": "Width",
+"u": "m",
+"d": "6"
+},
+{
+"k": "t",
+"l": "Thickness",
+"u": "mm",
+"d": "150"
+},
+{
+"k": "steel",
+"l": "Steel per m3 of concrete",
+"u": "kg",
+"d": "90"
+},
+{
+"k": "waste",
+"l": "Waste",
+"u": "%",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Concrete",
+"e": "l*w*t/1000*(1+waste/100)",
+"u": "m3",
+"dp": 2,
+"big": true,
+"k": "v"
+},
+{
+"l": "Steel (rough, for pricing)",
+"e": "l*w*t/1000*steel",
+"u": "kg",
+"dp": 0
+}
+],
+"note": "Steel per m3 is a pricing guide only. The actual bars come from the engineer's drawing: do not build from this number."
+},
+"rebarw": {
+"t": "calc",
+"n": "Rebar weight and bars",
+"s": "Weight from diameter and length",
+"in": [
+{
+"k": "d",
+"l": "Bar diameter",
+"o": [
+[
+"Y12",
+12
+],
+[
+"Y8",
+8
+],
+[
+"Y10",
+10
+],
+[
+"Y16",
+16
+],
+[
+"Y20",
+20
+],
+[
+"Y25",
+25
+]
+]
+},
+{
+"k": "n",
+"l": "Number of bars",
+"u": "count",
+"d": "40"
+},
+{
+"k": "len",
+"l": "Length each",
+"u": "m",
+"d": "6"
+},
+{
+"k": "stock",
+"l": "Stock bar length",
+"u": "m",
+"d": "12"
+}
+],
+"out": [
+{
+"l": "Weight per metre",
+"e": "d*d/162",
+"u": "kg/m",
+"dp": 3,
+"k": "m"
+},
+{
+"l": "Total weight",
+"e": "n*len*m",
+"u": "kg",
+"dp": 0,
+"big": true
+},
+{
+"l": "Stock bars to buy (no laps)",
+"e": "ceil(n*len/stock)",
+"u": "bars",
+"dp": 0
+}
+],
+"note": "Weight per metre is d squared over 162. Add lap lengths (usually about 40 times the diameter) and bends to the bars on the schedule."
+},
+"hirepro": {
+"t": "check",
+"n": "Before I hire a professional or builder",
+"s": "Check these first",
+"items": [
+"They are registered: engineers with ERB, architects with ARB, contractors with the NCA (ask for the number and check the register)",
+"I have seen at least one finished building of theirs and spoken to that owner",
+"The fee or price is written, with what it includes and what is extra",
+"A written contract names the stages, payments and completion date",
+"Design drawings are signed and stamped by the architect and engineer",
+"They carry insurance for the site and the workers",
+"The builder names the foreman and how many workers will be on site",
+"Payments are tied to checked stages, not to dates",
+"I will hold back a retention (usually 5 to 10%) until defects are fixed",
+"I know who supervises the work for me"
+],
+"note": "Verified on WANO means documents were checked: it does not replace seeing their work."
+},
+"approv": {
+"t": "vault",
+"n": "Permits and approvals",
+"s": "Keep each with its date",
+"docs": [
+{
+"n": "Land title or sale agreement"
+},
+{
+"n": "Building permit (local authority)",
+"h": "KCCA in Kampala; apply through BIMS"
+},
+{
+"n": "Approved architectural and structural drawings"
+},
+{
+"n": "Environmental approval, if your project needs it (NEMA)"
+},
+{
+"n": "Utility connections: water and power"
+},
+{
+"n": "Practical completion certificate"
+},
+{
+"n": "Occupation permit",
+"h": "Full, temporary or partial"
+},
+{
+"n": "Contractor insurance"
+}
+],
+"note": "Requirements change: confirm the current list with your local authority before you start. Keep copies safe."
+},
+"permits": {
+"t": "guide",
+"n": "Permits: what to expect",
+"s": "Building permit and occupation permit",
+"blocks": [
+{
+"h": "Building permit",
+"bul": [
+"You need permission from your local authority before building. The Building Control Act 2013 sets the law.",
+"Applications and fees are processed through the Building Industry Management System (BIMS).",
+"Drawings must be prepared and signed by registered professionals."
+]
+},
+{
+"h": "Occupation permit",
+"bul": [
+"Apply to the same authority that gave you the building permit, after a Building Control Officer inspects the building.",
+"Types: full, temporary and partial (for one finished part while work continues). Temporary or partial permits can run up to 24 months and be renewed.",
+"Typical documents: two sets of as-built drawings, as-built electrical drawings, certificates of fitness for installations, a certificate of practical completion, and sign-off by the architect or engineer who supervised.",
+"The authority has 14 days from receiving a complete application to issue the permit or refuse it in writing with reasons.",
+"Fees depend on floor area, location and building class. KCCA has listed UGX 80,000 for an occupation permit: other areas differ."
+]
+},
+{
+"h": "Why it matters",
+"p": "Without a valid permit you can be stopped, fined, or refused insurance and bank loans. Confirm all of this with your local authority: rules are updated, and this list is for planning."
+}
+]
+},
+"stages": {
+"t": "pipe",
+"n": "Build stages",
+"s": "Where is my house now",
+"stages": [
+"Site cleared and set out",
+"Foundation",
+"Walls to lintel",
+"Ring beam and slab",
+"Roof",
+"Plaster and services",
+"Floors and finishes",
+"Snags",
+"Handover and permit"
+],
+"item": "Project",
+"hint": "e.g. 3-bedroom Mukono",
+"lead": "Move it forward only after you have seen and photographed the stage.",
+"note": "Ask for a dated photo of each stage, and use the checks in 'Stage checks'."
+},
+"stagechk": {
+"t": "guide",
+"n": "Stage checks: what to look at",
+"s": "Before the next stage is poured or covered",
+"blocks": [
+{
+"h": "Foundation",
+"bul": [
+"Trench is the planned width and depth, on firm soil, with no water standing in it.",
+"Blinding or footing concrete is level and clean before the walls start.",
+"Setting out: check the diagonals are equal (use 'Check it is square')."
+]
+},
+{
+"h": "Walls",
+"bul": [
+"Courses are level and plumb; corners are square.",
+"Joints are full of mortar, not hollow.",
+"Damp-proof course is laid above ground level."
+]
+},
+{
+"h": "Slab and beams",
+"bul": [
+"Steel matches the drawing: bar size, spacing, cover (the gap under the steel), and tied properly.",
+"Cover blocks are in place; steel is not lying on the formwork.",
+"Concrete is compacted and kept damp for at least 7 days."
+]
+},
+{
+"h": "Roof",
+"bul": [
+"Timber or steel is fixed to the walls with proper straps or bolts.",
+"Sheets overlap correctly and have the right number of nails or screws."
+]
+},
+{
+"h": "Services",
+"bul": [
+"Pipes are pressure-tested before they are covered.",
+"Electrical work is done by a licensed electrician and certified."
+]
+}
+]
+},
+"paymile": {
+"t": "calc",
+"n": "Pay by stage",
+"s": "Payments and retention",
+"in": [
+{
+"k": "price",
+"l": "Contract price",
+"u": "UGX",
+"d": "60000000"
+},
+{
+"k": "a",
+"l": "Mobilisation and foundation",
+"u": "%",
+"d": "25"
+},
+{
+"k": "b",
+"l": "Walls and slab",
+"u": "%",
+"d": "30"
+},
+{
+"k": "c",
+"l": "Roof",
+"u": "%",
+"d": "20"
+},
+{
+"k": "d",
+"l": "Plaster, services and finishes",
+"u": "%",
+"d": "20"
+},
+{
+"k": "ret",
+"l": "Retention held until defects are fixed",
+"u": "%",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Stage 1",
+"e": "price*a/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Stage 2",
+"e": "price*b/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Stage 3",
+"e": "price*c/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Stage 4",
+"e": "price*d/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Held as retention",
+"e": "price*ret/100",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "Percentages add to",
+"e": "a+b+c+d+ret",
+"u": "%",
+"dp": 0
+}
+],
+"note": "The last line must read 100. Release each part only after you have checked the stage. Pay through WANO so the milestone is on record."
+},
+"delivery": {
+"t": "log",
+"n": "Material deliveries",
+"s": "What arrived against what was ordered",
+"f": [
+{
+"k": "item",
+"l": "Material",
+"t": "text"
+},
+{
+"k": "ord",
+"l": "Ordered",
+"t": "num"
+},
+{
+"k": "got",
+"l": "Received",
+"t": "num"
+},
+{
+"k": "who",
+"l": "Received by",
+"t": "text",
+"h": "name of person who counted"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No deliveries logged.",
+"note": "Count on arrival, photograph the load and sign. Short deliveries are easy to miss once the load is tipped."
+},
+"issues": {
+"t": "log",
+"n": "Site issues",
+"s": "Problems raised and fixed",
+"f": [
+{
+"k": "what",
+"l": "Issue",
+"t": "text"
+},
+{
+"k": "where",
+"l": "Where",
+"t": "text"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Open",
+"Being fixed",
+"Closed"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No issues."
+},
+"change": {
+"t": "log",
+"n": "Variations (changes)",
+"s": "Every change with its price",
+"f": [
+{
+"k": "what",
+"l": "Change",
+"t": "text"
+},
+{
+"k": "cost",
+"l": "Price change",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "ok",
+"l": "Agreed in writing",
+"t": "sel",
+"o": [
+"Yes",
+"No"
+]
+}
+],
+"empty": "No changes.",
+"sum": {
+"k": "cost",
+"l": "Net change to price",
+"u": " UGX"
+},
+"note": "Write it down and agree the price before the work is done: most disputes come from changes that were only spoken."
+},
+"snag": {
+"t": "log",
+"n": "Snag list",
+"s": "Defects to fix before handover",
+"f": [
+{
+"k": "item",
+"l": "Defect",
+"t": "text"
+},
+{
+"k": "where",
+"l": "Location",
+"t": "text"
+},
+{
+"k": "by",
+"l": "Fix by",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Open",
+"Fixed, to check",
+"Closed"
+]
+}
+],
+"empty": "No defects listed."
+},
+"loan": {
+"t": "calc",
+"n": "Loan repayment",
+"s": "A monthly figure for a building loan",
+"in": [
+{
+"k": "p",
+"l": "Loan amount",
+"u": "UGX",
+"d": "40000000"
+},
+{
+"k": "rate",
+"l": "Yearly interest rate",
+"u": "%",
+"d": "20"
+},
+{
+"k": "yrs",
+"l": "Years",
+"u": "years",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Monthly repayment",
+"e": "p*(rate/1200)/(1-(1+rate/1200)^(0-yrs*12))",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "m"
+},
+{
+"l": "Total repaid",
+"e": "m*yrs*12",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Interest paid",
+"e": "m*yrs*12-p",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "Interest rate is a STARTER: use the rate in your bank's offer. Does not include fees or insurance."
+},
+"diary": {
+"t": "log",
+"n": "Daily site diary",
+"s": "Weather, people and work, every day",
+"f": [
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "wx",
+"l": "Weather",
+"t": "sel",
+"o": [
+"Dry",
+"Light rain",
+"Heavy rain",
+"Hot"
+]
+},
+{
+"k": "crew",
+"l": "Workers on site",
+"t": "num"
+},
+{
+"k": "work",
+"l": "Work done today",
+"t": "text"
+},
+{
+"k": "prob",
+"l": "Problems",
+"t": "text"
+}
+],
+"empty": "No days logged.",
+"lead": "Five lines a day is enough. If there is ever a dispute, the diary is the evidence."
+},
+"attend": {
+"t": "log",
+"n": "Who came today",
+"s": "Attendance",
+"f": [
+{
+"k": "who",
+"l": "Name",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Full day",
+"Half day",
+"Absent"
+]
+},
+{
+"k": "pay",
+"l": "Paid today",
+"t": "num",
+"u": "UGX"
+}
+],
+"empty": "Nobody logged.",
+"sum": {
+"k": "pay",
+"l": "Paid out",
+"u": " UGX"
+}
+},
+"wages": {
+"t": "calc",
+"n": "Wages and advances",
+"s": "What is due at the end of the week",
+"in": [
+{
+"k": "rate",
+"l": "Daily rate",
+"u": "UGX",
+"d": "25000"
+},
+{
+"k": "days",
+"l": "Days worked",
+"u": "days",
+"d": "6"
+},
+{
+"k": "half",
+"l": "Half days",
+"u": "count",
+"d": "0"
+},
+{
+"k": "adv",
+"l": "Advances taken",
+"u": "UGX",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Earned",
+"e": "rate*days+rate*half/2",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Left to pay",
+"e": "rate*days+rate*half/2-adv",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "Daily rate is a starter: use what you agreed."
+},
+"square": {
+"t": "calc",
+"n": "Check it is square",
+"s": "The 3-4-5 rule and diagonals",
+"in": [
+{
+"k": "a",
+"l": "Side one",
+"u": "m",
+"d": "6"
+},
+{
+"k": "b",
+"l": "Side two",
+"u": "m",
+"d": "4"
+}
+],
+"out": [
+{
+"l": "Diagonal it must measure",
+"e": "sqrt(a*a+b*b)",
+"u": "m",
+"dp": 3,
+"big": true
+},
+{
+"l": "Allowed difference",
+"e": "5",
+"u": "mm",
+"dp": 0
+}
+],
+"lead": "Measure the two diagonals of a rectangle: they must be equal. For a single corner, mark 3 m and 4 m: the line between them must be exactly 5 m.",
+"note": "Do this before the foundation concrete and before the slab steel: a wall out of square cannot be fixed later."
+},
+"sitesafe": {
+"t": "check",
+"n": "Safety check before work starts",
+"s": "Every morning",
+"items": [
+"Everyone has boots, and a hard hat where things can fall",
+"Trenches deeper than a metre are supported or sloped, with a way out",
+"Scaffold and ladders are tied, level and not damaged",
+"Openings and edges at height are guarded",
+"Electric cables are off the wet ground and the generator is earthed",
+"Formwork is propped before concrete is poured",
+"First aid kit is on site and someone knows how to use it",
+"Cement, chemicals and fuel are stored away from the walkways",
+"Children and visitors are kept out of the working area",
+"Emergency numbers and the nearest clinic are written on the wall"
+],
+"note": "Under the Occupational Safety and Health Act 2006 the employer must keep a safe workplace. Many injuries on Ugandan sites come from falls and collapses."
+},
+"equip": {
+"t": "log",
+"n": "Equipment and hours",
+"s": "Machines, fuel and hours",
+"f": [
+{
+"k": "eq",
+"l": "Machine or tool",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "hrs",
+"l": "Hours",
+"t": "num",
+"u": "hrs"
+},
+{
+"k": "fuel",
+"l": "Fuel",
+"t": "num",
+"u": "litres"
+},
+{
+"k": "st",
+"l": "Condition",
+"t": "sel",
+"o": [
+"Working",
+"Needs repair",
+"Broken"
+]
+}
+],
+"empty": "Nothing logged.",
+"sum": {
+"k": "hrs",
+"l": "Total hours",
+"u": " hrs"
+}
+},
+"curing": {
+"t": "guide",
+"n": "Curing and when to remove props",
+"s": "Keep it damp, give it time",
+"blocks": [
+{
+"h": "Keep concrete damp",
+"bul": [
+"Cover and wet fresh concrete for at least 7 days. In hot weather keep it wet longer.",
+"Do not walk or put loads on a slab in the first days.",
+"Never add water to mix that has started to set."
+]
+},
+{
+"h": "Typical times before removing formwork (ordinary cement, normal weather)",
+"rows": [
+[
+"Column and wall sides",
+"1 to 2 days"
+],
+[
+"Beam sides",
+"1 to 2 days"
+],
+[
+"Slab under-side props",
+"7 to 14 days"
+],
+[
+"Beam under-side props",
+"14 to 21 days"
+],
+[
+"Long spans and cantilevers",
+"As the engineer says"
+]
+]
+},
+{
+"h": "Rule",
+"p": "These are common site practice, not a design. Always follow the engineer: in cold or wet weather, or with low-strength cement, the times are longer."
+}
+]
+},
+"beam": {
+"t": "calc",
+"n": "Beam size quick check",
+"s": "Starting depth from the span",
+"in": [
+{
+"k": "sup",
+"l": "Beam type",
+"o": [
+[
+"Simply supported",
+12
+],
+[
+"Continuous",
+15
+],
+[
+"Cantilever",
+6
+]
+]
+},
+{
+"k": "span",
+"l": "Span",
+"u": "m",
+"d": "4"
+}
+],
+"out": [
+{
+"l": "Rough depth",
+"e": "ceil(span*1000/sup/25)*25",
+"u": "mm",
+"dp": 0,
+"big": true,
+"k": "dp"
+},
+{
+"l": "Rough width",
+"e": "max(230,ceil(dp/2/25)*25)",
+"u": "mm",
+"dp": 0
+},
+{
+"l": "Deflection limit (span/250)",
+"e": "span*1000/250",
+"u": "mm",
+"dp": 0
+}
+],
+"note": "A rule-of-thumb to sketch with. The structural engineer designs the beam and its steel: do not build from this."
+},
+"earth": {
+"t": "calc",
+"n": "Cut, fill and tipper loads",
+"s": "Soil moved from a trench or platform",
+"in": [
+{
+"k": "l",
+"l": "Length",
+"u": "m",
+"d": "20"
+},
+{
+"k": "w",
+"l": "Width",
+"u": "m",
+"d": "10"
+},
+{
+"k": "d",
+"l": "Average depth",
+"u": "m",
+"d": "0.6"
+},
+{
+"k": "sw",
+"l": "Soil swell",
+"o": [
+[
+"Sand or gravel 12%",
+12
+],
+[
+"Loam 25%",
+25
+],
+[
+"Clay 35%",
+35
+],
+[
+"Rock 50%",
+50
+]
+]
+},
+{
+"k": "cap",
+"l": "Tipper capacity",
+"u": "m3",
+"d": "7"
+}
+],
+"out": [
+{
+"l": "Volume in the ground",
+"e": "l*w*d",
+"u": "m3",
+"dp": 1,
+"k": "b"
+},
+{
+"l": "Loose volume to haul",
+"e": "b*(1+sw/100)",
+"u": "m3",
+"dp": 1,
+"k": "lv"
+},
+{
+"l": "Tipper trips",
+"e": "ceil(lv/cap)",
+"u": "trips",
+"dp": 0,
+"big": true
+}
+],
+"note": "Swell is how much soil grows once dug. Fill needs the reverse: it compacts to less than the loose volume."
+},
+"slope": {
+"t": "calc",
+"n": "Slope and fall",
+"s": "Percentage and ratio",
+"in": [
+{
+"k": "rise",
+"l": "Rise (height difference)",
+"u": "m",
+"d": "0.5"
+},
+{
+"k": "run",
+"l": "Run (horizontal length)",
+"u": "m",
+"d": "20"
+}
+],
+"out": [
+{
+"l": "Slope",
+"e": "rise/run*100",
+"u": "%",
+"dp": 2,
+"big": true
+},
+{
+"l": "As a ratio, 1 in",
+"e": "run/rise",
+"u": "",
+"dp": 1
+}
+],
+"note": "Drains and gutters need a fall: about 1 in 100 as a minimum for pipes is common. Check the drawing."
+},
+"area4": {
+"t": "calc",
+"n": "Area from four corner points",
+"s": "Shoelace formula",
+"in": [
+{
+"k": "x1",
+"l": "Point 1: x",
+"u": "m",
+"d": "0"
+},
+{
+"k": "y1",
+"l": "Point 1: y",
+"u": "m",
+"d": "0"
+},
+{
+"k": "x2",
+"l": "Point 2: x",
+"u": "m",
+"d": "30"
+},
+{
+"k": "y2",
+"l": "Point 2: y",
+"u": "m",
+"d": "0"
+},
+{
+"k": "x3",
+"l": "Point 3: x",
+"u": "m",
+"d": "30"
+},
+{
+"k": "y3",
+"l": "Point 3: y",
+"u": "m",
+"d": "20"
+},
+{
+"k": "x4",
+"l": "Point 4: x",
+"u": "m",
+"d": "0"
+},
+{
+"k": "y4",
+"l": "Point 4: y",
+"u": "m",
+"d": "20"
+}
+],
+"out": [
+{
+"l": "Area",
+"e": "abs(x1*y2-x2*y1+x2*y3-x3*y2+x3*y4-x4*y3+x4*y1-x1*y4)/2",
+"u": "m2",
+"dp": 1,
+"big": true,
+"k": "a"
+},
+{
+"l": "In acres",
+"e": "a/4046.86",
+"u": "acres",
+"dp": 3
+},
+{
+"l": "In decimals (1 decimal = 40.47 m2)",
+"e": "a/40.4686",
+"u": "decimals",
+"dp": 1
+}
+],
+"note": "Points must go around the plot in order. Not a legal survey: boundaries need a licensed land surveyor."
+},
+"dist": {
+"t": "calc",
+"n": "Distance and gradient",
+"s": "Between two points",
+"in": [
+{
+"k": "dx",
+"l": "Difference east-west",
+"u": "m",
+"d": "40"
+},
+{
+"k": "dy",
+"l": "Difference north-south",
+"u": "m",
+"d": "30"
+},
+{
+"k": "dz",
+"l": "Height difference",
+"u": "m",
+"d": "2"
+}
+],
+"out": [
+{
+"l": "Horizontal distance",
+"e": "sqrt(dx*dx+dy*dy)",
+"u": "m",
+"dp": 2,
+"big": true,
+"k": "d"
+},
+{
+"l": "Gradient",
+"e": "dz/d*100",
+"u": "%",
+"dp": 2
+}
+]
+},
+"vdrop": {
+"t": "calc",
+"n": "Cable voltage drop",
+"s": "Is the cable big enough",
+"in": [
+{
+"k": "mv",
+"l": "Cable (copper, 2-core)",
+"o": [
+[
+"4 mm2",
+11
+],
+[
+"6 mm2",
+7.3
+],
+[
+"2.5 mm2",
+18
+],
+[
+"1.5 mm2",
+29
+],
+[
+"10 mm2",
+4.4
+],
+[
+"16 mm2",
+2.8
+]
+]
+},
+{
+"k": "i",
+"l": "Current",
+"u": "amps",
+"d": "20"
+},
+{
+"k": "l",
+"l": "Cable length one way",
+"u": "m",
+"d": "30"
+},
+{
+"k": "v",
+"l": "Supply",
+"u": "volts",
+"d": "230"
+}
+],
+"out": [
+{
+"l": "Voltage lost",
+"e": "mv*i*l/1000",
+"u": "volts",
+"dp": 2
+},
+{
+"l": "Voltage drop",
+"e": "mv*i*l/1000/v*100",
+"u": "%",
+"dp": 2,
+"big": true,
+"k": "p"
+},
+{
+"l": "Margin to the 5% limit",
+"e": "5-p",
+"u": "%",
+"dp": 2
+}
+],
+"note": "Typical limits are 3% for lighting and 5% for other circuits (BS 7671). Table values are standard for PVC copper cable in free air: a licensed electrician sizes the cable and breaker."
+},
+"head": {
+"t": "calc",
+"n": "Water pressure from a tank",
+"s": "Height to bar",
+"in": [
+{
+"k": "h",
+"l": "Water level above the tap",
+"u": "m",
+"d": "6"
+}
+],
+"out": [
+{
+"l": "Pressure",
+"e": "h/10.2",
+"u": "bar",
+"dp": 2,
+"big": true
+},
+{
+"l": "Pressure",
+"e": "h/10.2*14.5",
+"u": "psi",
+"dp": 1
+}
+],
+"note": "Pressure is about 1 bar for every 10.2 m of height. Long or small pipes lose some. Put the tank as high as you can for showers."
+},
+"pool": {
+"t": "calc",
+"n": "Pool volume and chlorine",
+"s": "Water and shock dose",
+"in": [
+{
+"k": "l",
+"l": "Length",
+"u": "m",
+"d": "8"
+},
+{
+"k": "w",
+"l": "Width",
+"u": "m",
+"d": "4"
+},
+{
+"k": "d",
+"l": "Average depth",
+"u": "m",
+"d": "1.4"
+},
+{
+"k": "ppm",
+"l": "Chlorine to add",
+"u": "ppm",
+"d": "2"
+}
+],
+"out": [
+{
+"l": "Water",
+"e": "l*w*d",
+"u": "m3",
+"dp": 1,
+"k": "v"
+},
+{
+"l": "Litres",
+"e": "v*1000",
+"u": "litres",
+"dp": 0
+},
+{
+"l": "Granular chlorine (65%)",
+"e": "v*ppm/0.65",
+"u": "grams",
+"dp": 0,
+"big": true
+}
+],
+"note": "1 ppm is 1 g per m3 of pure chlorine. Test the water before and after, and add chemicals slowly with the pump running."
+},
+"cubes": {
+"t": "log",
+"n": "Cube test log",
+"s": "Concrete strength tests",
+"f": [
+{
+"k": "on",
+"l": "Date cast",
+"t": "date"
+},
+{
+"k": "where",
+"l": "Where used",
+"t": "text",
+"h": "ground slab, column C3"
+},
+{
+"k": "d7",
+"l": "7-day strength",
+"t": "num",
+"u": "N/mm2"
+},
+{
+"k": "d28",
+"l": "28-day strength",
+"t": "num",
+"u": "N/mm2"
+},
+{
+"k": "ok",
+"l": "Result",
+"t": "sel",
+"o": [
+"Pass",
+"Fail",
+"Waiting"
+]
+}
+],
+"empty": "No cubes logged.",
+"note": "Cast three cubes per batch. Typical 28-day targets are 20 to 30 N/mm2 for structural concrete: the engineer sets the grade."
+},
+"surveyg": {
+"t": "guide",
+"n": "Setting out a building",
+"s": "Order of work",
+"blocks": [
+{
+"bul": [
+"Fix a baseline from the plot boundary and the permit plan.",
+"Mark corners with pegs and string; check diagonals equal.",
+"Move the lines to profile boards (batter boards) outside the trench so they survive the digging.",
+"Check the finished floor level against a fixed point, and write that point down.",
+"Recheck the diagonals after the trench is dug."
+]
+}
+]
+},
+"invoice": {
+"t": "calc",
+"n": "Invoice for a stage",
+"s": "What lands in the bank",
+"in": [
+{
+"k": "amt",
+"l": "Work done this stage",
+"u": "UGX",
+"d": "15000000"
+},
+{
+"k": "vat",
+"l": "VAT",
+"u": "%",
+"d": "18"
+},
+{
+"k": "wht",
+"l": "Withholding tax",
+"u": "%",
+"d": "6"
+},
+{
+"k": "ret",
+"l": "Retention held",
+"u": "%",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "VAT",
+"e": "amt*vat/100",
+"u": "UGX",
+"dp": 0,
+"k": "v"
+},
+{
+"l": "Withholding tax",
+"e": "amt*wht/100",
+"u": "UGX",
+"dp": 0,
+"k": "w"
+},
+{
+"l": "Retention held",
+"e": "amt*ret/100",
+"u": "UGX",
+"dp": 0,
+"k": "r"
+},
+{
+"l": "You receive",
+"e": "amt+v-w-r",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "VAT is 18%. Withholding tax and retention depend on the client and the contract: confirm both with URA and your contract."
+},
+"eac": {
+"t": "calc",
+"n": "Budget vs actual",
+"s": "Where the final cost is heading",
+"in": [
+{
+"k": "bud",
+"l": "Budget",
+"u": "UGX",
+"d": "60000000"
+},
+{
+"k": "spent",
+"l": "Spent so far",
+"u": "UGX",
+"d": "24000000"
+},
+{
+"k": "pct",
+"l": "Work finished",
+"u": "%",
+"d": "35"
+}
+],
+"out": [
+{
+"l": "Forecast final cost",
+"e": "spent/(pct/100)",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "e"
+},
+{
+"l": "Over (+) or under (-) budget",
+"e": "e-bud",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "Forecast assumes the cost rate so far continues. If the early work was cheaper than what is to come, the real cost may be higher."
+},
+"submit": {
+"t": "pipe",
+"n": "Milestone submissions",
+"s": "From work done to paid",
+"stages": [
+"Work finished",
+"Photos taken",
+"Supervisor verified",
+"Invoice sent",
+"Paid"
+],
+"item": "Milestone",
+"hint": "e.g. Slab, Block B",
+"lead": "One card per milestone."
+},
+"risk": {
+"t": "log",
+"n": "Risk register",
+"s": "What could go wrong",
+"f": [
+{
+"k": "risk",
+"l": "Risk",
+"t": "text"
+},
+{
+"k": "like",
+"l": "Likelihood",
+"t": "sel",
+"o": [
+"Low",
+"Medium",
+"High"
+]
+},
+{
+"k": "imp",
+"l": "Impact",
+"t": "sel",
+"o": [
+"Low",
+"Medium",
+"High"
+]
+},
+{
+"k": "act",
+"l": "What I will do",
+"t": "text"
+}
+],
+"empty": "No risks logged.",
+"note": "Rain delays, price rises in cement and steel, late payment and theft are the usual four."
+},
+"subscore": {
+"t": "log",
+"n": "Subcontractor scorecard",
+"s": "Rate every job",
+"f": [
+{
+"k": "who",
+"l": "Subcontractor",
+"t": "text"
+},
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "time",
+"l": "On time",
+"t": "sel",
+"o": [
+"Yes",
+"Late",
+"Very late"
+]
+},
+{
+"k": "q",
+"l": "Quality",
+"t": "sel",
+"o": [
+"Good",
+"Fair",
+"Poor"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "Nothing rated."
+},
+"incident": {
+"t": "log",
+"n": "Accident and near-miss log",
+"s": "Write it down the same day",
+"f": [
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "what",
+"l": "What happened",
+"t": "text"
+},
+{
+"k": "who",
+"l": "Who was hurt",
+"t": "text"
+},
+{
+"k": "act",
+"l": "Action taken",
+"t": "text"
+}
+],
+"empty": "No incidents. Keep it that way.",
+"note": "Serious accidents must be reported under the OSH Act: check with the labour office what applies to you."
+},
+"tender": {
+"t": "vault",
+"n": "Contractor papers",
+"s": "Renewals and tenders",
+"docs": [
+{
+"n": "NCA registration certificate"
+},
+{
+"n": "Trading licence"
+},
+{
+"n": "Tax clearance certificate"
+},
+{
+"n": "Contractor's all-risk insurance"
+},
+{
+"n": "Workers' compensation or injury insurance"
+},
+{
+"n": "Bid security or bank guarantee"
+},
+{
+"n": "Workplace registration with the labour ministry"
+},
+{
+"n": "Equipment ownership and hire papers"
+}
+],
+"note": "Registration and tender rules change: check the current requirement with the issuing body."
+}
+}
+}

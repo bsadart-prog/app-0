@@ -22,6 +22,11 @@ for k in 1 2 3; do adb shell input swipe 540 1900 540 1000 300; sleep 2; done; s
 adb shell input tap 540 1500; sleep 8; shot 04_after_tap
 adb shell input tap 540 1200; sleep 8; shot 05_after_tap2
 adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_open https://wano-preview.wanoapp.workers.dev/hub-food-groceries/; sleep 22; shot 05b_category; adb shell input swipe 540 1700 540 700 400; sleep 2; shot 05c_category_scrolled; adb shell input keyevent KEYCODE_BACK; sleep 2
+for spec in "0 est 10_tk_price" "0 hire 11_tk_hire" "1 quote 12_tk_quote" "1 wvault 13_tk_vault" "1 cut 14_tk_cut" "2 wsteel 15_tk_weight" "2 heat 16_tk_heat" "1 jobs 17_tk_jobs"; do
+  set -- $spec; adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit fabrication --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
+done
+adb shell am force-stop $P; sleep 1; adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit fabrication --ei wano_tkrole 1; sleep 9; shot 18_tk_workshop_home
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

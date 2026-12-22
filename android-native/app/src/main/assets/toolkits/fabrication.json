@@ -1,0 +1,3049 @@
+{
+"id": "fabrication",
+"title": "Fabrication & Welding",
+"tag": "Aluminium, welding, steel, glass and finishing",
+"accent": "#F3C969",
+"roles": [
+{
+"id": "client",
+"name": "Hiring a fabricator",
+"lead": "For homeowners, contractors and designers: price it, choose well, check the work, keep the warranty.",
+"sections": [
+{
+"h": "Plan and price",
+"ids": [
+"est",
+"cover",
+"compare",
+"paysplit"
+]
+},
+{
+"h": "Before work starts",
+"ids": [
+"hire",
+"measure",
+"sitemeas"
+]
+},
+{
+"h": "While it is made",
+"ids": [
+"order",
+"change"
+]
+},
+{
+"h": "Handover and after",
+"ids": [
+"fitcheck",
+"warranty",
+"maint",
+"maintguide"
+]
+},
+{
+"h": "Something is wrong",
+"ids": [
+"report"
+]
+},
+{
+"h": "Know the material",
+"ids": [
+"stdsizes",
+"glassref",
+"aluref",
+"steelref",
+"ral"
+]
+}
+]
+},
+{
+"id": "owner",
+"name": "My workshop",
+"lead": "Quote faster, run jobs, trace every batch of metal, and keep the paperwork that keeps you open.",
+"sections": [
+{
+"h": "Quote and win",
+"ids": [
+"quote",
+"qpipe",
+"margin",
+"fabstudio"
+]
+},
+{
+"h": "Run the jobs",
+"ids": [
+"jobs",
+"wmeasure",
+"delay",
+"wchange",
+"fitlog"
+]
+},
+{
+"h": "Materials and traceability",
+"ids": [
+"steelbatch",
+"alubatch",
+"glassbatch",
+"recall",
+"cut",
+"waste",
+"consum"
+]
+},
+{
+"h": "Money",
+"ids": [
+"cashup",
+"expenses",
+"profit",
+"credit"
+]
+},
+{
+"h": "Licences and safety",
+"ids": [
+"wvault",
+"ppecheck",
+"incident",
+"toolmaint"
+]
+}
+]
+},
+{
+"id": "bench",
+"name": "Welder and installer",
+"lead": "The numbers you reach for at the bench and on site, working without data.",
+"sections": [
+{
+"h": "Weights",
+"ids": [
+"wsteel",
+"walu",
+"wglass",
+"massconv",
+"lenconv"
+]
+},
+{
+"h": "Welding",
+"ids": [
+"heat",
+"wcurrent",
+"wsize",
+"wprocs",
+"lens",
+"wsafety"
+]
+},
+{
+"h": "Cutting, bending and roofing",
+"ids": [
+"cut",
+"bend",
+"roof"
+]
+},
+{
+"h": "Finishing",
+"ids": [
+"powder",
+"cure",
+"ral"
+]
+},
+{
+"h": "References",
+"ids": [
+"steelref",
+"aluref",
+"glassref",
+"bolts",
+"stdsizes"
+]
+},
+{
+"h": "On site",
+"ids": [
+"sitesafe",
+"trip",
+"sitemeas"
+]
+},
+{
+"h": "Me and my work",
+"ids": [
+"certs",
+"train",
+"wage",
+"tools"
+]
+}
+]
+}
+],
+"tools": {
+"est": {
+"t": "calc",
+"n": "Price a gate, grille or railing",
+"s": "See what the metal and work should cost before you ask for quotes",
+"in": [
+{
+"k": "tube",
+"l": "Frame and bar section",
+"o": [
+[
+"Square 20x20x1.2",
+0.708
+],
+[
+"Square 25x25x1.5",
+1.107
+],
+[
+"Square 40x40x1.5",
+1.813
+],
+[
+"Square 40x40x2",
+2.386
+],
+[
+"Square 50x50x2",
+3.014
+],
+[
+"Rect 50x25x1.5",
+1.696
+],
+[
+"Rect 60x40x2",
+3.014
+]
+]
+},
+{
+"k": "w",
+"l": "Width",
+"u": "m",
+"d": "3"
+},
+{
+"k": "h",
+"l": "Height",
+"u": "m",
+"d": "1.8"
+},
+{
+"k": "nv",
+"l": "Vertical bars",
+"u": "count",
+"d": "14"
+},
+{
+"k": "nh",
+"l": "Horizontal rails",
+"u": "count",
+"d": "3"
+},
+{
+"k": "waste",
+"l": "Cutting waste",
+"u": "%",
+"d": "8"
+},
+{
+"k": "pkg",
+"l": "Steel price you were quoted",
+"u": "UGX per kg",
+"d": "6500"
+},
+{
+"k": "days",
+"l": "Welder days",
+"u": "days",
+"d": "3"
+},
+{
+"k": "rate",
+"l": "Welder day rate",
+"u": "UGX",
+"d": "60000"
+},
+{
+"k": "paint",
+"l": "Paint or primer",
+"u": "UGX per m2",
+"d": "12000"
+},
+{
+"k": "trip",
+"l": "Delivery and fitting",
+"u": "UGX",
+"d": "80000"
+}
+],
+"out": [
+{
+"l": "Steel length",
+"e": "2*(w+h)+nh*w+nv*h",
+"u": "m",
+"dp": 1,
+"k": "len"
+},
+{
+"l": "Steel weight with waste",
+"e": "len*tube*(1+waste/100)",
+"u": "kg",
+"dp": 0,
+"k": "kg"
+},
+{
+"l": "Steel cost",
+"e": "kg*pkg",
+"u": "UGX",
+"dp": 0,
+"k": "sc"
+},
+{
+"l": "Labour",
+"e": "days*rate",
+"u": "UGX",
+"dp": 0,
+"k": "lab"
+},
+{
+"l": "Paint",
+"e": "w*h*paint*2",
+"u": "UGX",
+"dp": 0,
+"k": "pa"
+},
+{
+"l": "Welding rods or wire (about 4% of steel cost)",
+"e": "sc*.04",
+"u": "UGX",
+"dp": 0,
+"k": "con"
+},
+{
+"l": "Fair price range, low (no profit loaded)",
+"e": "sc+lab+pa+con+trip",
+"u": "UGX",
+"dp": 0,
+"k": "low"
+},
+{
+"l": "Fair price range, high (with 30% for profit and risk)",
+"e": "low*1.3",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"lead": "Metal price plus welder days is how most fabricators build a quote. Put in the numbers you were given: if a quote is far above the high figure, ask why.",
+"note": "Every UGX figure here is a starter, not a market price: replace the steel price and day rate with what you were quoted. Paint is counted on both faces. Does not include glass, locks, motors or tax."
+},
+"cover": {
+"t": "calc",
+"n": "How much paint or powder do I need",
+"s": "Area to litres or kilograms, with a spare",
+"in": [
+{
+"k": "area",
+"l": "Area to coat",
+"u": "m2",
+"d": "12"
+},
+{
+"k": "coats",
+"l": "Coats",
+"u": "count",
+"d": "2"
+},
+{
+"k": "type",
+"l": "Coating",
+"o": [
+[
+"Oil or enamel paint",
+11
+],
+[
+"Primer",
+9
+],
+[
+"Powder coat (per kg)",
+8
+]
+]
+},
+{
+"k": "spare",
+"l": "Spare for corners and waste",
+"u": "%",
+"d": "15"
+}
+],
+"out": [
+{
+"l": "Coverage assumed",
+"e": "type",
+"u": "m2 per litre or kg",
+"dp": 0
+},
+{
+"l": "You need",
+"e": "area*coats/type*(1+spare/100)",
+"u": "litres or kg",
+"dp": 1,
+"big": true
+}
+],
+"note": "Typical coverage figures from paint makers; thin or rough steel uses more. Check the tin or the powder datasheet."
+},
+"compare": {
+"t": "log",
+"n": "Compare quotes",
+"s": "Keep every quote side by side and see the cheapest",
+"f": [
+{
+"k": "shop",
+"l": "Fabricator",
+"t": "text"
+},
+{
+"k": "total",
+"l": "Total price",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "days",
+"l": "Lead time",
+"t": "num",
+"u": "days"
+},
+{
+"k": "warr",
+"l": "Warranty",
+"t": "num",
+"u": "months"
+},
+{
+"k": "incl",
+"l": "Includes",
+"t": "text",
+"h": "materials, paint, fitting, deposit %"
+}
+],
+"lead": "Always get 3 quotes on the SAME written specification: size, section sizes, finish, glass, locks, fitting.",
+"empty": "No quotes yet.",
+"note": "Cheapest is not best: a price far under the others usually means thinner metal, no primer or no warranty. Ask each shop for the section size and thickness.",
+"sum": {
+"k": "total",
+"l": "Total of all quotes",
+"u": " UGX"
+}
+},
+"paysplit": {
+"t": "calc",
+"n": "Deposit and balance plan",
+"s": "Pay in steps tied to the work",
+"in": [
+{
+"k": "price",
+"l": "Agreed price",
+"u": "UGX",
+"d": "1500000"
+},
+{
+"k": "dep",
+"l": "Deposit",
+"u": "%",
+"d": "50"
+},
+{
+"k": "mid",
+"l": "When metal is cut and welded",
+"u": "%",
+"d": "30"
+}
+],
+"out": [
+{
+"l": "Deposit (on order)",
+"e": "price*dep/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "At fabrication done",
+"e": "price*mid/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Balance on fitting and sign-off",
+"e": "price-price*dep/100-price*mid/100",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "Do not pay the balance until you have checked the fit, the finish and the lock or hinge action. Pay through WANO so the payment is on record."
+},
+"hire": {
+"t": "check",
+"n": "Check a fabricator before you pay",
+"s": "Ten things worth asking",
+"items": [
+"I have seen photos or a finished job of theirs (not only a catalogue)",
+"The quote is written and lists section size, thickness, finish and what is NOT included",
+"They name where the steel or aluminium comes from, and can show the receipt",
+"Aluminium work states the alloy (6063 is normal for windows and doors)",
+"Glass is named: thickness and toughened or laminated where required",
+"Lead time is stated as a date, not as 'soon'",
+"Deposit is not more than half of the price",
+"They will measure on site themselves before cutting",
+"Warranty is written: how long, what it covers, who comes back",
+"They are Verified on WANO and I have read their rating"
+],
+"note": "Verified on WANO means documents were checked; it does not replace seeing their work."
+},
+"measure": {
+"t": "guide",
+"n": "How to measure an opening",
+"s": "Measure once properly, sign it, then cut",
+"blocks": [
+{
+"h": "Measure three times",
+"bul": [
+"Measure width at the top, middle and bottom, and height at the left, middle and right. Use the smallest.",
+"Check the opening is square: measure both diagonals. A difference of more than 5 mm needs the fabricator to know.",
+"Note the floor level: is there a slope, a step or a drain?",
+"Measure the wall thickness and note any plaster still to come.",
+"Photograph each measurement with the tape in the picture."
+]
+},
+{
+"h": "Gaps normally allowed",
+"p": "Fabricators usually make a gate or window 10 to 20 mm smaller than the opening, so it fits in a rough opening and is packed or sealed. Ask your fabricator what gap they will leave."
+},
+{
+"h": "Before they cut",
+"p": "Use 'Site measurement record' to write the sizes, and let both of you sign the numbers off. If the fit is wrong afterwards the record shows whether it was a measuring error, a making error or a change on site."
+}
+]
+},
+"sitemeas": {
+"t": "log",
+"n": "Site measurement record",
+"s": "Sizes agreed before any cutting",
+"f": [
+{
+"k": "item",
+"l": "Opening",
+"t": "text",
+"h": "front gate, kitchen window"
+},
+{
+"k": "w",
+"l": "Width",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "h",
+"l": "Height",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "diag",
+"l": "Diagonal difference",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "who",
+"l": "Signed off by",
+"t": "text",
+"h": "client and fabricator names"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"lead": "Both of you sign these numbers before anything is cut.",
+"empty": "No openings measured yet."
+},
+"order": {
+"t": "pipe",
+"n": "Track my order",
+"s": "From design to installed",
+"stages": [
+"Design agreed",
+"Materials bought",
+"Cutting",
+"Welding and assembly",
+"Finishing (paint or powder)",
+"Ready",
+"Installed and signed off"
+],
+"item": "Order",
+"hint": "e.g. Front gate, Okello Metalworks",
+"lead": "Move each order along as your fabricator tells you, or when you see the photos.",
+"note": "Ask for a photo at each stage. A shop that cannot show you welding progress may have sub-contracted the job."
+},
+"change": {
+"t": "log",
+"n": "Changes I asked for",
+"s": "Every change with its price effect",
+"f": [
+{
+"k": "what",
+"l": "Change",
+"t": "text"
+},
+{
+"k": "cost",
+"l": "Price change",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "days",
+"l": "Extra days",
+"t": "num",
+"u": "days"
+},
+{
+"k": "ok",
+"l": "Agreed in writing",
+"t": "sel",
+"o": [
+"Yes",
+"No"
+]
+}
+],
+"empty": "No changes.",
+"sum": {
+"k": "cost",
+"l": "Net price change",
+"u": " UGX"
+},
+"note": "Changes after cutting start usually cost extra: confirm it before they are done."
+},
+"fitcheck": {
+"t": "check",
+"n": "Fit check before final payment",
+"s": "Do not sign until these are ticked",
+"items": [
+"Size and position match the agreed drawing",
+"Gate or door swings and closes without rubbing; hinges are not loose",
+"Gaps are even all the way round",
+"Welds are smooth and continuous with no holes or sharp spatter",
+"Paint or powder is even: no runs, bare corners or rust spots",
+"Glass is the thickness and type agreed, with no chips",
+"Lock and handle work and I have the keys",
+"Bolts, fixings and anchors are tight",
+"The site is cleaned up",
+"I have the warranty in writing and photos of the finished work"
+],
+"note": "If anything fails, write it down and take photos. Use 'Report faulty fabrication' on the category page before you pay the balance."
+},
+"warranty": {
+"t": "vault",
+"n": "My warranties and receipts",
+"s": "So you can claim, and are reminded in time",
+"docs": [
+{
+"n": "Fabrication warranty",
+"h": "From the workshop: write the expiry date"
+},
+{
+"n": "Powder coat or paint warranty",
+"h": "Finish warranties are separate and often shorter"
+},
+{
+"n": "Glass warranty or safety certificate"
+},
+{
+"n": "Lock or motor warranty"
+},
+{
+"n": "Payment receipt (final)",
+"h": "Keep the number from WANO or the receipt"
+}
+],
+"note": "Warranties usually exclude damage from impact and from scratches that expose bare metal. Touch up scratches early."
+},
+"maint": {
+"t": "log",
+"n": "Maintenance log",
+"s": "Oil, repaint, tighten",
+"f": [
+{
+"k": "what",
+"l": "What I did",
+"t": "text",
+"h": "oiled hinges, touched up paint"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "cost",
+"l": "Cost",
+"t": "num",
+"u": "UGX"
+}
+],
+"empty": "Nothing logged yet.",
+"sum": {
+"k": "cost",
+"l": "Spent on upkeep",
+"u": " UGX"
+}
+},
+"maintguide": {
+"t": "guide",
+"n": "Looking after metal and aluminium",
+"s": "What lasts and what rusts",
+"blocks": [
+{
+"h": "Steel gates and grilles",
+"bul": [
+"Touch up chips and scratches within a week: bare steel rusts fast in rain.",
+"Oil hinges and the lock every 3 months.",
+"Repaint every 3 to 5 years; wash dust off first, then paint.",
+"Check welds for hairline cracks near hinges and wheels."
+]
+},
+{
+"h": "Aluminium windows and doors",
+"bul": [
+"Wash with mild soap and water: no bleach and no steel wool.",
+"Keep drain holes at the bottom of the frame clear.",
+"Replace worn rubber seals when they harden or crack.",
+"Grease sliding tracks lightly with silicone, not oil."
+]
+},
+{
+"h": "Glass",
+"bul": [
+"Cracked toughened glass can break all at once: replace it quickly.",
+"Do not hang heavy things on frameless glass doors."
+]
+}
+]
+},
+"report": {
+"t": "guide",
+"n": "Report faulty work or fake material",
+"s": "Evidence to collect first",
+"blocks": [
+{
+"h": "Faulty fabrication",
+"bul": [
+"Photos of the problem, close up and from a distance.",
+"The written quote and the agreed drawing.",
+"Your site measurement record.",
+"Any messages where the fabricator agreed to the spec.",
+"Then use 'Report faulty fabrication' on the category page; payment can be held while it is looked at."
+]
+},
+{
+"h": "Suspected wrong-grade or thin material",
+"bul": [
+"Measure the tube wall thickness with callipers at the cut end: write it down.",
+"Ask for the supplier receipt and the batch or mill mark.",
+"Weigh a one-metre piece: it should match the table in 'Weights' in the welder toolkit (±5%).",
+"Report with the photos and the numbers."
+]
+}
+]
+},
+"quote": {
+"t": "calc",
+"n": "Quote builder",
+"s": "Weight, labour, finish, fitting, margin and VAT",
+"in": [
+{
+"k": "kg",
+"l": "Steel or aluminium weight",
+"u": "kg",
+"d": "60"
+},
+{
+"k": "pkg",
+"l": "Material price",
+"u": "UGX per kg",
+"d": "6500"
+},
+{
+"k": "waste",
+"l": "Waste",
+"u": "%",
+"d": "8"
+},
+{
+"k": "hrs",
+"l": "Workshop hours",
+"u": "hours",
+"d": "24"
+},
+{
+"k": "hr",
+"l": "Cost per hour (wages and overhead)",
+"u": "UGX",
+"d": "8000"
+},
+{
+"k": "fin",
+"l": "Finish (paint, powder, anodise)",
+"u": "UGX",
+"d": "120000"
+},
+{
+"k": "glass",
+"l": "Glass, locks, fittings",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "km",
+"l": "Distance to site",
+"u": "km",
+"d": "12"
+},
+{
+"k": "kmr",
+"l": "Transport",
+"u": "UGX per km",
+"d": "3000"
+},
+{
+"k": "fit",
+"l": "Fitting labour",
+"u": "UGX",
+"d": "100000"
+},
+{
+"k": "mg",
+"l": "Margin you want on the price",
+"u": "%",
+"d": "25"
+},
+{
+"k": "vat",
+"l": "VAT",
+"o": [
+[
+"Not registered / not charging",
+0
+],
+[
+"Charge 18% VAT",
+18
+]
+]
+}
+],
+"out": [
+{
+"l": "Material with waste",
+"e": "kg*(1+waste/100)*pkg",
+"u": "UGX",
+"dp": 0,
+"k": "mat"
+},
+{
+"l": "Workshop labour",
+"e": "hrs*hr",
+"u": "UGX",
+"dp": 0,
+"k": "lab"
+},
+{
+"l": "Cost to you",
+"e": "mat+lab+fin+glass+km*kmr*2+fit",
+"u": "UGX",
+"dp": 0,
+"k": "cost"
+},
+{
+"l": "Price before VAT for your margin",
+"e": "cost/(1-mg/100)",
+"u": "UGX",
+"dp": 0,
+"k": "net"
+},
+{
+"l": "VAT",
+"e": "net*vat/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Quote total",
+"e": "net*(1+vat/100)",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "Profit in the price",
+"e": "net-cost",
+"u": "UGX",
+"dp": 0
+}
+],
+"lead": "Margin is a share of the SELLING price, so 25% needs cost divided by 0.75, not cost x 1.25.",
+"note": "Starter figures only: use your own supplier price and hourly cost. Transport is counted both ways. Large clients and government may withhold 6% of the payment as tax: ask for the withholding certificate (confirm the current rule with URA)."
+},
+"qpipe": {
+"t": "pipe",
+"n": "Quote pipeline",
+"s": "Enquiry to deposit",
+"stages": [
+"Enquiry",
+"Site visit done",
+"Quote sent",
+"Negotiating",
+"Deposit received"
+],
+"item": "Quote",
+"hint": "e.g. Aluminium windows, Nansubuga",
+"lead": "Follow every enquiry until it is won or dropped. Slow replies lose more jobs than high prices."
+},
+"margin": {
+"t": "calc",
+"n": "Markup or margin",
+"s": "What price gives the profit you want",
+"in": [
+{
+"k": "cost",
+"l": "Your cost",
+"u": "UGX",
+"d": "500000"
+},
+{
+"k": "m",
+"l": "Profit you want",
+"u": "% of price",
+"d": "25"
+}
+],
+"out": [
+{
+"l": "Selling price",
+"e": "cost/(1-m/100)",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "Profit",
+"e": "cost/(1-m/100)-cost",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Same thing as a markup on cost",
+"e": "(1/(1-m/100)-1)*100",
+"u": "%",
+"dp": 1
+}
+],
+"note": "A 25% margin equals a 33% markup. Mixing the two is a common way to under-price."
+},
+"jobs": {
+"t": "pipe",
+"n": "Job board",
+"s": "Every job on one screen",
+"stages": [
+"Design approved",
+"Materials in",
+"Cutting",
+"Welding and assembly",
+"Finishing",
+"Ready",
+"Installed",
+"Paid"
+],
+"item": "Job",
+"hint": "e.g. Double gate, Mukasa, Kira",
+"lead": "Move jobs forward as each stage is done. Take a photo at every stage for the client."
+},
+"delay": {
+"t": "log",
+"n": "Delay log",
+"s": "Why a job slipped",
+"f": [
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "why",
+"l": "Reason",
+"t": "sel",
+"o": [
+"Material late",
+"Power cut",
+"Client change",
+"Rain",
+"Staff absent",
+"Machine broke",
+"Other"
+]
+},
+{
+"k": "days",
+"l": "Days lost",
+"t": "num",
+"u": "days"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No delays logged.",
+"sum": {
+"k": "days",
+"l": "Days lost in total",
+"u": " days"
+}
+},
+"wchange": {
+"t": "log",
+"n": "Change requests",
+"s": "Client changes with the price effect",
+"f": [
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "what",
+"l": "Change asked for",
+"t": "text"
+},
+{
+"k": "cost",
+"l": "Price change",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "ok",
+"l": "Client confirmed",
+"t": "sel",
+"o": [
+"Yes, in writing",
+"Verbally only",
+"Not yet"
+]
+}
+],
+"empty": "No changes.",
+"sum": {
+"k": "cost",
+"l": "Net effect",
+"u": " UGX"
+}
+},
+"wmeasure": {
+"t": "log",
+"n": "Site measurement sign-off",
+"s": "Sizes the client agreed before you cut",
+"f": [
+{
+"k": "item",
+"l": "Job and opening",
+"t": "text"
+},
+{
+"k": "w",
+"l": "Width",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "h",
+"l": "Height",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "diag",
+"l": "Diagonal difference",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "who",
+"l": "Signed by client",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No sign-offs yet.",
+"note": "Do not cut before this is filled in: it is your protection if the client later says the size was wrong."
+},
+"fitlog": {
+"t": "log",
+"n": "Fit check after install",
+"s": "Planned size against installed size",
+"f": [
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "spec",
+"l": "Planned width",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "act",
+"l": "Installed width",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "cause",
+"l": "If different, cause",
+"t": "sel",
+"o": [
+"No difference",
+"Measuring error",
+"Making error",
+"Site changed",
+"Wall not square"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No fit checks logged."
+},
+"steelbatch": {
+"t": "log",
+"n": "Steel batch intake",
+"s": "Grade, mill and certificate for every delivery",
+"f": [
+{
+"k": "batch",
+"l": "Batch or heat number",
+"t": "text"
+},
+{
+"k": "sup",
+"l": "Supplier",
+"t": "text"
+},
+{
+"k": "grade",
+"l": "Grade claimed",
+"t": "sel",
+"o": [
+"Mild steel (S235-type)",
+"S275",
+"S355",
+"Galvanised",
+"Stainless",
+"Unknown"
+]
+},
+{
+"k": "thick",
+"l": "Thickness measured",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "kg",
+"l": "Quantity",
+"t": "num",
+"u": "kg"
+},
+{
+"k": "cert",
+"l": "Mill certificate seen",
+"t": "sel",
+"o": [
+"Yes",
+"No"
+]
+},
+{
+"k": "on",
+"l": "Date in",
+"t": "date"
+}
+],
+"empty": "No steel recorded.",
+"sum": {
+"k": "kg",
+"l": "Steel received",
+"u": " kg"
+},
+"lead": "Log each delivery and check the wall thickness with callipers. Thin-wall tube sold as heavier is the commonest cheat."
+},
+"alubatch": {
+"t": "log",
+"n": "Aluminium batch intake",
+"s": "Alloy, profile supplier and batch",
+"f": [
+{
+"k": "batch",
+"l": "Batch or extrusion lot",
+"t": "text"
+},
+{
+"k": "sup",
+"l": "Supplier",
+"t": "text"
+},
+{
+"k": "alloy",
+"l": "Alloy",
+"t": "sel",
+"o": [
+"6063-T5",
+"6061-T6",
+"Other",
+"Unknown"
+]
+},
+{
+"k": "thick",
+"l": "Wall thickness",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "kg",
+"l": "Quantity",
+"t": "num",
+"u": "kg"
+},
+{
+"k": "fin",
+"l": "Finish",
+"t": "sel",
+"o": [
+"Mill finish",
+"Anodised",
+"Powder coated"
+]
+},
+{
+"k": "on",
+"l": "Date in",
+"t": "date"
+}
+],
+"empty": "No aluminium recorded.",
+"sum": {
+"k": "kg",
+"l": "Aluminium received",
+"u": " kg"
+}
+},
+"glassbatch": {
+"t": "log",
+"n": "Glass batch intake",
+"s": "Thickness and safety type",
+"f": [
+{
+"k": "batch",
+"l": "Batch or delivery note",
+"t": "text"
+},
+{
+"k": "sup",
+"l": "Supplier",
+"t": "text"
+},
+{
+"k": "type",
+"l": "Type",
+"t": "sel",
+"o": [
+"Annealed (ordinary)",
+"Toughened",
+"Laminated",
+"Double glazed"
+]
+},
+{
+"k": "thick",
+"l": "Thickness",
+"t": "num",
+"u": "mm"
+},
+{
+"k": "pcs",
+"l": "Panes",
+"t": "num"
+},
+{
+"k": "on",
+"l": "Date in",
+"t": "date"
+}
+],
+"empty": "No glass recorded."
+},
+"recall": {
+"t": "guide",
+"n": "If a supplier recalls a batch",
+"s": "Find every job that used it",
+"blocks": [
+{
+"p": "Because each intake above has a batch number and each job can be tied to it, a recall becomes a search, not a panic."
+},
+{
+"h": "Steps",
+"bul": [
+"Search your batch intake for the recalled batch number.",
+"List the jobs made with it (write the batch number on the job card when you cut).",
+"Contact those clients first and offer a free check.",
+"Replace or reinforce affected parts, and record it in the Fit check log.",
+"Report to the supplier and keep their written reply."
+]
+}
+]
+},
+"waste": {
+"t": "log",
+"n": "Wastage and offcuts",
+"s": "What you threw away or kept",
+"f": [
+{
+"k": "job",
+"l": "Job",
+"t": "text"
+},
+{
+"k": "mat",
+"l": "Material",
+"t": "sel",
+"o": [
+"Steel tube",
+"Flat bar",
+"Sheet or plate",
+"Aluminium profile",
+"Glass",
+"Other"
+]
+},
+{
+"k": "kg",
+"l": "Weight",
+"t": "num",
+"u": "kg"
+},
+{
+"k": "kept",
+"l": "Kept for reuse",
+"t": "sel",
+"o": [
+"Kept",
+"Scrap"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "Nothing logged.",
+"sum": {
+"k": "kg",
+"l": "Total weight logged",
+"u": " kg"
+},
+"note": "If waste is above about 10% of the steel bought, your cutting plan is the problem: use the cutting optimiser."
+},
+"cut": {
+"t": "cut",
+"n": "Cutting optimiser",
+"s": "Fewest bars for your cutting list",
+"stock": "6000",
+"kerf": "3",
+"sample": "1200 x 4\n850 x 6\n2100 x 2",
+"lead": "Standard tubes and profiles are usually sold in 6 m lengths: confirm with your supplier and change the stock length if different.",
+"note": "The shortest offcuts still fit more cuts later: keep any piece over 300 mm in the offcut log."
+},
+"consum": {
+"t": "calc",
+"n": "Rods, wire and gas estimate",
+"s": "Consumables for a given amount of weld",
+"in": [
+{
+"k": "proc",
+"l": "Process",
+"o": [
+[
+"Stick (rods)",
+65
+],
+[
+"MIG wire",
+93
+],
+[
+"TIG rod",
+95
+]
+]
+},
+{
+"k": "len",
+"l": "Total weld length",
+"u": "m",
+"d": "20"
+},
+{
+"k": "leg",
+"l": "Fillet leg size",
+"u": "mm",
+"d": "5"
+}
+],
+"out": [
+{
+"l": "Weld metal needed",
+"e": "leg*leg*.003925*len",
+"u": "kg",
+"dp": 2
+},
+{
+"l": "Consumable to buy (allowing for spatter and stub ends)",
+"e": "leg*leg*.003925*len/(proc/100)",
+"u": "kg",
+"dp": 2,
+"big": true
+},
+{
+"l": "Efficiency used",
+"e": "proc",
+"u": "%",
+"dp": 0
+}
+],
+"note": "A fillet weld holds leg squared over two of steel per millimetre of length at 7.85 g per cm3. Efficiencies are typical: stick about 65%, MIG about 93%, TIG about 95%."
+},
+"cashup": {
+"t": "calc",
+"n": "Daily cash-up",
+"s": "Closing the till every evening",
+"in": [
+{
+"k": "open",
+"l": "Cash at start",
+"u": "UGX",
+"d": "100000"
+},
+{
+"k": "cash",
+"l": "Cash taken today",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "momo",
+"l": "Mobile money received",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "exp",
+"l": "Paid out today",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "count",
+"l": "Cash actually in the box",
+"u": "UGX",
+"d": "100000"
+}
+],
+"out": [
+{
+"l": "Total taken",
+"e": "cash+momo",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Cash that should be in the box",
+"e": "open+cash-exp",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Difference",
+"e": "count-(open+cash-exp)",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "A difference that is not zero needs an answer today, not at month end."
+},
+"expenses": {
+"t": "log",
+"n": "Expenses",
+"s": "Material, fuel, wages, rent",
+"f": [
+{
+"k": "what",
+"l": "What for",
+"t": "text"
+},
+{
+"k": "cat",
+"l": "Type",
+"t": "sel",
+"o": [
+"Material",
+"Consumables",
+"Wages",
+"Rent",
+"Power",
+"Transport",
+"Tools",
+"Other"
+]
+},
+{
+"k": "amt",
+"l": "Amount",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No expenses logged.",
+"sum": {
+"k": "amt",
+"l": "Total spent",
+"u": " UGX"
+}
+},
+"profit": {
+"t": "calc",
+"n": "Profit on a finished job",
+"s": "Did the job make money",
+"in": [
+{
+"k": "price",
+"l": "Price you were paid",
+"u": "UGX",
+"d": "1500000"
+},
+{
+"k": "mat",
+"l": "Material cost",
+"u": "UGX",
+"d": "600000"
+},
+{
+"k": "lab",
+"l": "Labour",
+"u": "UGX",
+"d": "300000"
+},
+{
+"k": "fin",
+"l": "Finish",
+"u": "UGX",
+"d": "120000"
+},
+{
+"k": "tr",
+"l": "Transport and fitting",
+"u": "UGX",
+"d": "150000"
+},
+{
+"k": "oth",
+"l": "Other costs",
+"u": "UGX",
+"d": "0"
+}
+],
+"out": [
+{
+"l": "Total cost",
+"e": "mat+lab+fin+tr+oth",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Profit",
+"e": "price-mat-lab-fin-tr-oth",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "Margin",
+"e": "(price-mat-lab-fin-tr-oth)/price*100",
+"u": "%",
+"dp": 1
+}
+]
+},
+"credit": {
+"t": "log",
+"n": "Who owes me",
+"s": "Client credit ledger",
+"f": [
+{
+"k": "who",
+"l": "Client",
+"t": "text"
+},
+{
+"k": "job",
+"l": "For",
+"t": "text"
+},
+{
+"k": "amt",
+"l": "Amount owed",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "due",
+"l": "Due date",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Owing",
+"Part paid",
+"Paid"
+]
+}
+],
+"empty": "Nobody owes you.",
+"sum": {
+"k": "amt",
+"l": "Total listed (including paid rows)",
+"u": " UGX"
+},
+"note": "Remove the row once paid so the total reflects what is open."
+},
+"wvault": {
+"t": "vault",
+"n": "Workshop documents",
+"s": "Licences and certificates with expiry reminders",
+"docs": [
+{
+"n": "Trading licence (local government)",
+"h": "Renew yearly"
+},
+{
+"n": "URA TIN and tax clearance"
+},
+{
+"n": "VAT registration (if you pass the threshold)",
+"h": "Check the current VAT threshold with URA"
+},
+{
+"n": "Workplace registration (OSH Act)",
+"h": "Workplaces are registered with the Ministry of Gender, Labour and Social Development"
+},
+{
+"n": "Fire extinguisher service",
+"h": "Service at least yearly"
+},
+{
+"n": "Insurance (premises and workers)"
+},
+{
+"n": "Premises lease or ownership"
+},
+{
+"n": "NSSF employer registration",
+"h": "Required when you have employees"
+},
+{
+"n": "Welder certificates (one per welder)",
+"h": "Use the welder toolkit to track each person"
+}
+],
+"note": "WANO reminds you before these expire; a lapsed licence is the usual reason a workshop is shut down."
+},
+"ppecheck": {
+"t": "check",
+"n": "Daily PPE check",
+"s": "Section 35 of the OSH Act: protective equipment",
+"items": [
+"Welding helmet with the right shade and an undamaged lens",
+"Welding gloves, dry and without holes",
+"Leather apron or flame-resistant overalls",
+"Safety boots with steel toe",
+"Safety glasses under the helmet and for grinding",
+"Ear protection for cutting and grinding",
+"Respirator or good ventilation for galvanised or painted metal",
+"Fire extinguisher in reach and in date",
+"First-aid kit stocked",
+"Cables and earth clamp not frayed"
+],
+"note": "A study of 425 welders in Kampala found about 7 in 10 used protective equipment as the Act requires, and about 1 in 3 kept incident records. Daily checks and a written log close both gaps."
+},
+"incident": {
+"t": "log",
+"n": "Incident and near-miss log",
+"s": "Section 36 of the OSH Act: record and report",
+"f": [
+{
+"k": "what",
+"l": "What happened",
+"t": "text"
+},
+{
+"k": "who",
+"l": "Who was involved",
+"t": "text"
+},
+{
+"k": "type",
+"l": "Type",
+"t": "sel",
+"o": [
+"Burn",
+"Eye flash (arc eye)",
+"Electric shock",
+"Cut or crush",
+"Fall",
+"Fire",
+"Fumes",
+"Near miss"
+]
+},
+{
+"k": "act",
+"l": "Action taken",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No incidents logged: good, and write near-misses too."
+},
+"toolmaint": {
+"t": "log",
+"n": "Tool and machine maintenance",
+"s": "Grinders, welders, cutters",
+"f": [
+{
+"k": "tool",
+"l": "Tool",
+"t": "text"
+},
+{
+"k": "did",
+"l": "Work done",
+"t": "text",
+"h": "disc changed, cable repaired"
+},
+{
+"k": "next",
+"l": "Next service",
+"t": "date"
+},
+{
+"k": "cost",
+"l": "Cost",
+"t": "num",
+"u": "UGX"
+}
+],
+"empty": "Nothing logged.",
+"sum": {
+"k": "cost",
+"l": "Maintenance spend",
+"u": " UGX"
+}
+},
+"fabstudio": {
+"t": "guide",
+"n": "Size to estimate, step by step",
+"s": "How a client's width and height become a quote",
+"blocks": [
+{
+"p": "Use these in order for a typical gate, window or railing."
+},
+{
+"bul": [
+"Site measurement sign-off: lock the sizes.",
+"Weights: add up the steel by section.",
+"Cutting optimiser: how many bars to buy.",
+"Quote builder: add labour, finish, fitting and margin.",
+"Job board: move it forward and photo each stage."
+]
+}
+]
+},
+"wsteel": {
+"t": "calc",
+"n": "Steel weight",
+"s": "Plate, bar, tube and pipe in kg",
+"lead": "Choose the shape, put in the sizes, read the weight. Steel is 7.85 g per cm3.",
+"in": [
+{
+"k": "len",
+"l": "Length",
+"u": "m",
+"d": "6"
+},
+{
+"k": "n",
+"l": "Pieces",
+"u": "count",
+"d": "1"
+},
+{
+"k": "a",
+"l": "Side or diameter (bars, tubes, pipes)",
+"u": "mm",
+"d": "40"
+},
+{
+"k": "b",
+"l": "Second side (flat bar, plate width)",
+"u": "mm",
+"d": "100"
+},
+{
+"k": "t",
+"l": "Thickness or wall",
+"u": "mm",
+"d": "2"
+}
+],
+"out": [
+{
+"l": "Plate: length x width x thickness",
+"e": "n*len*(b/1000)*t*7.85",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Round bar",
+"e": "n*len*a*a*.00617",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Square bar",
+"e": "n*len*a*a*.00785",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Flat bar (a wide, t thick)",
+"e": "n*len*a*t*.00785",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Square tube (a, wall t)",
+"e": "n*len*4*t*(a-t)*.00785",
+"u": "kg",
+"dp": 1,
+"big": true
+},
+{
+"l": "Rectangular tube (a x b, wall t)",
+"e": "n*len*2*t*(a+b-2*t)*.00785",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Round pipe (outside diameter a)",
+"e": "n*len*pi*t*(a-t)*.00785",
+"u": "kg",
+"dp": 1
+},
+{
+"l": "Angle (a x b, thickness t)",
+"e": "n*len*t*(a+b-t)*.00785",
+"u": "kg",
+"dp": 1
+}
+],
+"note": "Each line answers its own shape: read the one you need. Weigh a metre of your delivery against these numbers: a lighter tube is thinner than claimed."
+},
+"walu": {
+"t": "calc",
+"n": "Aluminium weight",
+"s": "Plate, bar, tube and angle in kg",
+"lead": "Aluminium is 2.70 g per cm3, about a third of steel.",
+"in": [
+{
+"k": "len",
+"l": "Length",
+"u": "m",
+"d": "6"
+},
+{
+"k": "n",
+"l": "Pieces",
+"u": "count",
+"d": "1"
+},
+{
+"k": "a",
+"l": "Side or diameter",
+"u": "mm",
+"d": "40"
+},
+{
+"k": "b",
+"l": "Second side or plate width",
+"u": "mm",
+"d": "100"
+},
+{
+"k": "t",
+"l": "Thickness or wall",
+"u": "mm",
+"d": "1.5"
+}
+],
+"out": [
+{
+"l": "Plate",
+"e": "n*len*(b/1000)*t*2.7",
+"u": "kg",
+"dp": 2
+},
+{
+"l": "Flat bar (a wide, t thick)",
+"e": "n*len*a*t*.0027",
+"u": "kg",
+"dp": 2
+},
+{
+"l": "Square tube (a, wall t)",
+"e": "n*len*4*t*(a-t)*.0027",
+"u": "kg",
+"dp": 2,
+"big": true
+},
+{
+"l": "Rectangular tube (a x b)",
+"e": "n*len*2*t*(a+b-2*t)*.0027",
+"u": "kg",
+"dp": 2
+},
+{
+"l": "Angle (a x b)",
+"e": "n*len*t*(a+b-t)*.0027",
+"u": "kg",
+"dp": 2
+}
+],
+"note": "Window and door profiles have complex shapes: take their weight per metre from the supplier's catalogue."
+},
+"wglass": {
+"t": "calc",
+"n": "Glass weight",
+"s": "So you know what you are lifting",
+"in": [
+{
+"k": "w",
+"l": "Width",
+"u": "mm",
+"d": "900"
+},
+{
+"k": "h",
+"l": "Height",
+"u": "mm",
+"d": "1200"
+},
+{
+"k": "t",
+"l": "Thickness",
+"u": "mm",
+"d": "6"
+},
+{
+"k": "n",
+"l": "Panes",
+"u": "count",
+"d": "1"
+}
+],
+"out": [
+{
+"l": "Area",
+"e": "w/1000*h/1000*n",
+"u": "m2",
+"dp": 2
+},
+{
+"l": "Weight",
+"e": "w/1000*h/1000*t*2.5*n",
+"u": "kg",
+"dp": 1,
+"big": true
+},
+{
+"l": "People to lift (about 25 kg each)",
+"e": "ceil(w/1000*h/1000*t*2.5*n/25)",
+"u": "",
+"dp": 0
+}
+],
+"note": "Glass is about 2.5 kg per m2 per millimetre. Large panes need suction cups and two or more people."
+},
+"lenconv": {
+"t": "calc",
+"n": "Length converter",
+"s": "mm, inches and feet",
+"in": [
+{
+"k": "mm",
+"l": "Length",
+"u": "mm",
+"d": "1000"
+}
+],
+"out": [
+{
+"l": "Inches",
+"e": "mm/25.4",
+"u": "in",
+"dp": 3
+},
+{
+"l": "Feet",
+"e": "mm/304.8",
+"u": "ft",
+"dp": 3
+},
+{
+"l": "Metres",
+"e": "mm/1000",
+"u": "m",
+"dp": 3
+},
+{
+"l": "Centimetres",
+"e": "mm/10",
+"u": "cm",
+"dp": 1
+}
+]
+},
+"massconv": {
+"t": "calc",
+"n": "Weight and price converter",
+"s": "kg, pounds and per-tonne prices",
+"in": [
+{
+"k": "kg",
+"l": "Weight",
+"u": "kg",
+"d": "100"
+},
+{
+"k": "p",
+"l": "Price",
+"u": "UGX per kg",
+"d": "6500"
+}
+],
+"out": [
+{
+"l": "Pounds",
+"e": "kg*2.2046",
+"u": "lb",
+"dp": 1
+},
+{
+"l": "Tonnes",
+"e": "kg/1000",
+"u": "t",
+"dp": 3
+},
+{
+"l": "Price per tonne",
+"e": "p*1000",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Cost of this weight",
+"e": "kg*p",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+]
+},
+"heat": {
+"t": "calc",
+"n": "Weld heat input",
+"s": "Voltage, current and travel speed in kJ per mm",
+"in": [
+{
+"k": "proc",
+"l": "Process",
+"o": [
+[
+"MIG or MAG",
+0.8
+],
+[
+"Stick (MMA)",
+0.8
+],
+[
+"TIG",
+0.6
+],
+[
+"Submerged arc",
+1
+]
+]
+},
+{
+"k": "v",
+"l": "Arc voltage",
+"u": "V",
+"d": "22"
+},
+{
+"k": "i",
+"l": "Current",
+"u": "A",
+"d": "140"
+},
+{
+"k": "sp",
+"l": "Travel speed",
+"u": "mm per minute",
+"d": "250"
+}
+],
+"out": [
+{
+"l": "Heat input",
+"e": "proc*v*i*60/(sp*1000)",
+"u": "kJ per mm",
+"dp": 2,
+"big": true
+},
+{
+"l": "Arc efficiency used",
+"e": "proc",
+"u": "",
+"dp": 2
+}
+],
+"lead": "Heat input is how much heat goes into each millimetre of weld. Too much warps thin gates and softens aluminium; too little under-fuses.",
+"note": "Efficiencies follow EN 1011-1. Typical for thin mild steel is 0.5 to 1.0 kJ per mm; your welding procedure sets the limit for structural work."
+},
+"wcurrent": {
+"t": "calc",
+"n": "Starting current",
+"s": "A first setting for steel, then adjust",
+"in": [
+{
+"k": "t",
+"l": "Steel thickness",
+"u": "mm",
+"d": "3"
+},
+{
+"k": "rod",
+"l": "Stick electrode diameter",
+"u": "mm",
+"d": "3.2"
+}
+],
+"out": [
+{
+"l": "MIG start (rule of thumb, 40 A per mm)",
+"e": "t*40",
+"u": "A",
+"dp": 0
+},
+{
+"l": "Stick start (about 35 A per mm of electrode)",
+"e": "rod*35",
+"u": "A",
+"dp": 0,
+"big": true
+},
+{
+"l": "Stick usual range, low",
+"e": "rod*28",
+"u": "A",
+"dp": 0
+},
+{
+"l": "Stick usual range, high",
+"e": "rod*45",
+"u": "A",
+"dp": 0
+}
+],
+"note": "Rules of thumb for mild steel only. The electrode packet and your machine override this. Reduce the current out of position and on thin metal."
+},
+"wprocs": {
+"t": "guide",
+"n": "Welding procedure notes",
+"s": "Rods, wire, gas by metal",
+"blocks": [
+{
+"h": "Mild steel",
+"rows": [
+[
+"Stick, general work",
+"E6013 (easy, all position, thin to medium)"
+],
+[
+"Stick, structural",
+"E7018 low hydrogen: keep dry, rebake if damp"
+],
+[
+"MIG wire",
+"ER70S-6, shielding gas argon + CO2 mix"
+],
+[
+"MIG without gas",
+"Flux-cored wire: more spatter, outdoors"
+]
+]
+},
+{
+"h": "Aluminium",
+"rows": [
+[
+"MIG wire",
+"ER5356 (strength) or ER4043 (flow), pure argon"
+],
+[
+"TIG",
+"AC current, pure argon, clean oxide with a stainless brush"
+],
+[
+"Window profiles",
+"Normally cut and mechanically cornered, not welded"
+]
+]
+},
+{
+"h": "Stainless",
+"rows": [
+[
+"Stick",
+"E308L or E316L"
+],
+[
+"MIG or TIG",
+"Matching 308L or 316L wire; argon-rich gas"
+],
+[
+"Care",
+"Use tools only used for stainless; do not mix with carbon steel dust"
+]
+]
+},
+{
+"h": "Before every weld",
+"bul": [
+"Clean to bright metal: rust, paint, galvanising and oil cause holes.",
+"Fit up with an even gap and tack at both ends first.",
+"Earth clamp on clean metal near the weld.",
+"Weld a test piece on scrap to set current."
+]
+}
+]
+},
+"wsize": {
+"t": "guide",
+"n": "Minimum fillet weld size",
+"s": "By thickness of the thicker part (AWS D1.1 style)",
+"blocks": [
+{
+"rows": [
+[
+"Up to 6 mm",
+"3 mm leg"
+],
+[
+"Over 6 up to 13 mm",
+"5 mm leg"
+],
+[
+"Over 13 up to 19 mm",
+"6 mm leg"
+],
+[
+"Over 19 mm",
+"8 mm leg"
+]
+]
+},
+{
+"p": "Leg size is the length of each side of the weld triangle. Strength is carried by the throat, which is about 0.7 times the leg. For gates and grilles from thin tube a 3 mm leg is usual; load-carrying parts need a design."
+}
+]
+},
+"wsafety": {
+"t": "guide",
+"n": "Welding safety reference",
+"s": "What hurts welders in Kampala workshops",
+"blocks": [
+{
+"h": "Eyes",
+"bul": [
+"Arc flash burns the eye in seconds: 'arc eye' feels like sand 6 to 12 hours later. Never strike an arc without the helmet down; warn people nearby; use screens.",
+"If flashed: cool, dark, rest; see a clinic if pain lasts more than a day."
+]
+},
+{
+"h": "Fumes",
+"bul": [
+"Galvanised metal gives off zinc fume that causes flu-like sickness: grind off the coating at the weld and ventilate.",
+"Painted or oily metal gives toxic fumes: clean it first.",
+"Stainless fume is more harmful: use extraction or a respirator."
+]
+},
+{
+"h": "Electric shock",
+"bul": [
+"Do not weld in wet clothes or standing in water.",
+"Replace cracked cable and holders.",
+"Switch the machine off before changing the rod in a damp place."
+]
+},
+{
+"h": "Fire and gas",
+"bul": [
+"Clear anything that burns within 10 m, and watch the area 30 minutes after.",
+"Keep gas cylinders upright, chained, with caps on; never lay a cylinder on a boda or lorry loose.",
+"Keep an extinguisher in reach."
+]
+},
+{
+"h": "By law",
+"p": "Sections 35 and 36 of the Occupational Safety and Health Act 2006 cover protective equipment and recording incidents. Use the Daily PPE check and the Incident log in the workshop toolkit."
+}
+]
+},
+"bend": {
+"t": "calc",
+"n": "Bend allowance for sheet metal",
+"s": "Flat length for a bend",
+"in": [
+{
+"k": "ang",
+"l": "Bend angle (how far it turns)",
+"u": "degrees",
+"d": "90"
+},
+{
+"k": "r",
+"l": "Inside radius",
+"u": "mm",
+"d": "2"
+},
+{
+"k": "t",
+"l": "Thickness",
+"u": "mm",
+"d": "1.5"
+},
+{
+"k": "k",
+"l": "Material feel",
+"o": [
+[
+"Soft or mild steel, aluminium (K 0.33)",
+0.33
+],
+[
+"Harder metal or tight bend (K 0.40)",
+0.4
+],
+[
+"Large radius (K 0.50)",
+0.5
+]
+]
+}
+],
+"out": [
+{
+"l": "Bend allowance",
+"e": "ang*pi/180*(r+k*t)",
+"u": "mm",
+"dp": 2,
+"big": true
+},
+{
+"l": "Bend deduction",
+"e": "2*(r+t)*tan(rad(ang/2))-ang*pi/180*(r+k*t)",
+"u": "mm",
+"dp": 2
+}
+],
+"note": "Flat length = both outside legs minus the bend deduction. Test one piece first: the true K depends on your press brake and die."
+},
+"roof": {
+"t": "calc",
+"n": "Roofing sheets",
+"s": "How many sheets for a roof",
+"in": [
+{
+"k": "l",
+"l": "Roof length along the ridge",
+"u": "m",
+"d": "10"
+},
+{
+"k": "w",
+"l": "Slope length (eaves to ridge)",
+"u": "m",
+"d": "4"
+},
+{
+"k": "cov",
+"l": "Sheet cover width",
+"u": "m",
+"d": "0.8"
+},
+{
+"k": "len",
+"l": "Sheet length",
+"u": "m",
+"d": "3"
+},
+{
+"k": "lap",
+"l": "End lap if sheets are joined",
+"u": "m",
+"d": "0.15"
+}
+],
+"out": [
+{
+"l": "Sheets across",
+"e": "ceil(l/cov)",
+"u": "",
+"dp": 0
+},
+{
+"l": "Sheets up the slope",
+"e": "ceil(w/(len-lap))",
+"u": "",
+"dp": 0
+},
+{
+"l": "Total sheets with 5% spare",
+"e": "ceil(ceil(l/cov)*ceil(w/(len-lap))*1.05)",
+"u": "",
+"dp": 0,
+"big": true
+}
+],
+"note": "Cover width is the width a sheet covers after overlap: it is lower than the width of the sheet, so check the supplier datasheet."
+},
+"powder": {
+"t": "calc",
+"n": "Powder coat quantity",
+"s": "Surface area to kilograms of powder",
+"in": [
+{
+"k": "area",
+"l": "Surface area",
+"u": "m2",
+"d": "20"
+},
+{
+"k": "film",
+"l": "Film thickness",
+"u": "microns",
+"d": "70"
+},
+{
+"k": "sg",
+"l": "Powder density",
+"u": "g per cm3",
+"d": "1.5"
+},
+{
+"k": "eff",
+"l": "Powder that lands on the part",
+"u": "%",
+"d": "65"
+}
+],
+"out": [
+{
+"l": "Theoretical cover",
+"e": "1000/(sg*film)",
+"u": "m2 per kg",
+"dp": 1
+},
+{
+"l": "Powder to order",
+"e": "area/(1000/(sg*film))/(eff/100)",
+"u": "kg",
+"dp": 2,
+"big": true
+}
+],
+"note": "Typical film is 60 to 80 microns. Powder that is not collected and sieved for reuse is waste, so the efficiency figure is yours to improve."
+},
+"cure": {
+"t": "guide",
+"n": "Powder cure schedule",
+"s": "Typical oven times: check the supplier datasheet",
+"blocks": [
+{
+"rows": [
+[
+"200 °C",
+"10 min",
+"metal temperature"
+],
+[
+"190 °C",
+"12 min"
+],
+[
+"180 °C",
+"15 min"
+],
+[
+"160 °C",
+"up to 25 min"
+]
+]
+},
+{
+"p": "The time starts when the PART reaches the temperature, not when the oven does: thick pieces take longer to heat. Under-cured powder scratches off; over-cured powder yellows and goes brittle."
+}
+]
+},
+"ral": {
+"t": "guide",
+"n": "Common RAL colours",
+"s": "Names people ask for",
+"blocks": [
+{
+"rows": [
+[
+"RAL 9005",
+"Jet black"
+],
+[
+"RAL 9016",
+"Traffic white"
+],
+[
+"RAL 9006",
+"White aluminium"
+],
+[
+"RAL 9007",
+"Grey aluminium"
+],
+[
+"RAL 7016",
+"Anthracite grey"
+],
+[
+"RAL 7035",
+"Light grey"
+],
+[
+"RAL 8017",
+"Chocolate brown"
+],
+[
+"RAL 6005",
+"Moss green"
+],
+[
+"RAL 3000",
+"Flame red"
+],
+[
+"RAL 5010",
+"Gentian blue"
+],
+[
+"RAL 1015",
+"Light ivory"
+]
+]
+},
+{
+"p": "Screens differ: show the client a real colour chip, and write the RAL number on the quote."
+}
+]
+},
+"steelref": {
+"t": "guide",
+"n": "Steel grades",
+"s": "What common names mean",
+"blocks": [
+{
+"rows": [
+[
+"S235",
+"Yield 235 MPa: ordinary mild steel for gates, grilles, light frames"
+],
+[
+"S275",
+"Yield 275 MPa: general structural"
+],
+[
+"S355",
+"Yield 355 MPa: heavier structure"
+],
+[
+"Galvanised",
+"Zinc coating: protects from rust; grind off at the weld"
+],
+[
+"Stainless 304",
+"Kitchen and indoor rails"
+],
+[
+"Stainless 316",
+"Wet or coastal places"
+]
+]
+},
+{
+"p": "Local mills often sell by thickness and not by grade. Ask for the mill certificate when strength matters."
+}
+]
+},
+"aluref": {
+"t": "guide",
+"n": "Aluminium alloys and finishes",
+"s": "Which one for what",
+"blocks": [
+{
+"rows": [
+[
+"6063-T5",
+"Windows, doors, curtain wall: easy to extrude, good finish"
+],
+[
+"6061-T6",
+"Structural and trailers: stronger, harder to finish"
+],
+[
+"Mill finish",
+"Raw: dulls and marks"
+],
+[
+"Anodised",
+"Hard clear or bronze surface, long life"
+],
+[
+"Powder coated",
+"Any colour, thicker, can chip"
+]
+]
+},
+{
+"p": "Aluminium expands about twice as much as steel in heat: leave an expansion gap on long runs."
+}
+]
+},
+"glassref": {
+"t": "guide",
+"n": "Glass thickness and safety",
+"s": "Indicative: confirm with the glass supplier",
+"blocks": [
+{
+"rows": [
+[
+"4 mm",
+"Small panes, picture frames"
+],
+[
+"5 to 6 mm",
+"Ordinary windows"
+],
+[
+"8 to 10 mm",
+"Large windows, shelves, door panels (toughened)"
+],
+[
+"10 to 12 mm",
+"Frameless doors and balustrades (toughened or laminated)"
+]
+]
+},
+{
+"bul": [
+"Use toughened or laminated glass in doors, low windows, balustrades and wet areas.",
+"Toughened glass cannot be cut or drilled after toughening: order exact sizes.",
+"Laminated glass holds together when broken: best for security and overhead."
+]
+}
+]
+},
+"bolts": {
+"t": "guide",
+"n": "Bolt sizes",
+"s": "Metric coarse thread (ISO 898 values)",
+"blocks": [
+{
+"rows": [
+[
+"M6",
+"pitch 1.0",
+"20.1 mm2"
+],
+[
+"M8",
+"pitch 1.25",
+"36.6 mm2"
+],
+[
+"M10",
+"pitch 1.5",
+"58.0 mm2"
+],
+[
+"M12",
+"pitch 1.75",
+"84.3 mm2"
+],
+[
+"M16",
+"pitch 2.0",
+"157 mm2"
+],
+[
+"M20",
+"pitch 2.5",
+"245 mm2"
+],
+[
+"M24",
+"pitch 3.0",
+"353 mm2"
+]
+]
+},
+{
+"p": "Third column is the stress area that carries the load. Drill clearance holes about 1 to 2 mm over the bolt diameter."
+}
+]
+},
+"stdsizes": {
+"t": "guide",
+"n": "Standard sizes",
+"s": "What you can usually buy",
+"blocks": [
+{
+"rows": [
+[
+"Steel tube and bar",
+"6 m lengths"
+],
+[
+"Aluminium profiles",
+"usually 6 m: confirm with the supplier"
+],
+[
+"Steel plate and sheet",
+"1220 x 2440 mm (4 x 8 ft) is common"
+],
+[
+"Plywood and boards for templates",
+"1220 x 2440 mm"
+]
+]
+},
+{
+"p": "Ask the supplier for stock sizes before you design to a length: a 6.2 m run wastes a whole bar."
+}
+]
+},
+"sitesafe": {
+"t": "check",
+"n": "Site safety check",
+"s": "Before you start work at a client's place",
+"items": [
+"I know where the power isolator is",
+"Floor and ground are dry; no water near the welder",
+"Flammables moved at least 10 m or covered with a fire blanket",
+"Fire extinguisher and water on site",
+"Ladder is tied or held; no working at height alone",
+"Client and children kept away from the work area",
+"Helmet, gloves, boots and glasses on",
+"Gas cylinders upright and chained",
+"Cable runs are off the walkway",
+"Phone charged and the client's number saved"
+]
+},
+"trip": {
+"t": "check",
+"n": "Vehicle and load check",
+"s": "Before leaving the workshop",
+"items": [
+"Tyres, lights and brakes checked",
+"Load tied down; long pieces flagged at the back",
+"Welder, cables, grinder and spare discs loaded",
+"Gas cylinder secured upright",
+"Drawings, site measurement and client contact in the phone",
+"Fuel and fare for the trip",
+"Spare bolts, anchors and silicone"
+]
+},
+"certs": {
+"t": "vault",
+"n": "My certificates",
+"s": "Welding and safety, with renewal reminders",
+"docs": [
+{
+"n": "Welding certificate (process and position)",
+"h": "Note the process: MIG, TIG or stick"
+},
+{
+"n": "First aid certificate"
+},
+{
+"n": "Working at height training"
+},
+{
+"n": "Trade test or vocational certificate"
+},
+{
+"n": "Medical or eye test",
+"h": "Welders should have a regular eye check"
+}
+],
+"note": "Certificates raise your day rate and are what large clients ask for first."
+},
+"train": {
+"t": "log",
+"n": "Training and skills log",
+"s": "What you learned",
+"f": [
+{
+"k": "what",
+"l": "Skill or course",
+"t": "text"
+},
+{
+"k": "with",
+"l": "Taught by",
+"t": "text"
+},
+{
+"k": "hrs",
+"l": "Hours",
+"t": "num",
+"u": "hrs"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "Nothing logged yet.",
+"sum": {
+"k": "hrs",
+"l": "Hours of training",
+"u": " hrs"
+}
+},
+"wage": {
+"t": "calc",
+"n": "Wages and advances",
+"s": "What is due at the end of the week",
+"in": [
+{
+"k": "rate",
+"l": "Daily rate",
+"u": "UGX",
+"d": "40000"
+},
+{
+"k": "days",
+"l": "Days worked",
+"u": "days",
+"d": "6"
+},
+{
+"k": "adv",
+"l": "Advances already taken",
+"u": "UGX",
+"d": "0"
+},
+{
+"k": "ot",
+"l": "Overtime hours",
+"u": "hours",
+"d": "0"
+},
+{
+"k": "otr",
+"l": "Overtime rate per hour",
+"u": "UGX",
+"d": "6000"
+}
+],
+"out": [
+{
+"l": "Earned",
+"e": "rate*days+ot*otr",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Left to pay",
+"e": "rate*days+ot*otr-adv",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+]
+},
+"tools": {
+"t": "log",
+"n": "My tools",
+"s": "What you own and where it is",
+"f": [
+{
+"k": "tool",
+"l": "Tool",
+"t": "text"
+},
+{
+"k": "cond",
+"l": "Condition",
+"t": "sel",
+"o": [
+"Good",
+"Needs repair",
+"Lost"
+]
+},
+{
+"k": "val",
+"l": "Value",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "on",
+"l": "Bought",
+"t": "date"
+}
+],
+"empty": "No tools listed.",
+"sum": {
+"k": "val",
+"l": "Worth",
+"u": " UGX"
+}
+},
+"lens": {
+"t": "guide",
+"n": "Welding helmet shade guide",
+"s": "Pick the lens before you strike",
+"blocks": [
+{
+"rows": [
+[
+"Stick up to 4 mm rod",
+"shade 10 to 11"
+],
+[
+"Stick 4 mm and above",
+"shade 12 to 13"
+],
+[
+"MIG light work",
+"shade 10 to 11"
+],
+[
+"TIG low current",
+"shade 9 to 10"
+],
+[
+"Cutting and brazing",
+"shade 5 to 8"
+],
+[
+"Grinding",
+"clear safety glasses, not the helmet"
+]
+]
+},
+{
+"p": "Auto-darkening helmets still need the right setting."
+}
+]
+}
+}
+}

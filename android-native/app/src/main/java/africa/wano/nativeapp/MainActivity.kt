@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -59,6 +62,9 @@ fun App() {
     var notes by remember { mutableStateOf(false) }
     var adv by remember { mutableStateOf(false) }
     var goOpen by remember { mutableStateOf(false) }
+    var toolkit by remember { mutableStateOf<String?>(null) }
+    var tkRole by remember { mutableIntStateOf(-1) }
+    var tkTool by remember { mutableStateOf<String?>(null) }
     var splash by remember { mutableStateOf(true) }
     var navB by remember { mutableFloatStateOf(0f) }
     var upd by remember { mutableStateOf<String?>(null) }
@@ -131,7 +137,7 @@ fun App() {
     SideEffect { NavGeo.px = navB }
     // test hook: `am start -n ... --es wano_open <url>` opens that screen (used by the CI emulator run, harmless otherwise)
     val actx = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.let { it0 -> if (it0.getBooleanExtra("wano_dbg", false)) Dbg.on = true; it0.getStringExtra("wano_open")?.takeIf { it.startsWith(Cfg.SITE + "/") }?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } } }   // test hook: only our own site, whoever sends the intent
+    LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.let { it0 -> if (it0.getBooleanExtra("wano_dbg", false)) Dbg.on = true; it0.getStringExtra("wano_toolkit")?.let { toolkit = it; tkRole = it0.getIntExtra("wano_tkrole", -1); tkTool = it0.getStringExtra("wano_tool") }; it0.getStringExtra("wano_open")?.takeIf { it.startsWith(Cfg.SITE + "/") }?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } } }   // test hook: only our own site, whoever sends the intent
     Box(Modifier.fillMaxSize().background(c.bg).pointerInput(Unit) {
         // diagnostic: every raw touch at the very top of the app, before any screen sees it
         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); val ch = e.changes.firstOrNull() ?: continue
@@ -192,6 +198,10 @@ fun App() {
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
         pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }) { pages = pages.dropLast(1) } }
+        // a trade's own toolkit: a working native screen (calculators, logs, vault), reached from that trade's category page
+        val tkHere = pages.lastOrNull()?.first?.let { Toolkits.forUrl(it) }
+        if (tkHere != null && toolkit == null) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }
+        toolkit?.let { tk -> Toolkits.load(ctx, tk)?.let { spec0 -> ToolkitScreen(spec0, tkRole, tkTool) { toolkit = null; tkRole = -1; tkTool = null } } }
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
         val cover = goOpen || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true

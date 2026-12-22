@@ -67,7 +67,8 @@ private fun collectFixed(n: Node, out: MutableList<Node>) { if (n.fixed) out.add
  * and the fixed header, ticker and bottom bar. One gesture handler decides between page scroll, billboard swipe, orbit turn, strip scroll and taps.
  */
 @Composable
-fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, ownNav: Boolean = true, onAct: (Act) -> Unit) {
+fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, ownNav: Boolean = true, onAct: (Act) -> Unit) {
+    val spec = remember(spec0) { Spec(spec0.w, spec0.vh, spec0.h, spec0.bg, dropGlyphs(spec0.root, false), spec0.tkY, spec0.tkH, spec0.ac) }   // the hub pictures replace the old line glyphs: never both
     val ctx = LocalContext.current
     val d = LocalDensity.current
     val tm = rememberTextMeasurer()
@@ -449,10 +450,10 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
                             // each hub's own picture on its card: Quattro on the right of the wide cards, HEXA across the empty top of the narrow ones
                             fun pic(h: String, k: Node, wide: Boolean) {
                                 val im = imgs["asset:ico/hub-$h"] ?: return; val yy = k.y + dyAt(k.y)
-                                val box = if (wide) Size(96f, 92f) else Size(150f, 52f)
-                                val bx = if (wide) k.x + k.w - box.width - 12f else k.x + 14f; val by = if (wide) yy + (k.h - box.height) / 2f else yy + 8f
+                                val box = if (wide) Size(66f, 54f) else Size(64f, 44f)
+                                val bx = if (wide) k.x + k.w - box.width - 14f else k.x + 14f; val by = if (wide) yy + 7f else yy + 10f   // the Quattro cards overlap like a fan: only the top 66 px of each shows, so the picture stays inside that
                                 val sc = minOf(box.width / im.width, box.height / im.height); val w = im.width * sc; val hh = im.height * sc
-                                drawImage(im, IntOffset.Zero, IntSize(im.width, im.height), IntOffset((bx + (if (wide) (box.width - w) / 2f else 0f)).roundToInt(), (by + (box.height - hh) / 2f).roundToInt()), IntSize(w.roundToInt(), hh.roundToInt()), alpha = 1f)
+                                drawImage(im, IntOffset.Zero, IntSize(im.width, im.height), IntOffset((bx + (box.width - w) / 2f).roundToInt(), (by + (box.height - hh) / 2f).roundToInt()), IntSize(w.roundToInt(), hh.roundToInt()), alpha = 1f)
                             }
                             qdBand?.ch?.filter { it.bg.isNotEmpty() && it.w > 150f && it.h > 100f }?.forEachIndexed { i, k -> HUB_PICS.getOrNull(i)?.let { pic(it, k, true) } }
                             hxBand?.ch?.filter { it.bg.isNotEmpty() && it.w > 150f && it.h > 100f }?.forEachIndexed { i, k -> HUB_PICS.getOrNull(4 + i)?.let { pic(it, k, false) } }
@@ -650,3 +651,11 @@ fun SpecScreen(spec: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, v
 internal val HUB_ICONS = listOf("house", "hub-h2", "grocery", "hub-h4", "car", "phone", "briefcase", "gradcap", "mannequin", "hub-h11", "hub-h12", "hub-h10")
 
 private val HUB_PICS = listOf("h13", "h14", "h15", "h16", "h17", "h18", "h19", "h20", "h21", "h22")
+
+/** Inside the Quattro (qd) and HEXA (hx) cards, drop the small old glyph box (44 px / 40 px square carrying an svg). */
+private fun dropGlyphs(n: Node, inBand: Boolean): Node {
+    val band = inBand || n.eid == "qd" || n.eid == "hx"
+    fun hasSvg(k: Node): Boolean = k.svg != null || k.ch.any { hasSvg(it) }
+    val kids = n.ch.filter { !(band && it.w <= 46f && it.h <= 46f && it.w >= 36f && it.h >= 36f && hasSvg(it)) }.map { dropGlyphs(it, band) }
+    return if (kids.size == n.ch.size && kids.indices.all { kids[it] === n.ch[it] }) n else n.cp(ch = kids)
+}

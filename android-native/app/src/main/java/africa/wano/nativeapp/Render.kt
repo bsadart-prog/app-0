@@ -290,9 +290,9 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     // "Carousel depth" (the transition video, item 9): the card in the middle is full size, sharp, lifted on a soft shadow; its neighbours are smaller, faded and out of focus, tucked part-way behind it. No tilt. Nearest is drawn last.
                     val kw = k.w; val mx = k.x + ox + shift + kw / 2f
                     val aa = ((mx - (n.x + ox + n.w / 2f)) / kw).coerceIn(-3f, 3f); val ab = abs(aa); val q1 = min(1f, ab); val q2 = (ab - 1f).coerceIn(0f, 1f)
-                    val dist = if (ab <= 1f) .84f * kw * ab else .84f * kw + (ab - 1f) * .58f * kw
+                    val dist = if (ab <= 1f) .9f * kw * ab else .9f * kw + (ab - 1f) * .62f * kw   // the next cards peek out far enough to show there are more
                     val dx = (if (aa < 0f) -dist else dist) - aa * kw
-                    val sc = 1f - .2f * q1 - .1f * q2; val al = a * (1f - .38f * q1 - .3f * q2); val blur = 5.5f * q1 + 3f * q2
+                    val sc = 1f - .2f * q1 - .1f * q2; val al = a * (1f - .18f * q1 - .22f * q2); val blur = 1.4f * q1 + 1.6f * q2   // neighbours stay readable as cards: light blur, not erased
                     val cxm = mx + dx; val cym = k.y + k.h / 2f
                     if (q1 < .5f) { val sh = (1f - q1 * 2f) * .1f
                         // the shadow is only ever seen AROUND the card: the card is translucent in the light theme, so a shadow under it greyed the whole card and the words on it

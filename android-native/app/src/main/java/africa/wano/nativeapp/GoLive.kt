@@ -216,7 +216,7 @@ internal class GoLive(val greetName: String?) {
     var hv by mutableIntStateOf(0)              // Hitch: 0 motobike, 1 car
     var bk by mutableIntStateOf(0)              // GoBoda: 0 boda, 1 GoTuk, 2 GoRick
     var dialP by mutableFloatStateOf(0f)        // the vehicle dial's position (fractional while it turns)
-    companion object { val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar").map { "asset:goico/$it" } }
+    companion object { val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar", "goboda", "gotuk", "gorick").map { "asset:goico/$it" } }
     fun dialSel(): Int = if (mode == 1) cls else if (mode == 0) bk else hv
     fun dialN(): Int = if (mode == 1 || mode == 0) 3 else 2
     fun dialStep(by: Int) { val n = dialN(); val v = ((dialSel() + by) % n + n) % n; if (mode == 1) cls = v else if (mode == 0) bk = v else hv = v }

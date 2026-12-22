@@ -1,0 +1,10 @@
+/hub-affairs/
+/hub-barter/
+/hub-civic/
+/hub-classifieds/
+/hub-faith/
+/hub-freestuff/
+/hub-mealshare/
+/hub-news/
+/hub-sports/
+/hub-uid/

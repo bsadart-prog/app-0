@@ -379,7 +379,8 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.Bottom) { Odometer(live.fareAt(dist, if (m == 2) 0 else tip).filter { it.isDigit() }.toIntOrNull() ?: 0, 28, 600, ink); Text(" UGX", style = t(12, 400, ink.copy(alpha = .65f)), modifier = Modifier.padding(bottom = 4.dp)) }
+                            Row(verticalAlignment = Alignment.Bottom) { val parts = live.fareAt(dist, if (m == 2) 0 else tip).split("–").map { p -> p.filter { it.isDigit() }.toIntOrNull() ?: 0 }   // a hitch fare is a range "low–high": each end counts on its own, never glued into one number
+                                parts.forEachIndexed { i, v -> if (i > 0) Text("–", style = t(28, 600, ink)); Odometer(v, if (parts.size > 1) 24 else 28, 600, ink) }; Text(" UGX", style = t(12, 400, ink.copy(alpha = .65f)), modifier = Modifier.padding(bottom = 4.dp)) }
                             Text("Estimated · " + (if (dist < 10) "%.1f".format(dist) else Math.round(dist).toString()) + " km · " + eta + " min" + (if (tip > 0 && m != 2) " · tip included" else ""), style = t(12, 400, ink.copy(alpha = .65f)))
                         }
                         HoldButton(if (m == 2) "Hold to book a seat" else "Hold to confirm", "Keep holding…", mc, Color(0xFF1A0D08)) { confirm() }
@@ -391,10 +392,12 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                                 SquashSwitch(tm, mc, ov.copy(alpha = .2f)) { tm = !tm }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // Tip and Peak sit together on the right: the middle of this row is where the Go button rises over the sheet
                             Box(Modifier.clip(CircleShape).border(1.dp, if (tip > 0) mc.copy(alpha = .8f) else ov.copy(alpha = .16f), CircleShape).background(if (tip > 0) mc.copy(alpha = .18f) else Color.Transparent).clickable { tipOpen = !tipOpen }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                                 Text(if (tip > 0) "Tip +" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(tip) else "+ Tip", style = t(13, 500, if (tip > 0) mc else ink))
                             }
                             PeakPill(Modifier) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
+                            }
                         }
                         androidx.compose.animation.AnimatedVisibility(tipOpen) {
                             Row(Modifier.padding(top = 6.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0, 500, 1000, 2000).forEach { v -> Chip(if (v == 0) "None" else "+" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(v), tip == v, mc, ink, ov, Modifier.weight(1f), 99.dp) { tip = v; tipOpen = false } } }

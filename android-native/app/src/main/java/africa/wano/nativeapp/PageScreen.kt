@@ -82,7 +82,7 @@ object Pages {
         synchronized(mem) { mem[ck] }?.let { return@withContext it }
         val f = fileOf(ck)
         if (f != null && f.exists()) {
-            val sp = try { SpecParser.parse(f.readText()) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
+            val sp = try { fixHeader(SpecParser.parse(f.readText())) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
             if (sp != null) {
                 synchronized(mem) { mem[ck] = sp }
                 if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
@@ -90,7 +90,7 @@ object Pages {
             }
         }
         val t = fetch(k, ck, dark) ?: return@withContext null
-        val sp = try { SpecParser.parse(t) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
+        val sp = try { fixHeader(SpecParser.parse(t)) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
         synchronized(mem) { mem[ck] = sp }; sp
     }
     /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */

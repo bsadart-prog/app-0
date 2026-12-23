@@ -22,11 +22,23 @@ class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float,
 class Act(val href: String?, val id: String?, val label: String, val sheet: Node? = null)
 
 class Node(
-    val id: Int, val x: Float, val y: Float, val w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
+    val id: Int, var x: Float, val y: Float, var w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
     val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
 class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
+
+/** the page header's title pill must not run under the theme button (it did by 20dp on every compiled category page) */
+fun fixHeader(sp: Spec?): Spec? {
+    val hd = sp?.root?.ch?.firstOrNull()?.ch?.firstOrNull() ?: return sp
+    if (hd.h !in 50f..72f || hd.y > 4f || hd.ch.size < 3) return sp
+    val pill = hd.ch[1]; val btn = hd.ch[2]
+    if (btn.eid != "hbThm" || pill.x + pill.w <= btn.x - 6f) return sp
+    val cut = pill.x + pill.w - (btn.x - 8f)
+    pill.w -= cut
+    pill.ch.lastOrNull()?.let { c -> if (c.w <= 24f) c.x = pill.x + pill.w - c.w - 2f }
+    return sp
+}
 
 object Css {
     fun color(s: String?): Color {

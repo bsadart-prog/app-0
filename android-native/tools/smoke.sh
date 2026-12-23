@@ -56,6 +56,15 @@ def walk(n,d=0):
             print('  '*d+'id=%s eid=%s x=%.0f y=%.0f w=%.0f h=%.0f fixed=%s tx=%s img=%s bgImg=%s svg=%s act=%s'%(n.get('id'),n.get('eid'),n.get('x') or 0,y,n.get('w') or 0,h,n.get('fixed'),t,bool(n.get('img')),bool(n.get('bgImg')),bool(n.get('svg')),bool(n.get('act'))))
         for c in n.get('ch',[]): walk(c,d+1)
 walk(sp.get('root'))
+def find(n,i):
+    if isinstance(n,dict):
+        if n.get('id')==i: return n
+        for c in n.get('ch',[]):
+            r=find(c,i)
+            if r: return r
+for i in (20,21,22):
+    h=find(sp.get('root'),i)
+    if h: print('NODE',i,json.dumps({k:v for k,v in h.items() if k!='ch'})[:900])
 PY
 adb shell cmd uimode night no; sleep 2
 for th in light dark; do

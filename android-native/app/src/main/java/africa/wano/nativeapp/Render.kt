@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.vector.PathParser
@@ -215,7 +216,9 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                 }
             }
         }
-        if (seeThrough) clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) { draw() } else draw()
+        // a glow with a negative spread belongs under its card (the hero's yellow one): never let it show above or beside it
+        val boxed: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = if (s.s < 0f) ({ clipRect(n.x + ox - 2f, n.y - 2f, n.x + ox + n.w + 2f, n.y + n.h + maxOf(0f, s.y) + s.b) { draw() } }) else draw
+        if (seeThrough) clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) { boxed() } else boxed()
     }
     for (s in (if (n.eid == "menuBtn") emptyList() else n.sh)) {
         if (c.bare || !s.inset || s.c.alpha <= 0f) continue

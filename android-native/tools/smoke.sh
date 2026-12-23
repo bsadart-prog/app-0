@@ -76,6 +76,7 @@ for th in light dark; do
   adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_open "https://wano-preview.wanoapp.workers.dev/hub-home-construction/#/H1-C04"; sleep 24; shot 50_fab_$th
   adb shell input swipe 540 1700 540 1000 400; sleep 2; shot 51_fab_${th}_scrolled
+  adb shell input tap 540 880; sleep 3; shot 52_sheet_$th
   adb shell cmd uimode night yes; sleep 2
 done
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4

@@ -172,7 +172,11 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             // the banner of a category page: pictures from the admin app, found here by walking to the first big rounded card under the page content
             var heroOn by remember(base) { mutableStateOf(false) }
             var kitSel by remember(base) { mutableStateOf<Node?>(null) }
-            LaunchedEffect(kitSel) { onSheet(kitSel != null) }
+            var kitCard by remember(base) { mutableStateOf<KCard?>(null) }
+            val kitRoute = remember(url) { Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) }
+            val kitNat = remember(kitRoute) { kitRoute?.let { KitData.forRoute(ctx, it) } }
+            cx.nativeKit = kitNat != null && live == null
+            LaunchedEffect(kitCard) { onSheet(kitCard != null || kitSel != null) }
             LaunchedEffect(base) {
                 val cat = Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) ?: return@LaunchedEffect
                 fun inContent(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { inContent(it) }
@@ -312,6 +316,12 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         }
                     }
                     if (live != null) GoFields(live, sp, s, c.dark) { onMap() }
+                    if (kitNat != null && live == null) findEid(sp.root, "hbKit")?.let { kn ->
+                        val dn = findEid(sp.root, "hbDots"); val bot = maxOf(kn.y + kn.h, (dn?.let { it.y + it.h } ?: 0f)) + 6f
+                        Box(Modifier.absoluteOffset { androidx.compose.ui.unit.IntOffset(0, (kn.y * s).roundToInt()) }.width(with(d) { (sp.w * s).toDp() }).height(with(d) { ((bot - kn.y) * s).toDp() })) {
+                            KitRoulette(kitNat, sp.ac ?: c.teal) { kitCard = it }
+                        }
+                    }
                 }
                 // the Go button with its animated rings, the same drawing as the landing's
                 val fabN: Node? = null
@@ -325,6 +335,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, cx.time) }
                     }
                 }
+                kitCard?.let { kc -> KitSheetN(kc, sp.ac ?: c.teal, Toolkits.forUrl(url)?.let { tk -> KIT_TOOL[tk]?.firstOrNull { kc.title.lowercase().contains(it.first) }?.second }, { kitCard = null }, { tool -> kitCard = null; Toolkits.forUrl(url)?.let { onTool(it, tool) } }, { kitCard = null; val kn = findEid(sp.root, "hbKit"); if (kn != null) ripScope.launch { sc.animateScrollTo(((kn.y + kn.h + 70f) * s).roundToInt()) } }) }
                 kitSel?.let { cd -> KitSheet(cd, cx, s, Toolkits.forUrl(url), { kitSel = null }, { tool -> kitSel = null; Toolkits.forUrl(url)?.let { onTool(it, tool) } }, { kitSel = null; val kn = findEid(sp.root, "hbKit"); if (kn != null) ripScope.launch { sc.animateScrollTo(((kn.y + kn.h + 70f) * s).roundToInt()) } }) }
                 // the header never lets the page's words run behind it: a band of the page's own colour sits under the pill and its buttons
                 run { val hb = fixed.filter { !it.fromBottom && it.y < 140f && it.h < 140f }.maxOfOrNull { it.y + it.h } ?: 0f
@@ -390,7 +401,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
 private fun findGoMap(n: Node): Node? = if (n.svg != null && n.svg.vb.size >= 4 && n.svg.vb[2] == 360f && n.svg.vb[3] == 96f) n else n.ch.firstNotNullOfOrNull { findGoMap(it) }
 
 
-private val KIT_TOOL = mapOf(
+internal val KIT_TOOL = mapOf(
     "fabrication" to listOf("job card" to "order", "gate quote" to "est", "material" to "compare", "site visit" to "measure"),
     "construction" to listOf("milestone" to "paymile", "money goes" to "cost", "licensed" to "hirepro", "site start" to "stages"),
     "realestate" to listOf("listings compared" to "compare", "buying a plot" to "diligence", "rent guide" to "upfront", "title verified" to "verify"),
@@ -457,7 +468,7 @@ private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Uni
 }
 
 /** the web's own sample price curve: seeded by the card's name, ends at today's figure, leans up or down by the percentage in the caption */
-private fun kitSeries(cur: Float, sub: String, weeks: Int, key: String): List<Float> {
+internal fun kitSeries(cur: Float, sub: String, weeks: Int, key: String): List<Float> {
     var h = 2166136261L; for (ch in key) { h = (h xor ch.code.toLong()) * 16777619L and 0xFFFFFFFFL }
     fun rnd(): Float { h = (h xor (h shl 13)) and 0xFFFFFFFFL; h = h xor (h ushr 17); h = (h xor (h shl 5)) and 0xFFFFFFFFL; return ((h % 10000L).toFloat() / 10000f) }
     val pm = Regex("(\\d+(?:\\.\\d+)?)\\s*%").find(sub)?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
@@ -466,7 +477,7 @@ private fun kitSeries(cur: Float, sub: String, weeks: Int, key: String): List<Fl
     val start = cur / (1f + tot); val n = 26
     return List(n) { i -> if (i == n - 1) cur else { val f = i / (n - 1f); start + (cur - start) * f + (rnd() - .5f) * .05f * cur * Math.sin(Math.PI * f).toFloat() } }
 }
-private fun kitMoney(sample: String, v: Float): String { val pre = Regex("^[^\\d]*").find(sample)?.value ?: ""; return pre + Math.round(v).toString().replace(Regex("\\B(?=(\\d{3})+(?!\\d))"), ",") }
+internal fun kitMoney(sample: String, v: Float): String { val pre = Regex("^[^\\d]*").find(sample)?.value ?: ""; return pre + Math.round(v).toString().replace(Regex("\\B(?=(\\d{3})+(?!\\d))"), ",") }
 
 private fun kitHasSvg(n: Node): Boolean = n.svg != null || n.ch.any { kitHasSvg(it) }
 private fun kitPills(cd: Node): List<Node> {

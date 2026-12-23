@@ -56,6 +56,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
+    var nativeKit = false
     var heroId = -1; var heroImgs: List<ImageBitmap> = emptyList()
     var logoAc: Color? = null; var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
@@ -121,6 +122,7 @@ private fun DrawScope.animNode(n: Node, ox: Float, a0: Float, c: Cx, fp: Boolean
 }
 
 internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass: Boolean, noAn: Boolean = false) {
+    if (c.nativeKit && (n.eid == "hbKit" || n.eid == "hbDots")) return   // the roulette is drawn natively over this spot
     if (n.act?.id == "openhub" && n.bd != null) {   // the Open hub pill breathes: a soft glow that swells and fades
         val ph = ((System.nanoTime() / 1_000_000L) % 2400L) / 2400f; val pu = (0.5f + 0.5f * kotlin.math.sin(ph * 6.2831855f))
         val gc = n.bd.second.copy(alpha = 1f)

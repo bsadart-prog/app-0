@@ -1,0 +1,69 @@
+name: worker-deploy
+# Deploys the WANO API Worker (backend/worker). Own Worker name, workers.dev only, never a live domain (guard_deploy.py).
+# Skips safely when Cloudflare secrets are missing. Creates the D1 database and SESSION_SECRET once, then reuses them.
+on:
+  push:
+    branches: [main]
+    paths: ['backend.enc', '.github/workflows/worker-deploy.yml']
+  workflow_dispatch:
+concurrency: { group: worker-deploy, cancel-in-progress: false }
+jobs:
+  api:
+    concurrency: { group: smoke-key, cancel-in-progress: false }   # one run at a time owns the one-run smoke key
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      BACKEND_KEY: ${{ secrets.BACKEND_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unlock the backend (only the encrypted file is in this public repo)
+        run: |
+          [ -n "$BACKEND_KEY" ] || { echo "BACKEND_KEY missing"; exit 1; }
+          mkdir -p backend && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKEND_KEY -in backend.enc | tar xzf - -C backend
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tests
+        working-directory: backend/worker
+        run: npm test
+      - name: "Deploy API (skipped until secrets exist; same script as a laptop deploy, backend/worker/deploy.mjs)"
+        working-directory: backend/worker
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Deploy skipped: secrets missing"; exit 0; fi
+          node deploy.mjs --skip-tests
+      - name: Check the API is alive
+        continue-on-error: true
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || exit 0
+          sleep 8; echo "health:"; curl -s -m 20 "https://wano-api.$(curl -s -m 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['subdomain'])").workers.dev/v1/health"
+      - name: Check photo search and the trip engine answer
+        continue-on-error: true
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || exit 0
+          SUB=$(curl -s -m 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['subdomain'])")
+          printf '\xff\xd8\xff\xe0' > /tmp/p.jpg; head -c 900 /dev/zero >> /tmp/p.jpg
+          echo "photo search:"; curl -s -m 30 -X POST -H "content-type: image/jpeg" --data-binary @/tmp/p.jpg "https://wano-api.$SUB.workers.dev/v1/search/photo"; echo
+          echo "go (needs sign-in, 401 is right):"; curl -s -o /dev/null -w "%{http_code}\n" -m 20 "https://wano-api.$SUB.workers.dev/v1/go/boda/active"
+          echo "go fares (public, must list prices):"; curl -s -m 20 "https://wano-api.$SUB.workers.dev/v1/go/fares" | head -c 300; echo
+      - name: Live smoke test on real Cloudflare (D1, realtime socket, GoFreight end to end, sandbox payments)
+        working-directory: backend/worker
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "skipped: no Cloudflare secrets"; exit 0; }
+          W="npx --yes wrangler@4"
+          SUB=$(curl -s -m 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['subdomain'])")
+          # a one-run key opens the test-only sign-in route; it is deleted again in the next step whatever happens
+          export SMOKE_KEY=$(openssl rand -hex 24); printf %s "$SMOKE_KEY" | $W secret put SMOKE_KEY >/dev/null
+          # the new secret reaches the edge a few seconds after it is set: wait until the test route answers (up to 2 minutes) instead of a fixed pause
+          for i in $(seq 1 24); do
+            C=$(curl -s -m 15 -o /dev/null -w "%{http_code}" -X POST -H "content-type: application/json" -d "{\"key\":\"$SMOKE_KEY\",\"uid\":\"smoke-probe\"}" "https://wano-api.$SUB.workers.dev/v1/_smoke/session")
+            [ "$C" = "200" ] && { echo "smoke route ready after $i tries"; break; }; sleep 5
+          done
+          BASE="https://wano-api.$SUB.workers.dev" node smoke/live_smoke.mjs
+      - name: Close the smoke test sign-in route
+        if: always()
+        working-directory: backend/worker
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || exit 0
+          CODE=$(curl -s -m 30 -o /tmp/del.json -w "%{http_code}" -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/wano-api/secrets/SMOKE_KEY")
+          if [ "$CODE" = "200" ]; then echo "SMOKE_KEY removed"; else echo "COULD NOT REMOVE SMOKE_KEY (http $CODE): $(cat /tmp/del.json | head -c 300)"; exit 1; fi

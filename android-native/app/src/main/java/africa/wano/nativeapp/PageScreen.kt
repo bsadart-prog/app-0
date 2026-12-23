@@ -20,6 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -392,31 +397,73 @@ private val KIT_TOOL = mapOf(
     "hardware" to listOf("materials basket" to "shoplist", "cement price" to "compare", "delivery" to "delivery", "stock check" to "buycheck"),
 )
 
-/** the front roulette card, opened up: the card itself, larger, and what can really be done from it */
+/** the front roulette card, opened up the way the web hub opens it: a price card becomes a chart with range buttons, an options card becomes a picker, anything else shows the card itself */
 @Composable
 private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Unit, onTool: (String) -> Unit, onList: () -> Unit) {
     val c = LocalWano.current; val d = LocalDensity.current
     BackHandler { onClose() }
-    fun firstT(n: Node): String? = n.tx?.t?.takeIf { it.isNotBlank() } ?: n.ch.firstNotNullOfOrNull { firstT(it) }
-    val title = firstT(cd) ?: ""
+    fun texts(n: Node, o: MutableList<Node>) { if (n.tx != null && n.tx.t.isNotBlank()) o.add(n); n.ch.forEach { texts(it, o) } }
+    val tl = remember(cd) { ArrayList<Node>().also { texts(cd, it) } }
+    val title = tl.firstOrNull()?.tx?.t ?: ""
+    val big = tl.maxByOrNull { it.tx!!.fs }?.takeIf { it.tx!!.fs >= 17f && Regex("\\d").containsMatchIn(it.tx!!.t) }
+    val sub = if (big != null) tl.firstOrNull { it !== big && it.tx!!.fs < big.tx!!.fs && it.y > big.y }?.tx?.t ?: "" else ""
+    val hasLine = remember(cd) { fun f(n: Node): Boolean = n.svg != null || n.ch.any { f(it) }; f(cd) }
+    // option pills: short texts sharing a row, each on its own rounded chip
+    val pills = remember(cd) { val o = ArrayList<Node>(); fun f(n: Node) { if (n.r != null && n.h in 14f..44f && n.w < 150f && n.ch.any { it.tx != null } || (n.r != null && n.tx != null && n.h in 14f..44f && n.w < 150f)) o.add(n) else n.ch.forEach { f(it) } }; f(cd); o.filter { pv -> o.count { kotlin.math.abs(it.y - pv.y) < 4f } >= 2 } }
+    val pillT = pills.map { pv -> ArrayList<Node>().also { texts(pv, it); if (pv.tx != null) it.add(pv) }.firstOrNull()?.tx?.t ?: "" }.filter { it.isNotBlank() }
+    var pick by remember(cd) { mutableIntStateOf(0) }
+    var range by remember(cd) { mutableIntStateOf(0) }
+    val kind = if (big != null && (hasLine || Regex("UGX|USh|Shs|\\$").containsMatchIn(big.tx!!.t))) 1 else if (pillT.size >= 2) 2 else 0
     val tool = tk?.let { k -> KIT_TOOL[k]?.firstOrNull { title.lowercase().contains(it.first) }?.second }
     val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val ink = c.text; val acc = Color(0xFFF3C969)
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(indication = null, interactionSource = none) { onClose() }) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.bg).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.padding(20.dp, 18.dp, 20.dp, 132.dp)) {
-            Text(title.lowercase().replaceFirstChar { it.uppercase() }, style = t(20, 800, c.text))
-            Spacer(Modifier.height(14.dp))
-            val k = 1.25f
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(with(d) { (cd.w * k * s).toDp() }, with(d) { (cd.h * k * s).toDp() })) {
-                    withTransform({ scale(s * k, s * k, Offset.Zero); translate(-cd.x, -cd.y) }) { drawNode(cd, 0f, 1f, cx, false) }
+            Text(title.lowercase().replaceFirstChar { it.uppercase() }, style = t(20, 800, ink))
+            Spacer(Modifier.height(10.dp))
+            if (kind == 1) {
+                val bt = big!!.tx!!.t
+                val cur = Regex("([\\d,]+(?:\\.\\d+)?)\\s*([kKmM])?").find(bt)?.let { m -> (m.groupValues[1].replace(",", "").toFloatOrNull() ?: 0f) * (when (m.groupValues[2].lowercase()) { "k" -> 1e3f; "m" -> 1e6f; else -> 1f }) } ?: 0f
+                val weeks = intArrayOf(4, 12, 26, 52)
+                Text(bt, style = t(30, 800, ink)); if (sub.isNotBlank()) Text(sub, style = t(14, 500, ink.copy(alpha = .65f)))
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for ((i, w) in weeks.withIndex()) Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (range == i) acc else c.surface2).clickable { range = i }.padding(12.dp, 7.dp)) { Text("$w weeks", style = t(13, 700, if (range == i) Color(0xFF1A1306) else ink)) } }
+                Spacer(Modifier.height(12.dp))
+                val ser = remember(cur, sub, range) { kitSeries(cur, sub, weeks[range], title + weeks[range]) }
+                Canvas(Modifier.fillMaxWidth().height(130.dp)) {
+                    val lo = ser.min(); val hi = ser.max(); val sp = maxOf(hi - lo, (lo + hi) / 2f * .08f).coerceAtLeast(1f); val mn = (lo + hi) / 2f - sp / 2f
+                    fun pt(i: Int) = Offset(i * size.width / (ser.size - 1), size.height - 12f - ((ser[i] - mn) / sp) * (size.height - 28f))
+                    val ln = androidx.compose.ui.graphics.Path().apply { moveTo(pt(0).x, pt(0).y); for (i in 1 until ser.size) lineTo(pt(i).x, pt(i).y) }
+                    val ar = androidx.compose.ui.graphics.Path().apply { addPath(ln); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+                    drawPath(ar, Brush.verticalGradient(listOf(acc.copy(alpha = .35f), acc.copy(alpha = 0f))))
+                    drawPath(ln, acc, style = Stroke(width = 4f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                    drawCircle(acc, 9f, pt(ser.size - 1))
                 }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Low ${kitMoney(bt, ser.min())}", style = t(12, 600, ink.copy(alpha = .6f))); Text("High ${kitMoney(bt, ser.max())}", style = t(12, 600, ink.copy(alpha = .6f))) }
+            } else if (kind == 2) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { for ((i, p) in pillT.withIndex()) Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if (pick == i) acc else c.surface2).clickable { pick = i }.padding(16.dp, 10.dp)) { Text(p, style = t(15, 700, if (pick == i) Color(0xFF1A1306) else ink)) } }
+                Spacer(Modifier.height(10.dp)); Text("$title: ${pillT.getOrElse(pick) { "" }}", style = t(14, 500, ink.copy(alpha = .7f)))
+            } else {
+                val k = 1.25f
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Canvas(Modifier.size(with(d) { (cd.w * k * s).toDp() }, with(d) { (cd.h * k * s).toDp() })) { withTransform({ scale(s * k, s * k, Offset.Zero); translate(-cd.x, -cd.y) }) { drawNode(cd, 0f, 1f, cx, false) } } }
             }
             Spacer(Modifier.height(16.dp))
-            if (tool != null) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xFFF3C969)).clickable { onTool(tool) }.padding(16.dp), contentAlignment = Alignment.Center) { Text("Open the tool for this", style = t(16, 800, Color(0xFF1A1306))) }
-            if (tool != null) Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).clickable { onList() }.padding(16.dp), contentAlignment = Alignment.Center) { Text("See businesses below", style = t(16, 700, c.text)) }
+            if (tool != null) { Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).clickable { onTool(tool) }.padding(16.dp), contentAlignment = Alignment.Center) { Text("Open the tool for this", style = t(16, 700, ink)) }; Spacer(Modifier.height(10.dp)) }
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(acc).clickable { onList() }.padding(16.dp), contentAlignment = Alignment.Center) { Text(if (kind == 2) "Ask nearby: ${pillT.getOrElse(pick) { "" }}" else "Get quotes from nearby", style = t(16, 800, Color(0xFF1A1306))) }
             Spacer(Modifier.height(8.dp))
-            Text("Figures on the card are samples until a business connects.", style = t(12, 500, c.text.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("Sample figures. Live ones appear as people join.", style = t(12, 500, ink.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }
+
+/** the web's own sample price curve: seeded by the card's name, ends at today's figure, leans up or down by the percentage in the caption */
+private fun kitSeries(cur: Float, sub: String, weeks: Int, key: String): List<Float> {
+    var h = 2166136261L; for (ch in key) { h = (h xor ch.code.toLong()) * 16777619L and 0xFFFFFFFFL }
+    fun rnd(): Float { h = (h xor (h shl 13)) and 0xFFFFFFFFL; h = h xor (h ushr 17); h = (h xor (h shl 5)) and 0xFFFFFFFFL; return ((h % 10000L).toFloat() / 10000f) }
+    val pm = Regex("(\\d+(?:\\.\\d+)?)\\s*%").find(sub)?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
+    val l = sub.lowercase(); val sg = if (Regex("\\b(down|fall|falls|drop|ease|eases|lower|less|cheaper)\\b").containsMatchIn(l)) -1f else if (Regex("\\b(up|rise|rises|more|higher|grow|grows)\\b").containsMatchIn(l)) 1f else 0f
+    val tot = sg * pm / 100f * Math.sqrt((weeks / 4f).toDouble()).toFloat()
+    val start = cur / (1f + tot); val n = 26
+    return List(n) { i -> if (i == n - 1) cur else { val f = i / (n - 1f); start + (cur - start) * f + (rnd() - .5f) * .05f * cur * Math.sin(Math.PI * f).toFloat() } }
+}
+private fun kitMoney(sample: String, v: Float): String { val pre = Regex("^[^\\d]*").find(sample)?.value ?: ""; return pre + Math.round(v).toString().replace(Regex("\\B(?=(\\d{3})+(?!\\d))"), ",") }

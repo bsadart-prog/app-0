@@ -301,7 +301,7 @@ internal fun DrawScope.drawGoCard(g: GoGeo, mode: Int, km: Float, shown: Float, 
         if (on) { drawRoundRect(col.copy(alpha = .15f), Offset(tab.x, tab.y), Size(tab.w, tab.h), CornerRadius(tab.h / 2f)); drawRoundRect(col, Offset(tab.x + .75f, tab.y + .75f), Size(tab.w - 1.5f, tab.h - 1.5f), CornerRadius(tab.h / 2f), style = Stroke(1.5f)) }
         else drawRoundRect(Color(0x00000000), Offset(tab.x, tab.y), Size(tab.w, tab.h), CornerRadius(tab.h / 2f))
         tab.ch.getOrNull(0)?.let { gn -> val pic = GoPics.get(if (i == 0) "goboda" else "gocab")
-            if (pic != null) { val k = minOf((gn.w * 1.9f) / pic.width, (gn.h * 1.45f) / pic.height); val dw = pic.width * k; val dh = pic.height * k   // his picture, own aspect, centred where the drawn glyph was
+            if (pic != null) { val lbx = tab.ch.getOrNull(1)?.x ?: Float.MAX_VALUE; val room = 2f * (lbx - 6f - (gn.x + gn.w / 2f)); val k = minOf((gn.w * 1.9f) / pic.width, (gn.h * 1.45f) / pic.height, if (room > 8f) room / pic.width else Float.MAX_VALUE); val dw = pic.width * k; val dh = pic.height * k   // his picture, own aspect, centred where the drawn glyph was
                 drawImage(pic, androidx.compose.ui.unit.IntOffset.Zero, androidx.compose.ui.unit.IntSize(pic.width, pic.height), androidx.compose.ui.unit.IntOffset((gn.x + gn.w / 2f - dw / 2f).toInt(), (gn.y + gn.h / 2f - dh / 2f).toInt()), androidx.compose.ui.unit.IntSize(dw.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1)), alpha = if (on) 1f else .7f, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
             } else drawNode(gn, 0f, 1f, c, false) }
         tab.ch.getOrNull(1)?.let { lb -> lb.tx?.let { tx ->

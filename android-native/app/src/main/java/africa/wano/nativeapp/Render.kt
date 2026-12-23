@@ -250,6 +250,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             if (k > 1 && nx > 0f) drawImg(c.heroImgs[(i + 1) % k], n, ox, a * nx.coerceIn(0f, 1f), "cover")
             val wash = if (c.light) Color(0xFFF6F4EF) else Color(0xFF0B1512)
             drawRect(Brush.horizontalGradient(listOf(wash.copy(alpha = .86f * a), wash.copy(alpha = .55f * a), wash.copy(alpha = .08f * a)), startX = n.x + ox, endX = n.x + ox + n.w), Offset(n.x + ox, n.y), androidx.compose.ui.geometry.Size(n.w, n.h))
+            if (k > 1) for (d in 0 until k) { val on = d == i; drawRoundRect(if (on) Color.White.copy(alpha = .95f * a) else Color.White.copy(alpha = .5f * a), Offset(n.x + ox + n.w - 18f - (k - d) * 12f - (if (on) 6f else 0f), n.y + n.h - 16f), androidx.compose.ui.geometry.Size(if (on) 14f else 6f, 6f), CornerRadius(3f)) }
         }
     }
     n.bgImg?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
@@ -307,7 +308,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     val aa = ((mx - (n.x + ox + n.w / 2f)) / kw).coerceIn(-3f, 3f); val ab = abs(aa); val q1 = min(1f, ab); val q2 = (ab - 1f).coerceIn(0f, 1f)
                     val dist = if (ab <= 1f) .9f * kw * ab else .9f * kw + (ab - 1f) * .62f * kw   // the next cards peek out far enough to show there are more
                     val dx = (if (aa < 0f) -dist else dist) - aa * kw
-                    val sc = 1.1f - .3f * q1 - .1f * q2; val al = a * (1f - .08f * q1 - .14f * q2); val blur = .7f * q1 + 1.0f * q2   // the card in the middle is taller (1.1x) and sharp; neighbours stay clearly readable, only a touch out of focus
+                    val sc = 1.1f - .3f * q1 - .1f * q2; val al = a * (1f - .08f * q1 - .14f * q2); val blur = .3f * q1 + .6f * q2   // the card in the middle is taller (1.1x) and sharp; neighbours stay clearly readable, only a touch out of focus
                     val cxm = mx + dx; val cym = k.y + k.h / 2f
                     if (q1 < .5f) { val sh = (1f - q1 * 2f) * .035f
                         // the shadow is only ever seen AROUND the card: the card is translucent in the light theme, so a shadow under it greyed the whole card and the words on it
@@ -398,7 +399,7 @@ private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
 private fun DrawScope.drawTx(t0: Tx, n: Node, ox: Float, a: Float, c: Cx) {
     val ov = c.over[n.id]
     val t = if (ov != null) Tx(ov, t0.fs, t0.fw, t0.c, t0.ls, t0.italic, t0.underline, t0.ff) else t0
-    val lay = c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + t.fs.hashCode() + t.ff * 7) {
+    val lay0 = c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + t.fs.hashCode() + t.ff * 7) {
         c.tm.measure(
             androidx.compose.ui.text.AnnotatedString(t.t),
             TextStyle(fontFamily = if (t.ff == 2) BlackOps else Figtree, fontSize = (t.fs / c.fontScalePx).sp, fontWeight = if (t.ff == 2) FontWeight.Normal else FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls / c.fontScalePx).sp,
@@ -406,6 +407,13 @@ private fun DrawScope.drawTx(t0: Tx, n: Node, ox: Float, a: Float, c: Cx) {
             softWrap = false, maxLines = 1, overflow = TextOverflow.Visible
         )
     }
+    // the app's font runs a little wider than the one the web page was measured with; a one-line text that would spill past its own box (and over its neighbour) is set slightly smaller instead
+    val lay = if (t.t.length > 2 && n.w > 6f && lay0.size.width > n.w * 1.03f && n.h < t.fs * 2.2f && t.ff != 2) {
+        val k = (n.w / lay0.size.width).coerceIn(.76f, 1f)
+        c.texts.getOrPut(n.id * 31 + t.t.hashCode() * 17 + (t.fs * k).hashCode() + 5) {
+            c.tm.measure(androidx.compose.ui.text.AnnotatedString(t.t), TextStyle(fontFamily = Figtree, fontSize = (t.fs * k / c.fontScalePx).sp, fontWeight = FontWeight(t.fw.coerceIn(100, 900)), letterSpacing = (t.ls * k / c.fontScalePx).sp), softWrap = false, maxLines = 1, overflow = TextOverflow.Visible)
+        }
+    } else lay0
     val tl = Offset(n.x + ox, n.y + (n.h - lay.size.height) / 2f)
     if (t.c.alpha == 0f) {
         // section headings are gradient-clipped text on the web (ink with a teal shine sweeping across); the capture records them as transparent, so they are painted here

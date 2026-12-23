@@ -36,6 +36,10 @@ for spec in "0 upfront 30_re_upfront" "0 rights 31_re_rights" "1 raise 32_re_rai
   set -- $spec; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit realestate --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
 done
+for spec in "0 paint 40_hw_paint" "3 margin 41_hw_margin"; do
+  set -- $spec; adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit hardware --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
+done
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

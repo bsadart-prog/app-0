@@ -1,0 +1,2015 @@
+{
+"id": "hardware",
+"title": "Hardware",
+"tag": "Buy it right, sell it right, stock it right",
+"accent": "#D9A441",
+"roles": [
+{
+"id": "buyer",
+"name": "Buying materials",
+"lead": "Know what you need, avoid fakes, compare fairly, and check what arrives.",
+"sections": [
+{
+"h": "Work out the quantity",
+"ids": [
+"paint",
+"tilesq",
+"barwt",
+"roofq"
+]
+},
+{
+"h": "Convert",
+"ids": [
+"conv_len",
+"conv_wgt",
+"conv_area"
+]
+},
+{
+"h": "Choose and compare",
+"ids": [
+"fake",
+"buycheck",
+"compare",
+"quotes",
+"shoplist"
+]
+},
+{
+"h": "After you buy",
+"ids": [
+"delivery",
+"warranty"
+]
+}
+]
+},
+{
+"id": "counter",
+"name": "At the counter",
+"lead": "Fast, correct sales and a drawer that balances.",
+"sections": [
+{
+"h": "Sell",
+"ids": [
+"sale",
+"credit",
+"returns",
+"override"
+]
+},
+{
+"h": "Shift",
+"ids": [
+"opencount",
+"cashup"
+]
+},
+{
+"h": "Convert",
+"ids": [
+"conv_len",
+"conv_wgt"
+]
+}
+]
+},
+{
+"id": "yard",
+"name": "Stock and yard",
+"lead": "Receive properly, count honestly, never run out of the fast movers.",
+"sections": [
+{
+"h": "Receive",
+"ids": [
+"receive",
+"intake"
+]
+},
+{
+"h": "Count and reorder",
+"ids": [
+"stocktake",
+"reorder",
+"bins"
+]
+},
+{
+"h": "Losses and slow stock",
+"ids": [
+"damage",
+"slow"
+]
+},
+{
+"h": "Out the gate",
+"ids": [
+"dispatch"
+]
+}
+]
+},
+{
+"id": "owner",
+"name": "Shop owner",
+"lead": "Pricing, cash, credit and papers.",
+"sections": [
+{
+"h": "Pricing",
+"ids": [
+"margin",
+"setprice",
+"vat"
+]
+},
+{
+"h": "Performance",
+"ids": [
+"breakeven",
+"turn",
+"cashlog"
+]
+},
+{
+"h": "Credit and suppliers",
+"ids": [
+"limit",
+"creditcheck",
+"credit",
+"po"
+]
+},
+{
+"h": "Papers",
+"ids": [
+"shopvault"
+]
+}
+]
+},
+{
+"id": "desk",
+"name": "Electrical, plumbing and steel desk",
+"lead": "Specialist helpers for shops that serve electricians, plumbers and builders.",
+"sections": [
+{
+"h": "Electrical",
+"ids": [
+"amps",
+"vdrop",
+"elecguide"
+]
+},
+{
+"h": "Plumbing",
+"ids": [
+"tank",
+"pipevol"
+]
+},
+{
+"h": "Steel and roofing",
+"ids": [
+"barwt",
+"roofq",
+"fake"
+]
+}
+]
+}
+],
+"tools": {
+"fake": {
+"t": "guide",
+"n": "Spotting fake or short materials",
+"s": "What UNBS has warned about",
+"blocks": [
+{
+"h": "Steel bars",
+"bul": [
+"Each bar must be marked with its nominal diameter. Unmarked bars are a warning sign.",
+"Bars should be sold in 12 m lengths. UNBS has found 11 m bars sold as 12 m: that is 8% less steel for the same price.",
+"Ask for the grade and compare it to the engineer's drawing."
+]
+},
+{
+"h": "Iron sheets",
+"bul": [
+"UNBS has found gauge 32 sheets sold as gauge 30, including pre-painted galvanised sheets. Gauge 32 is thinner.",
+"Measure thickness with a micrometer or compare against a known good sheet. Ask the shop to write the gauge on the receipt."
+]
+},
+{
+"h": "Cement",
+"bul": [
+"Look at the bag: weight, brand, manufacturer address and batch date.",
+"Cement made damp weakens. Refuse hard lumps or wet bags, and ask how long the stock has been in the yard.",
+"Weigh a few bags if the weight looks light: ask the seller to do it in front of you."
+]
+},
+{
+"h": "Cable and wire, paint, pipes and fittings",
+"bul": [
+"Check the label for the size (mm2), the maker and the standard mark.",
+"A reputable product has an address of the maker or importer on it. UNBS says: if it has no address, do not buy.",
+"Prices far below the market are a sign, not a bargain."
+]
+},
+{
+"h": "If you suspect it",
+"p": "Photograph the label, batch and receipt. Report to the Uganda National Bureau of Standards on the toll-free line 0800 133133. UNBS publishes lists of certified products on its website."
+}
+]
+},
+"buycheck": {
+"t": "check",
+"n": "Before I buy",
+"s": "Quick checks at the counter",
+"items": [
+"I know the exact size, grade or specification I need and I have it written down",
+"The product has the maker or importer address on it",
+"The label shows the standard mark and a batch or date",
+"I compared at least two shops on the same unit and the same quality",
+"The quantity (length, weight, count) is checked before I pay",
+"The receipt names the product, size or gauge, quantity and price",
+"I know the return rule: written, with the days allowed",
+"Delivery cost, time and who unloads are agreed",
+"For electrical and plumbing items I have the warranty or invoice"
+],
+"note": "Keep the receipt: you need it for any return, warranty or complaint to UNBS."
+},
+"paint": {
+"t": "calc",
+"n": "Paint needed",
+"s": "Litres and tins",
+"in": [
+{
+"k": "area",
+"l": "Area to paint",
+"u": "m2",
+"d": "120"
+},
+{
+"k": "coats",
+"l": "Coats",
+"u": "",
+"d": "2"
+},
+{
+"k": "rate",
+"l": "Coverage on the tin",
+"u": "m2 per litre",
+"d": "10"
+},
+{
+"k": "tin",
+"l": "Tin size",
+"o": [
+[
+"20 litres",
+20
+],
+[
+"4 litres",
+4
+],
+[
+"5 litres",
+5
+],
+[
+"1 litre",
+1
+]
+]
+},
+{
+"k": "waste",
+"l": "Waste and touch-ups",
+"u": "%",
+"d": "10"
+}
+],
+"out": [
+{
+"l": "Paint needed",
+"e": "area*coats/rate*(1+waste/100)",
+"u": "litres",
+"dp": 1,
+"k": "l"
+},
+{
+"l": "Tins to buy",
+"e": "ceil(l/tin)",
+"u": "tins",
+"dp": 0,
+"big": true
+}
+],
+"note": "Read the coverage on the tin: it varies by brand and by wall. Rough or new plaster drinks more paint, and a primer coat may be needed first."
+},
+"tilesq": {
+"t": "calc",
+"n": "Tiles and adhesive",
+"s": "With waste",
+"in": [
+{
+"k": "area",
+"l": "Area to tile",
+"u": "m2",
+"d": "30"
+},
+{
+"k": "tw",
+"l": "Tile width",
+"u": "mm",
+"d": "600"
+},
+{
+"k": "th",
+"l": "Tile height",
+"u": "mm",
+"d": "600"
+},
+{
+"k": "waste",
+"l": "Waste and cuts",
+"u": "%",
+"d": "10"
+},
+{
+"k": "kg",
+"l": "Adhesive per m2",
+"u": "kg",
+"d": "4.5"
+}
+],
+"out": [
+{
+"l": "Tile area",
+"e": "tw*th/1000000",
+"u": "m2",
+"dp": 2,
+"k": "ta"
+},
+{
+"l": "Tiles",
+"e": "ceil(area/ta*(1+waste/100))",
+"u": "tiles",
+"dp": 0,
+"big": true
+},
+{
+"l": "Adhesive (25 kg bags)",
+"e": "ceil(area*kg/25)",
+"u": "bags",
+"dp": 0
+}
+],
+"note": "Add 15% for diagonal laying and buy all tiles from one batch."
+},
+"compare": {
+"t": "calc",
+"n": "Which offer is cheaper",
+"s": "Price per unit",
+"in": [
+{
+"k": "pa",
+"l": "Offer A: price",
+"u": "UGX",
+"d": "85000"
+},
+{
+"k": "qa",
+"l": "Offer A: quantity",
+"u": "units",
+"d": "10"
+},
+{
+"k": "pb",
+"l": "Offer B: price",
+"u": "UGX",
+"d": "160000"
+},
+{
+"k": "qb",
+"l": "Offer B: quantity",
+"u": "units",
+"d": "20"
+}
+],
+"out": [
+{
+"l": "A per unit",
+"e": "pa/qa",
+"u": "UGX",
+"dp": 0,
+"k": "a"
+},
+{
+"l": "B per unit",
+"e": "pb/qb",
+"u": "UGX",
+"dp": 0,
+"k": "b"
+},
+{
+"l": "B is cheaper by (negative if dearer)",
+"e": "(a-b)/a*100",
+"u": "%",
+"dp": 1,
+"big": true
+}
+],
+"note": "Only compare the same grade, size and brand, and add delivery to each price."
+},
+"conv_len": {
+"t": "calc",
+"n": "Convert length",
+"s": "Metric and imperial",
+"in": [
+{
+"k": "v",
+"l": "Value",
+"u": "",
+"d": "1"
+},
+{
+"k": "f",
+"l": "From",
+"o": [
+[
+"metres",
+1
+],
+[
+"centimetres",
+0.01
+],
+[
+"millimetres",
+0.001
+],
+[
+"inches",
+0.0254
+],
+[
+"feet",
+0.3048
+],
+[
+"yards",
+0.9144
+]
+]
+},
+{
+"k": "t",
+"l": "To",
+"o": [
+[
+"feet",
+0.3048
+],
+[
+"yards",
+0.9144
+],
+[
+"metres",
+1
+],
+[
+"centimetres",
+0.01
+],
+[
+"millimetres",
+0.001
+],
+[
+"inches",
+0.0254
+]
+]
+}
+],
+"out": [
+{
+"l": "Result",
+"e": "v*f/t",
+"u": "",
+"dp": 4,
+"big": true
+}
+]
+},
+"conv_wgt": {
+"t": "calc",
+"n": "Convert weight",
+"s": "Kilograms, pounds, bags",
+"in": [
+{
+"k": "v",
+"l": "Value",
+"u": "",
+"d": "1"
+},
+{
+"k": "f",
+"l": "From",
+"o": [
+[
+"kilograms",
+1
+],
+[
+"grams",
+0.001
+],
+[
+"tonnes",
+1000
+],
+[
+"pounds",
+0.45359237
+],
+[
+"50 kg bags",
+50
+]
+]
+},
+{
+"k": "t",
+"l": "To",
+"o": [
+[
+"pounds",
+0.45359237
+],
+[
+"50 kg bags",
+50
+],
+[
+"kilograms",
+1
+],
+[
+"grams",
+0.001
+],
+[
+"tonnes",
+1000
+]
+]
+}
+],
+"out": [
+{
+"l": "Result",
+"e": "v*f/t",
+"u": "",
+"dp": 4,
+"big": true
+}
+]
+},
+"conv_area": {
+"t": "calc",
+"n": "Convert area",
+"s": "Square metres, acres, decimals",
+"in": [
+{
+"k": "v",
+"l": "Value",
+"u": "",
+"d": "1"
+},
+{
+"k": "f",
+"l": "From",
+"o": [
+[
+"square metres",
+1
+],
+[
+"square feet",
+0.09290304
+],
+[
+"decimals (1 decimal = 40.47 m2)",
+40.4686
+],
+[
+"acres",
+4046.86
+],
+[
+"hectares",
+10000
+]
+]
+},
+{
+"k": "t",
+"l": "To",
+"o": [
+[
+"decimals (1 decimal = 40.47 m2)",
+40.4686
+],
+[
+"acres",
+4046.86
+],
+[
+"hectares",
+10000
+],
+[
+"square metres",
+1
+],
+[
+"square feet",
+0.09290304
+]
+]
+}
+],
+"out": [
+{
+"l": "Result",
+"e": "v*f/t",
+"u": "",
+"dp": 4,
+"big": true
+}
+]
+},
+"quotes": {
+"t": "log",
+"n": "Quotes I asked for",
+"s": "Compare shops side by side",
+"f": [
+{
+"k": "shop",
+"l": "Shop",
+"t": "text"
+},
+{
+"k": "item",
+"l": "Item and size",
+"t": "text"
+},
+{
+"k": "price",
+"l": "Total price",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "deliv",
+"l": "Delivery",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No quotes saved.",
+"note": "Ask for quotes on the same list. Price alone is not the comparison: look at quality and delivery."
+},
+"shoplist": {
+"t": "log",
+"n": "My shopping list",
+"s": "What I need to buy",
+"f": [
+{
+"k": "item",
+"l": "Item and size",
+"t": "text"
+},
+{
+"k": "qty",
+"l": "Quantity",
+"t": "num"
+},
+{
+"k": "shop",
+"l": "Where",
+"t": "text"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"To buy",
+"Bought",
+"Delivered"
+]
+}
+],
+"empty": "List is empty."
+},
+"delivery": {
+"t": "check",
+"n": "When the delivery arrives",
+"s": "Check before the driver leaves",
+"items": [
+"Count the items and compare with the invoice",
+"Check sizes, grade and gauge against the order",
+"Weigh or measure a sample (bars: 12 m, bags: label weight)",
+"Look at the label: maker address, standard mark, batch",
+"Look for damage, damp or broken items and photograph them",
+"Write any shortage or damage on the delivery note before signing",
+"Keep the invoice and delivery note together"
+]
+},
+"warranty": {
+"t": "vault",
+"n": "Warranties and receipts",
+"s": "Keep them with the end date",
+"docs": [
+{
+"n": "Pump, water heater or generator warranty"
+},
+{
+"n": "Electrical item warranty"
+},
+{
+"n": "Tools and equipment warranty"
+},
+{
+"n": "Large invoices (over UGX 1,000,000)"
+}
+],
+"note": "Take a photo of each receipt the day you buy."
+},
+"sale": {
+"t": "calc",
+"n": "Sale total and change",
+"s": "Quick sale",
+"in": [
+{
+"k": "price",
+"l": "Price per item (without VAT)",
+"u": "UGX",
+"d": "18000"
+},
+{
+"k": "qty",
+"l": "Quantity",
+"u": "",
+"d": "5"
+},
+{
+"k": "disc",
+"l": "Discount",
+"u": "%",
+"d": "0"
+},
+{
+"k": "vat",
+"l": "VAT",
+"u": "%",
+"d": "18"
+},
+{
+"k": "paid",
+"l": "Customer pays",
+"u": "UGX",
+"d": "120000"
+}
+],
+"out": [
+{
+"l": "After discount",
+"e": "price*qty*(1-disc/100)",
+"u": "UGX",
+"dp": 0,
+"k": "s"
+},
+{
+"l": "VAT",
+"e": "s*vat/100",
+"u": "UGX",
+"dp": 0,
+"k": "v"
+},
+{
+"l": "Total",
+"e": "s+v",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "t"
+},
+{
+"l": "Change",
+"e": "max(0,paid-t)",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Still to pay",
+"e": "max(0,t-paid)",
+"u": "UGX",
+"dp": 0
+}
+],
+"note": "Use VAT only if your shop is registered and the item is taxable. Issue the receipt the system or EFRIS requires."
+},
+"cashup": {
+"t": "calc",
+"n": "End of day cash-up",
+"s": "Does the drawer match",
+"in": [
+{
+"k": "open",
+"l": "Float at start",
+"u": "UGX",
+"d": "200000"
+},
+{
+"k": "sales",
+"l": "Cash sales today",
+"u": "UGX",
+"d": "1850000"
+},
+{
+"k": "out",
+"l": "Cash paid out (expenses, refunds)",
+"u": "UGX",
+"d": "60000"
+},
+{
+"k": "count",
+"l": "Cash counted",
+"u": "UGX",
+"d": "1990000"
+}
+],
+"out": [
+{
+"l": "Should be in the drawer",
+"e": "open+sales-out",
+"u": "UGX",
+"dp": 0,
+"k": "e"
+},
+{
+"l": "Counted",
+"e": "count",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Difference (negative = short)",
+"e": "count-e",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "Count twice. Write every difference in the shift log: small repeated shortages show a problem."
+},
+"credit": {
+"t": "log",
+"n": "Credit sales",
+"s": "Who owes us",
+"f": [
+{
+"k": "who",
+"l": "Customer or contractor",
+"t": "text"
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "amt",
+"l": "Amount owed",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "due",
+"l": "Due date",
+"t": "date"
+},
+{
+"k": "st",
+"l": "Status",
+"t": "sel",
+"o": [
+"Open",
+"Part paid",
+"Paid",
+"Overdue"
+]
+}
+],
+"empty": "No credit sales.",
+"sum": {
+"k": "amt",
+"l": "Owed in total",
+"u": " UGX"
+},
+"note": "Credit to anyone without a signed record is a gift. Get the signature, their ID number and a phone number."
+},
+"returns": {
+"t": "log",
+"n": "Returns and exchanges",
+"s": "Why it came back",
+"f": [
+{
+"k": "item",
+"l": "Item",
+"t": "text"
+},
+{
+"k": "qty",
+"l": "Qty",
+"t": "num"
+},
+{
+"k": "why",
+"l": "Reason",
+"t": "sel",
+"o": [
+"Wrong item",
+"Damaged",
+"Faulty",
+"Changed mind",
+"Counterfeit"
+]
+},
+{
+"k": "out",
+"l": "Outcome",
+"t": "sel",
+"o": [
+"Refund",
+"Exchange",
+"Credit note",
+"Refused"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No returns."
+},
+"override": {
+"t": "log",
+"n": "Price override log",
+"s": "Every manual change, with the reason",
+"f": [
+{
+"k": "item",
+"l": "Item",
+"t": "text"
+},
+{
+"k": "was",
+"l": "Normal price",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "now",
+"l": "Price given",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "why",
+"l": "Reason",
+"t": "text"
+},
+{
+"k": "who",
+"l": "Approved by",
+"t": "text"
+}
+],
+"empty": "No overrides."
+},
+"opencount": {
+"t": "check",
+"n": "Opening and closing the counter",
+"s": "Each shift",
+"items": [
+"Float counted and written down",
+"Till and scanner or phone working; receipts available",
+"Price list and promotions updated",
+"Large cash taken to the safe, none left under the counter",
+"Shift cash-up done and signed",
+"Unsold quotes and held items noted for the next person"
+]
+},
+"intake": {
+"t": "log",
+"n": "Stock intake",
+"s": "Everything that arrives",
+"f": [
+{
+"k": "item",
+"l": "Item and size",
+"t": "text"
+},
+{
+"k": "qty",
+"l": "Quantity",
+"t": "num"
+},
+{
+"k": "batch",
+"l": "Batch or date code",
+"t": "text"
+},
+{
+"k": "sup",
+"l": "Supplier",
+"t": "text"
+},
+{
+"k": "mark",
+"l": "Standard mark seen",
+"t": "sel",
+"o": [
+"Yes",
+"No",
+"Not applicable"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "Nothing received yet.",
+"note": "If an item has no maker address or standard mark, hold it aside and ask the supplier before it goes on the shelf."
+},
+"receive": {
+"t": "check",
+"n": "Receiving from a supplier",
+"s": "Against the order",
+"items": [
+"Count against the purchase order and the invoice",
+"Check the size, grade or gauge written on the order",
+"Steel bars: 12 m long and marked with the nominal diameter",
+"Bags: label weight, batch date, dry and unbroken",
+"Maker or importer address on the product",
+"Photograph damage and note it on the delivery note before signing",
+"Record the discrepancy report if anything is short"
+]
+},
+"stocktake": {
+"t": "calc",
+"n": "Stock take difference",
+"s": "System vs counted",
+"in": [
+{
+"k": "sys",
+"l": "Quantity in the system",
+"u": "units",
+"d": "120"
+},
+{
+"k": "cnt",
+"l": "Quantity counted",
+"u": "units",
+"d": "114"
+},
+{
+"k": "cost",
+"l": "Cost per unit",
+"u": "UGX",
+"d": "35000"
+}
+],
+"out": [
+{
+"l": "Difference (negative = missing)",
+"e": "cnt-sys",
+"u": "units",
+"dp": 0,
+"k": "d"
+},
+{
+"l": "Value of the difference",
+"e": "d*cost",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "As a share of stock",
+"e": "d/sys*100",
+"u": "%",
+"dp": 1
+}
+],
+"note": "Recount before you write it off. Common causes: mis-keyed receipts, items sold without scanning, theft, breakage."
+},
+"reorder": {
+"t": "calc",
+"n": "When to reorder",
+"s": "Level that triggers the order",
+"in": [
+{
+"k": "rate",
+"l": "Sold per day on average",
+"u": "units",
+"d": "6"
+},
+{
+"k": "lead",
+"l": "Days for the supplier to deliver",
+"u": "days",
+"d": "5"
+},
+{
+"k": "safe",
+"l": "Safety days of stock",
+"u": "days",
+"d": "3"
+},
+{
+"k": "onhand",
+"l": "In stock now",
+"u": "units",
+"d": "40"
+}
+],
+"out": [
+{
+"l": "Reorder when stock falls to",
+"e": "ceil(rate*(lead+safe))",
+"u": "units",
+"dp": 0,
+"big": true,
+"k": "r"
+},
+{
+"l": "Days of stock left",
+"e": "onhand/rate",
+"u": "days",
+"dp": 1
+},
+{
+"l": "Order now? (1 = yes)",
+"e": "min(1,floor(r/max(onhand,1)))",
+"u": "",
+"dp": 0
+}
+],
+"note": "Raise the safety days for items with unreliable suppliers or seasonal peaks (before rains, at school-fees time)."
+},
+"damage": {
+"t": "log",
+"n": "Damaged, spoiled and lost",
+"s": "Write it down the day it happens",
+"f": [
+{
+"k": "item",
+"l": "Item",
+"t": "text"
+},
+{
+"k": "qty",
+"l": "Qty",
+"t": "num"
+},
+{
+"k": "cost",
+"l": "Value lost",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "why",
+"l": "What happened",
+"t": "sel",
+"o": [
+"Broken",
+"Damp or spoiled",
+"Expired",
+"Lost",
+"Stolen"
+]
+},
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+}
+],
+"empty": "No losses logged.",
+"sum": {
+"k": "cost",
+"l": "Lost in total",
+"u": " UGX"
+}
+},
+"slow": {
+"t": "log",
+"n": "Slow and expiring stock",
+"s": "Cement, paint and adhesive do not last",
+"f": [
+{
+"k": "item",
+"l": "Item",
+"t": "text"
+},
+{
+"k": "qty",
+"l": "Qty",
+"t": "num"
+},
+{
+"k": "since",
+"l": "On shelf since",
+"t": "date"
+},
+{
+"k": "act",
+"l": "Action",
+"t": "sel",
+"o": [
+"Discount",
+"Move to front",
+"Return to supplier",
+"Write off"
+]
+}
+],
+"empty": "Nothing flagged.",
+"note": "Cement absorbs moisture and sets in the bag: sell the oldest first and keep bags off the floor and away from walls."
+},
+"bins": {
+"t": "log",
+"n": "Where it is",
+"s": "Bin and shelf locations",
+"f": [
+{
+"k": "item",
+"l": "Item",
+"t": "text"
+},
+{
+"k": "loc",
+"l": "Location",
+"t": "text",
+"h": "Yard B, rack 3"
+},
+{
+"k": "qty",
+"l": "Qty",
+"t": "num"
+}
+],
+"empty": "No locations saved."
+},
+"dispatch": {
+"t": "log",
+"n": "Dispatch log",
+"s": "Everything that left for delivery",
+"f": [
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "what",
+"l": "What went",
+"t": "text"
+},
+{
+"k": "who",
+"l": "Driver",
+"t": "text"
+},
+{
+"k": "to",
+"l": "Delivered to",
+"t": "text"
+},
+{
+"k": "sig",
+"l": "Signed by",
+"t": "text"
+}
+],
+"empty": "No dispatches."
+},
+"margin": {
+"t": "calc",
+"n": "Margin and markup",
+"s": "What am I really earning",
+"in": [
+{
+"k": "cost",
+"l": "What it costs me",
+"u": "UGX",
+"d": "28000"
+},
+{
+"k": "price",
+"l": "What I sell it for",
+"u": "UGX",
+"d": "35000"
+}
+],
+"out": [
+{
+"l": "Profit per item",
+"e": "price-cost",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "Margin (of the selling price)",
+"e": "(price-cost)/price*100",
+"u": "%",
+"dp": 1,
+"big": true
+},
+{
+"l": "Markup (on cost)",
+"e": "(price-cost)/cost*100",
+"u": "%",
+"dp": 1
+}
+],
+"note": "Margin and markup are different numbers: 25% markup is only a 20% margin."
+},
+"setprice": {
+"t": "calc",
+"n": "Set a selling price",
+"s": "From cost and the margin you want",
+"in": [
+{
+"k": "cost",
+"l": "Cost including delivery to my shop",
+"u": "UGX",
+"d": "28000"
+},
+{
+"k": "m",
+"l": "Margin you want",
+"u": "%",
+"d": "20"
+},
+{
+"k": "vat",
+"l": "VAT (if registered)",
+"u": "%",
+"d": "18"
+}
+],
+"out": [
+{
+"l": "Price before VAT",
+"e": "cost/(1-m/100)",
+"u": "UGX",
+"dp": 0,
+"k": "p"
+},
+{
+"l": "Price with VAT",
+"e": "p*(1+vat/100)",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "Margins you need depend on rent, wages and losses. Check what competitors charge before you settle."
+},
+"breakeven": {
+"t": "calc",
+"n": "Sales to break even",
+"s": "Monthly",
+"in": [
+{
+"k": "fixed",
+"l": "Fixed costs a month (rent, wages, power, licences)",
+"u": "UGX",
+"d": "4500000"
+},
+{
+"k": "gm",
+"l": "Average margin",
+"u": "%",
+"d": "18"
+}
+],
+"out": [
+{
+"l": "Sales needed a month",
+"e": "fixed/(gm/100)",
+"u": "UGX",
+"dp": 0,
+"big": true,
+"k": "s"
+},
+{
+"l": "Per day (26 days)",
+"e": "s/26",
+"u": "UGX",
+"dp": 0
+}
+]
+},
+"turn": {
+"t": "calc",
+"n": "How fast stock turns",
+"s": "Money tied up in stock",
+"in": [
+{
+"k": "cogs",
+"l": "Cost of what you sold in a year",
+"u": "UGX",
+"d": "240000000"
+},
+{
+"k": "stock",
+"l": "Average value of stock",
+"u": "UGX",
+"d": "60000000"
+}
+],
+"out": [
+{
+"l": "Times stock turns a year",
+"e": "cogs/stock",
+"u": "times",
+"dp": 1,
+"big": true,
+"k": "t"
+},
+{
+"l": "Days stock sits on the shelf",
+"e": "365/t",
+"u": "days",
+"dp": 0
+}
+],
+"note": "Slow turns mean cash is stuck on shelves. Cut the stock that sits longest and keep the fast movers full."
+},
+"vat": {
+"t": "calc",
+"n": "VAT",
+"s": "Add it or take it out",
+"in": [
+{
+"k": "amt",
+"l": "Amount",
+"u": "UGX",
+"d": "118000"
+},
+{
+"k": "vat",
+"l": "VAT rate",
+"u": "%",
+"d": "18"
+}
+],
+"out": [
+{
+"l": "If the amount is WITHOUT VAT: VAT is",
+"e": "amt*vat/100",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "If the amount is WITHOUT VAT: total is",
+"e": "amt*(1+vat/100)",
+"u": "UGX",
+"dp": 0
+},
+{
+"l": "If the amount INCLUDES VAT: VAT inside is",
+"e": "amt-amt/(1+vat/100)",
+"u": "UGX",
+"dp": 0,
+"big": true
+},
+{
+"l": "If the amount INCLUDES VAT: price before VAT is",
+"e": "amt/(1+vat/100)",
+"u": "UGX",
+"dp": 0
+}
+]
+},
+"limit": {
+"t": "calc",
+"n": "Credit limit for a contractor",
+"s": "A starting point",
+"in": [
+{
+"k": "buy",
+"l": "What they buy from you in a month",
+"u": "UGX",
+"d": "3000000"
+},
+{
+"k": "days",
+"l": "Credit days you will allow",
+"u": "days",
+"d": "30"
+},
+{
+"k": "share",
+"l": "Share you are willing to carry",
+"u": "%",
+"d": "50"
+}
+],
+"out": [
+{
+"l": "Suggested limit",
+"e": "buy*days/30*share/100",
+"u": "UGX",
+"dp": 0,
+"big": true
+}
+],
+"note": "A rule of thumb only. Raise it when they pay on time, cut it the first time they do not."
+},
+"creditcheck": {
+"t": "check",
+"n": "Should I give this customer credit",
+"s": "Check before you say yes",
+"items": [
+"Their ID and phone number are recorded and verified",
+"I have seen their site or workshop",
+"Two other suppliers or customers say they pay on time",
+"They have a record with me: orders paid on time",
+"The limit and the due date are written and signed",
+"Overdue accounts are not given more credit",
+"I know how I will follow up on day 1, day 7 and day 30"
+]
+},
+"po": {
+"t": "pipe",
+"n": "Supplier orders",
+"s": "From order to paid",
+"stages": [
+"Drafted",
+"Sent",
+"Confirmed",
+"Delivered",
+"Checked",
+"Paid"
+],
+"item": "Order",
+"hint": "e.g. 200 bags cement",
+"lead": "One card per supplier order."
+},
+"cashlog": {
+"t": "log",
+"n": "Staff cash differences",
+"s": "Short or over, by shift",
+"f": [
+{
+"k": "on",
+"l": "Date",
+"t": "date"
+},
+{
+"k": "who",
+"l": "Staff",
+"t": "text"
+},
+{
+"k": "diff",
+"l": "Difference",
+"t": "num",
+"u": "UGX"
+},
+{
+"k": "note",
+"l": "Reason",
+"t": "text"
+}
+],
+"empty": "No differences.",
+"sum": {
+"k": "diff",
+"l": "Net difference",
+"u": " UGX"
+}
+},
+"shopvault": {
+"t": "vault",
+"n": "Shop papers",
+"s": "Licences and renewals",
+"docs": [
+{
+"n": "Business registration"
+},
+{
+"n": "Trading licence"
+},
+{
+"n": "Tax clearance certificate"
+},
+{
+"n": "VAT registration, if registered"
+},
+{
+"n": "Insurance (stock and premises)"
+},
+{
+"n": "Supplier agreements"
+},
+{
+"n": "Fire safety and premises checks"
+}
+],
+"note": "Check requirements with URA and your local council: EFRIS e-invoicing rules in particular change."
+},
+"amps": {
+"t": "calc",
+"n": "Current from power",
+"s": "Load to amps",
+"in": [
+{
+"k": "w",
+"l": "Total power",
+"u": "watts",
+"d": "4500"
+},
+{
+"k": "v",
+"l": "Supply",
+"u": "volts",
+"d": "230"
+},
+{
+"k": "pf",
+"l": "Power factor",
+"u": "",
+"d": "0.9"
+}
+],
+"out": [
+{
+"l": "Current",
+"e": "w/(v*pf)",
+"u": "amps",
+"dp": 1,
+"k": "i"
+},
+{
+"l": "Design current (x1.25)",
+"e": "i*1.25",
+"u": "amps",
+"dp": 1,
+"big": true
+}
+],
+"note": "Pick a breaker at or above the design current but below the cable's rating. The standard sizes are on the 'Breaker and cable guide'."
+},
+"vdrop": {
+"t": "calc",
+"n": "Cable voltage drop",
+"s": "Is the cable big enough",
+"in": [
+{
+"k": "mv",
+"l": "Cable (copper, 2-core)",
+"o": [
+[
+"4 mm2",
+11
+],
+[
+"6 mm2",
+7.3
+],
+[
+"2.5 mm2",
+18
+],
+[
+"1.5 mm2",
+29
+],
+[
+"10 mm2",
+4.4
+],
+[
+"16 mm2",
+2.8
+]
+]
+},
+{
+"k": "i",
+"l": "Current",
+"u": "amps",
+"d": "20"
+},
+{
+"k": "l",
+"l": "Cable length one way",
+"u": "m",
+"d": "30"
+},
+{
+"k": "v",
+"l": "Supply",
+"u": "volts",
+"d": "230"
+}
+],
+"out": [
+{
+"l": "Voltage drop",
+"e": "mv*i*l/1000/v*100",
+"u": "%",
+"dp": 2,
+"big": true,
+"k": "p"
+},
+{
+"l": "Margin to the 5% limit",
+"e": "5-p",
+"u": "%",
+"dp": 2
+}
+],
+"note": "Typical limits: 3% for lighting, 5% for other circuits (BS 7671). A licensed electrician sizes the cable and breaker."
+},
+"elecguide": {
+"t": "guide",
+"n": "Breaker and cable guide",
+"s": "Common sizes",
+"blocks": [
+{
+"h": "Standard breaker sizes (amps)",
+"p": "6, 10, 16, 20, 25, 32, 40, 50, 63"
+},
+{
+"h": "Cable sizes in common use (copper, mm2)",
+"rows": [
+[
+"1.5",
+"Lighting circuits"
+],
+[
+"2.5",
+"Socket circuits"
+],
+[
+"4",
+"Cooker or water heater, short run"
+],
+[
+"6 to 10",
+"Cooker, shower, sub-main"
+],
+[
+"16 and above",
+"Main supply and long runs"
+]
+]
+},
+{
+"p": "These are common starting points, not a design. Wiring must be done and certified by a licensed electrician. Never sell undersized cable for a given load."
+}
+]
+},
+"tank": {
+"t": "calc",
+"n": "Water tank size",
+"s": "Litres for a household",
+"in": [
+{
+"k": "p",
+"l": "People",
+"u": "",
+"d": "6"
+},
+{
+"k": "lpd",
+"l": "Litres per person per day",
+"u": "L",
+"d": "100"
+},
+{
+"k": "days",
+"l": "Days of storage",
+"u": "days",
+"d": "2"
+}
+],
+"out": [
+{
+"l": "Tank size needed",
+"e": "p*lpd*days",
+"u": "litres",
+"dp": 0,
+"big": true
+}
+],
+"note": "Litres per person is a STARTER: it depends on taps, showers, toilets and garden. Round up to the next tank size sold."
+},
+"pipevol": {
+"t": "calc",
+"n": "Water held in a pipe",
+"s": "Litres in a run",
+"in": [
+{
+"k": "d",
+"l": "Inside diameter",
+"o": [
+[
+"15 mm (1/2 inch)",
+15
+],
+[
+"20 mm (3/4 inch)",
+20
+],
+[
+"25 mm (1 inch)",
+25
+],
+[
+"32 mm",
+32
+],
+[
+"50 mm",
+50
+],
+[
+"110 mm",
+110
+]
+]
+},
+{
+"k": "l",
+"l": "Pipe length",
+"u": "m",
+"d": "30"
+}
+],
+"out": [
+{
+"l": "Water in the pipe",
+"e": "3.1416/4*d*d/1000*l",
+"u": "litres",
+"dp": 1,
+"big": true
+}
+],
+"note": "Nominal and inside diameters differ by pipe class: use the inside figure on the pipe data."
+},
+"barwt": {
+"t": "calc",
+"n": "Steel bar weight and count",
+"s": "By diameter",
+"in": [
+{
+"k": "d",
+"l": "Bar diameter",
+"o": [
+[
+"Y12",
+12
+],
+[
+"Y8",
+8
+],
+[
+"Y10",
+10
+],
+[
+"Y16",
+16
+],
+[
+"Y20",
+20
+],
+[
+"Y25",
+25
+]
+]
+},
+{
+"k": "n",
+"l": "Number of bars",
+"u": "",
+"d": "40"
+},
+{
+"k": "len",
+"l": "Length each",
+"u": "m",
+"d": "12"
+}
+],
+"out": [
+{
+"l": "Weight per metre",
+"e": "d*d/162",
+"u": "kg/m",
+"dp": 3,
+"k": "m"
+},
+{
+"l": "Total weight",
+"e": "n*len*m",
+"u": "kg",
+"dp": 0,
+"big": true
+},
+{
+"l": "12 m bars",
+"e": "ceil(n*len/12)",
+"u": "bars",
+"dp": 0
+}
+],
+"note": "A bar sold as 12 m should measure 12 m. Check the length and the diameter marking on delivery."
+},
+"roofq": {
+"t": "calc",
+"n": "Roofing sheets",
+"s": "How many sheets",
+"in": [
+{
+"k": "a",
+"l": "Roof surface area",
+"u": "m2",
+"d": "138"
+},
+{
+"k": "len",
+"l": "Sheet length",
+"u": "m",
+"d": "3"
+},
+{
+"k": "cw",
+"l": "Sheet cover width",
+"u": "m",
+"d": "0.8"
+},
+{
+"k": "lap",
+"l": "End lap",
+"u": "m",
+"d": "0.15"
+},
+{
+"k": "waste",
+"l": "Cutting waste",
+"u": "%",
+"d": "8"
+}
+],
+"out": [
+{
+"l": "Sheets",
+"e": "ceil(a/(cw*(len-lap))*(1+waste/100))",
+"u": "sheets",
+"dp": 0,
+"big": true
+}
+],
+"note": "Surface area is more than floor area on a pitched roof: add the slope. State the gauge on the order."
+}
+}
+}

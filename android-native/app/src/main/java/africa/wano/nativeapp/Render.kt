@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
-    var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
+    var logoAc: Color? = null; var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
     var gctx: androidx.compose.ui.graphics.GraphicsContext? = null; var noLayers = false; private val layers = HashMap<Int, androidx.compose.ui.graphics.layer.GraphicsLayer>()
@@ -354,6 +354,7 @@ private fun DrawScope.drawImg(img: ImageBitmap, n: Node, ox: Float, a: Float, fi
 private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
     val vw = s.vb[2]; val vh = s.vb[3]; if (vw <= 0f || vh <= 0f) return
     val sc = if (s.slice) max(n.w / vw, n.h / vh) else min(n.w / vw, n.h / vh)
+    val isLogo = c.logoAc != null && n.h in 10f..40f && n.w in 36f..120f && n.y < 120f && vw in 280f..360f
     withTransform({
         if (s.slice) clipRect(n.x + ox, n.y, n.x + ox + n.w, n.y + n.h)
         translate(n.x + ox + (n.w - vw * sc) / 2, n.y + (n.h - vh * sc) / 2); scale(sc, sc, Offset.Zero); translate(-s.vb[0], -s.vb[1])
@@ -363,9 +364,11 @@ private fun DrawScope.drawSvg(s: Svg, n: Node, ox: Float, a: Float, c: Cx) {
             val p = c.paths.getOrPut(sh.d) { try { PathParser().parsePathString(sh.d).toPath() } catch (e: Exception) { Path() } }
             p.fillType = if (sh.evenOdd) PathFillType.EvenOdd else PathFillType.NonZero
             val fa = if (c.anim && sh.an.isNotEmpty()) shapeAnim(sh, c.time).second else 1f
+            // the header logo: its dot keeps the original coral, but the ripples leaving the pin take the colour of the screen (stroke-only animated shapes)
+            val stk = if (isLogo && sh.an.isNotEmpty() && (sh.fill == null || sh.fill.alpha == 0f) && sh.stroke != null) c.logoAc!!.copy(alpha = sh.stroke.alpha) else sh.stroke
             val draw: DrawScope.() -> Unit = {
                 (c.tint ?: sh.fill)?.let { if (it.alpha > 0f) drawPath(p, it, alpha = a * sh.o * fa) }
-                if (sh.stroke != null && sh.sw > 0f && sh.stroke.alpha > 0f) drawPath(p, sh.stroke, alpha = a * sh.o * fa, style = Stroke(sh.sw, pathEffect = sh.da?.let { d0 -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(if (d0.size % 2 == 1) d0 + d0 else d0, if (c.anim && sh.dsp != 0f) -((c.time * sh.dsp) % d0.sum().let { if (d0.size % 2 == 1) it * 2 else it }) else 0f) }, cap = if (sh.cap == "round") StrokeCap.Round else StrokeCap.Butt, join = if (sh.join == "round") StrokeJoin.Round else StrokeJoin.Miter))
+                if (stk != null && sh.sw > 0f && stk.alpha > 0f) drawPath(p, stk, alpha = a * sh.o * fa, style = Stroke(sh.sw, pathEffect = sh.da?.let { d0 -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(if (d0.size % 2 == 1) d0 + d0 else d0, if (c.anim && sh.dsp != 0f) -((c.time * sh.dsp) % d0.sum().let { if (d0.size % 2 == 1) it * 2 else it }) else 0f) }, cap = if (sh.cap == "round") StrokeCap.Round else StrokeCap.Butt, join = if (sh.join == "round") StrokeJoin.Round else StrokeJoin.Miter))
             }
             val an = if (c.anim && sh.an.isNotEmpty()) shapeAnim(sh, c.time) else null
             val m = an?.first ?: sh.m

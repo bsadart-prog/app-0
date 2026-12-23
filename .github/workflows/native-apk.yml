@@ -63,14 +63,10 @@ jobs:
           $BT/apksigner verify --verbose wano-native.apk | head -3
           SZ=$(stat -c %s wano-native.apk)
           printf '{"app":"africa.wano.app","versionName":"0.1.%s","versionCode":%s,"commit":"%s","bytes":%s}\n' "${{ github.run_number }}" "$((1000 + ${{ github.run_number }}))" "${{ github.sha }}" "$SZ" | tee wano-native.json
-      - name: Slim copy for phones (the tested bits minus the emulator-only x86 libs)
+      - name: Keep one tested APK (the slim re-zip failed to install on a phone, so it is gone)
         run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           cp wano-native.apk wano-native-full.apk
-          cp wano-native.apk /tmp/slim.apk; zip -q -d /tmp/slim.apk 'lib/x86/*' 'lib/x86_64/*' 'META-INF/*' || true
-          $BT/zipalign -f -p 4 /tmp/slim.apk /tmp/slim-aligned.apk
-          $BT/apksigner sign --ks native/wano-sideload.keystore --ks-pass pass:wano-sideload --key-pass pass:wano-sideload --ks-key-alias wano --out wano-native.apk /tmp/slim-aligned.apk
-          $BT/apksigner verify wano-native.apk && ls -l wano-native.apk wano-native-full.apk
+          ls -l wano-native.apk wano-native-full.apk
       - uses: actions/upload-artifact@v4
         with: { name: wano-native-apk, path: "wano-native.apk\nwano-native-full.apk\nwano-native.json" }
   smoke:   # the gate: the exact build is installed on an emulator and exercised; nothing is published unless it passes

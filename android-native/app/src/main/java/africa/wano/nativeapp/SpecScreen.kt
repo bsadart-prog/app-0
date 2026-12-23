@@ -144,6 +144,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
     val hdrFull = remember(spec) { fixedNodes.firstOrNull { findEid(it, "hdrBg") != null } }
     remember(hdrC) { hdrC?.let { h -> findEid(h, "tools")?.let { cx.skip.add(it.id) } }; 0 }
     val dark = LocalWano.current.dark
+    val logoAcC = LocalWano.current.teal
     cx.light = !dark
     var toolsOpen by remember { mutableStateOf(false) }
     var toolIdx by remember { mutableIntStateOf(0) }
@@ -488,7 +489,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
         }
         // fixed layer: header, ticker pinned under it, bottom bar and the Go button stay put whatever the page does
         Canvas(Modifier.fillMaxSize().perf("fixed")) {
-            tickV.intValue; logoTick.intValue; cx.hdrA = hdrA; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
+            tickV.intValue; logoTick.intValue; cx.logoAc = logoAcC; cx.hdrA = hdrA; cx.anim = true; cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f
             withTransform({ scale(s, s, Offset.Zero) }) {
                 drawRect((hdrC?.bg?.firstOrNull()?.c ?: (if (dark) Color(0xFF050A08) else Color(0xFFF4F2EC))).let { it.copy(alpha = (it.alpha * 1.05f).coerceAtMost(1f) * hdrA) }, Offset.Zero, androidx.compose.ui.geometry.Size(spec.w, topShift + 2f))   // the header runs edge to edge under the status bar once the page scrolls, in the theme's own colour
                 if (ownNav) run { // the web's .nav-glass: the page fades into the background colour behind the bar so scrolling content never fights the labels

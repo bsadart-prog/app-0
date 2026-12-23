@@ -30,13 +30,20 @@ class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: N
 
 /** the page header's title pill must not run under the theme button (it did by 20dp on every compiled category page) */
 fun fixHeader(sp: Spec?): Spec? {
-    val hd = sp?.root?.ch?.firstOrNull()?.ch?.firstOrNull() ?: return sp
-    if (hd.h !in 50f..72f || hd.y > 4f || hd.ch.size < 3) return sp
-    val pill = hd.ch[1]; val btn = hd.ch[2]
-    if (btn.eid != "hbThm" || pill.x + pill.w <= btn.x - 6f) return sp
-    val cut = pill.x + pill.w - (btn.x - 8f)
-    pill.w -= cut
-    pill.ch.lastOrNull()?.let { c -> if (c.w <= 24f) c.x = pill.x + pill.w - c.w - 2f }
+    fun walk(n: Node) {
+        val bi = n.ch.indexOfFirst { it.eid == "hbThm" }
+        if (bi >= 1) {
+            val btn = n.ch[bi]; val pill = n.ch[bi - 1]
+            if (pill.x + pill.w > btn.x - 6f && pill.w > 120f) {
+                val cut = pill.x + pill.w - (btn.x - 8f)
+                pill.w -= cut
+                pill.ch.lastOrNull()?.let { c -> if (c.w <= 24f) c.x = pill.x + pill.w - c.w - 2f }
+            }
+            return
+        }
+        n.ch.forEach { walk(it) }
+    }
+    sp?.let { walk(it.root) }
     return sp
 }
 

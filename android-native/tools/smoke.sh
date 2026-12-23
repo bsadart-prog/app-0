@@ -62,9 +62,14 @@ def find(n,i):
         for c in n.get('ch',[]):
             r=find(c,i)
             if r: return r
-for i in (20,21,22):
-    h=find(sp.get('root'),i)
-    if h: print('NODE',i,json.dumps({k:v for k,v in h.items() if k!='ch'})[:900])
+def dump(n,d=0):
+    if d>3: return
+    print('NODE',d,json.dumps({k:v for k,v in n.items() if k!='ch'})[:700])
+    for c in n.get('ch',[]): dump(c,d+1)
+h=find(sp.get('root'),22)
+if h: dump(h)
+root=sp.get('root')
+print('ROOTCH',[ (c.get('id'),c.get('eid'),c.get('h')) for c in root.get('ch',[])][:8])
 PY
 adb shell cmd uimode night no; sleep 2
 for th in light dark; do

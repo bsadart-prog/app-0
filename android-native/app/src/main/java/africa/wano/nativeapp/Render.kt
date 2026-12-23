@@ -217,7 +217,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
             }
         }
         // a glow with a negative spread belongs under its card (the hero's yellow one): never let it show above or beside it
-        val boxed: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = if (s.s < 0f) ({ clipRect(n.x + ox - 2f, n.y - 2f, n.x + ox + n.w + 2f, n.y + n.h + maxOf(0f, s.y) + s.b) { draw() } }) else draw
+        val boxed: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = if (s.s < 0f) ({ clipRect(n.x + ox + 12f, n.y + n.h * .5f, n.x + ox + n.w - 12f, n.y + n.h + maxOf(0f, s.y) + s.b) { draw() } }) else draw
         if (seeThrough) clipPath(path(n, ox), androidx.compose.ui.graphics.ClipOp.Difference) { boxed() } else boxed()
     }
     for (s in (if (n.eid == "menuBtn") emptyList() else n.sh)) {

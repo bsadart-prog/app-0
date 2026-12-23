@@ -407,9 +407,9 @@ private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Uni
     val title = tl.firstOrNull()?.tx?.t ?: ""
     val big = tl.maxByOrNull { it.tx!!.fs }?.takeIf { it.tx!!.fs >= 17f && Regex("\\d").containsMatchIn(it.tx!!.t) }
     val sub = if (big != null) tl.firstOrNull { it !== big && it.tx!!.fs < big.tx!!.fs && it.y > big.y }?.tx?.t ?: "" else ""
-    val hasLine = remember(cd) { fun f(n: Node): Boolean = n.svg != null || n.ch.any { f(it) }; f(cd) }
+    val hasLine = remember(cd) { kitHasSvg(cd) }
     // option pills: short texts sharing a row, each on its own rounded chip
-    val pills = remember(cd) { val o = ArrayList<Node>(); fun f(n: Node) { if (n.r != null && n.h in 14f..44f && n.w < 150f && n.ch.any { it.tx != null } || (n.r != null && n.tx != null && n.h in 14f..44f && n.w < 150f)) o.add(n) else n.ch.forEach { f(it) } }; f(cd); o.filter { pv -> o.count { kotlin.math.abs(it.y - pv.y) < 4f } >= 2 } }
+    val pills = remember(cd) { kitPills(cd) }
     val pillT = pills.map { pv -> ArrayList<Node>().also { texts(pv, it); if (pv.tx != null) it.add(pv) }.firstOrNull()?.tx?.t ?: "" }.filter { it.isNotBlank() }
     var pick by remember(cd) { mutableIntStateOf(0) }
     var range by remember(cd) { mutableIntStateOf(0) }
@@ -467,3 +467,14 @@ private fun kitSeries(cur: Float, sub: String, weeks: Int, key: String): List<Fl
     return List(n) { i -> if (i == n - 1) cur else { val f = i / (n - 1f); start + (cur - start) * f + (rnd() - .5f) * .05f * cur * Math.sin(Math.PI * f).toFloat() } }
 }
 private fun kitMoney(sample: String, v: Float): String { val pre = Regex("^[^\\d]*").find(sample)?.value ?: ""; return pre + Math.round(v).toString().replace(Regex("\\B(?=(\\d{3})+(?!\\d))"), ",") }
+
+private fun kitHasSvg(n: Node): Boolean = n.svg != null || n.ch.any { kitHasSvg(it) }
+private fun kitPills(cd: Node): List<Node> {
+    val o = ArrayList<Node>()
+    fun f(n: Node) {
+        val chip = n.r != null && n.h in 14f..44f && n.w < 150f && (n.tx != null || n.ch.any { it.tx != null })
+        if (chip) o.add(n) else n.ch.forEach { f(it) }
+    }
+    f(cd)
+    return o.filter { pv -> o.count { kotlin.math.abs(it.y - pv.y) < 4f } >= 2 }
+}

@@ -17,6 +17,9 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -110,7 +113,7 @@ private fun fixedOf(n: Node, out: MutableList<Node>) { if (n.fixed) out.add(n) e
 
 /** Any WANO screen, drawn natively from its compiled spec. Links go back to the host (onLink gets an absolute url); nothing here is a web view. */
 @Composable
-internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onBack: () -> Unit) {
+internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onTool: (String, String) -> Unit = { _, _ -> }, onBack: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()
     var spec by remember { mutableStateOf<Spec?>(null) }   // kept across a theme flip: the new theme swaps in the moment it is ready
     var failed by remember(url) { mutableStateOf(false) }
@@ -161,6 +164,22 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 cx.redraw.intValue++
             }
             val fixed = ArrayList<Node>().also { fixedOf(sp.root, it) }.filter { !it.fromBottom }   // the bar and Go button are the landing's, laid over the screen by NavLayer
+            // the banner of a category page: pictures from the admin app, found here by walking to the first big rounded card under the page content
+            var heroOn by remember(base) { mutableStateOf(false) }
+            var kitSel by remember(base) { mutableStateOf<Node?>(null) }
+            LaunchedEffect(base) {
+                val cat = Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) ?: return@LaunchedEffect
+                fun inContent(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { inContent(it) }
+                fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
+                fun hero(n: Node): Node? = if (n.y in 60f..140f && n.w in 340f..400f && n.h in 170f..340f && n.r != null && n.bg.isNotEmpty() && hasTx(n)) n else n.ch.firstNotNullOfOrNull { hero(it) }
+                val hn = inContent(base.root)?.let { hero(it) } ?: return@LaunchedEffect
+                val bms = ArrayList<ImageBitmap>()
+                for (u in Api.heroPics(cat)) try {
+                    val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1000).build())
+                    (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { bms.add(it.asImageBitmap()) }
+                } catch (e: Exception) { }
+                if (bms.isNotEmpty()) { cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++ }
+            }
             LaunchedEffect(base) {
                 val urls = HashSet<String>(); collect(base.root, urls); if (live != null) urls.addAll(GoLive.DIAL_URLS)
                 for (u in urls) try {
@@ -201,6 +220,9 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         // the web draws its own round back arrow top-left and a Go button in the bar; neither carries an action in the compiled screen
                         val fx = x / s; val fy = if (fixedPass) y / s else (y + sc.value) / s
                         val fab = findEid(sp.root, "fab")
+                        val kitN = if (!fixedPass && live == null) findEid(sp.root, "hbKit") else null
+                        val kitCard = kitN?.let { kn -> kn.ch.getOrNull(cx.kitCurS.intValue.coerceIn(0, (kn.ch.size - 1).coerceAtLeast(0))) }
+                        if (kitN != null && kitCard != null && fx >= kitCard.x - (cx.hs[kitN.id] ?: 0f) && fx <= kitCard.x - (cx.hs[kitN.id] ?: 0f) + kitCard.w && fy >= kitCard.y && fy <= kitCard.y + kitCard.h) { kitSel = kitCard; return }
                         if (fixedPass && fab != null && fx >= fab.x - 6f && fx <= fab.x + fab.w + 6f && (y / s) - (hPx / s - sp.vh) >= fab.y - 6f) { if (FabState.fired) { } else if (live != null) onBack() else onLink(java.net.URI(url).resolve("go-sheet.html").toString(), "Go") }
                         else if (fixedPass) { go(x, y, false) }   // nothing fixed was hit: the tap belongs to the page underneath
                         else if (live != null && fx in 105f..305f && fy in 40f..115f) live.switcher = true   // the "WAN Go" pill picks the Go module, as on the web
@@ -221,7 +243,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
                 val hph = remember(sp) { var f = false; fun w(n: Node) { if (n.eid?.startsWith("hph") == true) f = true; n.ch.forEach { w(it) } }; w(sp.root); f }
                 val heroTick = remember { mutableIntStateOf(0) }
-                LaunchedEffect(hph) { if (hph) while (true) { kotlinx.coroutines.delay(60); cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; heroTick.intValue++ } }
+                LaunchedEffect(hph, heroOn) { if (hph || heroOn) while (true) { kotlinx.coroutines.delay(60); cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; heroTick.intValue++ } }
                 Box(Modifier.fillMaxSize().verticalScroll(sc)) {
                     // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
                     val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
@@ -276,7 +298,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         for (i in 0 until nT) {
                             val top = i * tileH; val hh = minOf(tileH, sp.h - top)
                             Canvas(Modifier.fillMaxWidth().height(with(d) { (hh * s).toDp() }).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.perf("tile")) {
-                            cx.redraw.intValue; if (hph && i < 2) heroTick.intValue
+                            cx.redraw.intValue; if ((hph || heroOn) && i < 2) heroTick.intValue
                                 clipRect(0f, 0f, size.width, size.height) {
                                     withTransform({ scale(s, s, Offset.Zero); translate(0f, -top) }) { drawRect(sp.bg, size = androidx.compose.ui.geometry.Size(sp.w, sp.h)); drawNode(sp.root, 0f, 1f, cx, false) }
                                 }
@@ -297,6 +319,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         withTransform({ scale(s, s, Offset.Zero); translate(-(fabN.x - 48f), -(fabN.y - 48f)) }) { drawFab(fabN, cx, cx.time) }
                     }
                 }
+                kitSel?.let { cd -> KitSheet(cd, cx, s, Toolkits.forUrl(url), { kitSel = null }, { tool -> kitSel = null; Toolkits.forUrl(url)?.let { onTool(it, tool) } }, { kitSel = null; val kn = findEid(sp.root, "hbKit"); if (kn != null) ripScope.launch { sc.animateScrollTo(((kn.y + kn.h + 70f) * s).roundToInt()) } }) }
                 // the header never lets the page's words run behind it: a band of the page's own colour sits under the pill and its buttons
                 run { val hb = fixed.filter { !it.fromBottom && it.y < 140f && it.h < 140f }.maxOfOrNull { it.y + it.h } ?: 0f
                     if (hb > 0f) Canvas(Modifier.fillMaxSize()) { withTransform({ scale(s, s, Offset.Zero) }) { drawRect(Brush.verticalGradient(0f to sp.bg, .78f to sp.bg, 1f to sp.bg.copy(alpha = 0f), startY = 0f, endY = hb + 18f), Offset.Zero, androidx.compose.ui.geometry.Size(sp.w, hb + 18f)) } } }
@@ -359,3 +382,40 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
 }
 
 private fun findGoMap(n: Node): Node? = if (n.svg != null && n.svg.vb.size >= 4 && n.svg.vb[2] == 360f && n.svg.vb[3] == 96f) n else n.ch.firstNotNullOfOrNull { findGoMap(it) }
+
+
+private val KIT_TOOL = mapOf(
+    "fabrication" to listOf("job card" to "order", "gate quote" to "est", "material" to "compare", "site visit" to "measure"),
+    "construction" to listOf("milestone" to "paymile", "money goes" to "cost", "licensed" to "hirepro", "site start" to "stages"),
+    "realestate" to listOf("listings compared" to "compare", "buying a plot" to "diligence", "rent guide" to "upfront", "title verified" to "verify"),
+    "hardware" to listOf("materials basket" to "shoplist", "cement price" to "compare", "delivery" to "delivery", "stock check" to "buycheck"),
+)
+
+/** the front roulette card, opened up: the card itself, larger, and what can really be done from it */
+@Composable
+private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Unit, onTool: (String) -> Unit, onList: () -> Unit) {
+    val c = LocalWano.current; val d = LocalDensity.current
+    BackHandler { onClose() }
+    fun firstT(n: Node): String? = n.tx?.t?.takeIf { it.isNotBlank() } ?: n.ch.firstNotNullOfOrNull { firstT(it) }
+    val title = firstT(cd) ?: ""
+    val tool = tk?.let { k -> KIT_TOOL[k]?.firstOrNull { title.lowercase().contains(it.first) }?.second }
+    val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(indication = null, interactionSource = none) { onClose() }) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.bg).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.navigationBarsPadding().padding(20.dp, 18.dp, 20.dp, 22.dp)) {
+            Text(title.lowercase().replaceFirstChar { it.uppercase() }, style = t(20, 800, c.text))
+            Spacer(Modifier.height(14.dp))
+            val k = 1.25f
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(with(d) { (cd.w * k * s).toDp() }, with(d) { (cd.h * k * s).toDp() })) {
+                    withTransform({ scale(s * k, s * k, Offset.Zero); translate(-cd.x, -cd.y) }) { drawNode(cd, 0f, 1f, cx, false) }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            if (tool != null) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xFFF3C969)).clickable { onTool(tool) }.padding(16.dp), contentAlignment = Alignment.Center) { Text("Open the tool for this", style = t(16, 800, Color(0xFF1A1306))) }
+            if (tool != null) Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).clickable { onList() }.padding(16.dp), contentAlignment = Alignment.Center) { Text("See businesses below", style = t(16, 700, c.text)) }
+            Spacer(Modifier.height(8.dp))
+            Text("Figures on the card are samples until a business connects.", style = t(12, 500, c.text.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
+}

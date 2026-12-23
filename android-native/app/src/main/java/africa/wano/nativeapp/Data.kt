@@ -66,6 +66,17 @@ object Api {
         } catch (e: Exception) { emptyList() }
     }
 
+    /** the pictures the admin attached to one category (H1-C04), then its group's, as full media addresses; empty = none uploaded */
+    suspend fun heroPics(cat: String): List<String> {
+        val s = get("/v1/ads/feed?placement=cat&hub=$cat", 60_000) ?: return emptyList()
+        return try {
+            val a = JSONObject(s).optJSONArray("slides") ?: JSONArray()
+            val all = (0 until a.length()).map { a.getJSONObject(it) }.filter { it.optString("img").isNotBlank() && it.optString("kind") == "house" }
+            val own = all.filter { it.optString("hub") == cat }
+            (if (own.isNotEmpty()) own else all).mapNotNull { mediaUrl(it.optString("img")) }.distinct().take(6)
+        } catch (e: Exception) { emptyList() }
+    }
+
     /** null = the network failed (keep what is on screen); empty = the admin cleared the ticker. */
     suspend fun ticker(): List<TickerItem>? {
         val s = get("/v1/ticker", 15_000) ?: return null

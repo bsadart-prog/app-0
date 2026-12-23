@@ -197,7 +197,7 @@ fun App() {
         } }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
-        pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }) { pages = pages.dropLast(1) } }
+        pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }) { pages = pages.dropLast(1) } }
         // a trade's own toolkit: a working native screen (calculators, logs, vault), reached from that trade's category page
         val tkHere = pages.lastOrNull()?.first?.let { Toolkits.forUrl(it) }
         if (tkHere != null && toolkit == null) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }

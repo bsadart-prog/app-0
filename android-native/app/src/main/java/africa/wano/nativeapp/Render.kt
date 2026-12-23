@@ -55,6 +55,7 @@ import kotlin.math.roundToInt
 internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: SnapshotStateMap<String, ImageBitmap>, val hs: SnapshotStateMap<Int, Float>) {
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
+    var heroId = -1; var heroImgs: List<ImageBitmap> = emptyList()
     var logoAc: Color? = null; var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
@@ -235,6 +236,17 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         for (b in n.bg) {
             if (b.kind == 'c') { if (b.c.alpha > 0f) drawPath(p, b.c, alpha = ba) }
             else brush(b, n, ox)?.let { drawPath(p, it, alpha = ba) }
+        }
+    }
+    if (n.id == c.heroId && c.heroImgs.isNotEmpty() && !c.bare) {
+        // the category's own pictures (uploaded in the admin app) fade into one another behind the banner; a wash on the text side keeps the title readable in either theme
+        val k = c.heroImgs.size; val per = 5f; val ph = (c.time % (per * k)); val i = (ph / per).toInt().coerceIn(0, k - 1); val fr = ph - i * per
+        val nx = fr - (per - 1f)
+        clipPath(path(n, ox)) {
+            drawImg(c.heroImgs[i], n, ox, a, "cover")
+            if (k > 1 && nx > 0f) drawImg(c.heroImgs[(i + 1) % k], n, ox, a * nx.coerceIn(0f, 1f), "cover")
+            val wash = if (c.light) Color(0xFFF6F4EF) else Color(0xFF0B1512)
+            drawRect(Brush.horizontalGradient(listOf(wash.copy(alpha = .86f * a), wash.copy(alpha = .55f * a), wash.copy(alpha = .08f * a)), startX = n.x + ox, endX = n.x + ox + n.w), Offset(n.x + ox, n.y), androidx.compose.ui.geometry.Size(n.w, n.h))
         }
     }
     n.bgImg?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }

@@ -113,7 +113,7 @@ private fun fixedOf(n: Node, out: MutableList<Node>) { if (n.fixed) out.add(n) e
 
 /** Any WANO screen, drawn natively from its compiled spec. Links go back to the host (onLink gets an absolute url); nothing here is a web view. */
 @Composable
-internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onTool: (String, String) -> Unit = { _, _ -> }, onBack: () -> Unit) {
+internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onTool: (String, String) -> Unit = { _, _ -> }, onSheet: (Boolean) -> Unit = {}, onBack: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()
     var spec by remember { mutableStateOf<Spec?>(null) }   // kept across a theme flip: the new theme swaps in the moment it is ready
     var failed by remember(url) { mutableStateOf(false) }
@@ -167,6 +167,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             // the banner of a category page: pictures from the admin app, found here by walking to the first big rounded card under the page content
             var heroOn by remember(base) { mutableStateOf(false) }
             var kitSel by remember(base) { mutableStateOf<Node?>(null) }
+            LaunchedEffect(kitSel) { onSheet(kitSel != null) }
             LaunchedEffect(base) {
                 val cat = Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) ?: return@LaunchedEffect
                 fun inContent(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { inContent(it) }
@@ -401,7 +402,7 @@ private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Uni
     val tool = tk?.let { k -> KIT_TOOL[k]?.firstOrNull { title.lowercase().contains(it.first) }?.second }
     val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(indication = null, interactionSource = none) { onClose() }) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.bg).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.navigationBarsPadding().padding(20.dp, 18.dp, 20.dp, 22.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.bg).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.padding(20.dp, 18.dp, 20.dp, 132.dp)) {
             Text(title.lowercase().replaceFirstChar { it.uppercase() }, style = t(20, 800, c.text))
             Spacer(Modifier.height(14.dp))
             val k = 1.25f

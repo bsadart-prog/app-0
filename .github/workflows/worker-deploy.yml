@@ -21,7 +21,7 @@ jobs:
       - name: Unlock the backend (only the encrypted file is in this public repo)
         run: |
           [ -n "$BACKEND_KEY" ] || { echo "BACKEND_KEY missing"; exit 1; }
-          mkdir -p backend && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKEND_KEY -in backend.enc | tar xzf - -C backend
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKEND_KEY -in backend.enc | tar xzf - -C .
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Tests

@@ -292,12 +292,12 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
                     val aa = ((mx - (n.x + ox + n.w / 2f)) / kw).coerceIn(-3f, 3f); val ab = abs(aa); val q1 = min(1f, ab); val q2 = (ab - 1f).coerceIn(0f, 1f)
                     val dist = if (ab <= 1f) .9f * kw * ab else .9f * kw + (ab - 1f) * .62f * kw   // the next cards peek out far enough to show there are more
                     val dx = (if (aa < 0f) -dist else dist) - aa * kw
-                    val sc = 1f - .2f * q1 - .1f * q2; val al = a * (1f - .18f * q1 - .22f * q2); val blur = 1.4f * q1 + 1.6f * q2   // neighbours stay readable as cards: light blur, not erased
+                    val sc = 1.1f - .3f * q1 - .1f * q2; val al = a * (1f - .08f * q1 - .14f * q2); val blur = .7f * q1 + 1.0f * q2   // the card in the middle is taller (1.1x) and sharp; neighbours stay clearly readable, only a touch out of focus
                     val cxm = mx + dx; val cym = k.y + k.h / 2f
-                    if (q1 < .5f) { val sh = (1f - q1 * 2f) * .1f
+                    if (q1 < .5f) { val sh = (1f - q1 * 2f) * .035f
                         // the shadow is only ever seen AROUND the card: the card is translucent in the light theme, so a shadow under it greyed the whole card and the words on it
                         val hole = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(k.x + ox + shift, k.y + g, k.x + ox + shift + kw, k.y + g + k.h, androidx.compose.ui.geometry.CornerRadius(22f))) }
-                        clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) { for (i in 1..4) drawRoundRect(Color.Black.copy(alpha = sh), Offset(k.x + ox + shift + 5f - i * 2f, k.y + g + 6f + i * 3.5f), androidx.compose.ui.geometry.Size(kw - 10f + i * 4f, k.h - 6f), androidx.compose.ui.geometry.CornerRadius(20f)) } }
+                        clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) { for (i in 1..3) drawRoundRect(Color.Black.copy(alpha = sh), Offset(k.x + ox + shift + 4f - i * 2f, k.y + g + 4f + i * 2f), androidx.compose.ui.geometry.Size(kw - 10f + i * 4f, k.h - 6f), androidx.compose.ui.geometry.CornerRadius(20f)) } }
                     val gl = if (blur > .2f) c.layerFor(k.id) else null
                     var done = false
                     if (gl != null) try {

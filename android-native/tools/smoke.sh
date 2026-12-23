@@ -40,6 +40,30 @@ for spec in "0 paint 40_hw_paint" "3 margin 41_hw_margin"; do
   set -- $spec; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_toolkit hardware --ei wano_tkrole $1 -e wano_tool $2; sleep 9; shot $3
 done
+# category page, light then dark: header, hero, roulette (the user's Fabrication complaints)
+KEY='hub-home-construction__~H1-C04'
+curl -sS -m 60 "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/$KEY.light.json" -o /tmp/spec_light.json || true
+python3 - <<'PY' > smoke/spec_head.txt 2>&1 || true
+import json
+try: sp=json.load(open('/tmp/spec_light.json'))
+except Exception as e: print('no spec', e); raise SystemExit
+print({k:(v if not isinstance(v,(dict,list)) else type(v).__name__) for k,v in sp.items()})
+def walk(n,d=0):
+    if isinstance(n,dict):
+        y=n.get('y'); h=n.get('h')
+        if y is not None and y<470 and h and h>6 and d<9:
+            tx=n.get('tx'); t=(tx.get('t','') if isinstance(tx,dict) else '')[:24]
+            print('  '*d+'id=%s eid=%s x=%.0f y=%.0f w=%.0f h=%.0f fixed=%s tx=%s img=%s bgImg=%s svg=%s act=%s'%(n.get('id'),n.get('eid'),n.get('x') or 0,y,n.get('w') or 0,h,n.get('fixed'),t,bool(n.get('img')),bool(n.get('bgImg')),bool(n.get('svg')),bool(n.get('act'))))
+        for c in n.get('ch',[]): walk(c,d+1)
+walk(sp.get('root'))
+PY
+adb shell cmd uimode night no; sleep 2
+for th in light dark; do
+  adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/africa.wano.nativeapp.MainActivity -e wano_open "https://wano-preview.wanoapp.workers.dev/hub-home-construction/#/H1-C04"; sleep 24; shot 50_fab_$th
+  adb shell input swipe 540 1700 540 1000 400; sleep 2; shot 51_fab_${th}_scrolled
+  adb shell cmd uimode night yes; sleep 2
+done
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
 adb shell input tap 540 2150; sleep 3; shot 06_go

@@ -113,7 +113,6 @@ private fun SpBtn(label: String, col: Color, filled: Boolean = true, onClick: ()
     Text(label, style = t(15, 700, if (filled) c.bg else col), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (filled) Brush.horizontalGradient(listOf(col, col.copy(alpha = .78f))) else Brush.horizontalGradient(listOf(col.copy(alpha = .10f), col.copy(alpha = .04f)))).border(1.dp, col.copy(alpha = if (filled) 0f else .6f), RoundedCornerShape(16.dp)).clickable { onClick() }.padding(14.dp))
 }
-@Composable
 private val LocalSpAcc = compositionLocalOf { Color(0xFFFF7A59) }
 @Composable
 private fun SpCard(content: @Composable ColumnScope.() -> Unit) { val c = LocalWano.current; val a = LocalSpAcc.current; Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(a.copy(alpha = .13f), c.surface, c.surface))).border(1.dp, a.copy(alpha = .28f), RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content) }

@@ -40,7 +40,7 @@ import java.util.TimeZone
 
 /* ---------------------------------------------------------------------------------------------------------------------------------------------
  * GoBus, native end to end for the passenger: pick two places from WANO's own locality index, pick a day, see the coaches, pick seats on the real
- * seat map, pay by mobile money, hold the ticket. Same backend as the web (/v1/go/bus/*). Operator and driver cockpits stay on their own screens.
+ * seat map, pay by mobile money, hold the ticket. Same backend as the web (the /v1/go/bus routes). Operator and driver cockpits stay on their own screens.
  * ------------------------------------------------------------------------------------------------------------------------------------------- */
 
 private val BUS_HI = Color(0xFF7DD3FC)

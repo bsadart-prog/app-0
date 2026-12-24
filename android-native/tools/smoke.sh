@@ -71,6 +71,21 @@ if h: dump(h)
 root=sp.get('root')
 print('ROOTCH',[ (c.get('id'),c.get('eid'),c.get('h')) for c in root.get('ch',[])][:8])
 PY
+
+# Go landing spec: which rows and pictures the compiled page really holds (GoBoda dial, pill pictures)
+curl -sS -m 60 "https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/go__Go__go-sheet.html@m=boda.light.json" -o /tmp/spec_go.json || true
+python3 - <<'PY' > smoke/spec_go.txt 2>&1 || true
+import json
+try: sp=json.load(open('/tmp/spec_go.json'))
+except Exception as e: print('no go spec', e); raise SystemExit
+def walk(n,d=0):
+    if isinstance(n,dict):
+        if n.get('eid') or n.get('img') or (n.get('y') is not None and 380<n.get('y')<700 and (n.get('h') or 0)>6 and d<14):
+            tx=n.get('tx'); t=(tx.get('t','') if isinstance(tx,dict) else '')[:20]
+            print('  '*min(d,10)+'id=%s eid=%s x=%.0f y=%.0f w=%.0f h=%.0f tx=%s img=%s'%(n.get('id'),n.get('eid'),n.get('x') or 0,n.get('y') or 0,n.get('w') or 0,n.get('h') or 0,t,n.get('img')))
+        for c in n.get('ch',[]): walk(c,d+1)
+walk(sp.get('root'))
+PY
 adb shell cmd uimode night no; sleep 2
 for th in light dark; do
   adb shell am force-stop $P; sleep 1

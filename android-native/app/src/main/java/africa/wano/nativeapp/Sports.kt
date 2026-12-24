@@ -20,6 +20,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -107,12 +111,14 @@ private fun SpPick(label: String, opts: List<String>, value: String, onChange: (
 private fun SpBtn(label: String, col: Color, filled: Boolean = true, onClick: () -> Unit) {
     val c = LocalWano.current
     Text(label, style = t(15, 700, if (filled) c.bg else col), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (filled) col else Color.Transparent).border(1.dp, col, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(13.dp))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (filled) Brush.horizontalGradient(listOf(col, col.copy(alpha = .78f))) else Brush.horizontalGradient(listOf(col.copy(alpha = .10f), col.copy(alpha = .04f)))).border(1.dp, col.copy(alpha = if (filled) 0f else .6f), RoundedCornerShape(16.dp)).clickable { onClick() }.padding(14.dp))
 }
 @Composable
-private fun SpCard(content: @Composable ColumnScope.() -> Unit) { val c = LocalWano.current; Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content) }
+private val LocalSpAcc = compositionLocalOf { Color(0xFFFF7A59) }
 @Composable
-private fun SpHead(s: String) { Text(s, style = t(17, 800, LocalWano.current.text), modifier = Modifier.padding(top = 6.dp)) }
+private fun SpCard(content: @Composable ColumnScope.() -> Unit) { val c = LocalWano.current; val a = LocalSpAcc.current; Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(a.copy(alpha = .13f), c.surface, c.surface))).border(1.dp, a.copy(alpha = .28f), RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content) }
+@Composable
+private fun SpHead(s: String) { val a = LocalSpAcc.current; Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(4.dp, 18.dp).clip(RoundedCornerShape(2.dp)).background(a)); Spacer(Modifier.width(8.dp)); Text(s, style = t(18, 800, LocalWano.current.text)) } }
 @Composable
 private fun SpLine(a: String, b: String) { val c = LocalWano.current; Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) { Text(a, style = t(14, 500, c.text), modifier = Modifier.weight(1f)); Text(b, style = t(14, 700, c.text)) } }
 private fun spShare(ctx: android.content.Context, text: String) { try { ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), "Share").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { } }
@@ -120,10 +126,10 @@ private fun spShare(ctx: android.content.Context, text: String) { try { ctx.star
 @Composable
 private fun SpTableView(rows: List<SpRow>, acc: Color, mine: Set<String>) {
     val c = LocalWano.current
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(10.dp, 8.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(acc.copy(alpha = .14f), c.surface))).border(1.dp, acc.copy(alpha = .28f), RoundedCornerShape(20.dp)).padding(12.dp, 10.dp)) {
         Row { Text("#", style = t(11, 700, c.muted), modifier = Modifier.width(22.dp)); Text("Team", style = t(11, 700, c.muted), modifier = Modifier.weight(1f)); for (h in listOf("P", "W", "D", "L", "GD")) Text(h, style = t(11, 700, c.muted), modifier = Modifier.width(26.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center); Text("Pts", style = t(11, 800, acc), modifier = Modifier.width(32.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         rows.forEachIndexed { i, r -> Row(Modifier.padding(vertical = 5.dp).then(if (r.n in mine) Modifier.background(acc.copy(alpha = .12f)) else Modifier)) {
-            Text("${i + 1}", style = t(13, 600, c.text), modifier = Modifier.width(22.dp)); Text(r.n, style = t(13, 600, c.text), maxLines = 1, modifier = Modifier.weight(1f))
+            Box(Modifier.width(22.dp)) { Text("${i + 1}", style = t(13, if (i < 3) 800 else 600, if (i == 0) acc else c.text)) }; Text(r.n, style = t(13, if (i == 0) 800 else 600, c.text), maxLines = 1, modifier = Modifier.weight(1f))
             for (v in listOf(r.p, r.w, r.d, r.l, r.f - r.a)) Text("$v", style = t(13, 500, c.text), modifier = Modifier.width(26.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text("${r.pts}", style = t(13, 800, acc), modifier = Modifier.width(32.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
     }
@@ -139,10 +145,20 @@ fun SportsScreen(slug0: String, onBack: () -> Unit) {
     val league = d.getString("mode") == "league"
     val myTeams = remember(rev) { SportsData.arr(ctx, "my").sObjs().filter { it.optString("slug") == slug } }
     BackHandler { if (tool != null) tool = null else onBack() }
-    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface2).clickable { if (tool != null) tool = null else onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 600, c.text)) }
-            Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(if (tool == null) d.getString("name") else toolTitle(tool!!), style = t(22, 800, c.text)); Text(if (tool == null) d.getString("tag") else d.getString("name") + " · tools", style = t(12, 500, c.muted), maxLines = 2) }
+    val icon = remember(slug) { try { val hd = Quattro.load(ctx)["H14"]; val nm = d.getString("name"); hd?.cats?.firstOrNull { it.name == nm }?.icon?.let { ic -> ctx.assets.open("ico/$ic.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } } catch (e: Throwable) { null } }
+    CompositionLocalProvider(LocalSpAcc provides acc) {
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        Box(Modifier.fillMaxWidth().height(if (tool == null) 270.dp else 130.dp).clip(RoundedCornerShape(0.dp, 0.dp, 34.dp, 34.dp)).background(Brush.verticalGradient(listOf(acc.copy(alpha = .75f), acc.copy(alpha = .28f), c.bg)))) {
+            Text(d.getString("name").uppercase(), style = t(if (tool == null) 74 else 44, 900, Color.White.copy(alpha = .10f)), maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 10.dp))
+            if (icon != null) Image(icon, null, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 30.dp).size(if (tool == null) 170.dp else 90.dp), contentScale = ContentScale.Fit)
+            Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { if (tool != null) tool = null else onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 600, Color.White)) }
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(20.dp, 0.dp, 120.dp, 22.dp)) {
+                Text(d.getString("fed"), style = t(11, 700, Color.White.copy(alpha = .85f)))
+                Text(if (tool == null) d.getString("name") else toolTitle(tool!!), style = t(if (tool == null) 34 else 24, 900, Color.White), maxLines = 1)
+                if (tool == null) Text(d.getString("tag"), style = t(13, 500, Color.White.copy(alpha = .85f)), maxLines = 2)
+            }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tl = tool
@@ -178,6 +194,7 @@ fun SportsScreen(slug0: String, onBack: () -> Unit) {
                 else -> ListTool(tl, slug, d, myTeams.firstOrNull(), acc) { tool = "create" }
             }
         }
+    }
     }
 }
 

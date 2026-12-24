@@ -75,7 +75,9 @@ fun App() {
     var perfOn by remember { mutableStateOf(false) }
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     fun push(d: Dest) { stack = stack + d }
+    var bus by remember { mutableStateOf(false) }
     fun openUrl(url: String, label: String) {
+        if (url.contains("089-search-routes")) { bus = true; return }   // GoBus: the native passenger screen
         val d = destFor(url, label, hubList)
         if (d != null) push(d)
         else if (url.startsWith(Cfg.SITE)) pages = pages + ((if (Regex("#/H\\d+-").containsMatchIn(url)) url else url.substringBefore('#')) to label)      // a WANO screen: drawn natively from its compiled spec
@@ -197,6 +199,7 @@ fun App() {
             HubChooser(hd, if (id == "H13") ({ faith = true }) else null, { cat -> if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
+        if (bus) GoBusScreen { bus = false }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
         pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }, onSheet = { kitOpen = it }) { pages = pages.dropLast(1) } }

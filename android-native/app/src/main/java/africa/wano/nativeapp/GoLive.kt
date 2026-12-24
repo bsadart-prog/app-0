@@ -264,11 +264,12 @@ internal class GoLive(val greetName: String?) {
     /* ---- tree surgery: the compiled web screen, edited in place ---- */
     var dlH by mutableFloatStateOf(0f)
 
-    private fun Node.cp(x: Float = this.x, y: Float = this.y, h: Float = this.h, w: Float = this.w, bg: List<Bg> = this.bg, bd: Pair<Float, Color>? = this.bd, tx: Tx? = this.tx, ch: List<Node> = this.ch, svg: Svg? = this.svg, r: FloatArray? = this.r) =
+    private fun Node.cp(x: Float = this.x, y: Float = this.y, h: Float = this.h, w: Float = this.w, bg: List<Bg> = this.bg, bd: Pair<Float, Color>? = this.bd, tx: Tx? = this.tx, ch: List<Node> = this.ch, svg: Svg? = this.svg, r: FloatArray? = this.r, img: String? = this.img, eid: String? = this.eid) =
         Node(id, x, y, w, h, o, fixed, fromBottom, r, bg, bd, sh, clip, hs, act, svg, img, bgImg, cv, tx, ch, eid, an, ell, rot)
     private fun shiftY(n: Node, dy: Float): Node = n.cp(y = n.y + dy, ch = n.ch.map { shiftY(it, dy) })
     private fun shiftX(n: Node, dx: Float): Node = n.cp(x = n.x + dx, ch = n.ch.map { shiftX(it, dx) })
     private fun reflow(n: Node, at: Float, dy: Float): Node = if (n.fixed) n else if (n.y >= at) shiftY(n, dy) else if (n.y + n.h > at) n.cp(h = n.h + dy, ch = n.ch.map { reflow(it, at, dy) }) else n
+    private fun hasPicNear(n: Node, t: Node): Boolean = (n.img?.startsWith("asset:goico/") == true && Math.abs(n.y + n.h / 2f - (t.y + t.h / 2f)) < 24f && n.x + n.w > t.x - 80f && n.x < t.x) || n.ch.any { hasPicNear(it, t) }
     private fun firstTx(n: Node): Node? = if (n.tx != null) n else n.ch.firstNotNullOfOrNull { firstTx(it) }
     private fun txNodes(n: Node, out: MutableList<Node>) { if (n.tx != null) out.add(n); n.ch.forEach { txNodes(it, out) } }
     private fun setTx(n: Node, text: String): Node = if (n.tx != null) n.cp(tx = Tx(text, n.tx.fs, n.tx.fw, n.tx.c, n.tx.ls, n.tx.italic, n.tx.underline)) else n.cp(ch = n.ch.map { setTx(it, text) }.let { l -> l })
@@ -314,7 +315,17 @@ internal class GoLive(val greetName: String?) {
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
-        rowFor(root)?.let { g -> if (g.h > 0f) root = reflow(root, g.y + g.h, 58f) }
+        var row0 = rowFor(root)?.takeIf { it.h > 0f }
+        if (row0 != null) root = reflow(root, row0.y + row0.h, 58f)
+        else if (mode == 0) { // the compiled page holds no vehicle row for GoBoda: the three bikes get one made here, under the tabs
+            txAt(root, "GoBoda")?.let { t -> val y = t.y + t.h / 2f + 34f
+                val g = imgNode(919999, 34f, y, 344f, 50f, 1f, "").cp(img = null, eid = "ghCls")
+                root = reflow(root, y, 108f); root = root.cp(ch = root.ch + g); row0 = g }
+        }
+        // each tab's own picture, where the compiled page left the space empty
+        for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) txAt(root, nm)?.let { t ->
+            if (!hasPicNear(root, t)) root = root.cp(ch = root.ch + imgNode(919990 + i, t.x - 50f, t.y + t.h / 2f - 15f, 44f, 30f, if (i == mode) 1f else .75f, "asset:goico/" + listOf("goboda", "gocab", "gohitch")[i]))
+        }
         val trackCol = Color(0xFF3B3B3B)
         val tmplOn = HashMap<String, Node>(); val tmplOff = HashMap<String, Node>()
         for (e in listOf("ghCls", "ghHv")) findEid(root, e)?.let { g -> g.ch.getOrNull(0)?.let { tmplOn[e] = it }; g.ch.getOrNull(1)?.let { tmplOff[e] = it } }
@@ -344,7 +355,7 @@ internal class GoLive(val greetName: String?) {
                 return n.cp(ch = n.ch.map { c -> if (c === a) { past = true; setTx(c, txt).cp(w = c.w + dx) } else if (past) shiftX(c, dx) else c })
             }
             if (n.eid == "ghCls" || n.eid == "ghHv") {
-                if (n !== rowFor(sp0) && n.eid != rowFor(sp0)?.eid || n.h <= 0f) return n
+                if (n.eid != row0?.eid || n.h <= 0f) return n
                 return dialNode(n, tm, px, light)
             }
             // the distance slider: the web's native range input (8 px dark track, coral fill, round coral thumb), drawn at the value

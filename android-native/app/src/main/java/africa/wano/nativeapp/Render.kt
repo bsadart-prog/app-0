@@ -57,7 +57,7 @@ internal class Cx(val tm: TextMeasurer, val fontScalePx: Float, val imgs: Snapsh
     val paths = HashMap<String, Path>(); val texts = HashMap<Int, TextLayoutResult>()
     val kitCurS = androidx.compose.runtime.mutableIntStateOf(0)   // the roulette card in front, so its dots follow the finger
     var nativeKit = false
-    var heroId = -1; var heroImgs: List<ImageBitmap> = emptyList()
+    var heroId = -1; var heroImgs: List<ImageBitmap> = emptyList(); var heroPlain = false   // plain: pictures shown whole (vehicles) with no wash, instead of a covered banner
     var logoAc: Color? = null; var skipInert = false; var cullTop = -1e9f; var cullBot = 1e9f; val skipAnim = HashSet<Int>(); val vy = androidx.compose.runtime.mutableStateMapOf<Int, Float>(); var qdAnim = false; var fixedLayerDraw = false; var time = 0f; var anim = false; var hdrA = 1f; var noRootBg = false; var rootId = -1
     var llCx = Float.NaN; var hideTk = false; var obIn = false; var llIn = false; var ghIn = false; var light = false; var icoDefer = false; var pop = 1f; val over = HashMap<Int, String>()
     var goLive = true; var fabLayer = false; var tint: Color? = null; var bare = false; var bareCards = false; val skip = HashSet<Int>(); var pageW = 412f; var pageCount = 1; var trackId = -1; var l1 = false; var suspend = false
@@ -247,7 +247,11 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         // the category's own pictures (uploaded in the admin app) fade into one another behind the banner; a wash on the text side keeps the title readable in either theme
         val k = c.heroImgs.size; val per = 5f; val ph = (c.time % (per * k)); val i = (ph / per).toInt().coerceIn(0, k - 1); val fr = ph - i * per
         val nx = fr - (per - 1f)
-        clipPath(path(n, ox)) {
+        if (c.heroPlain) {
+            drawImg(c.heroImgs[i], n, ox, a * (if (k > 1 && nx > 0f) 1f - nx.coerceIn(0f, 1f) else 1f), "contain")
+            if (k > 1 && nx > 0f) drawImg(c.heroImgs[(i + 1) % k], n, ox, a * nx.coerceIn(0f, 1f), "contain")
+            if (k > 1) for (d in 0 until k) { val on = d == i; drawRoundRect(if (on) Color(0xFFFFFFFF).copy(alpha = .95f * a) else Color(0xFFFFFFFF).copy(alpha = .45f * a), Offset(n.x + ox + n.w / 2f - k * 7f + d * 14f, n.y + n.h + 4f), androidx.compose.ui.geometry.Size(if (on) 10f else 6f, 6f), CornerRadius(3f)) }
+        } else clipPath(path(n, ox)) {
             drawImg(c.heroImgs[i], n, ox, a, "cover")
             if (k > 1 && nx > 0f) drawImg(c.heroImgs[(i + 1) % k], n, ox, a * nx.coerceIn(0f, 1f), "cover")
             val wash = if (c.light) Color(0xFFF6F4EF) else Color(0xFF0B1512)
@@ -256,7 +260,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         }
     }
     n.bgImg?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, "cover") } }
-    n.img?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, if (u.startsWith("asset:")) "contain" else "cover") } }
+    if (!(c.heroPlain && n.id == c.heroId)) n.img?.let { u -> c.imgs[u]?.let { drawImg(it, n, ox, a, if (u.startsWith("asset:")) "contain" else "cover") } }
     n.cv?.let { u -> c.imgs[u.take(80) + u.length]?.let { drawImg(it, n, ox, a, "fill") } }
     n.bd?.let { (w, col) -> if (!c.bare && n.eid != "menuBtn" && w > 0f && col.alpha > 0f) {
         val inner = RoundRect(n.x + ox + w / 2, n.y + w / 2, n.x + ox + n.w - w / 2, n.y + n.h - w / 2, CornerRadius(max(0f, (n.r?.maxOrNull() ?: 0f) - w / 2)))

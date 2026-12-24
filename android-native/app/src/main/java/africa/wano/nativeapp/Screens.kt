@@ -198,7 +198,7 @@ fun BizHero(bizId: String, urls: List<String>, accent: Color, name: String) {
     var i by remember(urls) { mutableStateOf(0) }
     LaunchedEffect(urls) { while (urls.size > 1) { kotlinx.coroutines.delay(5000); i = (i + 1) % urls.size } }
     val shape = RoundedCornerShape(24.dp)
-    Box(Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp).fillMaxWidth().height(200.dp).clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent.copy(alpha = .35f), c.surface2)))) {
+    Box(Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp).fillMaxWidth().height(270.dp).clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent.copy(alpha = .35f), c.surface2)))) {
         if (urls.isEmpty()) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(name.take(1).uppercase(), style = t(56, 800, accent))

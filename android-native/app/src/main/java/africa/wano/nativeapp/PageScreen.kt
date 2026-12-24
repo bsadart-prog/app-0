@@ -90,7 +90,7 @@ object Pages {
         synchronized(mem) { mem[ck] }?.let { return@withContext it }
         val f = fileOf(ck)
         if (f != null && f.exists()) {
-            val sp = try { fixHeader(SpecParser.parse(f.readText())) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
+            val sp = try { growHero(fixHeader(SpecParser.parse(f.readText()))) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
             if (sp != null) {
                 synchronized(mem) { mem[ck] = sp }
                 if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
@@ -98,7 +98,7 @@ object Pages {
             }
         }
         val t = fetch(k, ck, dark) ?: return@withContext null
-        val sp = try { fixHeader(SpecParser.parse(t)) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
+        val sp = try { growHero(fixHeader(SpecParser.parse(t))) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
         synchronized(mem) { mem[ck] = sp }; sp
     }
     /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */
@@ -189,6 +189,14 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { bms.add(it.asImageBitmap()) }
                 } catch (e: Exception) { }
                 if (bms.isNotEmpty()) { cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++ }
+            }
+            // a Go module's landing picture: where the module has more than one picture, the icon keeps its own and the landing shows the rest in turn (never the same picture twice)
+            LaunchedEffect(base) {
+                fun pic(n: Node): Node? = if (n.img?.startsWith("asset:goico/") == true && n.w >= 140f && n.h >= 90f) n else n.ch.firstNotNullOfOrNull { pic(it) }
+                val hn = pic(base.root) ?: return@LaunchedEffect
+                val set = GO_HERO[hn.img!!.removePrefix("asset:goico/")] ?: return@LaunchedEffect
+                val bms = set.mapNotNull { s -> try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open("goico/$s.webp").use { BitmapFactory.decodeStream(it) } }?.asImageBitmap() } catch (e: Exception) { null } }
+                if (bms.isNotEmpty()) { cx.heroPlain = true; cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++ }
             }
             LaunchedEffect(base) {
                 val urls = HashSet<String>(); collect(base.root, urls); if (live != null) urls.addAll(GoLive.DIAL_URLS)
@@ -489,3 +497,10 @@ private fun kitPills(cd: Node): List<Node> {
     f(cd)
     return o.filter { pv -> o.count { kotlin.math.abs(it.y - pv.y) < 4f } >= 2 }
 }
+
+
+/** Landing pictures for modules that have several: the icon is the module's own picture, so the landing carries the others. */
+internal val GO_HERO = mapOf(
+    "goemergency" to listOf("gotow", "goassistroad", "goassistbike"),
+    "gofreight" to listOf("gofreight", "gofreightb"),
+)

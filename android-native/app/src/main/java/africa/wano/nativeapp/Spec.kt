@@ -22,11 +22,33 @@ class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float,
 class Act(val href: String?, val id: String?, val label: String, val sheet: Node? = null)
 
 class Node(
-    val id: Int, var x: Float, val y: Float, var w: Float, val h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
+    val id: Int, var x: Float, var y: Float, var w: Float, var h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
     val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
 class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
+
+/** The category banner, made taller (CnB: heroes bigger). Its contents stretch with it and everything below moves down, so nothing overlaps. */
+fun growHero(sp: Spec?, dy: Float = 90f): Spec? {
+    fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
+    fun find(n: Node): Node? = if (n.y in 60f..140f && n.w in 340f..400f && n.h in 170f..340f && n.r != null && n.bg.isNotEmpty() && hasTx(n)) n else n.ch.firstNotNullOfOrNull { find(it) }
+    fun content(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { content(it) }
+    val root = sp?.root ?: return sp; val hero = content(root)?.let { find(it) } ?: return sp
+    val top = hero.y; val h0 = hero.h; val bottom = top + h0
+    fun stretch(n: Node) { n.y = top + (n.y - top) * (h0 + dy) / h0; n.ch.forEach { stretch(it) } }   // inside the banner: positions scale with its height
+    fun shift(n: Node) { n.y += dy; n.ch.forEach { shift(it) } }
+    // siblings below the banner at every ancestor level
+    fun below(n: Node): Boolean {
+        if (n === hero) return true
+        var idx = -1; for ((i, c) in n.ch.withIndex()) if (below(c)) { idx = i; break }
+        if (idx < 0) return false
+        n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) shift(c) }
+        n.h += dy; return true
+    }
+    // the banner's own box grows at the end, after the walk found its ancestors
+    below(root); hero.ch.forEach { stretch(it) }; hero.h = h0 + dy
+    return Spec(sp.w, sp.vh, sp.h + dy, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
+}
 
 /** the page header's title pill must not run under the theme button (it did by 20dp on every compiled category page) */
 fun fixHeader(sp: Spec?): Spec? {

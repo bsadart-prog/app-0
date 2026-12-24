@@ -65,7 +65,7 @@ fun HeroManage(bizId: String, accent: Color, onClose: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().background(c.bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { Text("Pictures at the top of your page", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); Text("Close", style = t(14, 700, accent), modifier = Modifier.clickable { onClose() }.padding(8.dp)) }
-        Text(when (state) { "pending" -> "Waiting for WANO to approve. Your current pictures stay live until then."; "rejected" -> "Turned down: " + note.ifBlank { "Not accepted." } + " Change them and send again."; "approved" -> "Approved and live."; "draft" -> "Not sent yet."; else -> "Up to 5 pictures of your own work, shop or products. WANO checks each set before it shows." }, style = t(13, 500, c.muted))
+        Text(when (state) { "pending" -> "A person at WANO is checking these before they show."; "rejected" -> "Taken down: " + note.ifBlank { "Not accepted." } + " New pictures will be checked by a person first."; "approved" -> "Live on your page."; "draft" -> "Not sent yet."; else -> "Up to 5 pictures of your own work, shop or products. They go live straight away. If people report them, WANO checks." }, style = t(13, 500, c.muted))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until 5) {
                 val r = refs.getOrNull(i); val u = r?.let { Api.mediaUrl(it) }
@@ -79,8 +79,8 @@ fun HeroManage(bizId: String, accent: Color, onClose: () -> Unit) {
         if (msg.isNotBlank()) Text(msg, style = t(13, 600, c.text))
         Text(if (refs.size < 5) "Add a picture" else "Five is the limit", style = t(15, 700, c.bg), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (refs.size < 5 && !busy) accent else c.muted).clickable(enabled = refs.size < 5 && !busy) { pick.launch("image/*") }.padding(14.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         val can = state == "draft" && !busy
-        Text(if (refs.isEmpty() && state == "draft") "Remove all pictures" else "Send for approval", style = t(15, 700, c.bg), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (can) c.text else c.muted).clickable(enabled = can) {
-            sc.launch { busy = true; val (st, _) = Api.call("PUT", "/v1/businesses/$bizId", JSONObject().put("hero", JSONArray(refs))); msg = if (st == 200) (if (refs.isEmpty()) "Removed." else "Sent. You will get a note when WANO decides.") else "Not sent (code $st). Try again."; if (st == 200) load(); busy = false }
+        Text(if (refs.isEmpty() && state == "draft") "Remove all pictures" else "Publish", style = t(15, 700, c.bg), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (can) c.text else c.muted).clickable(enabled = can) {
+            sc.launch { busy = true; val (st, _) = Api.call("PUT", "/v1/businesses/$bizId", JSONObject().put("hero", JSONArray(refs))); msg = if (st == 200) (if (refs.isEmpty()) "Removed." else "Published.") else "Not sent (code $st). Try again."; if (st == 200) load(); busy = false }
         }.padding(14.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text("Pictures must be yours. No other shops' names or phone numbers, no pictures of children's faces, nothing misleading.", style = t(11, 500, c.muted))
     }

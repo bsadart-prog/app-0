@@ -286,15 +286,17 @@ internal class GoLive(val greetName: String?) {
     /** One vehicle at a time on a dial: the chosen one big and centred, its neighbours small and faded either side. */
     private fun dialNode(g: Node, tm: TextMeasurer, px: Float, light: Boolean): Node {
         val cab = mode == 1
-        val slugs = if (cab) listOf("cabpearl", "cabrwenzori", "cabexecutive") else listOf("hitchbike", "hitchcar")
-        val names = if (cab) listOf("Pearl", "Rwenzori", "Executive") else listOf("On a motobike", "In a car")
+        val boda = mode == 0
+        val slugs = if (cab) listOf("cabpearl", "cabrwenzori", "cabexecutive") else if (boda) listOf("goboda", "gotuk", "gorick") else listOf("hitchbike", "hitchcar")
+        val names = if (cab) listOf("Pearl", "Rwenzori", "Executive") else if (boda) listOf("Boda", "GoTuk · up to 3", "GoRick · cargo") else listOf("On a motobike", "In a car")
+        val asp = floatArrayOf(512f / 405f, 640f / 596f, 640f / 371f)
         val n = slugs.size; val pos = dialP; val mcol = Color(mcOf()); val ink = if (light) Color(0xFF1B2420) else Color(0xFFF2F7F4)
         val boxH = g.h + 58f; val imgH = 66f; val cx = g.x + g.w / 2f
         val kids = ArrayList<Node>(); var id = 920000
         for (i in 0 until n) {
             val rel = i - pos; val ar = Math.abs(rel); if (ar > 1.3f) continue
             val sc = 1f - .42f * minOf(ar, 1f); val al = (1f - .72f * minOf(ar, 1f)).coerceIn(0f, 1f)
-            val w = imgH * (if (cab) 2.6f else if (i == 0) 1.06f else 1.65f) * sc; val h = w / (if (cab) 2.6f else if (i == 0) 1.06f else 1.65f)
+            val ar0 = if (cab) 2.6f else if (boda) asp[i] else if (i == 0) 1.06f else 1.65f; val w = minOf(imgH * ar0, 96f) * sc; val h = w / ar0
             kids.add(imgNode(id++, cx + rel * 118f - w / 2f, g.y + 4f + (imgH - h) / 2f + 3f, w, h, al, "asset:goico/" + slugs[i]))
         }
         val nm = names[dialSel().coerceIn(0, n - 1)]; val tx = Tx(nm, 15f, 700, ink, 0f, false, false)
@@ -305,12 +307,14 @@ internal class GoLive(val greetName: String?) {
         return g.cp(h = boxH, bg = emptyList(), bd = null, ch = kids)
     }
 
+    /** The vehicle row for the open tab. GoBoda borrows whichever of the two compiled rows is there, so its three bikes get the same dial. */
+    private fun rowFor(root: Node): Node? = when (mode) { 1 -> findEid(root, "ghCls"); 2 -> findEid(root, "ghHv"); else -> (findEid(root, "ghCls")?.takeIf { it.h > 0f } ?: findEid(root, "ghHv")) }
     fun view(sp: Spec, tm: TextMeasurer, px: Float, light: Boolean): Spec {
-        var root = sp.root
+        var root = sp.root; val sp0 = root
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
-        findEid(root, if (mode == 1) "ghCls" else "ghHv")?.let { g -> if (mode != 0 && g.h > 0f) root = reflow(root, g.y + g.h, 58f) }
+        rowFor(root)?.let { g -> if (g.h > 0f) root = reflow(root, g.y + g.h, 58f) }
         val trackCol = Color(0xFF3B3B3B)
         val tmplOn = HashMap<String, Node>(); val tmplOff = HashMap<String, Node>()
         for (e in listOf("ghCls", "ghHv")) findEid(root, e)?.let { g -> g.ch.getOrNull(0)?.let { tmplOn[e] = it }; g.ch.getOrNull(1)?.let { tmplOff[e] = it } }
@@ -340,7 +344,7 @@ internal class GoLive(val greetName: String?) {
                 return n.cp(ch = n.ch.map { c -> if (c === a) { past = true; setTx(c, txt).cp(w = c.w + dx) } else if (past) shiftX(c, dx) else c })
             }
             if (n.eid == "ghCls" || n.eid == "ghHv") {
-                if ((n.eid == "ghCls") != (mode == 1) || n.h <= 0f) return n
+                if (n !== rowFor(sp0) && n.eid != rowFor(sp0)?.eid || n.h <= 0f) return n
                 return dialNode(n, tm, px, light)
             }
             // the distance slider: the web's native range input (8 px dark track, coral fill, round coral thumb), drawn at the value
@@ -364,7 +368,7 @@ internal class GoLive(val greetName: String?) {
         val r = sp.root
         for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) { val t = txAt(r, nm) ?: continue
             if (y >= t.y + t.h / 2f - 24f && y <= t.y + t.h / 2f + 24f && x >= 34f && x <= 378f) { val third = if (x < 148f) 0 else if (x < 266f) 1 else 2; if (third == i) { mode = i; return true } } }
-        findEid(r, if (mode == 1) "ghCls" else "ghHv")?.let { g -> if (mode != 0 && y >= g.y - 4f && y <= g.y + g.h + 4f && x >= g.x && x <= g.x + g.w) { dialStep(if (x < g.x + g.w * .4f) -1 else if (x > g.x + g.w * .6f) 1 else 1); return true } }
+        rowFor(r)?.let { g -> if (y >= g.y - 4f && y <= g.y + g.h + 4f && x >= g.x && x <= g.x + g.w) { dialStep(if (x < g.x + g.w * .4f) -1 else if (x > g.x + g.w * .6f) 1 else 1); return true } }
         sliderRect(sp)?.let { sr -> if (y >= sr[1] - 10f && y <= sr[1] + sr[3] + 10f && x >= 30f && x <= 382f) { km = kmAtX(sr, x); return true } }
         findEid(r, "ghGo")?.let { g -> if (x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h) { if (dest != null) mapOpen = true else wantTo++; return true } }
         for (nm in listOf("Home", "Work", "+ Save a place")) { val t = txAt(r, nm) ?: continue

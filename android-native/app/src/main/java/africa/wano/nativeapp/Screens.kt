@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -169,7 +170,7 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
         Top(b.name, listOf(b.where, if (b.verified) "Verified" else "").filter { it.isNotBlank() }.joinToString("  ·  "), accent, onBack)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             if (mine) item { Text("Manage pictures", style = t(13, 700, accent), modifier = Modifier.padding(20.dp, 10.dp, 20.dp, 0.dp).clickable { managing = true }) }
-            item { BizHero(try { JSONObject(b.raw).optJSONArray("hero")?.let { a -> (0 until a.length()).mapNotNull { Api.mediaUrl(a.optString(it)) } } } catch (e: Exception) { null } ?: emptyList(), accent, b.name) }
+            item { BizHero(b.id, try { JSONObject(b.raw).optJSONArray("hero")?.let { a -> (0 until a.length()).mapNotNull { Api.mediaUrl(a.optString(it)) } } } catch (e: Exception) { null } ?: emptyList(), accent, b.name) }
             val pics = b.media.mapNotNull { Api.mediaUrl(it) }
             if (pics.isNotEmpty()) item { LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(pics) { u -> AsyncImage(u, null, Modifier.height(210.dp).width(300.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) } } }
             item {
@@ -192,8 +193,8 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
 
 /** Top of a business page: the pictures WANO approved, one fading into the next; before any are approved, a clear frame that shows where they will go. */
 @Composable
-fun BizHero(urls: List<String>, accent: Color, name: String) {
-    val c = LocalWano.current
+fun BizHero(bizId: String, urls: List<String>, accent: Color, name: String) {
+    val c = LocalWano.current; val sc = rememberCoroutineScope(); var reported by remember { mutableStateOf(false) }
     var i by remember(urls) { mutableStateOf(0) }
     LaunchedEffect(urls) { while (urls.size > 1) { kotlinx.coroutines.delay(5000); i = (i + 1) % urls.size } }
     val shape = RoundedCornerShape(24.dp)
@@ -207,6 +208,7 @@ fun BizHero(urls: List<String>, accent: Color, name: String) {
             androidx.compose.animation.Crossfade(targetState = i, animationSpec = androidx.compose.animation.core.tween(1000), label = "hero") { k ->
                 AsyncImage(urls[k.coerceIn(0, urls.lastIndex)], null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
             }
+            Text(if (reported) "Reported" else "Report", style = t(10, 600, Color.White.copy(alpha = .8f)), modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = .35f)).clickable(enabled = !reported) { reported = true; sc.launch { Api.call("POST", "/v1/businesses/$bizId/hero/report", JSONObject().put("reason", "report")) } }.padding(6.dp, 3.dp))
             if (urls.size > 1) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 for (k in urls.indices) Box(Modifier.size(if (k == i) 16.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = if (k == i) .95f else .5f)))
             }

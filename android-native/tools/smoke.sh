@@ -82,7 +82,7 @@ for th in light dark; do
 done
 adb shell am start -n $P/africa.wano.nativeapp.MainActivity; sleep 4
 # Go: open, type a place
-adb shell input tap 540 2150; sleep 3; shot 06_go
+adb shell input tap 540 2150; sleep 14; shot 06_go
 adb shell input tap 540 330; sleep 3; shot 06b_go_after; adb shell input text kam; sleep 12; shot 07_go_search
 adb logcat -d -t 4000 > smoke/logcat.txt
 adb logcat -d -s WANO:I WANOCRASH:E AndroidRuntime:E > smoke/app.txt

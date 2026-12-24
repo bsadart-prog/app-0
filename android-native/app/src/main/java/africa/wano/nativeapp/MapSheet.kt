@@ -127,7 +127,7 @@ private fun styleJson(tiles: String, dark: Boolean, mc: String): String {
  {"id":"rt-case","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#000000","line-width":["interpolate",["linear"],["zoom"],8,3,14,5,17,7],"line-opacity":0.3}},
  {"id":"rt","type":"line","source":"rt","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$mc","line-width":["interpolate",["linear"],["zoom"],8,1.6,14,2.8,17,4]}},
  {"id":"pin-pulse","type":"circle","source":"pins","paint":{"circle-radius":16,"circle-color":["case",["==",["get","k"],"to"],"#F4FFFA","#FF8A75"],"circle-opacity":0.28}},
- {"id":"pin","type":"circle","source":"pins","paint":{"circle-radius":["case",["==",["get","k"],"to"],8,7],"circle-color":["case",["==",["get","k"],"to"],"#F4FFFA","#FF7A66"],"circle-stroke-color":["case",["==",["get","k"],"to"],"#1A1306","#ffffff"],"circle-stroke-width":2}},
+ {"id":"pin","type":"symbol","source":"pins","layout":{"icon-image":["case",["==",["get","k"],"to"],"pin-to","pin-from"],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-ignore-placement":true,"icon-size":0.62}},
  {"id":"pin-n","type":"symbol","source":"pins","layout":{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-anchor":"top","text-offset":[0,1],"text-optional":true,"text-max-width":8},"paint":{"text-color":"${P["tx"]}","text-halo-color":"${P["hl"]}","text-halo-width":1.5}},
  {"id":"bc-halo","type":"circle","source":"bc","filter":["has","r"],"paint":{"circle-radius":["get","r"],"circle-color":"$mc","circle-opacity":["*",["get","o"],0.22],"circle-stroke-color":"$mc","circle-stroke-width":1.6,"circle-stroke-opacity":["get","o"]}},
  {"id":"bc-dot","type":"circle","source":"bc","filter":["!",["has","r"]],"paint":{"circle-radius":4.5,"circle-color":"#ffffff","circle-stroke-color":"$mc","circle-stroke-width":2.5}},
@@ -297,6 +297,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     LaunchedEffect(styled, styleGen, route, sheetPx) {
         val m = map ?: return@LaunchedEffect; if (!styled) return@LaunchedEffect
         m.getStyle { s ->
+            if (s.getImage("pin-from") == null) { s.addImage("pin-from", wanoPinBitmap(0xFFFF7A66.toInt())); s.addImage("pin-to", wanoPinBitmap(if (dark) 0xFFF4FFFA.toInt() else 0xFF1A1306.toInt())) }
             s.getSourceAs<GeoJsonSource>("rt")?.setGeoJson(fc(feat(route)))
             s.getSourceAs<GeoJsonSource>("pins")?.setGeoJson(fc(pt(here[0], here[1], """{"k":"from","n":${JSONObject.quote(live.hereName)}}"""), pt(dest[0], dest[1], """{"k":"to","n":${JSONObject.quote(to.n)}}""")))
         }
@@ -336,7 +337,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             .widthIn(max = 376.dp).height(38.dp).clip(CircleShape)
             .background(if (dark) Color(0xF2101814) else Color(0xF5FFFFFF)).border(1.dp, if (dark) Color(0x42FFFFFF) else Color(0x383C2D14), CircleShape)   // frosted on the web (blur 20 + saturate): a phone map cannot blur what is under it, so the glass is made solid enough that map labels never compete with the text
             .padding(start = 8.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            StaticPin(22.dp, Color(0xFFF27D6B))
+            WanoPin(24.dp, Color(0xFFF27D6B))
             // the pickup stays put; only a destination too long for its window scrolls
             Text(live.hereName, style = t(13, 700, if (dark) Color(0xFFFF8A75) else Color(0xFFD2452F)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 130.dp))
             Text("to", style = t(13, 400, (if (dark) Color.White else Color(0xFF1A1306)).copy(alpha = .6f)), maxLines = 1)
@@ -580,4 +581,15 @@ private fun RideGlyph(i: Int, col: Color) {
                 drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * .12f, w * .82f); quadraticBezierTo(w * .32f, w * .45f, w * .5f, w * .82f); moveTo(w * .5f, w * .82f); quadraticBezierTo(w * .68f, w * .45f, w * .88f, w * .82f) }, col, style = st) }
         }
     }
+}
+
+
+/** WANO's favicon pin (outline pin, dot) as a map image: the tip sits on the bottom edge so it points at the place. */
+private fun wanoPinBitmap(color: Int): android.graphics.Bitmap {
+    val k = 1.5f; val bmp = android.graphics.Bitmap.createBitmap(90, 99, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(bmp); c.translate(-20f * k, -12f * k); c.scale(k, k)
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = android.graphics.Paint.Style.STROKE; strokeWidth = 7f; strokeJoin = android.graphics.Paint.Join.ROUND }
+    val path = android.graphics.Path().apply { moveTo(50f, 75f); lineTo(66.77f, 55.24f); arcTo(android.graphics.RectF(28f, 19f, 72f, 63f), 36f, 288f, false); close() }
+    c.drawPath(path, p); p.style = android.graphics.Paint.Style.FILL; c.drawCircle(50f, 41f, 6.5f, p)
+    return bmp
 }

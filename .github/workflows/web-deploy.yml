@@ -37,6 +37,8 @@ jobs:
           # nothing the old hubs shipped may go missing (fonts, data files)
           for f in /tmp/oldhubs/*.txt; do d=$(basename $f .txt); (cd site/$d && find . -type f | sort) > /tmp/new.txt; MISS=$(comm -23 $f /tmp/new.txt | grep -v '/s/\|/d/' | head -5); [ -z "$MISS" ] || { echo "MISSING in $d:"; echo "$MISS"; }; done
           cp root.html site/index.html
+          # the admin app is part of the bundle; its two screens files are refreshed from this repo so admin changes need no private-repo build
+          test -d site/admin && cp native/admin/ops.js native/admin/shell.js site/admin/ && grep -c 'Business pictures' site/admin/shell.js
           grep -c 'hb-kit' site/hub-food-groceries/hub.js site/hub-food-groceries/assets/hub.js 2>/dev/null || true
           du -sh site
       - name: Deploy to the preview Worker only (guard refuses any live domain)
@@ -57,4 +59,5 @@ jobs:
           sleep 20
           N=$(curl -sSfL https://wano-preview.wanoapp.workers.dev/hub-food-groceries/s/H3-C01.html | grep -c 'hb-kit' || true); echo "hb-kit on live H3-C01: $N"
           [ "$N" -ge 1 ]
+          A=$(curl -sSfL https://wano-preview.wanoapp.workers.dev/admin/shell.js | grep -c 'Business pictures' || true); echo "admin picture tab live: $A"
           gh workflow run native-pages.yml -R "$GITHUB_REPOSITORY"

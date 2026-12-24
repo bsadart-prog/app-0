@@ -103,7 +103,7 @@ fun App() {
     }
     // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
     var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
-    var faith by remember { mutableStateOf(false) }; var faithHub by remember { mutableStateOf("") }; var hubOpen by remember { mutableStateOf<String?>(null) }
+    var faith by remember { mutableStateOf(false) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
     var locTick by remember { mutableIntStateOf(0) }
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
@@ -194,8 +194,9 @@ fun App() {
         if (adv) AdvertiseScreen(village) { adv = false }
         if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub).toString(), "Faith") }
         hubOpen?.let { id -> Quattro.load(androidx.compose.ui.platform.LocalContext.current)[id]?.let { hd ->
-            HubChooser(hd, if (id == "H13") ({ faith = true }) else null, { cat -> openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
+            HubChooser(hd, if (id == "H13") ({ faith = true }) else null, { cat -> if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
+        sport?.let { sp -> SportsScreen(sp) { sport = null } }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
         pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }, onSheet = { kitOpen = it }) { pages = pages.dropLast(1) } }

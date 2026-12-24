@@ -161,10 +161,14 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
     var b by remember { mutableStateOf(seed) }
     var saved by remember { mutableStateOf(Favs.has(ctx, seed.id)) }
     LaunchedEffect(seed.id) { Api.get("/v1/businesses/${seed.id}", 30_000)?.let { try { b = parseBiz(JSONObject(it)) } catch (e: Exception) { } } }
+    var mine by remember { mutableStateOf(false) }; var managing by remember { mutableStateOf(false) }
+    LaunchedEffect(seed.id) { if (Auth.token?.isNotEmpty() == true) { val (st, tx) = Api.call("GET", "/v1/businesses/mine"); if (st == 200) mine = try { val a = JSONObject(tx).getJSONArray("businesses"); (0 until a.length()).any { a.getJSONObject(it).optString("id") == seed.id } } catch (e: Exception) { false } } }
+    if (managing) { HeroManage(seed.id, accent) { managing = false }; BackHandler { managing = false }; return }
     fun go(i: Intent) { try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { android.widget.Toast.makeText(ctx, "Nothing on this phone can do that", android.widget.Toast.LENGTH_SHORT).show() } }
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Top(b.name, listOf(b.where, if (b.verified) "Verified" else "").filter { it.isNotBlank() }.joinToString("  ·  "), accent, onBack)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+            if (mine) item { Text("Manage pictures", style = t(13, 700, accent), modifier = Modifier.padding(20.dp, 10.dp, 20.dp, 0.dp).clickable { managing = true }) }
             item { BizHero(try { JSONObject(b.raw).optJSONArray("hero")?.let { a -> (0 until a.length()).mapNotNull { Api.mediaUrl(a.optString(it)) } } } catch (e: Exception) { null } ?: emptyList(), accent, b.name) }
             val pics = b.media.mapNotNull { Api.mediaUrl(it) }
             if (pics.isNotEmpty()) item { LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(pics) { u -> AsyncImage(u, null, Modifier.height(210.dp).width(300.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) } } }

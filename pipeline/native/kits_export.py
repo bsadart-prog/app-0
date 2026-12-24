@@ -4,7 +4,7 @@ Output: android-native/app/src/main/assets/kits.json  { "H1-C04": [ {"k": "steps
 import json, os, sys, glob, re, inspect
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline', 'hubs'))
-import kits, kits2, kitfill
+import kits, kits2, kitfill, faithkits
 LOG = []
 names = [n for n, f in vars(kits).items() if inspect.isfunction(f) and f.__module__ == 'kits' and n not in ('kit', 'esc_', '_f')]
 def mk(name, f):
@@ -13,7 +13,9 @@ def mk(name, f):
     return g
 for n in names:
     g = mk(n, getattr(kits, n))
-    for m in (kits, kits2, kitfill): setattr(m, n, g)
+    for m in (kits, kits2, kitfill, faithkits): setattr(m, n, g)
+_fw = faithkits.fw
+faithkits.fw = mk('fw', _fw)
 out = {}
 for f in sorted(glob.glob(os.path.join(ROOT, 'pipeline', 'hubs', 'h*.hub.json'))):
     h = json.load(open(f, encoding='utf-8')); hid = h['id']

@@ -99,6 +99,7 @@ fun KitFace(c: KCard, acc: Color, modifier: Modifier = Modifier) {
     Column(modifier.clip(shape).background(Brush.verticalGradient(listOf(w.surface2, w.surface))).border(1.dp, acc.copy(alpha = .28f), shape).padding(16.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val T = c.title
         when (c.k) {
+            "fw" -> { Eyebrow(c.s(1), acc); FaithLive(c.s(0), acc, ink); if (c.s(2).isNotBlank()) Text(c.s(2), style = t(10, 500, ink.copy(alpha = .55f)), maxLines = 2) }
             "stamp" -> { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Box(Modifier.size(40.dp).clip(CircleShape).border(2.dp, acc, CircleShape), contentAlignment = Alignment.Center) { Text(c.s(2).ifBlank { "✓" }, style = t(20, 800, acc)) }; Column { Text(T, style = t(17, 800, ink)); Text(c.s(1), style = t(12, 500, ink.copy(alpha = .65f))) } } }
             "steps", "rail" -> { Eyebrow(T, acc); val it = c.arr(1).strs(); val on = c.n(2)
                 for ((i, x) in it.withIndex()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

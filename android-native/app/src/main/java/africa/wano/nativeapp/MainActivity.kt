@@ -115,7 +115,7 @@ fun App() {
     }
     // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
     var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
-    var faith by remember { mutableStateOf(false) }; var faithPage by remember { mutableStateOf<String?>(null) }; var chats by remember { mutableStateOf(false) }; var startRoom by remember { mutableStateOf(false) }; var room by remember { mutableStateOf<String?>(null) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
+    var faith by remember { mutableStateOf(false) }; var faithPage by remember { mutableStateOf<String?>(null) }; var chats by remember { mutableStateOf(false) }; var startRoom by remember { mutableStateOf(false) }; var trivia by remember { mutableStateOf<String?>(null) }; var room by remember { mutableStateOf<String?>(null) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
     var locTick by remember { mutableIntStateOf(0) }
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
@@ -206,10 +206,11 @@ fun App() {
         if (adv) AdvertiseScreen(village) { adv = false }
         if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub).toString(), "Faith") }
         hubOpen?.let { id -> Quattro.load(androidx.compose.ui.platform.LocalContext.current)[id]?.let { hd ->
-            HubChooser(hd, null, { cat -> if (id == "H16" && cat.route.endsWith("C01")) { chats = true } else if (id == "H16" && cat.route.endsWith("C07")) { startRoom = true } else if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
+            HubChooser(hd, null, { cat -> if (id == "H16" && cat.route.endsWith("C01")) { chats = true } else if (id == "H16" && cat.route.endsWith("C07")) { startRoom = true } else if (id == "H16") { trivia = mapOf("C02" to "topics", "C03" to "levels", "C04" to "mod", "C05" to "safety", "C06" to "name", "C08" to "me")[cat.route.takeLast(3)] } else if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
         faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val h = faithHub; faithPage = null; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), "Faith") }) }
+        trivia?.let { k -> TriviaPage(k, { trivia = null }, { trivia = null; chats = true }) }
         if (startRoom) RoomStartScreen { startRoom = false }
         if (chats) ChatsHome({ r -> room = r }, { chats = false })
         room?.let { r -> ChatRoomScreen(r) { room = null } }
@@ -217,7 +218,7 @@ fun App() {
         gomod?.let { k -> GoModuleScreen(k, { u -> gomod = null; openRaw(if (u.startsWith("/")) Cfg.SITE + u else u, GoMods.byKey(k)?.title ?: "Go") }, { gomod = null }) }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
-        pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }, onSheet = { kitOpen = it }) { pages = pages.dropLast(1) } }
+        pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }, onSheet = { kitOpen = it }, onBiz = { b -> pages = emptyList(); push(Dest.DBiz(b)) }) { pages = pages.dropLast(1) } }
         // a trade's own toolkit: a working native screen (calculators, logs, vault), reached from that trade's category page
         val tkHere = pages.lastOrNull()?.first?.let { Toolkits.forUrl(it) }
         if (tkHere != null && toolkit == null && !kitOpen) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }
@@ -228,7 +229,7 @@ fun App() {
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; sport = null; bus = false; gomod = null; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; trivia = null; sport = null; bus = false; gomod = null; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
                 when {
                     label.equals("Home", true) -> { clear(); homeTick++ }
                     label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }

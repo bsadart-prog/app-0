@@ -118,7 +118,7 @@ private fun fixedOf(n: Node, out: MutableList<Node>) { if (n.fixed) out.add(n) e
 
 /** Any WANO screen, drawn natively from its compiled spec. Links go back to the host (onLink gets an absolute url); nothing here is a web view. */
 @Composable
-internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onTool: (String, String) -> Unit = { _, _ -> }, onSheet: (Boolean) -> Unit = {}, onBack: () -> Unit) {
+internal fun PageScreen(url: String, title: String, onLink: (String, String) -> Unit, live: GoLive? = null, onMap: () -> Unit = {}, onTool: (String, String) -> Unit = { _, _ -> }, onSheet: (Boolean) -> Unit = {}, onBiz: (Biz) -> Unit = {}, onBack: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current; val d = LocalDensity.current; val tm = rememberTextMeasurer()
     var spec by remember { mutableStateOf<Spec?>(null) }   // kept across a theme flip: the new theme swaps in the moment it is ready
     var failed by remember(url) { mutableStateOf(false) }
@@ -267,6 +267,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 Box(Modifier.fillMaxSize().verticalScroll(sc)) {
                     // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
                     val extNow = extTick.intValue; val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
+                    Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().pointerInput(base) {
                         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final); val ch = e.changes.firstOrNull() ?: continue
                             if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
@@ -325,6 +326,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                                 }
                             }
                         }
+                    }
+                    if (live == null) LiveBizStrip(kitRoute, sp.ac ?: c.teal, onBiz)
                     }
                     if (live != null) GoFields(live, sp, s, c.dark) { onMap() }
                     if (kitNat != null && live == null) findEid(sp.root, "hbKit")?.let { kn ->

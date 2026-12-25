@@ -59,7 +59,7 @@ internal object ChatRooms {
             ChatRm("faith-$k", o.optString("name"), "Members of the " + o.optString("name") + " community", Color(rgb[0], rgb[1], rgb[2]), Color(rgb[0] / 3, rgb[1] / 3, rgb[2] / 3)) }.toList()
     }
     fun sports(): List<ChatRm> = SPORTS.map { (k, n) -> ChatRm("sports-$k", n, "Fans, players and officials", Color(0xFF1F9D55), Color(0xFF0B3A22)) }
-    val near = ChatRm("neighbours", "Near you", "Your street, your district, all of Uganda", Color(0xFFFF7A59), Color(0xFF5A1E0B))
+    val near = ChatRm("trivia", "Trivia", "One room, three levels: local, regional, national", Color(0xFFFF7A59), Color(0xFF5A1E0B))
     fun find(ctx: android.content.Context, slug: String): ChatRm? = if (slug == near.slug) near else (faith(ctx) + sports()).firstOrNull { it.slug == slug }
     private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("wano_chats", 0)
     fun picks(ctx: android.content.Context): Set<String> = prefs(ctx).getStringSet("picks", emptySet()) ?: emptySet()
@@ -102,9 +102,9 @@ internal fun ChatsHome(onOpen: (String) -> Unit, onBack: () -> Unit) {
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("NEAR YOU", style = t(13, 800, c.muted, 1.2), modifier = Modifier.padding(top = 4.dp)); row(ChatRooms.near, { onOpen(ChatRooms.near.slug) })
+            Text("THE ROOM", style = t(13, 800, c.muted, 1.2), modifier = Modifier.padding(top = 4.dp)); row(ChatRooms.near, { onOpen(ChatRooms.near.slug) })
             group("FAITH", "faith", faith); group("SPORTS", "sports", sports)
-            Text("Your first name and the first letter of your second name are what others see.", style = t(11, 500, c.muted), modifier = Modifier.padding(top = 10.dp))
+            Text("In Faith and Sports rooms others see your first name and the first letter of your second name. In Trivia you choose your real name or an alias.", style = t(11, 500, c.muted), modifier = Modifier.padding(top = 10.dp))
         }
     }
 }

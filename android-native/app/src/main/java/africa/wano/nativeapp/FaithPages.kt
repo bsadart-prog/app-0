@@ -77,12 +77,12 @@ internal fun FaithPageScreen(key: String, onBack: () -> Unit, onChat: (String) -
     val acc = Color(rgb[0], rgb[1], rgb[2]); val deep = Color(rgb[0] / 4, rgb[1] / 4, rgb[2] / 4)
     val tools = remember(key) { toolsOf(key) }; var tab by remember(key) { mutableStateOf(0) }
     // billboard-ready: thin with words only; opens up smoothly when the faith's pictures are pushed onto it (WANO admin, and later the leaders)
+    val art = remember(key) { if (key == "islam") HeroArt.load(ctx, "H13-C01") else null }
     val cat = remember(key) { "H13-C%02d".format(FAITH_ORDER.indexOf(key) + 1) }
     var pics by remember(key) { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(key) { val out = ArrayList<android.graphics.Bitmap>(); for (u in Api.heroPics(cat)) try { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1000).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { out.add(it) } } catch (e: Exception) { }; pics = out }
     val heroH by animateDpAsState(if (pics.isEmpty() && art == null) 200.dp else 290.dp, tween(520, easing = FastOutSlowInEasing), label = "heroH")
     var pi by remember(key) { mutableStateOf(0) }; LaunchedEffect(pics) { while (pics.size > 1) { delay(5000); pi = (pi + 1) % pics.size } }
-    val art = remember(key) { if (key == "islam") HeroArt.load(ctx, "H13-C01") else null }
     val tr = rememberInfiniteTransition(label = "faith")
     val spin by tr.animateFloat(0f, 360f, infiniteRepeatable(tween(60000, easing = LinearEasing)), label = "spin")
     val drift by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "drift")

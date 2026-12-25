@@ -114,7 +114,7 @@ fun App() {
     }
     // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
     var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
-    var faith by remember { mutableStateOf(false) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
+    var faith by remember { mutableStateOf(false) }; var faithPage by remember { mutableStateOf<String?>(null) }; var chats by remember { mutableStateOf(false) }; var room by remember { mutableStateOf<String?>(null) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
     var locTick by remember { mutableIntStateOf(0) }
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
@@ -205,9 +205,12 @@ fun App() {
         if (adv) AdvertiseScreen(village) { adv = false }
         if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub).toString(), "Faith") }
         hubOpen?.let { id -> Quattro.load(androidx.compose.ui.platform.LocalContext.current)[id]?.let { hd ->
-            HubChooser(hd, if (id == "H13") ({ faith = true }) else null, { cat -> if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
+            HubChooser(hd, null, { cat -> if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
+        faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val h = faithHub; faithPage = null; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), "Faith") }) }
+        if (chats) ChatsHome({ r -> room = r }, { chats = false })
+        room?.let { r -> ChatRoomScreen(r) { room = null } }
         if (bus) GoBusScreen { bus = false }
         gomod?.let { k -> GoModuleScreen(k, { u -> gomod = null; openRaw(if (u.startsWith("/")) Cfg.SITE + u else u, GoMods.byKey(k)?.title ?: "Go") }, { gomod = null }) }
         if (notes) NotesScreen { notes = false }
@@ -218,18 +221,19 @@ fun App() {
         if (tkHere != null && toolkit == null && !kitOpen) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }
         toolkit?.let { tk -> Toolkits.load(ctx, tk)?.let { spec0 -> ToolkitScreen(spec0, tkRole, tkTool) { toolkit = null; tkRole = -1; tkTool = null } } }
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
-        val cover = goOpen || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
+        val cover = goOpen || chats || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false }
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null }
                 when {
                     label.equals("Home", true) -> clear()
                     label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }
                     label.equals("Go", true) -> { val was = goOpen && stack.isEmpty() && pages.isEmpty() && !profile; clear(); goOpen = !was }
                     label.equals("Profile", true) || label.equals("Account", true) -> { clear(); profile = true }
-                    else -> android.widget.Toast.makeText(ctx, "Chats open in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                    label.equals("Chats", true) -> { clear(); chats = true }
+                    else -> clear()
                 }
             }
         }
@@ -247,3 +251,5 @@ fun quattroHexa(label: String, hubmap: Map<String, String>): Pair<String, String
     val r = hubmap["hub:$n"] ?: hubmap[n] ?: return null
     return n to r
 }
+
+internal val FAITH_ORDER = listOf("islam","catholic","anglican","pentecostal","sda","baptist","presbyterian","methodist","salvation-army","lutheran","jehovahs-witnesses","orthodox","bahai","hindu","jewish-abayudaya","traditional")

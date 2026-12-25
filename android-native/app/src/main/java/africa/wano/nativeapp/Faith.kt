@@ -139,7 +139,7 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
     Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) c.teal else c.surface2).clickable { click() }.padding(14.dp, 8.dp)) { Text(text, style = t(13, 600, if (on) c.bg else c.text)) }
 }
 
-@Composable private fun PrayerTab() {
+@Composable internal fun PrayerTab() {
     val c = LocalWano.current; val ctx = LocalContext.current
     val loc = remember { Locate.last(ctx) }
     val lat = loc?.latitude ?: FaithCalc.KLA_LAT; val lon = loc?.longitude ?: FaithCalc.KLA_LON
@@ -185,7 +185,7 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
     }
 }
 
-@Composable private fun ZakatTab() {
+@Composable internal fun ZakatTab() {
     val c = LocalWano.current
     var cash by remember { mutableStateOf("") }; var gold by remember { mutableStateOf("") }; var silver by remember { mutableStateOf("") }
     var trade by remember { mutableStateOf("") }; var recv by remember { mutableStateOf("") }; var debts by remember { mutableStateOf("") }
@@ -209,7 +209,7 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
     }
 }
 
-@Composable private fun FitrUshrTab() {
+@Composable internal fun FitrUshrTab() {
     val c = LocalWano.current
     var people by remember { mutableStateOf("") }; var price by remember { mutableStateOf("") }
     var harvest by remember { mutableStateOf("") }; var perKg by remember { mutableStateOf("") }; var irrigated by remember { mutableStateOf(false) }
@@ -232,7 +232,7 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
     }
 }
 
-@Composable private fun SadaqahTab() {
+@Composable internal fun SadaqahTab() {
     val c = LocalWano.current; val ctx = LocalContext.current
     val sp = remember { ctx.getSharedPreferences("wano", 0) }
     fun load(): List<Triple<Long, Double, String>> = try { val a = JSONArray(sp.getString("sadaqah", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Triple(o.getLong("t"), o.getDouble("a"), o.optString("n")) } } catch (e: Exception) { emptyList() }

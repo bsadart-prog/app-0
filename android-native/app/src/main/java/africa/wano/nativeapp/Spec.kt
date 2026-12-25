@@ -22,7 +22,7 @@ class Tx(val t: String, val fs: Float, val fw: Int, val c: Color, val ls: Float,
 class Act(val href: String?, val id: String?, val label: String, val sheet: Node? = null)
 
 class Node(
-    val id: Int, var x: Float, var y: Float, var w: Float, var h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
+    val id: Int, var x: Float, var y: Float, var w: Float, var h: Float, var o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
     val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, var ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
@@ -35,6 +35,25 @@ fun growHero(sp: Spec?, dy: Float = 90f): Spec? {
     fun content(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { content(it) }
     val root = sp?.root ?: return sp; val hero = content(root)?.let { find(it) } ?: return sp
     val top = hero.y; val h0 = hero.h; val bottom = top + h0
+    // a banner with no picture in it is only text on a colour: fit it to its text instead of padding it (the big empty red block)
+    fun art(n: Node): Boolean = n.img != null || n.bgImg != null || n.svg != null || n.cv != null || n.ch.any { art(it) }
+    fun lowest(n: Node): Float = maxOf(if (n.tx != null) n.y + n.h else 0f, n.ch.maxOfOrNull { lowest(it) } ?: 0f)
+    if (!art(hero)) {
+        val fit = (lowest(hero) + 24f).coerceAtLeast(top + 96f) - top
+        if (fit >= h0 - 2f) return sp
+        val d = fit - h0
+        fun clampH(n: Node) { n.ch.forEach { c -> if (c.y + c.h > top + fit) c.h = (top + fit - c.y).coerceAtLeast(1f); clampH(c) } }
+        fun shiftN(n: Node) { n.y += d; n.ch.forEach { shiftN(it) } }
+        fun belowN(n: Node): Boolean {
+            if (n === hero) return true
+            var idx = -1; for ((i, c) in n.ch.withIndex()) if (belowN(c)) { idx = i; break }
+            if (idx < 0) return false
+            n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) shiftN(c) }
+            n.h += d; return true
+        }
+        belowN(root); hero.h = fit; clampH(hero)
+        return Spec(sp.w, sp.vh, sp.h + d, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
+    }
     fun stretch(n: Node) { n.y = top + (n.y - top) * (h0 + dy) / h0; n.ch.forEach { stretch(it) } }   // inside the banner: positions scale with its height
     fun shift(n: Node) { n.y += dy; n.ch.forEach { shift(it) } }
     // siblings below the banner at every ancestor level
@@ -232,4 +251,11 @@ fun fixCap(sp: Spec?): Spec? {
     }
     below(root); pill.h += need
     return Spec(sp.w, sp.vh, sp.h + need, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
+}
+
+/** reveal-on-scroll sections were captured half-faded (CnB: "super faint"): a container carrying text that is under 90% opaque is made solid */
+fun unfade(sp: Spec?): Spec? {
+    fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
+    fun walk(n: Node) { if (n.o in 0.04f..0.9f && n.h > 20f && !n.fixed && hasTx(n)) n.o = 1f; n.ch.forEach { walk(it) } }
+    sp?.root?.let { walk(it) }; return sp
 }

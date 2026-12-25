@@ -339,9 +339,9 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
             .padding(start = 8.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             WanoPin(24.dp, Color(0xFFF27D6B))
             // the pickup stays put; only a destination too long for its window scrolls
-            Text(live.hereName, style = t(13, 700, if (dark) Color(0xFFFF8A75) else Color(0xFFD2452F)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 130.dp))
+            Text(live.hereName, style = t(13, 700, if (dark) Color(0xFFFF8A75) else Color(0xFFD2452F)), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Text("to", style = t(13, 400, (if (dark) Color.White else Color(0xFF1A1306)).copy(alpha = .6f)), maxLines = 1)
-            Box(Modifier.weight(1f).clipToBounds()) { Text(to.n, style = t(13, 700, if (dark) Color(0xFFF4FFFA) else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp)) }
+            Box(Modifier.weight(1.3f, fill = false).clipToBounds()) { Text(to.n, style = t(13, 700, if (dark) Color(0xFFF4FFFA) else Color(0xFF1A1306)), maxLines = 1, softWrap = false, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, velocity = 36.dp)) }
             Box(Modifier.size(28.dp).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0x1F1A1306)).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(13.dp).drawBehind { val c = if (dark) Color.White else Color(0xFF1A1306); val w = 2.dp.toPx(); drawLine(c, Offset(0f, 0f), Offset(size.width, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round); drawLine(c, Offset(size.width, 0f), Offset(0f, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round) })
             }
@@ -589,7 +589,7 @@ private fun wanoPinBitmap(color: Int): android.graphics.Bitmap {
     val k = 1.5f; val bmp = android.graphics.Bitmap.createBitmap(90, 99, android.graphics.Bitmap.Config.ARGB_8888)
     val c = android.graphics.Canvas(bmp); c.translate(-20f * k, -12f * k); c.scale(k, k)
     val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = android.graphics.Paint.Style.STROKE; strokeWidth = 7f; strokeJoin = android.graphics.Paint.Join.ROUND }
-    val path = android.graphics.Path().apply { moveTo(50f, 75f); lineTo(66.77f, 55.24f); arcTo(android.graphics.RectF(28f, 19f, 72f, 63f), 36f, 288f, false); close() }
+    val path = android.graphics.Path().apply { moveTo(50f, 75f); lineTo(66.77f, 55.24f); arcTo(android.graphics.RectF(28f, 19f, 72f, 63f), 40.3f, -260.6f, false); close() }
     c.drawPath(path, p); p.style = android.graphics.Paint.Style.FILL; c.drawCircle(50f, 41f, 6.5f, p)
     return bmp
 }

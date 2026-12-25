@@ -30,7 +30,8 @@ class Spec(val w: Float, val vh: Float, var h: Float, val bg: Color, val root: N
 
 /** A banner that can breathe: thin when it carries only words, taller when pictures are pushed onto it (the page animates between the two with setExtra). */
 class HeroLay(val hero: Node, val sp: Spec, val fit: Float, val tall: Float, private val ovl: List<Pair<Node, Float>>, private val mv: List<Pair<Node, Float>>, private val anc: List<Pair<Node, Float>>, private val baseH: Float) {
-    fun setExtra(e: Float) { hero.h = fit + e; for ((n, b) in ovl) n.h = b + e; for ((n, y) in mv) n.y = y + e; for ((n, h) in anc) n.h = h + e; sp.h = baseH + e }
+    var cur = 0f
+    fun setExtra(e: Float) { cur = e; hero.h = fit + e; for ((n, b) in ovl) n.h = b + e; for ((n, y) in mv) n.y = y + e; for ((n, h) in anc) n.h = h + e; sp.h = baseH + e }
 }
 
 /** the banner node of a compiled page: the first big rounded card with words in it under the header */

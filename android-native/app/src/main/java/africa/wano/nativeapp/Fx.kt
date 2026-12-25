@@ -156,7 +156,7 @@ fun WanoPin(size: androidx.compose.ui.unit.Dp, color: androidx.compose.ui.graphi
             drawOval(color.copy(alpha = .9f * (1f - p)), androidx.compose.ui.geometry.Offset((50f - 26f * sc) * u, (77f - 7.5f * sc) * u), androidx.compose.ui.geometry.Size(52f * sc * u, 15f * sc * u), style = androidx.compose.ui.graphics.drawscope.Stroke(2.2f * u)) }
         val path = androidx.compose.ui.graphics.Path().apply {
             moveTo(50f * u, 75f * u); lineTo(66.77f * u, 55.24f * u)
-            arcTo(androidx.compose.ui.geometry.Rect(28f * u, 19f * u, 72f * u, 63f * u), 36f, 288f, false); close() }
+            arcTo(androidx.compose.ui.geometry.Rect(28f * u, 19f * u, 72f * u, 63f * u), 40.3f, -260.6f, false); close() }
         drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(7f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(color, 6.5f * u * (1f + .3f * kotlin.math.sin(t * 6.2832f).coerceAtLeast(0f)), androidx.compose.ui.geometry.Offset(50f * u, 41f * u))
     }

@@ -298,7 +298,7 @@ internal class GoLive(val greetName: String?) {
         for (i in 0 until n) {
             val rel = i - pos; val ar = Math.abs(rel); if (ar > 1.3f) continue
             val sc = 1f - .42f * minOf(ar, 1f); val al = (1f - .72f * minOf(ar, 1f)).coerceIn(0f, 1f)
-            val ar0 = if (cab) 2.6f else if (boda) asp[i] else if (i == 0) 1.06f else 1.65f; val w = minOf(Math.sqrt(5600.0 * ar0).toFloat(), 124f) * sc; val h = w / ar0
+            val ar0 = if (cab) 2.6f else if (boda) asp[i] else if (i == 0) 1.06f else 1.65f; val w = minOf(56f * ar0, 128f) * sc; val h = w / ar0
             kids.add(imgNode(id++, cx + rel * 118f - w / 2f, g.y + 4f + (imgH - h) / 2f + 3f, w, h, al, "asset:goico/" + slugs[i]))
         }
         val nm = names[dialSel().coerceIn(0, n - 1)]; val tx = Tx(nm, 15f, 700, ink, 0f, false, false)

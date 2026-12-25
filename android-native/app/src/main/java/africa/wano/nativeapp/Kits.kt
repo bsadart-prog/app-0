@@ -173,7 +173,7 @@ fun KitSheetN(card: KCard, acc: Color, tool: String?, onClose: () -> Unit, onToo
     var pick by remember(card) { mutableIntStateOf(card.n(2)) }
     var range by remember(card) { mutableIntStateOf(0) }
     val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(indication = null, interactionSource = none) { onClose() }) {
+    Box(Modifier.fillMaxSize().padding(bottom = with(androidx.compose.ui.platform.LocalDensity.current) { NavGeo.px.toDp() }).background(Color(0x99000000)).clickable(indication = null, interactionSource = none) { onClose() }) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.bg).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.padding(20.dp, 18.dp, 20.dp, 132.dp)) {
             Text(card.title.replaceFirstChar { it.uppercase() }, style = t(20, 800, ink))
             Spacer(Modifier.height(10.dp))

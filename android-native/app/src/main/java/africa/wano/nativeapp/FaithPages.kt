@@ -80,8 +80,9 @@ internal fun FaithPageScreen(key: String, onBack: () -> Unit, onChat: (String) -
     val cat = remember(key) { "H13-C%02d".format(FAITH_ORDER.indexOf(key) + 1) }
     var pics by remember(key) { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(key) { val out = ArrayList<android.graphics.Bitmap>(); for (u in Api.heroPics(cat)) try { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1000).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { out.add(it) } } catch (e: Exception) { }; pics = out }
-    val heroH by animateDpAsState(if (pics.isEmpty()) 200.dp else 290.dp, tween(520, easing = FastOutSlowInEasing), label = "heroH")
+    val heroH by animateDpAsState(if (pics.isEmpty() && art == null) 200.dp else 290.dp, tween(520, easing = FastOutSlowInEasing), label = "heroH")
     var pi by remember(key) { mutableStateOf(0) }; LaunchedEffect(pics) { while (pics.size > 1) { delay(5000); pi = (pi + 1) % pics.size } }
+    val art = remember(key) { if (key == "islam") HeroArt.load(ctx, "H13-C01") else null }
     val tr = rememberInfiniteTransition(label = "faith")
     val spin by tr.animateFloat(0f, 360f, infiniteRepeatable(tween(60000, easing = LinearEasing)), label = "spin")
     val drift by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "drift")
@@ -108,7 +109,8 @@ internal fun FaithPageScreen(key: String, onBack: () -> Unit, onChat: (String) -
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .30f)).clickable { onChat("faith-$key") }.padding(horizontal = 14.dp, vertical = 9.dp)) { Text("Join the room", style = t(13, 800, Color.White)) }
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(22.dp, 0.dp, 22.dp, 20.dp)) {
+            if (art != null && pics.isEmpty()) Image(art, null, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 10.dp).height(170.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomEnd)
+            Column(Modifier.align(Alignment.BottomStart).padding(22.dp, 0.dp, if (art != null && pics.isEmpty()) 150.dp else 22.dp, 20.dp)) {
                 Text(d.optString("term").uppercase() + "S · " + d.optString("leader").uppercase(), style = t(10, 800, Color.White.copy(alpha = .8f), 1.4), maxLines = 1)
                 Text(d.optString("name"), style = t(if (d.optString("name").length > 18) 23 else 29, 900, Color.White), maxLines = 2)
                 Text(d.optString("tag"), style = t(12, 500, Color.White.copy(alpha = .9f)), maxLines = 1)

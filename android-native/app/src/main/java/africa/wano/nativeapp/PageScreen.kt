@@ -174,6 +174,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             var kitSel by remember(base) { mutableStateOf<Node?>(null) }
             var kitCard by remember(base) { mutableStateOf<KCard?>(null) }
             val kitRoute = remember(url) { Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) }
+            val art = remember(kitRoute) { if (live == null) HeroArt.load(ctx, kitRoute) else null }; var picsOn by remember(base) { mutableStateOf(false) }
+            LaunchedEffect(base, art) { if (art != null) base.hl?.let { hl -> if (hl.cur < hl.tall) androidx.compose.animation.core.Animatable(hl.cur).animateTo(hl.tall, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { hl.setExtra(value); extTick.intValue++; cx.redraw.intValue++ } } }
             val kitNat = remember(kitRoute) { kitRoute?.let { KitData.forRoute(ctx, it) } }
             cx.nativeKit = kitNat != null && live == null
             LaunchedEffect(kitCard) { onSheet(kitCard != null || kitSel != null) }
@@ -190,7 +192,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 } catch (e: Exception) { }
                 if (bms.isNotEmpty()) { cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++
                     // pictures were pushed onto this banner: it opens up to take them, smoothly, and everything under it moves down with it
-                    base.hl?.let { hl -> androidx.compose.animation.core.Animatable(0f).animateTo(hl.tall, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { hl.setExtra(value); extTick.intValue++; cx.redraw.intValue++ } } }
+                    picsOn = true; base.hl?.let { hl -> if (hl.cur < hl.tall) androidx.compose.animation.core.Animatable(hl.cur).animateTo(hl.tall, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { hl.setExtra(value); extTick.intValue++; cx.redraw.intValue++ } } }
             }
             // a Go module's landing picture: where the module has more than one picture, the icon keeps its own and the landing shows the rest in turn (never the same picture twice)
             LaunchedEffect(base) {
@@ -329,6 +331,12 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                     }
                     if (live == null) LiveBizStrip(kitRoute, sp.ac ?: c.teal, onBiz)
                     }
+                    if (live == null && art != null && !picsOn) base.hl?.let { hl ->
+                        val e = extTick.intValue; val prog = ((hl.hero.h - hl.fit) / hl.tall).coerceIn(0f, 1f)
+                        if (prog > 0.02f) Box(Modifier.absoluteOffset { androidx.compose.ui.unit.IntOffset((hl.hero.x * s).roundToInt(), (hl.hero.y * s).roundToInt()) }.width(with(d) { (hl.hero.w * s).toDp() }).height(with(d) { (hl.hero.h * s).toDp() }), contentAlignment = androidx.compose.ui.Alignment.BottomEnd) {
+                            androidx.compose.foundation.Image(art, null, Modifier.padding(end = 12.dp, bottom = 6.dp).height(with(d) { ((hl.hero.h - hl.fit + 30f) * s).toDp() }).widthIn(max = with(d) { (hl.hero.w * .5f * s).toDp() }).graphicsLayer { alpha = prog }, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = androidx.compose.ui.Alignment.BottomEnd)
+                        }
+                    }
                     if (live != null) GoFields(live, sp, s, c.dark) { onMap() }
                     if (kitNat != null && live == null) findEid(sp.root, "hbKit")?.let { kn ->
                         val dn = findEid(sp.root, "hbDots"); val bot = maxOf(kn.y + kn.h, (dn?.let { it.y + it.h } ?: 0f)) + 6f
@@ -399,7 +407,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         BizSheet(bizI, cx, capOrg, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
                     } else {
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
-                    val off = maxOf(0f, hPx / s - sp.vh)   // a tall sheet hangs from the top, under the status bar, instead of being pushed up beneath it
+                    val off0 = hPx / s - sp.vh; val off = if (off0 < 0f && sn.y <= 12f) 0f else off0   // a full-height sheet hangs from the top; a bottom sheet (sign in, pickers) rides up so it clears the bar and the Go button
                     Canvas(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
                     }

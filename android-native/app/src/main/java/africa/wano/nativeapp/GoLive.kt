@@ -216,7 +216,8 @@ internal class GoLive(val greetName: String?) {
     var hv by mutableIntStateOf(0)              // Hitch: 0 motobike, 1 car
     var bk by mutableIntStateOf(0)              // GoBoda: 0 boda, 1 GoTuk, 2 GoRick
     var dialP by mutableFloatStateOf(0f)        // the vehicle dial's position (fractional while it turns)
-    companion object { val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar", "goboda", "gotuk", "gorick").map { "asset:goico/$it" } }
+    var topTick by mutableIntStateOf(0)
+    companion object { @Volatile var wantMode = -1; const val DIAL_X = 66f; val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar", "goboda", "gotuk", "gorick").map { "asset:goico/$it" } }
     fun dialSel(): Int = if (mode == 1) cls else if (mode == 0) bk else hv
     fun dialN(): Int = if (mode == 1 || mode == 0) 3 else 2
     fun dialStep(by: Int) { val n = dialN(); val v = ((dialSel() + by) % n + n) % n; if (mode == 1) cls = v else if (mode == 0) bk = v else hv = v }
@@ -292,17 +293,17 @@ internal class GoLive(val greetName: String?) {
         val names = if (cab) listOf("Pearl", "Rwenzori", "Executive") else if (boda) listOf("Boda", "GoTuk · up to 3", "GoRick · cargo") else listOf("On a motobike", "In a car")
         val asp = floatArrayOf(512f / 405f, 640f / 596f, 640f / 371f)
         val n = slugs.size; val pos = dialP; val mcol = Color(mcOf()); val ink = if (light) Color(0xFF1B2420) else Color(0xFFF2F7F4)
-        val boxH = g.h + 58f; val imgH = 66f; val cx = g.x + g.w / 2f
+        val boxH = g.h + DIAL_X; val imgH = 74f; val cx = g.x + g.w / 2f
         val kids = ArrayList<Node>(); var id = 920000
         for (i in 0 until n) {
             val rel = i - pos; val ar = Math.abs(rel); if (ar > 1.3f) continue
             val sc = 1f - .42f * minOf(ar, 1f); val al = (1f - .72f * minOf(ar, 1f)).coerceIn(0f, 1f)
-            val ar0 = if (cab) 2.6f else if (boda) asp[i] else if (i == 0) 1.06f else 1.65f; val w = minOf(imgH * ar0, 96f) * sc; val h = w / ar0
+            val ar0 = if (cab) 2.6f else if (boda) asp[i] else if (i == 0) 1.06f else 1.65f; val w = minOf(Math.sqrt(5600.0 * ar0).toFloat(), 124f) * sc; val h = w / ar0
             kids.add(imgNode(id++, cx + rel * 118f - w / 2f, g.y + 4f + (imgH - h) / 2f + 3f, w, h, al, "asset:goico/" + slugs[i]))
         }
         val nm = names[dialSel().coerceIn(0, n - 1)]; val tx = Tx(nm, 15f, 700, ink, 0f, false, false)
-        kids.add(txtNode(id++, cx - width(tm, tx, nm, px) / 2f, g.y + imgH + 10f, width(tm, tx, nm, px) + 2f, 20f, tx))
-        for (i in 0 until n) kids.add(rect(id++, cx + (i - (n - 1) / 2f) * 12f - 3f, g.y + imgH + 36f, 6f, 6f, if (i == dialSel()) mcol else ink.copy(alpha = .25f)))
+        kids.add(txtNode(id++, cx - width(tm, tx, nm, px) / 2f, g.y + imgH + 8f, width(tm, tx, nm, px) + 2f, 20f, tx))
+        for (i in 0 until n) kids.add(rect(id++, cx + (i - (n - 1) / 2f) * 12f - 3f, g.y + imgH + 34f, 6f, 6f, if (i == dialSel()) mcol else ink.copy(alpha = .25f)))
         val chev = Tx("‹", 26f, 600, mcol, 0f, false, false); val chev2 = Tx("›", 26f, 600, mcol, 0f, false, false)
         kids.add(txtNode(id++, g.x + 6f, g.y + 18f, 18f, 30f, chev)); kids.add(txtNode(id++, g.x + g.w - 22f, g.y + 18f, 18f, 30f, chev2))
         return g.cp(h = boxH, bg = emptyList(), bd = null, ch = kids)
@@ -316,11 +317,11 @@ internal class GoLive(val greetName: String?) {
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
         var row0 = rowFor(root)?.takeIf { it.h > 0f }
-        if (row0 != null) root = reflow(root, row0.y + row0.h, 58f)
+        if (row0 != null) root = reflow(root, row0.y + row0.h, DIAL_X)
         else if (mode == 0) { // the compiled page holds no vehicle row for GoBoda: the three bikes get one made here, under the tabs
-            txAt(root, "GoBoda")?.let { t -> val y = t.y + t.h / 2f + 34f
+            txAt(root, "GoBoda")?.let { t -> val y = t.y + t.h / 2f + 28f
                 val g = imgNode(919999, 34f, y, 344f, 50f, 1f, "").cp(img = null, eid = "ghCls")
-                root = reflow(root, y, 108f); root = root.cp(ch = root.ch + g); row0 = g }
+                root = reflow(root, y - 4f, 50f + DIAL_X); root = root.cp(ch = root.ch + g); row0 = g }
         }
         // each tab's own picture, where the compiled page left the space empty
         for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) txAt(root, nm)?.let { t ->
@@ -496,6 +497,7 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
     val name = Auth.user?.optString("name")?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() }
     val live = remember { GoLive(name) }
     LaunchedEffect(Unit) { Geo.load(ctx) }
+    LaunchedEffect(visible) { if (visible && GoLive.wantMode >= 0) { live.mode = GoLive.wantMode; GoLive.wantMode = -1; live.topTick++ } }
     LaunchedEffect(Unit) { live.fares = Fares.load() }
     LaunchedEffect(village) { if (village != null) { val l = Locate.last(ctx); live.setHere(village, l?.latitude ?: 0.3476, l?.longitude ?: 32.5825) } }
     LaunchedEffect(Unit) { while (true) { delay(7000); live.riders = (live.riders + if (Math.random() < .5) -1 else 1).coerceIn(3, 9) } }
@@ -514,7 +516,7 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
         live.resume = t; showMap = true
     }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { translationY = (1f - p) * size.height; alpha = .2f + .8f * p }) {
-        PageScreen(live.url, "Go", onOpen, live, onMap = { showMap = true }, onBack = onClose)
+        PageScreen(live.url, "Go", { u, l -> if (u.contains("001-pickup")) { live.mode = if (u.contains("tab=cab")) 1 else 0; live.topTick++ } else onOpen(u, l) }, live, onMap = { showMap = true }, onBack = onClose)
         ModSheet(live, onOpen)
         if (showMap) MapSheet(live, dk, onOpen) { showMap = false }
     }

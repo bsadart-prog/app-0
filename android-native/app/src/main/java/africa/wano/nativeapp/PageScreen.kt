@@ -90,7 +90,7 @@ object Pages {
         synchronized(mem) { mem[ck] }?.let { return@withContext it }
         val f = fileOf(ck)
         if (f != null && f.exists()) {
-            val sp = try { growHero(fixHeader(SpecParser.parse(f.readText()))) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
+            val sp = try { fixCap(growHero(fixHeader(SpecParser.parse(f.readText())))) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
             if (sp != null) {
                 synchronized(mem) { mem[ck] = sp }
                 if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
@@ -98,7 +98,7 @@ object Pages {
             }
         }
         val t = fetch(k, ck, dark) ?: return@withContext null
-        val sp = try { growHero(fixHeader(SpecParser.parse(t))) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
+        val sp = try { fixCap(growHero(fixHeader(SpecParser.parse(t)))) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
         synchronized(mem) { mem[ck] = sp }; sp
     }
     /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */
@@ -146,10 +146,10 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 }
             }
         } else {
-            val sp = if (live == null) base else remember(base, live.mode, live.km, live.barX, live.cls, live.hv, live.dialP, live.riders, live.dlH, live.fares, live.dest, live.focus, c.dark) { live.view(base, tm, d.density * d.fontScale, !c.dark) }
+            val sp = if (live == null) base else remember(base, live.mode, live.km, live.barX, live.cls, live.hv, live.bk, live.dialP, live.riders, live.dlH, live.fares, live.dest, live.focus, c.dark) { live.view(base, tm, d.density * d.fontScale, !c.dark) }
             val spNow by rememberUpdatedState(sp)
-            if (live != null) LaunchedEffect(live.cls, live.hv, live.mode) {
-                val target = (if (live.mode == 1) live.cls else live.hv).toFloat()
+            if (live != null) LaunchedEffect(live.cls, live.hv, live.bk, live.mode) {
+                val target = live.dialSel().toFloat()
                 val an = androidx.compose.animation.core.Animatable(live.dialP)
                 if (kotlin.math.abs(live.dialP - target) > 1.5f) live.dialP = target else an.animateTo(target, androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { live.dialP = value }
             }
@@ -208,7 +208,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wPx = with(d) { maxWidth.toPx() }; val hPx = with(d) { maxHeight.toPx() }
-                val s = wPx / sp.w; val sc = rememberScrollState()
+                val s = wPx / sp.w; val sc = rememberScrollState(); if (live != null) LaunchedEffect(live.topTick) { if (live.topTick > 0) sc.animateScrollTo(0) }
                 val rip = remember { androidx.compose.animation.core.Animatable(1f) }; var ripPt by remember { mutableStateOf(Offset.Zero) }; val ripScope = androidx.compose.runtime.rememberCoroutineScope()   // every tap answers with a soft ring under the finger
                 fun go(x: Float, y: Float, fixedPass: Boolean) {
                     val sp = spNow
@@ -269,11 +269,12 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final); val ch = e.changes.firstOrNull() ?: continue
                             if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
                     }.pointerInput(base) {
-                        var inBar = false
+                        var inBar = false; var inDial = false; var acc = 0f
                         if (live != null) detectHorizontalDragGestures(
-                            onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h },
-                            onDragEnd = { inBar = false }, onDragCancel = { inBar = false },
-                            onHorizontalDrag = { ch, dx -> if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
+                            onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
+                                val dl = findEid(spNow.root, "ghCls")?.takeIf { it.h > 0f && live.mode != 2 } ?: findEid(spNow.root, "ghHv")?.takeIf { it.h > 0f && live.mode == 2 }; inDial = dl != null && x >= dl.x && x <= dl.x + dl.w && y >= dl.y - 6f && y <= dl.y + dl.h; acc = 0f },
+                            onDragEnd = { if (inDial && Math.abs(acc / s) > 28f) live.dialStep(if (acc < 0) 1 else -1); inBar = false; inDial = false }, onDragCancel = { inBar = false; inDial = false },
+                            onHorizontalDrag = { ch, dx -> if (inDial) { ch.consume(); acc += dx }; if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
                     }.pointerInput(base) {
                         // every sideways row of a compiled screen now moves under the finger (the roulette snaps card by card, chip rows run free)
                         var tgt: Node? = null; val vt = androidx.compose.ui.input.pointer.util.VelocityTracker(); var startI = 0

@@ -1,6 +1,8 @@
 package africa.wano.nativeapp
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +25,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -99,6 +106,7 @@ fun GoBusScreen(onBack: () -> Unit) {
     var waitId by remember { mutableStateOf("") }
     var mine by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
 
+    LaunchedEffect(step) { if (step != "wait") msg = "" }
     BackHandler {
         when (step) { "list" -> step = "search"; "pick" -> step = "list"; "wait" -> step = "mine"; "mine", "ticket" -> step = "search"; else -> onBack() }
     }
@@ -131,21 +139,21 @@ fun GoBusScreen(onBack: () -> Unit) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = 60.dp, y = (-50).dp).size(220.dp).clip(CircleShape).background(BUS_HI.copy(alpha = .16f)))
             Text("GOBUS", style = t(if (big) 76 else 44, 900, Color.White.copy(alpha = .09f)), maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = if (big) 40.dp else 8.dp))
             val art = remember { try { ctx.assets.open("goico/herobus.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }
-            if (art != null) Image(art, null, Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 10.dp).width(if (big) 230.dp else 120.dp).height(if (big) 130.dp else 70.dp), contentScale = ContentScale.Fit)
+            if (art != null) Image(art, null, Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (big) 78.dp else 46.dp).width(if (big) 214.dp else 110.dp).height(if (big) 112.dp else 58.dp), contentScale = ContentScale.Fit)
             Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { if (step == "search") onBack() else step = "search" }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, Color.White)) }
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .30f)).clickable { scope.launch { step = "mine"; loadMine() } }.padding(horizontal = 14.dp, vertical = 9.dp)) { Text("My tickets", style = t(13, 800, Color.White)) }
             }
             Column(Modifier.align(Alignment.BottomStart).padding(20.dp, 0.dp, 20.dp, if (big) 18.dp else 14.dp)) {
-                if (big) Text("Coaches across Uganda", style = t(11, 700, Color.White.copy(alpha = .85f)))
+                if (big) Text("COACHES ACROSS UGANDA", style = t(10, 800, Color.White.copy(alpha = .8f), 1.5))
                 Text(when (step) { "search" -> "Where to?"; "list" -> "Pick your coach"; "pick" -> "Pick your seats"; "wait" -> "Approve payment"; "mine" -> "My tickets"; else -> "Your ticket" }, style = t(if (big) 34 else 24, 900, Color.White), maxLines = 1)
-                if (big) Text("Choose your seat. Pay with mobile money.", style = t(13, 500, Color.White.copy(alpha = .85f)))
+                if (big) Text("Choose your seat and ride in comfort.", style = t(13, 500, Color.White.copy(alpha = .9f)))
             }
         }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 14.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (msg.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFF5A4D).copy(alpha = .14f)).border(1.dp, Color(0xFFFF5A4D).copy(alpha = .4f), RoundedCornerShape(14.dp)).padding(12.dp)) { Text(msg, style = t(13, 600, c.text)) }
+            if (msg.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFF5A4D).copy(alpha = .14f)).border(1.dp, Color(0xFFFF5A4D).copy(alpha = .4f), RoundedCornerShape(14.dp)).padding(12.dp)) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(msg, style = t(13, 600, c.text)); if (msg.startsWith("Sign in")) Text("Sign in with Google", style = t(14, 900, BUS_HI), modifier = Modifier.clickable { scope.launch { val r = Auth.signIn(ctx as android.app.Activity); msg = r ?: "" } }.padding(vertical = 4.dp)) } }
 
             when (step) {
                 "search" -> {
@@ -176,7 +184,30 @@ fun GoBusScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text("Seats are held for you while you approve the payment. Cancel before the coach leaves and your fare comes back.", style = t(12, 500, c.muted))
+                    BusRoadScene()
+                    Text("Popular routes", style = t(16, 900, c.text))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BUS_POP.forEachIndexed { k, r ->
+                            val g = BUS_GRADS[k % BUS_GRADS.size]
+                            Column(Modifier.width(150.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(g)).clickable {
+                                fromE = GeoE(r.a.first, r.a.second, r.a.third); fromQ = r.a.first; toE = GeoE(r.b.first, r.b.second, r.b.third); toQ = r.b.first; active = 0
+                            }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(r.a.first, style = t(11, 700, Color.White.copy(alpha = .8f))); Text("→ " + r.b.first, style = t(17, 900, Color.White))
+                                Text("about ${r.km} km · ${r.hrs}", style = t(11, 600, Color.White.copy(alpha = .85f)))
+                            }
+                        }
+                    }
+                    Text("Tap a route to fill it in, then pick a day and find buses.", style = t(11, 500, c.muted))
+                    BusCard {
+                        Text("How it works", style = t(16, 900, c.text))
+                        listOf("1" to "Pick where you go and the day. You see every coach that stops at both places.", "2" to "Choose your seats on the coach's own seat map. Taken seats are greyed out.", "3" to "Approve the mobile money prompt on your phone. Your ticket and boarding code appear here.").forEach { (n, tx) ->
+                            Row(verticalAlignment = Alignment.Top) { Box(Modifier.size(26.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BUS_MID, BUS_DEEP))), contentAlignment = Alignment.Center) { Text(n, style = t(12, 900, Color.White)) }; Text(tx, style = t(13, 500, c.text), modifier = Modifier.padding(start = 10.dp)) }
+                        }
+                    }
+                    BusCard {
+                        Text("Travel well", style = t(16, 900, c.text))
+                        listOf("Be at the park 30 minutes before the coach leaves.", "Carry your national ID. Crossing a border? Carry your passport or travel permit too.", "Cancel before it leaves and your fare comes back. The ticket shows how much.", "Keep the boarding code on screen. The conductor checks it as you board.").forEach { Text("•  $it", style = t(13, 500, c.muted)) }
+                    }
                 }
 
                 "list" -> {
@@ -231,6 +262,7 @@ fun GoBusScreen(onBack: () -> Unit) {
                             Text((seg?.optString("from") ?: "") + " → " + (seg?.optString("to") ?: ""), style = t(17, 800, c.text))
                             Text(busHm(seg?.optLong("dep") ?: 0) + " → " + busHm(seg?.optLong("arr") ?: 0) + " · " + tr.optString("co") + " · " + busUgx(fare) + " a seat", style = t(12, 600, c.muted))
                         }
+                        BusRouteMap(tr.optJSONObject("route")?.optJSONArray("stops").busObjs(), segI, segJ)
                         BusCard {
                             Text("Pick your seats", style = t(15, 800, c.text)); Text("Up to $maxSeats. The driver sits at the front.", style = t(12, 500, c.muted))
                             Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
@@ -347,6 +379,7 @@ fun GoBusScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
+                        BusRouteMap(ro?.optJSONArray("stops").busObjs(), 0, (ro?.optJSONArray("stops")?.length() ?: 1) - 1)
                         Text("Show the boarding code to the conductor. It works without data once you have it on screen.", style = t(12, 500, c.muted))
                     }
                 }
@@ -407,5 +440,89 @@ private fun BusPlace(label: String, q: String, onQ: (String) -> Unit, open: Bool
                 Text(e.n, style = t(14, 700, c.text)); if (e.d.isNotEmpty()) Text(e.d, style = t(11, 500, c.muted))
             }
         }
+    }
+}
+
+
+private class BusPop(val a: Triple<String, Double, Double>, val b: Triple<String, Double, Double>, val km: Int, val hrs: String)
+private val BUS_POP = listOf(
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Mbale", 1.0821, 34.1751), 225, "4 to 5 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Gulu", 2.7746, 32.2990), 340, "5 to 6 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Mbarara", -0.6072, 30.6545), 270, "4 to 5 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Fort Portal", 0.6710, 30.2750), 300, "5 to 6 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Jinja", 0.4244, 33.2042), 85, "1.5 to 2 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Kabale", -1.2490, 29.9899), 420, "7 to 8 hrs"),
+    BusPop(Triple("Kampala", 0.3476, 32.5825), Triple("Arua", 3.0303, 30.9107), 480, "8 to 9 hrs"),
+)
+private val BUS_GRADS = listOf(listOf(Color(0xFF2B8CF0), Color(0xFF0B3A66)), listOf(Color(0xFF7C5CFF), Color(0xFF2B1B7A)), listOf(Color(0xFF14B8A6), Color(0xFF0B4A4F)), listOf(Color(0xFFFF8A3C), Color(0xFF8A2C0B)))
+
+/** a little living scene: sky, sun, two hill layers, a road with moving dashes and a coach driving along it */
+@Composable
+private fun BusRoadScene() {
+    val ctx = LocalContext.current
+    val art = remember { try { ctx.assets.open("goico/gobus.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }
+    val tr = rememberInfiniteTransition(label = "scene")
+    val drive by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "drive")
+    val dash by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dash")
+    val sun by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "sun")
+    val bob by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
+    Canvas(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(26.dp))) {
+        val w = size.width; val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF3AA0F5), Color(0xFFBFE6FF), Color(0xFFFFE9C2)), 0f, h * .7f))
+        val sx = w * .78f; val sy = h * .30f
+        drawCircle(Color(0xFFFFD66B).copy(alpha = .35f), 34.dp.toPx(), Offset(sx, sy)); drawCircle(Color(0xFFFFE08A), 20.dp.toPx(), Offset(sx, sy))
+        for (k in 0 until 10) { val a = (k / 10f + sun) * 6.2832f; drawLine(Color(0xFFFFE08A).copy(alpha = .7f), Offset(sx + Math.cos(a.toDouble()).toFloat() * 26.dp.toPx(), sy + Math.sin(a.toDouble()).toFloat() * 26.dp.toPx()), Offset(sx + Math.cos(a.toDouble()).toFloat() * 34.dp.toPx(), sy + Math.sin(a.toDouble()).toFloat() * 34.dp.toPx()), 2.dp.toPx(), StrokeCap.Round) }
+        val far = Path().apply { moveTo(0f, h * .66f); cubicTo(w * .18f, h * .40f, w * .34f, h * .72f, w * .52f, h * .54f); cubicTo(w * .70f, h * .38f, w * .86f, h * .66f, w, h * .50f); lineTo(w, h); lineTo(0f, h); close() }
+        drawPath(far, Color(0xFF5FA66B).copy(alpha = .75f))
+        val near = Path().apply { moveTo(0f, h * .76f); cubicTo(w * .22f, h * .60f, w * .42f, h * .84f, w * .64f, h * .68f); cubicTo(w * .80f, h * .58f, w * .92f, h * .74f, w, h * .66f); lineTo(w, h); lineTo(0f, h); close() }
+        drawPath(near, Color(0xFF2F8F57))
+        drawRect(Color(0xFF2A3342), Offset(0f, h * .78f), androidx.compose.ui.geometry.Size(w, h * .22f))
+        drawRect(Color(0xFFFFC857).copy(alpha = .9f), Offset(0f, h * .78f), androidx.compose.ui.geometry.Size(w, 2.dp.toPx()))
+        val seg = 34.dp.toPx(); var x = -seg + dash * seg * 1.0f
+        while (x < w) { drawLine(Color.White.copy(alpha = .85f), Offset(x, h * .90f), Offset(x + seg * .5f, h * .90f), 3.dp.toPx(), StrokeCap.Round); x += seg }
+        if (art != null) {
+            val bw = 120.dp.toPx(); val bh = bw * art.height / art.width; val bx = -bw + (w + bw * 2f) * drive; val by = h * .90f - bh + bob * 2.dp.toPx()
+            drawImage(art, srcOffset = androidx.compose.ui.unit.IntOffset.Zero, srcSize = androidx.compose.ui.unit.IntSize(art.width, art.height), dstOffset = androidx.compose.ui.unit.IntOffset(bx.toInt(), by.toInt()), dstSize = androidx.compose.ui.unit.IntSize(bw.toInt(), bh.toInt()))
+        }
+    }
+}
+
+/** the route drawn from the stops' own coordinates, the chosen stretch lit, a bus dot gliding along it */
+@Composable
+private fun BusRouteMap(stops: List<JSONObject>, i: Int, j: Int) {
+    val c = LocalWano.current
+    val pts = stops.filter { it.has("lat") && it.has("lng") }
+    if (pts.size < 2) return
+    val tr = rememberInfiniteTransition(label = "route")
+    val p by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(6000, easing = LinearEasing)), label = "p")
+    val pulse by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1400)), label = "pulse")
+    BusCard {
+        Text("The route", style = t(15, 800, c.text))
+        Canvas(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(BUS_DEEP.copy(alpha = .55f), BUS_MID.copy(alpha = .25f))))) {
+            val la = pts.map { it.optDouble("lat") }; val lo = pts.map { it.optDouble("lng") }
+            val minLa = la.min(); val maxLa = la.max(); val minLo = lo.min(); val maxLo = lo.max()
+            val pad = 28.dp.toPx(); val sp = maxOf(maxLo - minLo, (maxLa - minLa) * 1.2, 0.05)
+            val sc = minOf((size.width - pad * 2) / sp, (size.height - pad * 2) / (sp / 1.2)).toFloat()
+            val ox = (size.width - ((maxLo - minLo) * sc).toFloat()) / 2f; val oy = (size.height - ((maxLa - minLa) * sc * 1.2f).toFloat()) / 2f
+            val xy = pts.indices.map { k -> Offset(ox + ((lo[k] - minLo) * sc).toFloat(), size.height - oy - ((la[k] - minLa) * sc * 1.2f).toFloat()) }
+            for (g in 1..3) { drawLine(Color.White.copy(alpha = .05f), Offset(size.width * g / 4f, 0f), Offset(size.width * g / 4f, size.height), 1f); drawLine(Color.White.copy(alpha = .05f), Offset(0f, size.height * g / 4f), Offset(size.width, size.height * g / 4f), 1f) }
+            val all = Path().apply { moveTo(xy[0].x, xy[0].y); for (k in 1 until xy.size) lineTo(xy[k].x, xy[k].y) }
+            drawPath(all, Color.White.copy(alpha = .22f), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 12f))))
+            val a = i.coerceIn(0, xy.size - 1); val b = j.coerceIn(a, xy.size - 1)
+            val lit = Path().apply { moveTo(xy[a].x, xy[a].y); for (k in a + 1..b) lineTo(xy[k].x, xy[k].y) }
+            drawPath(lit, BUS_HI, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round))
+            // the bus dot walks the lit stretch
+            val lens = (a until b).map { k -> Math.hypot((xy[k + 1].x - xy[k].x).toDouble(), (xy[k + 1].y - xy[k].y).toDouble()).toFloat() }; val tot = lens.sum().coerceAtLeast(1f)
+            var d = p * tot; var k = 0; while (k < lens.size - 1 && d > lens[k]) { d -= lens[k]; k++ }
+            if (lens.isNotEmpty()) { val f = (d / lens[k].coerceAtLeast(1f)).coerceIn(0f, 1f); val bp = Offset(xy[a + k].x + (xy[a + k + 1].x - xy[a + k].x) * f, xy[a + k].y + (xy[a + k + 1].y - xy[a + k].y) * f)
+                drawCircle(BUS_GOLD.copy(alpha = .35f * (1f - pulse)), (8f + 18f * pulse).dp.toPx(), bp); drawCircle(BUS_GOLD, 6.dp.toPx(), bp); drawCircle(Color.White, 2.5.dp.toPx(), bp) }
+            xy.forEachIndexed { k, o -> val on = k in a..b; drawCircle(if (on) Color.White else Color.White.copy(alpha = .4f), (if (k == a || k == b) 7.dp else 4.dp).toPx(), o); if (k == a || k == b) drawCircle(if (k == a) Color(0xFF2DD6A1) else Color(0xFFFF8A3C), 4.dp.toPx(), o) }
+        }
+        val a = i.coerceIn(0, pts.size - 1); val b = j.coerceIn(a, pts.size - 1)
+        pts.forEachIndexed { k, s -> if (k in a..b) Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(if (k == a) Color(0xFF2DD6A1) else if (k == b) Color(0xFFFF8A3C) else BUS_HI))
+            Text(s.optString("name"), style = t(13, if (k == a || k == b) 800 else 600, c.text), modifier = Modifier.padding(start = 10.dp).weight(1f))
+            if (s.optBoolean("border")) BusChip("Border", Color(0xFFB58CFF))
+        } }
     }
 }

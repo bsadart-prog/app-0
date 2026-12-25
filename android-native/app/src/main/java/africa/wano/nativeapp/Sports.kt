@@ -147,9 +147,9 @@ fun SportsScreen(slug0: String, onBack: () -> Unit) {
     val icon = remember(slug) { try { val hd = Quattro.load(ctx)["H14"]; val nm = d.getString("name"); hd?.cats?.firstOrNull { it.name == nm }?.icon?.let { ic -> ctx.assets.open("ico/$ic.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } } catch (e: Throwable) { null } }
     CompositionLocalProvider(LocalSpAcc provides acc) {
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Box(Modifier.fillMaxWidth().height(if (tool == null) 270.dp else 130.dp).clip(RoundedCornerShape(0.dp, 0.dp, 34.dp, 34.dp)).background(Brush.verticalGradient(listOf(acc.copy(alpha = .75f), acc.copy(alpha = .28f), c.bg)))) {
-            Text(d.getString("name").uppercase(), style = t(if (tool == null) 74 else 44, 900, Color.White.copy(alpha = .10f)), maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 10.dp))
-            if (icon != null) Image(icon, null, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 30.dp).size(if (tool == null) 170.dp else 90.dp), contentScale = ContentScale.Fit)
+        Box(Modifier.fillMaxWidth().height(if (tool == null) 270.dp else 176.dp).clip(RoundedCornerShape(0.dp, 0.dp, 34.dp, 34.dp)).background(Brush.verticalGradient(listOf(acc.copy(alpha = .75f), acc.copy(alpha = .28f), c.bg)))) {
+            if (tool == null) Text(d.getString("name").uppercase(), style = t(74, 900, Color.White.copy(alpha = .10f)), maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 10.dp))
+            if (icon != null) Image(icon, null, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = if (tool == null) 30.dp else 60.dp).size(if (tool == null) 170.dp else 80.dp), contentScale = ContentScale.Fit)
             Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { if (tool != null) tool = null else onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 600, Color.White)) }
             }

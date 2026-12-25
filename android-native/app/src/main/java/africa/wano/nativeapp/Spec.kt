@@ -24,7 +24,7 @@ class Act(val href: String?, val id: String?, val label: String, val sheet: Node
 class Node(
     val id: Int, var x: Float, var y: Float, var w: Float, var h: Float, val o: Float, val fixed: Boolean, val fromBottom: Boolean,
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
-    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, val ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
+    val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, var ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
 class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
 
@@ -205,4 +205,31 @@ private fun addOpenHub(root: Node) {
             .put("ch", JSONArray().put(label))
         (cnt.ch as? MutableList<Node>)?.add(SpecParser.node(j))
     } catch (e: Exception) { }
+}
+
+
+/** The category title pill: the stray progress line (a web timer with nothing to time here) goes, and the pill grows to hold a subtitle that wraps. */
+fun fixCap(sp: Spec?): Spec? {
+    val root = sp?.root ?: return sp
+    fun thin(n: Node) = n.h <= 6.5f && n.w >= 150f && n.tx == null && n.ch.all { it.h <= 6.5f && it.tx == null }
+    fun hasBig(n: Node): Boolean = (n.tx != null && n.tx.fs >= 20f) || n.ch.any { hasBig(it) }
+    fun hasThin(n: Node): Boolean = n.ch.any { thin(it) || hasThin(it) }
+    fun lowest(n: Node): Float = if (n.tx != null) n.y + n.h else n.ch.maxOfOrNull { lowest(it) } ?: 0f
+    fun find(n: Node): Node? = if (n.y in 60f..260f && n.w in 330f..400f && n.h in 48f..130f && n.r != null && n.bg.isNotEmpty() && hasBig(n) && hasThin(n)) n else n.ch.firstNotNullOfOrNull { find(it) }
+    val pill = find(root) ?: return sp
+    fun strip(n: Node) { n.ch = n.ch.filter { !thin(it) }; n.ch.forEach { strip(it) } }
+    strip(pill)
+    val need = lowest(pill) + 14f - (pill.y + pill.h)
+    if (need <= 0f) return sp
+    val bottom = pill.y + pill.h
+    fun shift(n: Node) { n.y += need; n.ch.forEach { shift(it) } }
+    fun below(n: Node): Boolean {
+        if (n === pill) return true
+        var idx = -1; for ((i, c) in n.ch.withIndex()) if (below(c)) { idx = i; break }
+        if (idx < 0) return false
+        n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) shift(c) }
+        n.h += need; return true
+    }
+    below(root); pill.h += need
+    return Spec(sp.w, sp.vh, sp.h + need, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
 }

@@ -76,8 +76,17 @@ fun App() {
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     fun push(d: Dest) { stack = stack + d }
     var bus by remember { mutableStateOf(false) }
+    var gomod by remember { mutableStateOf<String?>(null) }
+    fun openRaw(url: String, label: String) {
+        val d = destFor(url, label, hubList)
+        if (d != null) push(d)
+        else if (url.startsWith(Cfg.SITE)) pages = pages + ((if (Regex("#/H\\d+-").containsMatchIn(url)) url else url.substringBefore('#')) to label)
+        else try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
+    }
     fun openUrl(url: String, label: String) {
-        if (url.contains("089-search-routes")) { bus = true; return }   // GoBus: the native passenger screen
+        if (url.contains("089-search-routes")) { bus = true; return }
+        GoMods.byUrl(url)?.let { gomod = it.key; return }   // a Go module opens on its own hero page first; its button opens the real form
+        if (url.contains("001-pickup")) { GoLive.wantMode = if (url.contains("tab=cab")) 1 else 0; goOpen = true; return }   // GoBoda/GoCab have no screen of their own: the Go landing and its map are the whole flow   // GoBus: the native passenger screen
         val d = destFor(url, label, hubList)
         if (d != null) push(d)
         else if (url.startsWith(Cfg.SITE)) pages = pages + ((if (Regex("#/H\\d+-").containsMatchIn(url)) url else url.substringBefore('#')) to label)      // a WANO screen: drawn natively from its compiled spec
@@ -137,7 +146,7 @@ fun App() {
     }
     val top = with(d) { WindowInsets.statusBars.getTop(this) }
     val bottom = max(with(d) { WindowInsets.navigationBars.getBottom(this) }, with(d) { 22.dp.roundToPx() })
-    SideEffect { NavGeo.px = navB }
+    SideEffect { NavGeo.px = navB + 30f * ctx.resources.displayMetrics.density }   // the Go button bulges above the bar: sheets end above that too, nothing ever sits under it
     // test hook: `am start -n ... --es wano_open <url>` opens that screen (used by the CI emulator run, harmless otherwise)
     val actx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { (actx as? android.app.Activity)?.intent?.let { it0 -> if (it0.getBooleanExtra("wano_dbg", false)) Dbg.on = true; it0.getStringExtra("wano_toolkit")?.let { toolkit = it; tkRole = it0.getIntExtra("wano_tkrole", -1); tkTool = it0.getStringExtra("wano_tool") }; it0.getStringExtra("wano_open")?.takeIf { it.startsWith(Cfg.SITE + "/") }?.let { u -> kotlinx.coroutines.delay(2500); openUrl(u, "test") } } }   // test hook: only our own site, whoever sends the intent
@@ -200,6 +209,7 @@ fun App() {
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
         if (bus) GoBusScreen { bus = false }
+        gomod?.let { k -> GoModuleScreen(k, { u -> gomod = null; openRaw(if (u.startsWith("/")) Cfg.SITE + u else u, GoMods.byKey(k)?.title ?: "Go") }, { gomod = null }) }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
         pages.lastOrNull()?.let { p -> PageScreen(p.first, p.second, { u, l -> openUrl(u, l) }, onTool = { tk, tool -> toolkit = tk; tkRole = -1; tkTool = tool }, onSheet = { kitOpen = it }) { pages = pages.dropLast(1) } }

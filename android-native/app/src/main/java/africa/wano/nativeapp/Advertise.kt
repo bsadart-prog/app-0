@@ -92,7 +92,7 @@ fun AdvertiseScreen(village: String?, onBack: () -> Unit) {
 
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Text("Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { onBack() }.padding(vertical = 8.dp, horizontal = 4.dp)) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { BackDot { onBack() } }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text("Advertise on WANO", style = t(24, 800, c.text))
             Text("Your ad goes on the billboard people see first. Pay for the days you choose; no cut of your sales.", style = t(13, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))

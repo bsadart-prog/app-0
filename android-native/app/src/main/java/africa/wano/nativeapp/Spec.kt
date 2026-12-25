@@ -26,47 +26,46 @@ class Node(
     val r: FloatArray?, val bg: List<Bg>, val bd: Pair<Float, Color>?, val sh: List<Shadow>, val clip: Boolean, val hs: Float?,
     val act: Act?, val svg: Svg?, val img: String?, val bgImg: String?, val cv: String?, val tx: Tx?, var ch: List<Node>, val eid: String?, val an: List<Anim> = emptyList(), val ell: Boolean = false, val rot: Float = 0f, val vs: Float = 0f, val bds: List<Pair<Float, Color>>? = null
 )
-class Spec(val w: Float, val vh: Float, val h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null)
+class Spec(val w: Float, val vh: Float, var h: Float, val bg: Color, val root: Node, val tkY: Float, val tkH: Float, val ac: Color? = null) { var hl: HeroLay? = null }
 
-/** The category banner, made taller (CnB: heroes bigger). Its contents stretch with it and everything below moves down, so nothing overlaps. */
-fun growHero(sp: Spec?, dy: Float = 90f): Spec? {
+/** A banner that can breathe: thin when it carries only words, taller when pictures are pushed onto it (the page animates between the two with setExtra). */
+class HeroLay(val hero: Node, val sp: Spec, val fit: Float, val tall: Float, private val ovl: List<Pair<Node, Float>>, private val mv: List<Pair<Node, Float>>, private val anc: List<Pair<Node, Float>>, private val baseH: Float) {
+    fun setExtra(e: Float) { hero.h = fit + e; for ((n, b) in ovl) n.h = b + e; for ((n, y) in mv) n.y = y + e; for ((n, h) in anc) n.h = h + e; sp.h = baseH + e }
+}
+
+/** the banner node of a compiled page: the first big rounded card with words in it under the header */
+fun findHero(root: Node?): Node? {
     fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
-    fun find(n: Node): Node? = if (n.y in 60f..140f && n.w in 340f..400f && n.h in 170f..340f && n.r != null && n.bg.isNotEmpty() && hasTx(n)) n else n.ch.firstNotNullOfOrNull { find(it) }
+    fun find(n: Node): Node? = if (n.y in 50f..180f && n.w in 330f..412f && n.h in 110f..420f && n.r != null && n.bg.isNotEmpty() && hasTx(n)) n else n.ch.firstNotNullOfOrNull { find(it) }
     fun content(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { content(it) }
-    val root = sp?.root ?: return sp; val hero = content(root)?.let { find(it) } ?: return sp
-    val top = hero.y; val h0 = hero.h; val bottom = top + h0
-    // a banner with no picture in it is only text on a colour: fit it to its text instead of padding it (the big empty red block)
-    fun art(n: Node): Boolean = n.img != null || n.bgImg != null || n.svg != null || n.cv != null || n.ch.any { art(it) }
+    return root?.let { r -> content(r)?.let { find(it) } }
+}
+
+/** Fits the banner to its words (CnB: no empty colour block) and records how to grow it when pictures arrive. */
+fun growHero(sp: Spec?, tallBy: Float = 112f): Spec? {
+    val root = sp?.root ?: return sp; val hero = findHero(root) ?: return sp
+    fun pic(n: Node): Boolean = n.img != null || n.bgImg != null || n.ch.any { pic(it) }
+    if (pic(hero)) return sp   // the page was compiled with a picture on it: leave it as the page made it
     fun lowest(n: Node): Float = maxOf(if (n.tx != null) n.y + n.h else 0f, n.ch.maxOfOrNull { lowest(it) } ?: 0f)
-    if (!art(hero)) {
-        val fit = (lowest(hero) + 24f).coerceAtLeast(top + 96f) - top
-        if (fit >= h0 - 2f) return sp
-        val d = fit - h0
-        fun clampH(n: Node) { n.ch.forEach { c -> if (c.y + c.h > top + fit) c.h = (top + fit - c.y).coerceAtLeast(1f); clampH(c) } }
-        fun shiftN(n: Node) { n.y += d; n.ch.forEach { shiftN(it) } }
-        fun belowN(n: Node): Boolean {
-            if (n === hero) return true
-            var idx = -1; for ((i, c) in n.ch.withIndex()) if (belowN(c)) { idx = i; break }
-            if (idx < 0) return false
-            n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) shiftN(c) }
-            n.h += d; return true
-        }
-        belowN(root); hero.h = fit; clampH(hero)
-        return Spec(sp.w, sp.vh, sp.h + d, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
-    }
-    fun stretch(n: Node) { n.y = top + (n.y - top) * (h0 + dy) / h0; n.ch.forEach { stretch(it) } }   // inside the banner: positions scale with its height
-    fun shift(n: Node) { n.y += dy; n.ch.forEach { shift(it) } }
-    // siblings below the banner at every ancestor level
-    fun below(n: Node): Boolean {
+    val top = hero.y; val h0 = hero.h; val bottom = top + h0
+    val fit = ((lowest(hero) + 24f) - top).coerceIn(112f, h0)
+    val d = fit - h0
+    fun clampH(n: Node) { n.ch.forEach { c -> if (c.y + c.h > top + fit + 0.5f) c.h = (top + fit - c.y).coerceAtLeast(1f); clampH(c) } }
+    val mv = ArrayList<Pair<Node, Float>>(); val anc = ArrayList<Pair<Node, Float>>()
+    fun collect(n: Node) { mv.add(n to n.y); n.ch.forEach { collect(it) } }
+    fun shiftN(n: Node) { n.y += d; n.ch.forEach { shiftN(it) } }
+    fun belowN(n: Node): Boolean {
         if (n === hero) return true
-        var idx = -1; for ((i, c) in n.ch.withIndex()) if (below(c)) { idx = i; break }
+        var idx = -1; for ((i, c) in n.ch.withIndex()) if (belowN(c)) { idx = i; break }
         if (idx < 0) return false
-        n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) shift(c) }
-        n.h += dy; return true
+        n.ch.forEachIndexed { i, c -> if (i != idx && c.y >= bottom - 1f && !c.fixed) { shiftN(c); collect(c) } }
+        n.h += d; anc.add(n to n.h); return true
     }
-    // the banner's own box grows at the end, after the walk found its ancestors
-    below(root); hero.ch.forEach { stretch(it) }; hero.h = h0 + dy
-    return Spec(sp.w, sp.vh, sp.h + dy, sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
+    if (d < -2f) { belowN(root); hero.h = fit; clampH(hero) }
+    val out = Spec(sp.w, sp.vh, sp.h + (if (d < -2f) d else 0f), sp.bg, sp.root, sp.tkY, sp.tkH, sp.ac)
+    val ovl = ArrayList<Pair<Node, Float>>(); fun ov(n: Node) { n.ch.forEach { c -> if (c.h >= hero.h - 3f) ovl.add(c to c.h); ov(c) } }; ov(hero)
+    out.hl = HeroLay(hero, out, hero.h, tallBy, ovl, mv, anc, out.h)
+    return out
 }
 
 /** the page header's title pill must not run under the theme button (it did by 20dp on every compiled category page) */
@@ -85,6 +84,37 @@ fun fixHeader(sp: Spec?): Spec? {
         n.ch.forEach { walk(it) }
     }
     sp?.let { walk(it.root) }
+    return sp
+}
+
+/** One back button everywhere: a round chevron, no word. The compiled pages drew a "Back" pill (and the tool sheets a "‹ Back" one that ran under the status bar). */
+fun fixBack(sp: Spec?): Spec? {
+    fun isBack(t: String?) = t != null && t.trim().removePrefix("‹").trim().equals("Back", true)
+    fun hasBack(n: Node): Boolean = isBack(n.tx?.t) || n.ch.any { hasBack(it) }
+    fun shiftX(n: Node, dx: Float) { n.x += dx; n.ch.forEach { shiftX(it, dx) } }
+    fun withTx(n: Node, tx: Tx?) = Node(n.id, n.x, n.y, n.w, n.h, n.o, n.fixed, n.fromBottom, n.r, n.bg, n.bd, n.sh, n.clip, n.hs, n.act, n.svg, n.img, n.bgImg, n.cv, tx, n.ch, n.eid, n.an, n.ell, n.rot, n.vs, n.bds)
+    fun strip(parent: Node, pill: Node) {
+        parent.ch = parent.ch.mapNotNull { k -> val t = k.tx
+            if (t != null && isBack(t.t)) { if (t.t.contains("‹")) withTx(k, Tx("‹", t.fs * 1.5f, 700, t.c, 0f, false, false, t.ff)).also { it.x = pill.x; it.w = pill.w } else null } else k }
+        parent.ch.forEach { strip(it, pill) }
+    }
+    fun walk(n: Node, seen: HashSet<Node>) {
+        if (!seen.add(n)) return
+        val ci = n.ch.indexOfFirst { it.r != null && it.w in 48f..140f && it.h in 28f..64f && hasBack(it) }
+        if (ci >= 0) {
+            val pill = n.ch[ci]; val w0 = pill.w; val nw = maxOf(44f, pill.h)
+            strip(pill, pill)
+            // a chevron drawn as a picture sits in the middle of the round button
+            fun hasSvg(q: Node): Boolean = q.svg != null || q.ch.any { hasSvg(it) }
+            pill.ch.firstOrNull { hasSvg(it) }?.let { sv -> shiftX(sv, pill.x + (nw - sv.w) / 2f - sv.x) }
+            pill.w = nw
+            // beside it in a header row, the title pill takes the room the word gave up
+            if (pill.eid == "backBtn" && ci + 1 < n.ch.size) { val nx = n.ch[ci + 1]; val dx = nw - w0; if (nx.x > pill.x + 4f) { shiftX(nx, dx); nx.w -= dx } }
+        }
+        n.ch.forEach { walk(it, seen) }
+        n.act?.sheet?.let { walk(it, seen) }
+    }
+    sp?.let { walk(it.root, HashSet()) }
     return sp
 }
 
@@ -256,6 +286,6 @@ fun fixCap(sp: Spec?): Spec? {
 /** reveal-on-scroll sections were captured half-faded (CnB: "super faint"): a container carrying text that is under 90% opaque is made solid */
 fun unfade(sp: Spec?): Spec? {
     fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
-    fun walk(n: Node) { if (n.o in 0.04f..0.9f && n.h > 20f && !n.fixed && hasTx(n)) n.o = 1f; n.ch.forEach { walk(it) } }
+    fun walk(n: Node) { if (n.o <= 0.9f && (n.o > 0.04f || n.an.isNotEmpty()) && n.h > 12f && !n.fixed && hasTx(n)) n.o = 1f; n.ch.forEach { walk(it) }; n.act?.sheet?.let { walk(it) } }
     sp?.root?.let { walk(it) }; return sp
 }

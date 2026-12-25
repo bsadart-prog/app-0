@@ -125,7 +125,7 @@ internal fun BizSheet(info: BizInfo, cx: Cx, origin: Offset, page: Boolean, onPa
         Column(Modifier.align(Alignment.BottomCenter).graphicsLayer { val k = .55f + .45f * enter.value; scaleX = k; scaleY = k; alpha = enter.value.coerceIn(0f, 1f); transformOrigin = androidx.compose.ui.graphics.TransformOrigin(origin.x, origin.y) }.fillMaxWidth().then(if (page || full) Modifier.fillMaxHeight(.94f) else Modifier.heightIn(max = screenH * .86f))
             .background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (page || full) Text("‹  Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { if (full) full = false else onPage(false) }.padding(top = 6.dp, bottom = 6.dp, end = 12.dp))
+                if (page || full) BackDot(Modifier.padding(end = 12.dp)) { if (full) full = false else onPage(false) }
                 Spacer(Modifier.weight(1f))
                 info.acts["flag"]?.let { a -> Text("Report", style = t(12, 600, c.muted), modifier = Modifier.clickable { onAct(a) }.padding(8.dp)) }
                 Text("×", style = t(26, 500, c.muted), modifier = Modifier.clip(CircleShape).clickable { onClose() }.padding(horizontal = 12.dp))

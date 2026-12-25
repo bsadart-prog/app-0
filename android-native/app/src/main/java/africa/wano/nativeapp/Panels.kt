@@ -137,7 +137,7 @@ fun QrScreen(onBack: () -> Unit) {
     }
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text("Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { onBack() }.padding(vertical = 8.dp, horizontal = 4.dp)); Spacer(Modifier.weight(1f)) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { BackDot { onBack() }; Spacer(Modifier.weight(1f)) }
         Text("Your WANO code", style = t(22, 800, c.text), modifier = Modifier.padding(top = 4.dp))
         Text("One code covers everything waiting on you here: payments at a till and orders being collected.", style = t(13, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(4.dp)) {
@@ -176,7 +176,7 @@ fun NotesScreen(onBack: () -> Unit) {
     }
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
-        Text("Back", style = t(15, 700, c.teal), modifier = Modifier.clickable { onBack() }.padding(vertical = 14.dp))
+        BackDot(Modifier.padding(vertical = 8.dp)) { onBack() }
         Text("Notifications", style = t(22, 800, c.text))
         Spacer(Modifier.height(12.dp))
         val r = rows

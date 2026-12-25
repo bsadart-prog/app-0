@@ -114,7 +114,7 @@ fun App() {
     }
     // where the person is: ask once, resolve to the nearest WANO village, remember it for the next start
     var village by remember { mutableStateOf<String?>(ctx.getSharedPreferences("wano", 0).getString("village", null)) }
-    var faith by remember { mutableStateOf(false) }; var faithPage by remember { mutableStateOf<String?>(null) }; var chats by remember { mutableStateOf(false) }; var room by remember { mutableStateOf<String?>(null) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
+    var faith by remember { mutableStateOf(false) }; var faithPage by remember { mutableStateOf<String?>(null) }; var chats by remember { mutableStateOf(false) }; var startRoom by remember { mutableStateOf(false) }; var room by remember { mutableStateOf<String?>(null) }; var faithHub by remember { mutableStateOf("") }; var sport by remember { mutableStateOf<String?>(null) }; var hubOpen by remember { mutableStateOf<String?>(null) }
     var locTick by remember { mutableIntStateOf(0) }
     val locAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) locTick++ }
     LaunchedEffect(locTick) {
@@ -189,7 +189,7 @@ fun App() {
                 is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)
             }
         }
-        if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f)) { }; androidx.compose.material3.Text("Back", style = t(15, 700, c.teal), modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp).clickable { profile = false }) }
+        if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f)) { }; BackDot(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)) { profile = false } }
         if (menu) MenuDrawer(village, { menu = false }, { perfOn = true }) { r, title ->
             menu = false
             when {
@@ -205,10 +205,11 @@ fun App() {
         if (adv) AdvertiseScreen(village) { adv = false }
         if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub).toString(), "Faith") }
         hubOpen?.let { id -> Quattro.load(androidx.compose.ui.platform.LocalContext.current)[id]?.let { hd ->
-            HubChooser(hd, null, { cat -> if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
+            HubChooser(hd, null, { cat -> if (id == "H16" && cat.route.endsWith("C01")) { chats = true } else if (id == "H16" && cat.route.endsWith("C07")) { startRoom = true } else if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
         faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val h = faithHub; faithPage = null; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), "Faith") }) }
+        if (startRoom) RoomStartScreen { startRoom = false }
         if (chats) ChatsHome({ r -> room = r }, { chats = false })
         room?.let { r -> ChatRoomScreen(r) { room = null } }
         if (bus) GoBusScreen { bus = false }
@@ -221,12 +222,12 @@ fun App() {
         if (tkHere != null && toolkit == null && !kitOpen) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }
         toolkit?.let { tk -> Toolkits.load(ctx, tk)?.let { spec0 -> ToolkitScreen(spec0, tkRole, tkTool) { toolkit = null; tkRole = -1; tkTool = null } } }
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
-        val cover = goOpen || chats || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
+        val cover = goOpen || chats || startRoom || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null }
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false }
                 when {
                     label.equals("Home", true) -> clear()
                     label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }

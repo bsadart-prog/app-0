@@ -2,7 +2,13 @@ package africa.wano.nativeapp
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.*
+import androidx.compose.animation.Crossfade
+import coil.imageLoader
+import coil.request.ImageRequest
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,12 +76,19 @@ internal fun FaithPageScreen(key: String, onBack: () -> Unit, onChat: (String) -
     val rgb = remember(key) { d.optString("rgb", "40,86,160").split(",").map { it.trim().toIntOrNull() ?: 90 } }
     val acc = Color(rgb[0], rgb[1], rgb[2]); val deep = Color(rgb[0] / 4, rgb[1] / 4, rgb[2] / 4)
     val tools = remember(key) { toolsOf(key) }; var tab by remember(key) { mutableStateOf(0) }
+    // billboard-ready: thin with words only; opens up smoothly when the faith's pictures are pushed onto it (WANO admin, and later the leaders)
+    val cat = remember(key) { "H13-C%02d".format(FAITH_ORDER.indexOf(key) + 1) }
+    var pics by remember(key) { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
+    LaunchedEffect(key) { val out = ArrayList<android.graphics.Bitmap>(); for (u in Api.heroPics(cat)) try { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1000).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { out.add(it) } } catch (e: Exception) { }; pics = out }
+    val heroH by animateDpAsState(if (pics.isEmpty()) 200.dp else 290.dp, tween(520, easing = FastOutSlowInEasing), label = "heroH")
+    var pi by remember(key) { mutableStateOf(0) }; LaunchedEffect(pics) { while (pics.size > 1) { delay(5000); pi = (pi + 1) % pics.size } }
     val tr = rememberInfiniteTransition(label = "faith")
     val spin by tr.animateFloat(0f, 360f, infiniteRepeatable(tween(60000, easing = LinearEasing)), label = "spin")
     val drift by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "drift")
     val glow by tr.animateFloat(0.55f, 1f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow")
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Box(Modifier.fillMaxWidth().height(226.dp).clip(RoundedCornerShape(0.dp, 0.dp, 34.dp, 34.dp)).background(Brush.linearGradient(listOf(acc, deep)))) {
+        Box(Modifier.fillMaxWidth().height(heroH).clip(RoundedCornerShape(0.dp, 0.dp, 34.dp, 34.dp)).background(Brush.linearGradient(listOf(acc, deep)))) {
+            if (pics.isNotEmpty()) { Crossfade(pi.coerceIn(0, pics.size - 1), animationSpec = tween(900), label = "pic") { i -> Image(pics[i].asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }; Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .62f))))) }
             Canvas(Modifier.matchParentSize()) {
                 val cx = size.width * .80f; val cy = size.height * .42f
                 drawCircle(Color.White.copy(alpha = .10f * glow), size.height * .62f, Offset(cx, cy))
@@ -97,8 +110,8 @@ internal fun FaithPageScreen(key: String, onBack: () -> Unit, onChat: (String) -
             }
             Column(Modifier.align(Alignment.BottomStart).padding(22.dp, 0.dp, 22.dp, 20.dp)) {
                 Text(d.optString("term").uppercase() + "S · " + d.optString("leader").uppercase(), style = t(10, 800, Color.White.copy(alpha = .8f), 1.4), maxLines = 1)
-                Text(d.optString("name"), style = t(30, 900, Color.White), maxLines = 2)
-                Text(d.optString("tag"), style = t(13, 500, Color.White.copy(alpha = .9f)), maxLines = 2)
+                Text(d.optString("name"), style = t(if (d.optString("name").length > 18) 23 else 29, 900, Color.White), maxLines = 2)
+                Text(d.optString("tag"), style = t(12, 500, Color.White.copy(alpha = .9f)), maxLines = 1)
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 14.dp, 16.dp, 140.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

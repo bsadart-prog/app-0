@@ -52,41 +52,89 @@ import java.util.TimeZone
 internal class ChatRm(val slug: String, val title: String, val sub: String, val a: Color, val b: Color)
 
 internal object ChatRooms {
-    fun all(ctx: android.content.Context): List<Pair<String, List<ChatRm>>> {
-        val faith = try { JSONObject(ctx.assets.open("faith.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { null }
-        val fl = ArrayList<ChatRm>()
-        faith?.keys()?.forEach { k -> val o = faith.getJSONObject(k); val rgb = o.optString("rgb", "40,86,160").split(",").map { it.trim().toIntOrNull() ?: 90 }
-            val a = Color(rgb[0], rgb[1], rgb[2]); fl.add(ChatRm("faith-$k", o.optString("name"), "Members of the " + o.optString("name") + " community", a, Color(rgb[0] / 3, rgb[1] / 3, rgb[2] / 3))) }
-        val sp = listOf("football" to "Football", "netball" to "Netball", "athletics" to "Athletics", "boxing" to "Boxing", "basketball" to "Basketball", "volleyball" to "Volleyball", "rugby" to "Rugby", "cricket" to "Cricket", "aquatics" to "Aquatics", "woodball" to "Woodball")
-            .map { (k, n) -> ChatRm("sports-$k", n, "Fans, players and officials", Color(0xFF1F9D55), Color(0xFF0B3A22)) }
-        val cm = listOf(ChatRm("trivia", "Trivia", "One lively room for everyone", Color(0xFFFFA43C), Color(0xFF5A2E06)),
-            ChatRm("state-of-affairs", "Project watch", "Your leaders, reports and your place", Color(0xFF3B82F6), Color(0xFF0B2A5E)),
-            ChatRm("neighbours", "Neighbours", "Your street, your district, all of Uganda", Color(0xFFFF7A59), Color(0xFF5A1E0B)))
-        return listOf("Community" to cm, "Faith" to fl, "Sports" to sp)
+    private val SPORTS = listOf("football" to "Football", "netball" to "Netball", "athletics" to "Athletics", "boxing" to "Boxing", "basketball" to "Basketball", "volleyball" to "Volleyball", "rugby" to "Rugby", "cricket" to "Cricket", "woodball" to "Woodball")
+    fun faith(ctx: android.content.Context): List<ChatRm> {
+        val f = try { JSONObject(ctx.assets.open("faith.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { null } ?: return emptyList()
+        return f.keys().asSequence().map { k -> val o = f.getJSONObject(k); val rgb = o.optString("rgb", "40,86,160").split(",").map { it.trim().toIntOrNull() ?: 90 }
+            ChatRm("faith-$k", o.optString("name"), "Members of the " + o.optString("name") + " community", Color(rgb[0], rgb[1], rgb[2]), Color(rgb[0] / 3, rgb[1] / 3, rgb[2] / 3)) }.toList()
     }
-    fun find(ctx: android.content.Context, slug: String): ChatRm? = all(ctx).flatMap { it.second }.firstOrNull { it.slug == slug }
+    fun sports(): List<ChatRm> = SPORTS.map { (k, n) -> ChatRm("sports-$k", n, "Fans, players and officials", Color(0xFF1F9D55), Color(0xFF0B3A22)) }
+    val near = ChatRm("neighbours", "Near you", "Your street, your district, all of Uganda", Color(0xFFFF7A59), Color(0xFF5A1E0B))
+    fun find(ctx: android.content.Context, slug: String): ChatRm? = if (slug == near.slug) near else (faith(ctx) + sports()).firstOrNull { it.slug == slug }
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("wano_chats", 0)
+    fun picks(ctx: android.content.Context): Set<String> = prefs(ctx).getStringSet("picks", emptySet()) ?: emptySet()
+    fun toggle(ctx: android.content.Context, slug: String) { val s = picks(ctx).toMutableSet(); if (!s.add(slug)) s.remove(slug); prefs(ctx).edit().putStringSet("picks", s).apply() }
 }
 
+/** The rooms list, kept short: your own rooms first, the rest tucked behind "Add". No room is made up here: rooms are opened by their moderators. */
 @Composable
 internal fun ChatsHome(onOpen: (String) -> Unit, onBack: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current
     BackHandler { onBack() }
-    val groups = remember { ChatRooms.all(ctx) }
-    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth().padding(20.dp, 14.dp, 20.dp, 10.dp)) {
-            Text("Chats", style = t(30, 900, c.text)); Text("Live rooms with real people. Your first name and the initial of your second name are shown.", style = t(13, 500, c.muted))
+    val faith = remember { ChatRooms.faith(ctx) }; val sports = remember { ChatRooms.sports() }
+    var picks by remember { mutableStateOf(ChatRooms.picks(ctx)) }; var adding by remember { mutableStateOf<String?>(null) }
+    @Composable fun row(r: ChatRm, onTap: () -> Unit, tail: String = "›") {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp)).clickable { onTap() }.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(r.a, r.b))), contentAlignment = Alignment.Center) { Text(r.title.take(1), style = t(18, 900, Color.White)) }
+            Column(Modifier.padding(start = 12.dp).weight(1f)) { Text(r.title, style = t(15, 800, c.text), maxLines = 1); Text(r.sub, style = t(12, 500, c.muted), maxLines = 1) }
+            Text(tail, style = t(20, 600, c.muted))
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            groups.forEach { (g, rooms) ->
-                Text(g, style = t(13, 800, c.muted, 1.2), modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-                rooms.forEach { r ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(20.dp)).clickable { onOpen(r.slug) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(r.a, r.b))), contentAlignment = Alignment.Center) { Text(r.title.take(1), style = t(20, 900, Color.White)) }
-                        Column(Modifier.padding(start = 12.dp).weight(1f)) { Text(r.title, style = t(15, 800, c.text), maxLines = 1); Text(r.sub, style = t(12, 500, c.muted), maxLines = 1) }
-                        Text("›", style = t(22, 600, c.muted))
-                    }
-                }
+    }
+    @Composable fun group(title: String, key: String, all: List<ChatRm>) {
+        val mine = all.filter { picks.contains(it.slug) }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = t(13, 800, c.muted, 1.2), modifier = Modifier.weight(1f))
+            Text(if (adding == key) "Done" else "Add", style = t(13, 800, c.teal), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { adding = if (adding == key) null else key }.padding(10.dp, 6.dp))
+        }
+        if (mine.isEmpty() && adding != key) Text("None yet. Add the ones you want.", style = t(12, 500, c.muted), modifier = Modifier.padding(start = 4.dp))
+        mine.forEach { r -> row(r, { onOpen(r.slug) }) }
+        if (adding == key) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            all.forEach { r -> val on = picks.contains(r.slug)
+                Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) Brush.linearGradient(listOf(r.a, r.b)) else Brush.linearGradient(listOf(c.surface2, c.surface2))).clickable { ChatRooms.toggle(ctx, r.slug); picks = ChatRooms.picks(ctx) }.padding(14.dp, 9.dp)) { Text((if (on) "✓ " else "") + r.title, style = t(13, 700, if (on) Color.White else c.text)) } }
+        }
+    }
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        // a thin banner: it only grows if a billboard is pushed onto it
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.dp, 0.dp, 26.dp, 26.dp)).background(Brush.linearGradient(listOf(Color(0xFFD9642F), Color(0xFF5A1E0B))))) {
+            Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, Color.White)) }
+                Column(Modifier.padding(start = 12.dp)) { Text("Chats", style = t(22, 900, Color.White)); Text("No room is live yet. Rooms open when their moderators open them.", style = t(11, 500, Color.White.copy(alpha = .88f)), maxLines = 2) }
             }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("NEAR YOU", style = t(13, 800, c.muted, 1.2), modifier = Modifier.padding(top = 4.dp)); row(ChatRooms.near, { onOpen(ChatRooms.near.slug) })
+            group("FAITH", "faith", faith); group("SPORTS", "sports", sports)
+            Text("Your first name and the first letter of your second name are what others see.", style = t(11, 500, c.muted), modifier = Modifier.padding(top = 10.dp))
+        }
+    }
+}
+
+/** A room starts with a moderator: the name, level, topic and rules are theirs to set. Until the moderator console is switched on the draft stays on this phone and is not sent. */
+@Composable
+internal fun RoomStartScreen(onBack: () -> Unit) {
+    val c = LocalWano.current; val ctx = LocalContext.current; val pf = remember { ctx.getSharedPreferences("wano_chats", 0) }
+    BackHandler { onBack() }
+    var name by remember { mutableStateOf(pf.getString("d_name", "") ?: "") }; var topic by remember { mutableStateOf(pf.getString("d_topic", "") ?: "") }; var rules by remember { mutableStateOf(pf.getString("d_rules", "") ?: "") }; var level by remember { mutableStateOf(pf.getString("d_level", "local") ?: "local") }; var saved by remember { mutableStateOf(false) }
+    @Composable fun field(v: String, hint: String, lines: Int, on: (String) -> Unit) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.line, RoundedCornerShape(14.dp)).padding(14.dp, 12.dp)) {
+            if (v.isEmpty()) Text(hint, style = t(14, 500, c.muted))
+            BasicTextField(v, { on(it); saved = false }, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else 6, textStyle = t(14, 600, c.text), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth())
+        }
+    }
+    Column(Modifier.fillMaxSize().background(c.bg).imePadding()) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.dp, 0.dp, 26.dp, 26.dp)).background(Brush.linearGradient(listOf(Color(0xFFB8801F), Color(0xFF4A3008))))) {
+            Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, Color.White)) }
+                Column(Modifier.padding(start = 12.dp)) { Text("Start a room", style = t(22, 900, Color.White)); Text("You set the name, level, topic and rules.", style = t(11, 500, Color.White.copy(alpha = .88f))) }
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 12.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            field(name, "Room name", 1) { name = it.take(40) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("local" to "Street", "regional" to "District", "national" to "Countrywide").forEach { (k, n) -> Box(Modifier.clip(RoundedCornerShape(14.dp)).background(if (level == k) c.teal else c.surface2).clickable { level = k; saved = false }.padding(14.dp, 8.dp)) { Text(n, style = t(13, 800, if (level == k) Color.White else c.text)) } } }
+            field(topic, "Topic, in your own words", 1) { topic = it.take(80) }
+            field(rules, "Rules members must follow", 4) { rules = it.take(600) }
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.teal).clickable { pf.edit().putString("d_name", name).putString("d_topic", topic).putString("d_rules", rules).putString("d_level", level).apply(); saved = true }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) { Text("Save draft", style = t(15, 900, Color.White)) }
+            Text(if (saved) "Draft saved on this phone." else "Opening a room needs the moderator console, which is not switched on yet. Nothing is sent to anyone from here.", style = t(12, 600, c.muted))
         }
     }
 }

@@ -184,7 +184,6 @@ fun GoBusScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                    BusRoadScene()
                     Text("Popular routes", style = t(16, 900, c.text))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         BUS_POP.forEachIndexed { k, r ->

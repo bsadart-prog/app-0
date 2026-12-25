@@ -90,7 +90,7 @@ object Pages {
         synchronized(mem) { mem[ck] }?.let { return@withContext it }
         val f = fileOf(ck)
         if (f != null && f.exists()) {
-            val sp = try { unfade(fixCap(growHero(fixHeader(SpecParser.parse(f.readText()))))) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
+            val sp = try { unfade(fixCap(growHero(fixHeader(fixBack(SpecParser.parse(f.readText())))))) } catch (e: Throwable) { err = "saved copy: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null }
             if (sp != null) {
                 synchronized(mem) { mem[ck] = sp }
                 if (System.currentTimeMillis() - f.lastModified() > 20 * 60_000L) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(k, ck, dark) }
@@ -98,7 +98,7 @@ object Pages {
             }
         }
         val t = fetch(k, ck, dark) ?: return@withContext null
-        val sp = try { unfade(fixCap(growHero(fixHeader(SpecParser.parse(t))))) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
+        val sp = try { unfade(fixCap(growHero(fixHeader(fixBack(SpecParser.parse(t)))))) } catch (e: Throwable) { err = "read: " + e.javaClass.simpleName + " " + (e.message ?: "").take(80); null } ?: return@withContext null
         synchronized(mem) { mem[ck] = sp }; sp
     }
     /** quietly stores the Go screens on disk right after start, so tapping Go or a module never waits for the network */
@@ -170,7 +170,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             }
             val fixed = ArrayList<Node>().also { fixedOf(sp.root, it) }.filter { !it.fromBottom }   // the bar and Go button are the landing's, laid over the screen by NavLayer
             // the banner of a category page: pictures from the admin app, found here by walking to the first big rounded card under the page content
-            var heroOn by remember(base) { mutableStateOf(false) }
+            var heroOn by remember(base) { mutableStateOf(false) }; val extTick = remember(base) { mutableIntStateOf(0) }
             var kitSel by remember(base) { mutableStateOf<Node?>(null) }
             var kitCard by remember(base) { mutableStateOf<KCard?>(null) }
             val kitRoute = remember(url) { Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) }
@@ -181,14 +181,16 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 val cat = Regex("#/(H\\d{1,3}-C\\d{1,2})").find(url)?.groupValues?.get(1) ?: return@LaunchedEffect
                 fun inContent(n: Node): Node? = if (n.eid == "app-content") n else n.ch.firstNotNullOfOrNull { inContent(it) }
                 fun hasTx(n: Node): Boolean = n.tx != null || n.ch.any { hasTx(it) }
-                fun hero(n: Node): Node? = if (n.y in 60f..140f && n.w in 340f..400f && n.h in 170f..340f && n.r != null && n.bg.isNotEmpty() && hasTx(n)) n else n.ch.firstNotNullOfOrNull { hero(it) }
-                val hn = inContent(base.root)?.let { hero(it) } ?: return@LaunchedEffect
+                fun hero(n: Node): Node? = null
+                val hn = base.hl?.hero ?: findHero(base.root) ?: return@LaunchedEffect
                 val bms = ArrayList<ImageBitmap>()
                 for (u in Api.heroPics(cat)) try {
                     val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1000).build())
                     (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { bms.add(it.asImageBitmap()) }
                 } catch (e: Exception) { }
-                if (bms.isNotEmpty()) { cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++ }
+                if (bms.isNotEmpty()) { cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++
+                    // pictures were pushed onto this banner: it opens up to take them, smoothly, and everything under it moves down with it
+                    base.hl?.let { hl -> androidx.compose.animation.core.Animatable(0f).animateTo(hl.tall, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { hl.setExtra(value); extTick.intValue++; cx.redraw.intValue++ } } }
             }
             // a Go module's landing picture: where the module has more than one picture, the icon keeps its own and the landing shows the rest in turn (never the same picture twice)
             LaunchedEffect(base) {
@@ -264,7 +266,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 LaunchedEffect(hph, heroOn) { if (hph || heroOn) while (true) { kotlinx.coroutines.delay(60); cx.time = ((System.nanoTime() / 1e6) % 1_000_000L).toFloat() / 1000f; heroTick.intValue++ } }
                 Box(Modifier.fillMaxSize().verticalScroll(sc)) {
                     // the page is cut into tiles, each kept as its own cached layer, so scrolling only slides finished pictures instead of re-drawing thousands of shapes, shadows and gradients every frame
-                    val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
+                    val extNow = extTick.intValue; val tileH = 520f; val nT = kotlin.math.ceil(sp.h / tileH).toInt().coerceAtLeast(1)
                     Column(Modifier.fillMaxWidth().pointerInput(base) {
                         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final); val ch = e.changes.firstOrNull() ?: continue
                             if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("PAGE release x=${ch.position.x} y=${ch.position.y} consumed=${ch.isConsumed} scroll=${sc.value}") } }
@@ -394,7 +396,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         BizSheet(bizI, cx, capOrg, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
                     } else {
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
-                    val off = hPx / s - sp.vh
+                    val off = maxOf(0f, hPx / s - sp.vh)   // a tall sheet hangs from the top, under the status bar, instead of being pushed up beneath it
                     Canvas(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
                     }

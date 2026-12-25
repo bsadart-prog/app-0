@@ -76,6 +76,7 @@ fun App() {
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     fun push(d: Dest) { stack = stack + d }
     var bus by remember { mutableStateOf(false) }
+    var homeTick by remember { mutableIntStateOf(0) }
     var gomod by remember { mutableStateOf<String?>(null) }
     fun openRaw(url: String, label: String) {
         val d = destFor(url, label, hubList)
@@ -156,7 +157,7 @@ fun App() {
             if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press || e.type == androidx.compose.ui.input.pointer.PointerEventType.Release) Dbg.i("ROOT ${e.type} x=${ch.position.x} y=${ch.position.y}") } }
     }) {
         spec?.let { sp ->
-            SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false) { a ->
+            SpecScreen(sp, orbit, top, bottom, village, { search = true }, { navB = it }, ownNav = false, topTick = homeTick) { a ->
                 val h = a.href
                 android.util.Log.d("WANO", "act label=" + a.label + " href=" + h)
                 if (goOpen && !a.label.equals("Go", true)) goOpen = false
@@ -227,9 +228,9 @@ fun App() {
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false }
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; sport = null; bus = false; gomod = null; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
                 when {
-                    label.equals("Home", true) -> clear()
+                    label.equals("Home", true) -> { clear(); homeTick++ }
                     label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }
                     label.equals("Go", true) -> { val was = goOpen && stack.isEmpty() && pages.isEmpty() && !profile; clear(); goOpen = !was }
                     label.equals("Profile", true) || label.equals("Account", true) -> { clear(); profile = true }

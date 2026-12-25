@@ -350,7 +350,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 kitSel?.let { cd -> KitSheet(cd, cx, s, Toolkits.forUrl(url), { kitSel = null }, { tool -> kitSel = null; Toolkits.forUrl(url)?.let { onTool(it, tool) } }, { kitSel = null; val kn = findEid(sp.root, "hbKit"); if (kn != null) ripScope.launch { sc.animateScrollTo(((kn.y + kn.h + 70f) * s).roundToInt()) } }) }
                 // the header never lets the page's words run behind it: a band of the page's own colour sits under the pill and its buttons
                 run { val hb = fixed.filter { !it.fromBottom && it.y < 140f && it.h < 140f }.maxOfOrNull { it.y + it.h } ?: 0f
-                    if (hb > 0f) Canvas(Modifier.fillMaxSize()) { withTransform({ scale(s, s, Offset.Zero) }) { drawRect(Brush.verticalGradient(0f to sp.bg, .78f to sp.bg, 1f to sp.bg.copy(alpha = 0f), startY = 0f, endY = hb + 18f), Offset.Zero, androidx.compose.ui.geometry.Size(sp.w, hb + 18f)) } } }
+                    if (hb > 0f) Canvas(Modifier.fillMaxSize()) { withTransform({ scale(s, s, Offset.Zero) }) { drawRect(Brush.verticalGradient(0f to sp.bg, ((hb - 8f) / (hb + 30f)) to sp.bg, ((hb + 8f) / (hb + 30f)) to sp.bg.copy(alpha = .5f), 1f to sp.bg.copy(alpha = 0f), startY = 0f, endY = hb + 30f), Offset.Zero, androidx.compose.ui.geometry.Size(sp.w, hb + 30f)) } } }
                 // fixed header/nav: drawn only, it never takes touches, so the page keeps its scrolling and taps reach the page or the nav through one handler above
                 if (fixed.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
                     withTransform({ scale(s, s, Offset.Zero) }) {

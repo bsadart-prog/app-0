@@ -67,7 +67,7 @@ private fun collectFixed(n: Node, out: MutableList<Node>) { if (n.fixed) out.add
  * and the fixed header, ticker and bottom bar. One gesture handler decides between page scroll, billboard swipe, orbit turn, strip scroll and taps.
  */
 @Composable
-fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, ownNav: Boolean = true, onAct: (Act) -> Unit) {
+fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, village: String?, onSearch: () -> Unit, onNavTop: (Float) -> Unit = {}, ownNav: Boolean = true, topTick: Int = 0, onAct: (Act) -> Unit) {
     val spec = remember(spec0) { Spec(spec0.w, spec0.vh, spec0.h, spec0.bg, dropGlyphs(spec0.root, false), spec0.tkY, spec0.tkH, spec0.ac) }   // the hub pictures replace the old line glyphs: never both
     val ctx = LocalContext.current
     val d = LocalDensity.current
@@ -76,6 +76,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
     val imgs = remember { mutableStateMapOf<String, ImageBitmap>() }
     val hs = remember { mutableStateMapOf<Int, Float>() }
     val scroll = rememberScrollState()
+    LaunchedEffect(topTick) { if (topTick > 0) scroll.animateScrollTo(0) }   // the Home key lands at the top, from anywhere
     val cx = remember(spec) { Cx(tm, d.density * d.fontScale, imgs, hs).also { it.pageW = spec.w } }
     val hnodes = remember(spec) { ArrayList<Node>().also { hscrolls(spec.root, it) } }
     var kitCard by remember(spec) { mutableStateOf<Node?>(null) }

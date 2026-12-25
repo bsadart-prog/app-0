@@ -70,10 +70,28 @@ fun growHero(sp: Spec?, tallBy: Float = 112f): Spec? {
 
 /** the page header's title pill must not run under the theme button (it did by 20dp on every compiled category page) */
 fun fixHeader(sp: Spec?): Spec? {
+    val w0 = sp?.w ?: 412f
     fun walk(n: Node) {
         val bi = n.ch.indexOfFirst { it.eid == "hbThm" }
         if (bi >= 1) {
             val btn = n.ch[bi]; val pill = n.ch[bi - 1]
+            fun sx(q: Node, dx: Float) { q.x += dx; q.ch.forEach { sx(it, dx) } }
+            val kids = pill.ch.sortedBy { it.x }
+            val chev = kids.lastOrNull()?.takeIf { it.w <= 24f && kids.size >= 3 }
+            val body = if (chev != null) kids.dropLast(1) else kids
+            if (body.isNotEmpty()) {
+                // the pill hugs its words and sits dead centre between the two round buttons (no empty tail, no lean to one side)
+                val l0 = body.first().x; val pad = (l0 - pill.x).coerceIn(10f, 18f); val r0 = body.maxOf { it.x + it.w }
+                val chevX = r0 + 9f; val right = if (chev != null) chevX + chev.w else r0
+                val nw = (right - l0) + 2f * pad
+                val leftEdge = (n.ch.getOrNull(bi - 2)?.let { it.x + it.w } ?: 58f) + 8f; val avail = btn.x - 8f - leftEdge
+                if (nw <= avail) {
+                    val nx = w0 / 2f - nw / 2f; val dx = nx + pad - l0
+                    body.forEach { sx(it, dx) }; chev?.let { it.x = chevX + dx }
+                    pill.x = nx; pill.w = nw
+                    return
+                }
+            }
             if (pill.x + pill.w > btn.x - 6f && pill.w > 120f) {
                 val cut = pill.x + pill.w - (btn.x - 8f)
                 pill.w -= cut

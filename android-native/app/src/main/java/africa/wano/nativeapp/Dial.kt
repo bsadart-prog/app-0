@@ -29,7 +29,8 @@ fun VehicleDial(slugs: List<String>, names: List<String>, sel: Int, accent: Colo
     val ctx = LocalContext.current
     val pos by animateFloatAsState(sel.toFloat(), tween(260, easing = FastOutSlowInEasing), label = "dial")
     val n = slugs.size
-    fun step(by: Int) = onSel(((sel + by) % n + n) % n)
+    val hv = androidx.compose.ui.platform.LocalView.current
+    fun step(by: Int) { Haptic.tick(ctx, hv); onSel(((sel + by) % n + n) % n) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(66.dp).pointerInput(sel, n) { var acc = 0f; detectHorizontalDragGestures(onDragStart = { acc = 0f }, onDragEnd = { if (acc < -40f) step(1) else if (acc > 40f) step(-1) }) { _, dx -> acc += dx } },
             contentAlignment = Alignment.Center) {

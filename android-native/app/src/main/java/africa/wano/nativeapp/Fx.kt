@@ -48,13 +48,13 @@ object Fx {
 /** A segmented control whose highlight glides between the choices instead of jumping. */
 @Composable
 fun GlidePill(n: Int, sel: Int, hl: Color, track: Color, modifier: Modifier = Modifier, height: Dp = 46.dp, onSel: (Int) -> Unit, item: @Composable BoxScope.(Int, Boolean) -> Unit) {
-    val motion = Fx.motion()
+    val motion = Fx.motion(); val hctx = androidx.compose.ui.platform.LocalContext.current; val hview = androidx.compose.ui.platform.LocalView.current
     BoxWithConstraints(modifier.fillMaxWidth().height(height).clip(CircleShape).background(track)) {
         val seg = (maxWidth - 6.dp) / n
         val x by animateDpAsState(seg * sel + 3.dp, if (motion) spring(dampingRatio = .72f, stiffness = 420f) else snap(), label = "glide")
         Box(Modifier.offset(x = x, y = 3.dp).width(seg).height(height - 6.dp).clip(CircleShape).background(hl))
         Row(Modifier.fillMaxSize().padding(horizontal = 3.dp)) {
-            for (i in 0 until n) Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clickable { onSel(i) }, contentAlignment = Alignment.Center) { item(i, i == sel) }
+            for (i in 0 until n) Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clickable { if (i != sel) Haptic.tick(hctx, hview); onSel(i) }, contentAlignment = Alignment.Center) { item(i, i == sel) }
         }
     }
 }

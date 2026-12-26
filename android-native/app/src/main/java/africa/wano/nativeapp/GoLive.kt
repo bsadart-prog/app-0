@@ -327,6 +327,12 @@ internal class GoLive(val greetName: String?) {
         for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) txAt(root, nm)?.let { t ->
             if (!hasPicNear(root, t)) root = root.cp(ch = root.ch + imgNode(919990 + i, t.x - 50f, t.y + t.h / 2f - 15f, 44f, 30f, if (i == mode) 1f else .75f, "asset:goico/" + listOf("goboda", "gocab", "gohitch")[i]))
         }
+        txAt(root, "GoBoda")?.let { t ->   // the three compiled tab pills are replaced by ONE native wrapper (same GlidePill as the map screen); a marker node holds its place
+            val cy = t.y + t.h / 2f
+            root = stripBand(root, cy - 27f, cy + 27f)
+            root = root.cp(ch = root.ch + imgNode(919998, 34f, cy - 23f, 344f, 46f, 1f, "").cp(img = null, eid = "ghTabs"))
+        }
+        root = dropEid(root, "ghLive")   // "6 riders near you" was a random number, not data: removed until a real count exists
         val trackCol = Color(0xFF3B3B3B)
         val tmplOn = HashMap<String, Node>(); val tmplOff = HashMap<String, Node>()
         for (e in listOf("ghCls", "ghHv")) findEid(root, e)?.let { g -> g.ch.getOrNull(0)?.let { tmplOn[e] = it }; g.ch.getOrNull(1)?.let { tmplOff[e] = it } }
@@ -374,12 +380,13 @@ internal class GoLive(val greetName: String?) {
 
 
     fun kmAtX(r: FloatArray, x: Float): Float { val x0 = r[0] + 7.5f; val x1 = r[0] + r[2] - 7.5f; return (Math.round((.5f + ((x - x0) / (x1 - x0)).coerceIn(0f, 1f) * 24.5f) * 2f) / 2f).coerceIn(.5f, 25f) }
+    private fun stripBand(n: Node, y0: Float, y1: Float): Node =
+        if (n.y >= y1 || n.y + n.h <= y0) n else n.cp(ch = n.ch.filter { !(it.y >= y0 && it.y + it.h <= y1 && it.x >= 26f && it.x + it.w <= 388f) }.map { stripBand(it, y0, y1) })
+    private fun dropEid(n: Node, e: String): Node = if (n.ch.none { findEid(it, e) != null }) n else n.cp(ch = n.ch.filter { it.eid != e }.map { dropEid(it, e) })
     private fun txAt(n: Node, t: String): Node? = if (n.tx?.t == t) n else n.ch.firstNotNullOfOrNull { txAt(it, t) }
     /** A tap on the compiled screen, in page units. True when it was one of the Go screen's own controls. */
     fun tap(sp: Spec, x: Float, y: Float): Boolean {
         val r = sp.root
-        for ((i, nm) in listOf("GoBoda", "GoCab", "GoHitch").withIndex()) { val t = txAt(r, nm) ?: continue
-            if (y >= t.y + t.h / 2f - 24f && y <= t.y + t.h / 2f + 24f && x >= 34f && x <= 378f) { val third = if (x < 148f) 0 else if (x < 266f) 1 else 2; if (third == i) { mode = i; return true } } }
         rowFor(r)?.let { g -> if (y >= g.y - 4f && y <= g.y + g.h + 4f && x >= g.x && x <= g.x + g.w) { dialStep(if (x < g.x + g.w * .4f) -1 else if (x > g.x + g.w * .6f) 1 else 1); return true } }
         sliderRect(sp)?.let { sr -> if (y >= sr[1] - 10f && y <= sr[1] + sr[3] + 10f && x >= 30f && x <= 382f) { km = kmAtX(sr, x); return true } }
         findEid(r, "ghGo")?.let { g -> if (x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h) { if (dest != null) mapOpen = true else wantTo++; return true } }
@@ -445,6 +452,18 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
     LaunchedEffect(rows, noteOn, live.focus) { live.dlH = if (live.focus == 0) 0f else if (rows > 0) rows * 55f else if (noteOn) (if (live.dlNote!!.startsWith("Not")) 74f else 41f) else 0f }
     val ps = if (dark) 255 else 20; val dlBg = Color(if (dark) 0x0FFFFFFF else 0x0F14100A)
     val sep = if (dark) Color(0x0FFFFFFF) else Color(0x0F14100A)
+    // the ride-type tabs: one wrapper, one gliding highlight, exactly the map screen's
+    findEid(sp.root, "ghTabs")?.let { tb ->
+        val ink2 = if (dark) Color(0xFFEEF7F4) else Color(0xFF1B1812); val mcol = Color(live.mcOf())
+        Box(Modifier.offset { IntOffset((tb.x * s).roundToInt(), (tb.y * s).roundToInt()) }.width(px(tb.w))) {
+            GlidePill(3, live.mode, mcol, (if (dark) Color.White else Color.Black).copy(alpha = .07f), height = px(tb.h), onSel = { live.mode = it }) { i, on ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RideGlyph(i, if (on) Color(0xFF1A0D08) else ink2.copy(alpha = .65f))
+                    Text(listOf("GoBoda", "GoCab", "GoHitch")[i], style = t(14, if (on) 700 else 500, if (on) Color(0xFF1A0D08) else ink2.copy(alpha = .65f)), maxLines = 1)
+                }
+            }
+        }
+    }
     // From input
     if (from != null) Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((from.y + (from.h - 20f) / 2f) * s).roundToInt()) }.size(px(219f), px(20f)), contentAlignment = Alignment.CenterStart) {
         BasicTextField(live.fromTxt, { live.fromTxt = it; live.hereManual = true }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(15f), fontWeight = FontWeight.SemiBold, color = ink),
@@ -500,7 +519,6 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
     LaunchedEffect(visible) { if (visible && GoLive.wantMode >= 0) { live.mode = GoLive.wantMode; GoLive.wantMode = -1; live.topTick++ } }
     LaunchedEffect(Unit) { live.fares = Fares.load() }
     LaunchedEffect(village) { if (village != null) { val l = Locate.last(ctx); live.setHere(village, l?.latitude ?: 0.3476, l?.longitude ?: 32.5825) } }
-    LaunchedEffect(Unit) { while (true) { delay(7000); live.riders = (live.riders + if (Math.random() < .5) -1 else 1).coerceIn(3, 9) } }
     val dk = LocalWano.current.dark
     LaunchedEffect(dk) { for (m in listOf("boda", "cab", "hitch")) Pages.load(Cfg.SITE + "/go/Go/go-sheet.html?m=$m", dk) }
     var showMap by remember { mutableStateOf(false) }

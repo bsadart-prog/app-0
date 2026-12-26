@@ -62,13 +62,15 @@ object KitData {
 fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
     val st = rememberPagerState { cards.size }
     val scope = rememberCoroutineScope()
+    val kctx = androidx.compose.ui.platform.LocalContext.current; val kview = androidx.compose.ui.platform.LocalView.current
+    var kSeen by remember { mutableStateOf(false) }
+    LaunchedEffect(st.currentPage) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }   // a click for each card that lands in front
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val pad = ((maxWidth - 232.dp) / 2).coerceAtLeast(20.dp)
         Column(Modifier.fillMaxSize()) {
             HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSpacing = 10.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
                 val off = abs((st.currentPage - p) + st.currentPageOffsetFraction).coerceIn(0f, 1f)
                 Box(Modifier.fillMaxWidth().graphicsLayer { val k = 1.04f - .14f * off; scaleX = k; scaleY = k; alpha = 1f - .3f * off }
-                    .then(if (off > .03f) Modifier.blur((1.6f * off).dp) else Modifier)
                     .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
                     KitFace(cards[p], acc, Modifier.fillMaxWidth().heightIn(min = 150.dp))
                 }

@@ -566,7 +566,7 @@ private fun PeakPill(mod: Modifier, tap: () -> Unit) {
 
 /** ride-type glyphs: GoBoda (motorbike), GoCab (car), GoHitch (two riders sharing a seat) — interim vector marks until his picture icons arrive */
 @Composable
-private fun RideGlyph(i: Int, col: Color) {
+internal fun RideGlyph(i: Int, col: Color) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val slug = listOf("goboda", "gocab", "gohitch").getOrNull(i)
     val bm = remember(slug) { if (slug == null) null else try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }

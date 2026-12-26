@@ -67,6 +67,8 @@ fun App() {
     var kitOpen by remember { mutableStateOf(false) }
     var tkTool by remember { mutableStateOf<String?>(null) }
     var splash by remember { mutableStateOf(true) }
+    var story by remember { mutableStateOf(false) }
+    val storyMotion = Fx.motion()
     var navB by remember { mutableFloatStateOf(0f) }
     var upd by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { upd = Update.newer(ctx) }
@@ -241,7 +243,8 @@ fun App() {
             }
         }
         if (perfOn) PerfCheck { perfOn = false }
-        if (splash) Splash(spec != null) { splash = false }
+        if (splash) Splash(spec != null) { splash = false; if (storyMotion && !android.os.Build.FINGERPRINT.contains("generic") && !android.os.Build.MODEL.contains("sdk", true) && !actx.getSharedPreferences("wano", 0).getBoolean("story_seen", false)) story = true }
+        if (story) StoryIntro { story = false }
     }
     BackHandler(enabled = profile && pages.isEmpty()) { profile = false }
 }

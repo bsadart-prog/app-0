@@ -1,0 +1,5 @@
+hard=0
+location: none
+search: geo names=99506 fallback=false
+soft:
+location did not resolve a village

@@ -299,6 +299,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
         m.getStyle { s ->
             if (s.getImage("pin-from") == null) { s.addImage("pin-from", wanoPinBitmap(0xFFFF7A66.toInt())); s.addImage("pin-to", wanoPinBitmap(if (dark) 0xFFF4FFFA.toInt() else 0xFF1A1306.toInt())) }
             s.getSourceAs<GeoJsonSource>("rt")?.setGeoJson(fc(feat(route)))
+            try {   // the base map already prints these place names; our pins print them too, so the basemap copy is dropped (no double "Nakasajja")
+                val nm = listOf(live.hereName, to.n).filter { it.isNotBlank() }.joinToString(",") { JSONObject.quote(it) }
+                s.getLayerAs<org.maplibre.android.style.layers.SymbolLayer>("pl")?.setFilter(org.maplibre.android.style.expressions.Expression.raw("""["all",["in",["coalesce",["get","kind"],["get","pmap:kind"]],["literal",["locality","neighbourhood","macrohood","region"]]],["!",["in",["get","name"],["literal",[$nm]]]]]"""))
+            } catch (e: Throwable) { }
             s.getSourceAs<GeoJsonSource>("pins")?.setGeoJson(fc(pt(here[0], here[1], """{"k":"from","n":${JSONObject.quote(live.hereName)}}"""), pt(dest[0], dest[1], """{"k":"to","n":${JSONObject.quote(to.n)}}""")))
         }
         val b = LatLngBounds.Builder(); route.forEach { b.include(LatLng(it[1], it[0])) }
@@ -388,16 +392,16 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                     }
                     if (m == 2) Text("Hitch seats are priced 40 to 60% under the hail fare and are not affected by Peak.", style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 12.dp))
                     else {
-                        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Row(Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tm = !tm }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp)) {
+                            Row(Modifier.align(Alignment.CenterStart).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tm = !tm }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SquashSwitch(tm, mc, ov.copy(alpha = .2f)) { tm = !tm }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // Tip and Peak sit together on the right: the middle of this row is where the Go button rises over the sheet
-                            Box(Modifier.clip(CircleShape).border(1.dp, if (tip > 0) mc.copy(alpha = .8f) else ov.copy(alpha = .16f), CircleShape).background(if (tip > 0) mc.copy(alpha = .18f) else Color.Transparent).clickable { tipOpen = !tipOpen }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                            run {   // Tip is dead centre, right above the Go button
+                            Box(Modifier.align(Alignment.Center).clip(CircleShape).border(1.dp, if (tip > 0) mc.copy(alpha = .8f) else ov.copy(alpha = .16f), CircleShape).background(if (tip > 0) mc.copy(alpha = .18f) else Color.Transparent).clickable { tipOpen = !tipOpen }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                                 Text(if (tip > 0) "Tip +" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(tip) else "+ Tip", style = t(13, 500, if (tip > 0) mc else ink))
                             }
-                            PeakPill(Modifier) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
+                            PeakPill(Modifier.align(Alignment.CenterEnd)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
                             }
                         }
                         androidx.compose.animation.AnimatedVisibility(tipOpen) {
@@ -567,7 +571,8 @@ private fun RideGlyph(i: Int, col: Color) {
     val slug = listOf("goboda", "gocab", "gohitch").getOrNull(i)
     val bm = remember(slug) { if (slug == null) null else try { ctx.assets.open("goico/$slug.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }
     if (bm != null) {   // his picture icon, its own aspect kept
-        androidx.compose.foundation.Image(bm, null, Modifier.height(24.dp).widthIn(max = 40.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        val ar = bm.width.toFloat() / bm.height; val bw = minOf(Math.sqrt(900.0 * ar).toFloat(), 28f * ar); val bh = bw / ar
+        Box(Modifier.size(44.dp, 28.dp), contentAlignment = Alignment.Center) { androidx.compose.foundation.Image(bm, null, Modifier.size(bw.dp, bh.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High) }
         return
     }
     androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {

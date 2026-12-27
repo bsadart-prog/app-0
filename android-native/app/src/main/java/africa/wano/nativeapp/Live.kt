@@ -107,7 +107,7 @@ internal fun DrawScope.drawAd(s: Slide, x: Float, y: Float, w: Float, h: Float, 
         val img = Api.mediaUrl(s.img)?.let { c.imgs[it] }
         if (img != null) {
             val iw = img.width.toFloat(); val ih = img.height.toFloat(); val k = max(w / iw, h / ih); val sw = w / k; val sh = h / k
-            drawImage(img, androidx.compose.ui.unit.IntOffset(((iw - sw) / 2).toInt(), ((ih - sh) / 2).toInt()), androidx.compose.ui.unit.IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), androidx.compose.ui.unit.IntOffset(x.toInt(), y.toInt()), androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()))
+            drawImage(img, androidx.compose.ui.unit.IntOffset(((iw - sw) / 2).toInt(), ((ih - sh) * .3f).toInt()), androidx.compose.ui.unit.IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), androidx.compose.ui.unit.IntOffset(x.toInt(), y.toInt()), androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()))
         }
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC06110D)), startY = y + h * .3f, endY = y + h), Offset(x, y + h * .3f), Size(w, h * .7f))
         var yy = y + h - 190f

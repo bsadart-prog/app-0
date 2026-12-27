@@ -97,6 +97,7 @@ object Api {
     fun mediaUrl(u: String): String? = when {
         u.startsWith("m:M-") -> Cfg.API + "/v1/media/" + u.substring(2)
         u.startsWith("https:") -> u
+        u.startsWith("asset:") -> u
         else -> null
     }
 }

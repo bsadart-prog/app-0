@@ -187,7 +187,7 @@ fun App() {
             val back = { stack = stack.dropLast(1) }
             val hubOf = { id: String -> hubList.firstOrNull { it.id == id } }
             when (d) {
-                is Dest.DHub -> HubScreen(d.hub, hubmap, { push(it) }, { openUrl(d.hub.url, d.hub.name) }, back)
+                is Dest.DHub -> HubLanding(d.hub, { push(it) }, back)
                 is Dest.DCat -> CategoryScreen(d, { push(Dest.DBiz(it)) }, { openUrl(d.hub.url, d.hub.name) }, back)
                 is Dest.DBiz -> BizScreen(d.biz, hubOf(d.biz.hub)?.let { androidx.compose.ui.graphics.Color(it.color or 0xFF000000L) } ?: c.teal, back)
                 is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)
@@ -212,7 +212,8 @@ fun App() {
             HubChooser(hd, null, { cat -> if (id == "H16" && cat.route.endsWith("C01")) { chats = true } else if (id == "H16" && cat.route.endsWith("C07")) { startRoom = true } else if (id == "H16") { trivia = mapOf("C02" to "topics", "C03" to "levels", "C04" to "mod", "C05" to "safety", "C06" to "name", "C08" to "me")[cat.route.takeLast(3)] } else if (id == "H13") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); faithPage = FAITH_ORDER.getOrNull((ix ?: 1) - 1) ?: "islam" } else if (id == "H14") { val ix = Regex("C(\\d+)").find(cat.route)?.groupValues?.get(1)?.toIntOrNull(); sport = SportsData.ORDER.getOrNull((ix ?: 1) - 1) ?: "football" } else openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub.replace(Regex("H\\d\\d-001"), cat.route)).toString(), cat.name) }, { hubOpen = null })
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
-        faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val h = faithHub; faithPage = null; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(h).toString(), "Faith") }) }
+        faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val keys = listOf("islam", "catholic", "anglican", "pentecostal", "sda", "baptist", "presbyterian", "methodist", "salvation-army", "lutheran", "jehovahs-witnesses", "orthodox", "bahai", "hindu", "jewish-abayudaya", "traditional"); val fk = faithPage; val i = keys.indexOf(fk); val hub13 = hubList.firstOrNull { it.id == "H13" }
+                if (i >= 0 && hub13 != null) { faithPage = null; push(Dest.DCat(hub13, "H13-C%02d".format(i + 1), "Near you")) } else android.widget.Toast.makeText(ctx, "Not available yet", android.widget.Toast.LENGTH_SHORT).show() }) }
         trivia?.let { k -> TriviaPage(k, { trivia = null }, { trivia = null; chats = true }) }
         if (startRoom) RoomStartScreen { startRoom = false }
         if (chats) ChatsHome({ r -> room = r }, { chats = false })

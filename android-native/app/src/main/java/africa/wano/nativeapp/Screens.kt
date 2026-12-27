@@ -47,9 +47,9 @@ sealed class Dest {
 
 /** Turns a hub link from the web build ("../hub-faith/#/H13-C03") into a native destination, or null when it is not a hub page. */
 fun destFor(url: String, label: String, hubs: List<Hub>): Dest? {
-    return null   // hubs open as the web's own screens, compiled to native (Pages); the old generic list screens are retired
-    val m = Regex("hub-([a-z0-9-]+)/(?:#/(H\\d+-C\\d+))?").find(url) ?: return null
+    val m = Regex("hub-([a-z0-9-]+)/(?:index\\.html)?(?:#/(H\\d+-C\\d+))?$").find(url) ?: return null
     val hub = hubs.firstOrNull { it.slug == m.groupValues[1] } ?: return null
+    if (!nativeHubLanding(hub.id)) return null   // only the twelve business hubs are native so far; the rest keep their own screens
     val cat = m.groupValues[2]
     return if (cat.isNotBlank()) Dest.DCat(hub, cat, label) else Dest.DHub(hub)
 }
@@ -135,8 +135,8 @@ fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBa
             l == null && !failed -> Box(Modifier.fillMaxWidth().padding(top = 140.dp, bottom = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 84.dp) }
             l == null -> Text("No connection. Pull back and try again.", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp))
             l.isEmpty() -> Column(Modifier.padding(24.dp)) {
-                Text("Nobody is listed here yet.", style = t(18, 800, c.text)); Text("Businesses that join and get checked show up here, with real prices and photos. Be the first in your area.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
-                Text("List my business", style = t(15, 800, c.bg), modifier = Modifier.clip(RoundedCornerShape(26.dp)).background(accent).clickable { onList() }.padding(horizontal = 22.dp, vertical = 14.dp))
+                Text("Nobody is listed here yet.", style = t(18, 800, c.text)); Text("Businesses show up here once a WANO ambassador or the owner lists them and they are checked.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+
             }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp)) { items(l) { BizRow(it, accent, onOpen) } }
         }

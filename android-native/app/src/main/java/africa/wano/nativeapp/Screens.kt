@@ -156,41 +156,6 @@ fun FavsScreen(onOpen: (Biz) -> Unit, onBack: () -> Unit) {
     BackHandler { onBack() }
 }
 
-@Composable
-fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
-    val c = LocalWano.current; val ctx = LocalContext.current
-    var b by remember { mutableStateOf(seed) }
-    var saved by remember { mutableStateOf(Favs.has(ctx, seed.id)) }
-    LaunchedEffect(seed.id) { Api.get("/v1/businesses/${seed.id}", 30_000)?.let { try { b = parseBiz(JSONObject(it)) } catch (e: Exception) { } } }
-    var mine by remember { mutableStateOf(false) }; var managing by remember { mutableStateOf(false) }
-    LaunchedEffect(seed.id) { if (Auth.token?.isNotEmpty() == true) { val (st, tx) = Api.call("GET", "/v1/businesses/mine"); if (st == 200) mine = try { val a = JSONObject(tx).getJSONArray("businesses"); (0 until a.length()).any { a.getJSONObject(it).optString("id") == seed.id } } catch (e: Exception) { false } } }
-    if (managing) { HeroManage(seed.id, accent) { managing = false }; BackHandler { managing = false }; return }
-    fun go(i: Intent) { try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { android.widget.Toast.makeText(ctx, "Nothing on this phone can do that", android.widget.Toast.LENGTH_SHORT).show() } }
-    Column(Modifier.fillMaxSize().background(c.bg)) {
-        Top(b.name, listOf(b.where, if (b.verified) "Verified" else "").filter { it.isNotBlank() }.joinToString("  ·  "), accent, onBack)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-            if (mine) item { Text("Manage pictures", style = t(13, 700, accent), modifier = Modifier.padding(20.dp, 10.dp, 20.dp, 0.dp).clickable { managing = true }) }
-            item { BizHero(b.id, try { JSONObject(b.raw).optJSONArray("hero")?.let { a -> (0 until a.length()).mapNotNull { Api.mediaUrl(a.optString(it)) } } } catch (e: Exception) { null } ?: emptyList(), accent, b.name) }
-            val pics = b.media.mapNotNull { Api.mediaUrl(it) }
-            if (pics.isNotEmpty()) item { LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(pics) { u -> AsyncImage(u, null, Modifier.height(210.dp).width(300.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) } } }
-            item {
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    @Composable fun Btn(label: String, on: Boolean = true, click: () -> Unit) { Text(label, style = t(14, 700, if (on) c.bg else c.muted), modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) accent else c.surface).clickable(enabled = on) { click() }.padding(vertical = 13.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                    Btn("Call", b.phone.isNotBlank()) { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + b.phone))) }
-                    Btn("Message", b.phone.isNotBlank()) { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + b.phone))) }
-                    Btn("Directions", b.lat != null && b.lng != null) { go(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${b.lat},${b.lng}?q=${b.lat},${b.lng}(" + Uri.encode(b.name) + ")"))) }
-                    Btn(if (saved) "Saved ✓" else "Save") { saved = Favs.toggle(ctx, b) }
-                }
-            }
-            if (b.about.isNotBlank()) item { Text(b.about, style = t(15, 400, c.text), modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) }
-            if (b.hours.isNotBlank()) item { Text("Open  ·  " + b.hours, style = t(14, 600, c.muted), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
-            if (b.services.isNotEmpty()) { item { Text("Services", style = t(13, 700, c.muted), modifier = Modifier.padding(20.dp, 14.dp, 20.dp, 4.dp)) }; items(b.services) { Text("•  $it", style = t(15, 500, c.text), modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) } }
-        }
-    }
-    BackHandler { onBack() }
-}
-
-
 /** Top of a business page: the pictures WANO approved, one fading into the next; before any are approved, a clear frame that shows where they will go. */
 @Composable
 fun BizHero(bizId: String, urls: List<String>, accent: Color, name: String) {

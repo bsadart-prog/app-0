@@ -452,8 +452,9 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
                             // each hub's own picture on its card: Quattro on the right of the wide cards, HEXA across the empty top of the narrow ones
                             fun pic(h: String, k: Node, wide: Boolean) {
                                 val im = imgs["asset:ico/hub-$h"] ?: return; val yy = k.y + dyAt(k.y)
-                                val box = if (wide) Size(66f, 54f) else Size(64f, 44f)
-                                val bx = if (wide) k.x + k.w - box.width - 14f else k.x + 14f; val by = if (wide) yy + 7f else yy + 10f   // the Quattro cards overlap like a fan: only the top 66 px of each shows, so the picture stays inside that
+                                val tall = !wide && im.height > im.width * 1.1f   // a portrait picture (Civic, Free Stuff) gets the whole visible strip so it is not shrunk to a sliver
+                                val box = if (wide) Size(66f, 54f) else if (tall) Size(64f, 56f) else Size(64f, 44f)
+                                val bx = if (wide) k.x + k.w - box.width - 14f else k.x + 14f; val by = if (wide) yy + 7f else if (tall) yy + 5f else yy + 10f   // the Quattro cards overlap like a fan: only the top 66 px of each shows, so the picture stays inside that
                                 val sc = minOf(box.width / im.width, box.height / im.height); val w = im.width * sc; val hh = im.height * sc
                                 drawImage(im, IntOffset.Zero, IntSize(im.width, im.height), IntOffset((bx + (box.width - w) / 2f).roundToInt(), (by + (box.height - hh) / 2f).roundToInt()), IntSize(w.roundToInt(), hh.roundToInt()), alpha = 1f)
                             }

@@ -407,7 +407,8 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         BizSheet(bizI, cx, capOrg, bpage, { bpage = it }, { cap = null }, { a -> waParse(a)?.let { wa = WaReq(it.verb, bizI.name, it.cat.ifBlank { bizI.cat }) } }, { nm -> sheetByName(base.root, nm)?.let { cap = it } })
                     } else {
                     DisposableEffect(Unit) { SheetUp.n.intValue++; onDispose { SheetUp.n.intValue-- } }   // a sheet covers the bottom bar, as on the web
-                    val off0 = hPx / s - sp.vh; val off = if (off0 < 0f && sn.y <= 12f) 0f else off0   // a full-height sheet hangs from the top; a bottom sheet (sign in, pickers) rides up so it clears the bar and the Go button
+                    val off0 = hPx / s - sp.vh; val offB = if (off0 < 0f && sn.y <= 12f) 0f else off0
+                    val off = if (sn.y > 12f) offB - maxOf(0f, ((sn.y + sn.h + offB) * s - (hPx - NavGeo.px - 12f * d.density)) / s) else offB   // a bottom sheet is lifted until its last line clears the bar and the Go button   // a full-height sheet hangs from the top; a bottom sheet (sign in, pickers) rides up so it clears the bar and the Go button
                     Canvas(Modifier.fillMaxSize().padding(bottom = with(d) { NavGeo.px.toDp() }).pointerInput(sn) { detectTapGestures { o -> val a = hit(sn, o.x / s, o.y / s - off, 0f, cx, true); if (a != null && a.id == "theme") ThemePref.set(ctx, !c.dark) else if (a == null || a.id == "close") cap = null else if (a.sheet != null) cap = a.sheet else { cap = null; val h = a.href; if (h != null && (!h.startsWith("#") || h.startsWith("#/H")) && !h.startsWith("javascript")) link(h, a.label) else waParse(a)?.let { wa = it } } } }) {
                         withTransform({ scale(s, s, Offset.Zero); translate(0f, off) }) { drawNode(sn, 0f, 1f, cx, true) }
                     }

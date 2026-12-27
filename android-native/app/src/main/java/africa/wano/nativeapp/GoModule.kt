@@ -144,6 +144,7 @@ internal fun GoMods.urlOf(m: GoMod): String = when (m.key) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(24.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable private fun GmField(v: String, hint: String, kb: KeyboardType = KeyboardType.Text, onV: (String) -> Unit) {
     val c = LocalWano.current; val br = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }; val sc2 = rememberCoroutineScope()
     Box(Modifier.fillMaxWidth().bringIntoViewRequester(br).onFocusEvent { if (it.isFocused) sc2.launch { delay(350); br.bringIntoView() } }.clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.line, RoundedCornerShape(14.dp)).padding(14.dp, 12.dp)) {

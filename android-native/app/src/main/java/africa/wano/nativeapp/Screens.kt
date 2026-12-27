@@ -49,7 +49,7 @@ sealed class Dest {
 fun destFor(url: String, label: String, hubs: List<Hub>): Dest? {
     val m = Regex("hub-([a-z0-9-]+)/(?:index\\.html)?(?:#/(H\\d+-C\\d+))?$").find(url) ?: return null
     val hub = hubs.firstOrNull { it.slug == m.groupValues[1] } ?: return null
-    if (!nativeHubLanding(hub.id)) return null   // only the twelve business hubs are native so far; the rest keep their own screens
+    if (!nativeHubLanding(hub.id) && !nativeListingHub(hub.id)) return null   // only the twelve business hubs are native so far; the rest keep their own screens
     val cat = m.groupValues[2]
     return if (cat.isNotBlank()) Dest.DCat(hub, cat, label) else Dest.DHub(hub)
 }

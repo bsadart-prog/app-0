@@ -17,21 +17,26 @@ object Locate {
     fun granted(ctx: Context) = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    private fun fine(ctx: Context) = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** the best recent position: the most accurate of the fresh ones, never a stale coarse network guess over a GPS fix */
     @SuppressLint("MissingPermission")
     fun last(ctx: Context): Location? {
         if (!granted(ctx)) return null
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        return lm.getProviders(true).mapNotNull { try { lm.getLastKnownLocation(it) } catch (e: Exception) { null } }.maxByOrNull { it.time }
+        val all = lm.getProviders(true).mapNotNull { try { lm.getLastKnownLocation(it) } catch (e: Exception) { null } }
+        val fresh = all.filter { System.currentTimeMillis() - it.time < 10 * 60_000L }
+        return fresh.minByOrNull { if (it.hasAccuracy()) it.accuracy else 9999f } ?: all.maxByOrNull { it.time }
     }
 
     @SuppressLint("MissingPermission")
     suspend fun fix(ctx: Context): Location? {
         if (!granted(ctx)) return null
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val last = lm.getProviders(true).mapNotNull { try { lm.getLastKnownLocation(it) } catch (e: Exception) { null } }.maxByOrNull { it.time }
-        if (last != null && System.currentTimeMillis() - last.time < 30 * 60_000L) return last
+        val last = last(ctx)
         if (Build.VERSION.SDK_INT >= 30) {
-            val p = lm.getProviders(true).firstOrNull { it != LocationManager.PASSIVE_PROVIDER } ?: return last
+            val on = lm.getProviders(true)
+            val p = (if (fine(ctx) && on.contains(LocationManager.GPS_PROVIDER)) LocationManager.GPS_PROVIDER else null) ?: on.firstOrNull { it != LocationManager.PASSIVE_PROVIDER } ?: return last
             return kotlin.coroutines.suspendCoroutine { k ->
                 try { lm.getCurrentLocation(p, null, ContextCompat.getMainExecutor(ctx)) { l -> k.resumeWith(Result.success(l ?: last)) } } catch (e: Exception) { k.resumeWith(Result.success(last)) }
             }

@@ -183,6 +183,7 @@ private class Reveal(val p: () -> Float, val l: Float, val t: Float, val r: Floa
 @Composable
 internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> Unit, onClose: () -> Unit) {
     val d = LocalDensity.current; val ctx = LocalContext.current
+    val view0 = androidx.compose.ui.platform.LocalView.current
     val to = live.dest ?: run { onClose(); return }
     val mcL = live.mc(); val mc = Color(mcL)
     val mcHex = "#%06X".format(0xFFFFFF and mcL.toInt())
@@ -388,6 +389,10 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                                 parts.forEachIndexed { i, v -> if (i > 0) Text("–", style = t(28, 600, ink)); Odometer(v, if (parts.size > 1) 24 else 28, 600, ink) }; Text(" UGX", style = t(12, 400, ink.copy(alpha = .65f)), modifier = Modifier.padding(bottom = 4.dp)) }
                             Text("Estimated · " + (if (dist < 10) "%.1f".format(dist) else Math.round(dist).toString()) + " km · " + eta + " min" + (if (tip > 0 && m != 2) " · tip included" else ""), style = t(12, 400, ink.copy(alpha = .65f)))
                         }
+                        if (m != 2) { val tipTap = remember { MutableInteractionSource() }
+                            Box(Modifier.clip(CircleShape).border(1.dp, if (tip > 0 || tipOpen) mc.copy(alpha = .9f) else ov.copy(alpha = .25f), CircleShape).background(if (tip > 0) mc.copy(alpha = .20f) else Color.Transparent).clickable(interactionSource = tipTap, indication = null) { Haptic.tick(ctx, view0); tipOpen = !tipOpen }.padding(horizontal = 11.dp, vertical = 9.dp)) {
+                                Text(if (tip > 0) "+" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(tip) else "+ Tip", style = t(13, 600, if (tip > 0) mc else ink), modifier = Modifier.graphicsLayer { val k = if (tip > 0) 1.06f else 1f; scaleX = k; scaleY = k })
+                            } }
                         HoldButton(if (m == 2) "Hold to book a seat" else "Hold to confirm", "Keep holding…", mc, Color(0xFF1A0D08)) { confirm() }
                     }
                     if (m == 2) Text("Hitch seats are priced 40 to 60% under the hail fare and are not affected by Peak.", style = t(12, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(top = 12.dp))
@@ -397,10 +402,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
                                 SquashSwitch(tm, mc, ov.copy(alpha = .2f)) { tm = !tm }
                                 Text("Track Me", style = t(13, 400, ink))
                             }
-                            run {   // Tip is dead centre, right above the Go button
-                            Box(Modifier.align(Alignment.Center).clip(CircleShape).border(1.dp, if (tip > 0) mc.copy(alpha = .8f) else ov.copy(alpha = .16f), CircleShape).background(if (tip > 0) mc.copy(alpha = .18f) else Color.Transparent).clickable { tipOpen = !tipOpen }.padding(horizontal = 12.dp, vertical = 7.dp)) {
-                                Text(if (tip > 0) "Tip +" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(tip) else "+ Tip", style = t(13, 500, if (tip > 0) mc else ink))
-                            }
+                            run {
                             PeakPill(Modifier.align(Alignment.CenterEnd)) { onOpen(Cfg.SITE + "/go/Go/PK-01-peak-offer.html" + (if (m == 1) "?mode=cab" else ""), "Peak Mode") }
                             }
                         }

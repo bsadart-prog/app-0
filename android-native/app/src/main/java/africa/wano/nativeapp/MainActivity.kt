@@ -79,7 +79,7 @@ fun App() {
     fun push(d: Dest) { stack = stack + d }
     var bus by remember { mutableStateOf(false) }
     var homeTick by remember { mutableIntStateOf(0) }
-    var gomod by remember { mutableStateOf<String?>(null) }
+    var gomod by remember { mutableStateOf<String?>(null) }; var emerg by remember { mutableStateOf(false) }
     fun openRaw(url: String, label: String) {
         val d = destFor(url, label, hubList)
         if (d != null) push(d)
@@ -88,6 +88,7 @@ fun App() {
     }
     fun openUrl(url: String, label: String) {
         if (url.contains("089-search-routes")) { bus = true; return }
+        if (url.contains("/GoEmergency/")) { emerg = true; return }
         GoMods.byUrl(url)?.let { gomod = it.key; return }   // a Go module opens on its own hero page first; its button opens the real form
         if (url.contains("001-pickup")) { GoLive.wantMode = if (url.contains("tab=cab")) 1 else 0; goOpen = true; return }   // GoBoda/GoCab have no screen of their own: the Go landing and its map are the whole flow   // GoBus: the native passenger screen
         val d = destFor(url, label, hubList)
@@ -124,14 +125,14 @@ fun App() {
         if (Locate.granted(ctx)) {
             suspend fun settle(l: android.location.Location) { val vv = Locate.village(l.latitude, l.longitude); android.util.Log.i("WANO", "village=" + vv + " at " + l.latitude + "," + l.longitude); vv?.let { v -> village = v; ctx.getSharedPreferences("wano", 0).edit().putString("village", v).apply() } }
             Locate.last(ctx)?.let { settle(it) }                                                   // instant answer from the phone's last position
-            // then a fresh fix: a cold GPS can need a minute, so keep trying (and say so in the log) until one arrives
-            var tries = 0
-            while (tries < 12 && village == null) {
+            // always take a fresh, accurate fix (the saved village is only a first guess): refine until accuracy is good
+            var tries = 0; var good = false
+            while (tries < 12 && !good) {
                 tries++
                 val f = kotlinx.coroutines.withTimeoutOrNull(20_000) { Locate.fix(ctx) }
-                android.util.Log.i("WANO", "locate try=$tries fix=" + (f != null))
-                if (f != null) { settle(f); if (village != null) break }
-                kotlinx.coroutines.delay(4_000)
+                android.util.Log.i("WANO", "locate try=$tries fix=" + (f != null) + " acc=" + f?.accuracy)
+                if (f != null) { settle(f); good = f.accuracy <= 60f || tries >= 3 }
+                if (!good) kotlinx.coroutines.delay(3_000)
             }
         } else locAsk.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
     }
@@ -217,6 +218,7 @@ fun App() {
         if (chats) ChatsHome({ r -> room = r }, { chats = false })
         room?.let { r -> ChatRoomScreen(r) { room = null } }
         if (bus) GoBusScreen { bus = false }
+        if (emerg) GoEmergencyScreen { emerg = false }
         gomod?.let { k -> GoModuleScreen(k, { u -> gomod = null; openRaw(if (u.startsWith("/")) Cfg.SITE + u else u, GoMods.byKey(k)?.title ?: "Go") }, { gomod = null }) }
         if (notes) NotesScreen { notes = false }
         upd?.let { v -> UpdateDialog(v) { upd = null } }
@@ -231,7 +233,7 @@ fun App() {
         if (!adminUp && !splash && !search) spec?.let { sp ->
             NavLayer(sp, bottom) { label ->
                 Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; trivia = null; sport = null; bus = false; gomod = null; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
+                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; trivia = null; sport = null; bus = false; gomod = null; emerg = false; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
                 when {
                     label.equals("Home", true) -> { clear(); homeTick++ }
                     label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }

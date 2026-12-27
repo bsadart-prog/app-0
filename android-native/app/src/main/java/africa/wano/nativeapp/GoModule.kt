@@ -19,6 +19,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 
 /* ----------------------------------------------------------------------------------------------------------------------------
  * The Go modules that start with a form (GoHeavy, GoFreight, GoRunners, GoRelay, GoErrands, GoCharter, GoWater, GoMaterials):
@@ -109,20 +114,21 @@ internal fun GoModuleScreen(key: String, onStart: (String) -> Unit, onBack: () -
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { m.chips.forEach { Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .18f)).padding(horizontal = 9.dp, vertical = 4.dp)) { Text(it, style = t(11, 800, Color.White)) } } }
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 16.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(m.a, m.b))).clickable { onStart(GoMods.urlOf(m)) }.padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+        val sc = rememberScrollState(); val scope = rememberCoroutineScope(); var toolY by remember { mutableStateOf(0) }
+        Column(Modifier.weight(1f).imePadding().verticalScroll(sc).padding(16.dp, 16.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(m.a, m.b))).clickable { scope.launch { sc.animateScrollTo(toolY) } }.padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .22f), Color.Transparent), startX = shine * 600f, endX = shine * 600f + 300f)))
                 Text(m.start, style = t(17, 900, Color.White))
             }
             GmCard { Text("How it works", style = t(16, 900, c.text)); m.steps.forEachIndexed { k, (h, d) -> Row(verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(Brush.linearGradient(listOf(m.a, m.b))), contentAlignment = Alignment.Center) { Text("${k + 1}", style = t(12, 900, Color.White)) }
                 Column(Modifier.padding(start = 10.dp)) { Text(h, style = t(14, 800, c.text)); Text(d, style = t(13, 500, c.muted)) } } } }
-            when (m.tool) {
-                "brief" -> GmBrief(m) { onStart(GoMods.urlOf(m)) }
-                "list" -> GmList(m) { onStart(GoMods.urlOf(m)) }
+            Box(Modifier.onGloballyPositioned { toolY = it.positionInParent().y.toInt() }) { when (m.tool) {
+                "brief" -> GmBrief(m) {}
+                "list" -> GmList(m) {}
                 "seats" -> GmSeats(m)
                 "est" -> GmEstimate(m)
-            }
+            } }
             GmCard { Text("Good to know", style = t(16, 900, c.text)); m.tips.forEach { Text("•  $it", style = t(13, 500, c.muted)) } }
         }
     }
@@ -139,8 +145,8 @@ internal fun GoMods.urlOf(m: GoMod): String = when (m.key) {
 }
 
 @Composable private fun GmField(v: String, hint: String, kb: KeyboardType = KeyboardType.Text, onV: (String) -> Unit) {
-    val c = LocalWano.current
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.line, RoundedCornerShape(14.dp)).padding(14.dp, 12.dp)) {
+    val c = LocalWano.current; val br = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }; val sc2 = rememberCoroutineScope()
+    Box(Modifier.fillMaxWidth().bringIntoViewRequester(br).onFocusEvent { if (it.isFocused) sc2.launch { delay(350); br.bringIntoView() } }.clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.line, RoundedCornerShape(14.dp)).padding(14.dp, 12.dp)) {
         if (v.isEmpty()) Text(hint, style = t(14, 500, c.muted))
         BasicTextField(v, onV, textStyle = t(14, 600, c.text), cursorBrush = SolidColor(c.text), keyboardOptions = KeyboardOptions(keyboardType = kb), modifier = Modifier.fillMaxWidth())
     }
@@ -164,9 +170,9 @@ internal fun GoMods.urlOf(m: GoMod): String = when (m.key) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).padding(12.dp)) { Text(text, style = t(12, 500, c.text)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) { GmBtn("Share", m) { val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text); ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-            Box(Modifier.weight(1f)) { GmBtn("Open the form", m) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("brief", text)); onForm() } }
+            Box(Modifier.weight(1f)) { GmBtn("Copy", m) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("brief", text)); android.widget.Toast.makeText(ctx, "Copied", android.widget.Toast.LENGTH_SHORT).show() } }
         }
-        Text("Opening the form copies your brief, so you can paste it into the details.", style = t(11, 500, c.muted))
+        Text("Share or copy it to whoever will do the job. In-app ordering for this service is not open yet.", style = t(11, 500, c.muted))
     }
 }
 
@@ -183,7 +189,7 @@ internal fun GoMods.urlOf(m: GoMod): String = when (m.key) {
             Text("  $tx", style = t(14, 600, if (done) c.muted else c.text), modifier = Modifier.weight(1f)); Text("✕", style = t(13, 800, c.muted), modifier = Modifier.clickable { items = items.filterIndexed { i, _ -> i != k } }.padding(8.dp)) } }
         if (items.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) { GmBtn("Share list", m) { val txt = m.title + " list\n" + items.joinToString("\n") { "- " + it.first }; val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, txt); ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-            Box(Modifier.weight(1f)) { GmBtn("Open the form", m) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("list", items.joinToString("\n") { it.first })); onForm() } }
+            Box(Modifier.weight(1f)) { GmBtn("Copy", m) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("list", items.joinToString("\n") { it.first })); android.widget.Toast.makeText(ctx, "Copied", android.widget.Toast.LENGTH_SHORT).show() } }
         }
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,37 +125,39 @@ fun HubScreen(hub: Hub, hubmap: Map<String, String>, onOpen: (Dest) -> Unit, onL
 }
 
 @Composable
-fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBack: () -> Unit) {
-    val c = LocalWano.current; val accent = Color(d.hub.color or 0xFF000000L)
+fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBack: () -> Unit, onCat: (Dest.DCat) -> Unit = {}) {
+    val c = LocalWano.current; val accent = Color(d.hub.color or 0xFF000000L); val ctx = LocalContext.current
     var list by remember { mutableStateOf<List<Biz>?>(null) }
     var failed by remember { mutableStateOf(false) }
     var hubAll by remember { mutableStateOf<List<Biz>?>(null) }
     var form by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }
+    val def = remember(d.catId) { loadCatDef(ctx, d.catId) }
+    val ls = rememberLazyListState(); val sc = rememberCoroutineScope()
     LaunchedEffect(d, tick) { val r = loadList(d.hub.id, d.catId); list = r; failed = r == null; hubAll = if (r != null && r.isEmpty() && d.catId.isNotBlank()) loadList(d.hub.id, "") else null }
     if (form) { BizFormScreen(d.hub.id, d.hub.name, d.catId, d.name, accent) { added -> form = false; if (added) { list = null; tick++ } }; return }
     val canList = d.catId.isNotBlank()
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Top(d.name, d.hub.name, accent, onBack)
         val l = list
-        when {
-            l == null && !failed -> Box(Modifier.fillMaxWidth().padding(top = 140.dp, bottom = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 84.dp) }
-            l == null -> Column(Modifier.padding(24.dp)) { Text("No connection.", style = t(18, 800, c.text)); Text("Check your data and try again.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
-                Text("Try again", style = t(15, 700, accent), modifier = Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, accent, RoundedCornerShape(16.dp)).clickable { failed = false; tick++ }.padding(20.dp, 11.dp)) }
-            l.isEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp)) {
-                item {
-                    Column(Modifier.padding(24.dp, 14.dp, 24.dp, 8.dp)) {
-                        Text("Nothing in ${d.name} yet", style = t(20, 800, c.text))
-                        val h = hubAll
-                        Text(if (h == null) "Looking for what is open in ${d.hub.name}…" else if (h.isEmpty()) "No business in ${d.hub.name} is listed yet. WANO ambassadors are adding them village by village." else "Here is everything listed in ${d.hub.name}.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
-                    }
+        LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 130.dp)) {
+            item { CatHero(d.hub.id, d.catId, d.name, def?.tag ?: "", accent) }
+            if (def != null) {
+                if (def.pro.isNotEmpty()) item { CatPromises(def.pro, accent) }
+                if (def.look.isNotEmpty()) item { CatLooking(def.look, accent) { sc.launch { ls.animateScrollToItem(4) } } }
+                item { CatRelated(def.rel, accent) { id, name -> onCat(Dest.DCat(d.hub, id, name)) } }
+            }
+            item { Text(if (l != null && l.isNotEmpty()) "Listed near you" else "Listed here", style = t(17, 800, c.text), modifier = Modifier.padding(20.dp, 24.dp, 20.dp, 6.dp)) }
+            when {
+                l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 64.dp) } }
+                l == null -> item { Column(Modifier.padding(20.dp, 4.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, accent, RoundedCornerShape(16.dp)).clickable { failed = false; tick++ }.padding(20.dp, 11.dp)) } }
+                l.isEmpty() -> {
+                    val h = hubAll
+                    item { Text(if (h == null || h.isEmpty()) "Nobody has listed in ${d.name} yet. WANO ambassadors are adding businesses village by village." else "Nobody has listed in ${d.name} yet. Here is everything listed in ${d.hub.name}.", style = t(14, 500, c.muted), modifier = Modifier.padding(20.dp, 0.dp)) }
+                    items(h ?: emptyList()) { BizRow(it, accent, onOpen) }
                 }
-                items(hubAll ?: emptyList()) { BizRow(it, accent, onOpen) }
-                if (canList) item { Text("Own a business here? List it free", style = t(13, 600, c.muted), modifier = Modifier.padding(24.dp, 22.dp, 24.dp, 0.dp).clickable { form = true }) }
+                else -> items(l) { BizRow(it, accent, onOpen) }
             }
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp)) {
-                items(l) { BizRow(it, accent, onOpen) }
-                if (canList) item { Text("Run a business here? List it", style = t(15, 700, accent), modifier = Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 0.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = .14f)).clickable { form = true }.padding(16.dp)) }
-            }
+            if (canList) item { Text("Own a business here? List it free", style = t(13, 600, c.muted), modifier = Modifier.padding(20.dp, 24.dp, 20.dp, 0.dp).clickable { form = true }) }
         }
     }
     BackHandler { onBack() }

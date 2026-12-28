@@ -41,7 +41,7 @@ private class HGroup(val title: String, val cats: List<HCat>)
 private class HSlide(val tag: String, val title: String, val sub: String, val cta: String, val to: String)
 private class HDef(val id: String, val groups: List<HGroup>, val slides: List<HSlide>)
 
-private val HUB_PICS_STORY = mapOf(
+internal val HUB_PICS_STORY = mapOf(
     "H2" to listOf(15, 16, 17, 18, 19), "H3" to listOf(10, 12), "H4" to listOf(30, 31, 33, 35, 36), "H5" to listOf(0, 1, 3, 4, 5, 6, 8, 9),
     "H6" to listOf(14, 28), "H7" to listOf(20, 21, 22, 24), "H8" to listOf(25), "H9" to listOf(42, 43), "H10" to listOf(38, 39, 40), "H11" to listOf(29, 44),
 )

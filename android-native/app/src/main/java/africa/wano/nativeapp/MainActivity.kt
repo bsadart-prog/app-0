@@ -188,7 +188,7 @@ fun App() {
             val hubOf = { id: String -> hubList.firstOrNull { it.id == id } }
             when (d) {
                 is Dest.DHub -> if (nativeListingHub(d.hub.id)) ListingsHub(d.hub, back) else HubLanding(d.hub, { push(it) }, back)
-                is Dest.DCat -> CategoryScreen(d, { push(Dest.DBiz(it)) }, { openUrl(d.hub.url, d.hub.name) }, back)
+                is Dest.DCat -> CategoryScreen(d, { push(Dest.DBiz(it)) }, { openUrl(d.hub.url, d.hub.name) }, back, { push(it) })
                 is Dest.DBiz -> BizScreen(d.biz, hubOf(d.biz.hub)?.let { androidx.compose.ui.graphics.Color(it.color or 0xFF000000L) } ?: c.teal, back)
                 is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)
             }

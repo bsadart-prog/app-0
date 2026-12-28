@@ -188,7 +188,6 @@ fun GoSheet(visible: Boolean, bottomPx: Float, village: String?, onOpen: (String
         GoIco(sb.slug, sb.name, sb.color, 28); Text("GoCharter Water", style = t(13, 800, c.text), modifier = Modifier.padding(start = 10.dp)); Text("Speedboats and yachts", style = t(11, 500, c.muted), modifier = Modifier.padding(start = 8.dp).weight(1f)); Text("›", style = t(18, 700, c.muted))
     }
 }
-            MoreWays(onOpen)
 
 
 /** The four emergency modules as the same sliding pill the booking card uses for GoBoda, GoCab and GoHitch. */

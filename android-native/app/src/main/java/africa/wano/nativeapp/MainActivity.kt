@@ -88,7 +88,7 @@ fun App() {
     }
     fun openUrl(url: String, label: String) {
         if (url.contains("089-search-routes")) { bus = true; return }
-        if (url.contains("/GoEmergency/")) { emerg = true; return }
+        if (url.contains("/GoEmergency/")) { emergPick = when { url.contains("GE-076") -> 0; url.contains("GE-005") -> 1; url.contains("GE-016") -> 2; url.contains("m=fire") -> 3; else -> 0 }; emerg = true; return }
         GoMods.byUrl(url)?.let { gomod = it.key; return }   // a Go module opens on its own hero page first; its button opens the real form
         if (url.contains("001-pickup")) { GoLive.wantMode = if (url.contains("tab=cab")) 1 else 0; goOpen = true; return }   // GoBoda/GoCab have no screen of their own: the Go landing and its map are the whole flow   // GoBus: the native passenger screen
         val d = destFor(url, label, hubList)

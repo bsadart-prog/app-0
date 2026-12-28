@@ -273,6 +273,22 @@ internal class GoLive(val greetName: String?) {
     private fun hasPicNear(n: Node, t: Node): Boolean = (n.img?.startsWith("asset:goico/") == true && Math.abs(n.y + n.h / 2f - (t.y + t.h / 2f)) < 24f && n.x + n.w > t.x - 80f && n.x < t.x) || n.ch.any { hasPicNear(it, t) }
     private fun firstTx(n: Node): Node? = if (n.tx != null) n else n.ch.firstNotNullOfOrNull { firstTx(it) }
     private fun txNodes(n: Node, out: MutableList<Node>) { if (n.tx != null) out.add(n); n.ch.forEach { txNodes(it, out) } }
+    private fun ctxToday(n: Node): Node {
+        val (ttl, sub) = ctxCopy() ?: return n
+        val lines = ArrayList<Node>(); txNodes(n, lines)
+        if (lines.size < 3 || lines[0].tx?.t != "Home for Christmas?") return n
+        val subL = lines.subList(1, lines.size - 1)                      // the wrapped sentence under the title; the last line is the button
+        val want = HashMap<Node, String>(); want[lines[0]] = ttl
+        var rest = sub
+        for ((i, ln) in subL.withIndex()) {
+            val cap = (ln.tx?.t?.length ?: 30) + 3
+            if (i == subL.size - 1 || rest.length <= cap) { want[ln] = rest; rest = ""; continue }
+            val cut = rest.lastIndexOf(' ', cap).let { if (it <= 0) cap else it }
+            want[ln] = rest.substring(0, cut); rest = rest.substring(cut).trim()
+        }
+        fun walk(m: Node): Node = if (m.tx != null) { val w = want[m]; if (w != null) setTx(m, w) else m } else m.cp(ch = m.ch.map { walk(it) })
+        return walk(n)
+    }
     private fun setTx(n: Node, text: String): Node = if (n.tx != null) n.cp(tx = Tx(text, n.tx.fs, n.tx.fw, n.tx.c, n.tx.ls, n.tx.italic, n.tx.underline)) else n.cp(ch = n.ch.map { setTx(it, text) }.let { l -> l })
     private fun recolor(n: Node, ref: Node?): Node {
         if (ref == null) return n
@@ -354,6 +370,7 @@ internal class GoLive(val greetName: String?) {
                     return rep(n)
                 }
             }
+            if (n.eid == "ghCtx") return ctxToday(n)
             if (n.eid == "ghBar") return n.cp(ch = n.ch.map { shiftX(it, -barX) })
             if (n.ch.any { it.eid == "ghAmt" }) {
                 val a = n.ch.first { it.eid == "ghAmt" }; val at = firstTx(a)?.tx; val txt = fare()
@@ -540,3 +557,14 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
     }
 }
 
+
+
+/** The context card is compiled once, so it froze on "Home for Christmas?". The holiday wording is chosen here by today's date in Kampala instead. */
+internal fun ctxCopy(): Pair<String, String>? {
+    val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Kampala")); val md = (cal.get(java.util.Calendar.MONTH) + 1) * 100 + cal.get(java.util.Calendar.DAY_OF_MONTH)
+    return when {
+        md in 1218..1226 -> null                                                       // Christmas travel: the compiled wording is right
+        md >= 1227 || md <= 104 -> "Back after the holidays?" to "Return coaches fill both ways. Pick your seat now."
+        else -> "Travelling upcountry?" to "Evening coaches fill early. Pick your seat now."
+    }
+}

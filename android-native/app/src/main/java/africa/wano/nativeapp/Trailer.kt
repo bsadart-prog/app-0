@@ -23,17 +23,41 @@ internal const val TRAILER_TAG = "@trailer"
 internal var trailerPlayed = false
 internal val TRAILER_SLIDE = Slide(TRAILER_TAG, "", "", "", "teal", "", "WANO", true)
 internal val HOUSE_SLIDES = listOf(TRAILER_SLIDE)
-internal const val TRAILER_MS = 7600L
-private const val T_LOGO = .7f; private const val T_CUT = .3375f; private const val T_OUT = T_LOGO + 16 * T_CUT
-private const val T_END = 7.5f
+private const val T_LOGO = .7f
 
 /** Every cut knows where its subject is: fx, fy = the subject's centre in the picture (0..1); mode A fills the billboard around that point, mode B shows the whole picture full-height (tall subjects: a bike with two riders, a person with a dog) beside a huge word. */
-internal class Cut(val path: String, val word: String, val fx: Float, val fy: Float, val full: Boolean = false)
+internal class Cut(val path: String, val word: String, val fx: Float, val fy: Float, val full: Boolean = false, val zoom: Float = 1f)
 internal val TRAILER_CUTS = listOf(
-    Cut("story/s00", "STREETS", .45f, .70f), Cut("bb/b01", "BODA", .5f, .6f, true), Cut("story/s05", "BUS", .55f, .60f), Cut("bb/b10", "FOOD", .55f, .66f),
-    Cut("story/s12", "MEALS", .45f, .72f), Cut("bb/b15", "PHARMACY", .5f, .62f), Cut("story/s17", "CARE", .55f, .62f), Cut("bb/b20", "MONEY", .55f, .62f),
-    Cut("bb/b25", "SCHOOL", .45f, .76f), Cut("story/s26", "CIVIC", .55f, .62f), Cut("bb/b31", "FARMING", .5f, .78f), Cut("story/s33", "LIVESTOCK", .55f, .72f),
-    Cut("bb/b38", "PETS", .5f, .6f, true), Cut("bb/b42", "STYLE", .5f, .6f), Cut("story/s44", "SPORT", .58f, .68f), Cut("story/s48", "RALLY", .55f, .72f))
+    Cut("story/s00", "STREETS", 0.42f, 0.68f), Cut("bb/b01", "BODA", 0.5f, 0.6f, true), Cut("story/s02", "DELIVERY", 0.5f, 0.62f, true),
+    Cut("story/s03", "CAB", 0.45f, 0.6f), Cut("story/s04", "COACH", 0.5f, 0.6f), Cut("story/s05", "COASTER", 0.55f, 0.6f),
+    Cut("story/s06", "BUS", 0.55f, 0.62f), Cut("story/s07", "SEATS", 0.5f, 0.6f), Cut("story/s08", "HEAVY", 0.55f, 0.68f),
+    Cut("story/s09", "FREIGHT", 0.6f, 0.66f), Cut("bb/b10", "FOOD", 0.55f, 0.66f), Cut("story/s12", "MEALS", 0.45f, 0.72f),
+    Cut("story/s13", "PARTS", 0.5f, 0.62f, true), Cut("story/s14", "VILLAGE", 0.65f, 0.5f), Cut("bb/b15", "PHARMACY", 0.5f, 0.62f),
+    Cut("story/s16", "DENTAL", 0.55f, 0.6f), Cut("story/s17", "CARE", 0.55f, 0.62f), Cut("story/s18", "OPTICIANS", 0.5f, 0.6f),
+    Cut("story/s19", "CLINIC", 0.55f, 0.6f), Cut("bb/b20", "MONEY", 0.55f, 0.62f), Cut("story/s21", "BANK", 0.55f, 0.62f),
+    Cut("story/s22", "WORK", 0.55f, 0.6f), Cut("story/s24", "OFFICE", 0.55f, 0.68f), Cut("bb/b25", "SCHOOL", 0.45f, 0.76f),
+    Cut("story/s26", "CIVIC", 0.55f, 0.62f), Cut("story/s27", "STATE", 0.55f, 0.6f), Cut("story/s28", "ONE TAP", 0.5f, 0.5f),
+    Cut("story/s29", "WATER", 0.55f, 0.55f), Cut("story/s30", "GROW", 0.45f, 0.65f), Cut("bb/b31", "FARMING", 0.5f, 0.78f),
+    Cut("story/s33", "DAIRY", 0.55f, 0.68f), Cut("story/s35", "GOATS", 0.5f, 0.7f), Cut("story/s36", "POULTRY", 0.45f, 0.6f),
+    Cut("bb/b38", "PETS", 0.5f, 0.6f, true), Cut("story/s39", "DOGS", 0.5f, 0.65f, true), Cut("story/s40", "CATS", 0.4f, 0.62f, true),
+    Cut("bb/b42", "STYLE", 0.5f, 0.6f), Cut("story/s43", "BEAUTY", 0.6f, 0.6f), Cut("story/s44", "FOOTBALL", 0.6f, 0.68f),
+    Cut("story/s45", "HOOPS", 0.5f, 0.62f), Cut("story/s46", "NETBALL", 0.5f, 0.55f), Cut("story/s47", "BEACH", 0.6f, 0.6f),
+    Cut("story/s48", "RALLY", 0.55f, 0.72f), Cut("story/s49", "DIRT", 0.55f, 0.7f), Cut("story/s00", "NEAR YOU", 0.55f, 0.66f, false, 1.3f),
+    Cut("story/s04", "TRAVEL", 0.5f, 0.62f, false, 1.3f), Cut("story/s05", "HIRE", 0.5f, 0.6f, false, 1.3f), Cut("story/s06", "GO", 0.5f, 0.62f, false, 1.3f),
+    Cut("story/s08", "MOVE", 0.5f, 0.7f, false, 1.3f), Cut("story/s09", "CARGO", 0.6f, 0.68f, false, 1.3f), Cut("story/s12", "FAMILY", 0.5f, 0.74f, false, 1.3f),
+    Cut("story/s17", "HEALTH", 0.55f, 0.62f, false, 1.3f), Cut("story/s19", "CLINIC", 0.55f, 0.62f, false, 1.3f), Cut("story/s22", "DEALS", 0.55f, 0.62f, false, 1.3f),
+    Cut("story/s24", "SERVICE", 0.55f, 0.7f, false, 1.3f), Cut("story/s26", "COMMUNITY", 0.55f, 0.62f, false, 1.3f), Cut("story/s27", "COUNTRY", 0.55f, 0.6f, false, 1.3f),
+    Cut("story/s29", "LAKE", 0.55f, 0.55f, false, 1.3f), Cut("story/s30", "LAND", 0.45f, 0.66f, false, 1.3f), Cut("story/s33", "FARM", 0.55f, 0.7f, false, 1.3f),
+    Cut("story/s35", "HERD", 0.5f, 0.72f, false, 1.3f), Cut("story/s36", "EGGS", 0.45f, 0.6f, false, 1.3f), Cut("story/s43", "SALON", 0.6f, 0.62f, false, 1.3f),
+    Cut("story/s44", "MATCH", 0.6f, 0.68f, false, 1.3f), Cut("story/s45", "GAME", 0.5f, 0.64f, false, 1.3f), Cut("story/s46", "SPORT", 0.5f, 0.58f, false, 1.3f),
+    Cut("story/s47", "SAND", 0.6f, 0.62f, false, 1.3f), Cut("story/s48", "FAST", 0.55f, 0.72f, false, 1.3f), Cut("story/s49", "WANO", 0.55f, 0.72f, false, 1.3f))
+
+/** The rhythm: the first cuts are unhurried (about 3 a second), then it accelerates like a deck of cards being flipped, ending near 6 a second. */
+private val CUT_DUR = FloatArray(TRAILER_CUTS.size) { k -> val q = k / (TRAILER_CUTS.size - 1f); .36f - (.36f - .165f) * Math.pow(q.toDouble(), 1.6).toFloat() }
+private val CUT_AT = FloatArray(TRAILER_CUTS.size + 1).also { a -> for (k in TRAILER_CUTS.indices) a[k + 1] = a[k] + CUT_DUR[k] }
+private val T_OUT = T_LOGO + CUT_AT[TRAILER_CUTS.size]
+private val T_END = T_OUT + 1.4f
+internal val TRAILER_MS = ((T_END) * 1000f).toLong() + 400L
 
 private val TEAL = Color(0xFF2DD6C1); private val INK = Color(0xFF06110D)
 private fun ease(x: Float): Float { val k = 1f - x.coerceIn(0f, 1f); return 1f - k * k * k }
@@ -56,14 +80,14 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             word(c, "WANO", x, y + h / 2 - 40f, 66f, 900, Color.White, scale = 1.7f - .7f * ease(p * 1.8f), a = ease(p * 3f), centerW = w)
             if (p > .78f) drawRect(Color.White.copy(alpha = (p - .78f) / .22f * .5f), Offset(x, y), Size(w, h))
         } else if (t < T_OUT) {
-            val tt = t - T_LOGO; val k = min(15, (tt / T_CUT).toInt()); val lt = (tt - k * T_CUT) / T_CUT
+            val tt = t - T_LOGO; var k = 0; while (k < TRAILER_CUTS.size - 1 && tt >= CUT_AT[k + 1]) k++; val lt = ((tt - CUT_AT[k]) / CUT_DUR[k]).coerceIn(0f, 1f)
             val cut = TRAILER_CUTS[k]; val label = cut.word
             val img = c.imgs["asset:${cut.path}"]
             val shake = if (lt < .22f) (1f - lt / .22f) * 5f * (if (k % 2 == 0) 1f else -1f) else 0f   // the camera jolts on the cut
             if (img != null) {
                 val iw = img.width.toFloat(); val ih = img.height.toFloat(); val kb = max(w / iw, h / ih)
                 if (!cut.full) {
-                    val z = 1.02f + .1f * lt
+                    val z = cut.zoom * (1.02f + .1f * lt)
                     val sw = w / (kb * z); val sh = h / (kb * z)
                     val sx = (cut.fx * iw - sw / 2f + (if (k % 2 == 0) 1f else -1f) * (lt - .5f) * (iw - sw) * .25f).coerceIn(0f, iw - sw)
                     val sy = (cut.fy * ih - sh / 2f).coerceIn(0f, ih - sh)
@@ -78,9 +102,8 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                     drawRect(Brush.horizontalGradient(listOf(INK.copy(alpha = .95f), Color.Transparent), startX = px - 6f, endX = px + pw * .35f), Offset(px - 6f, y), Size(pw * .35f + 6f, h))
                 }
             }
-            drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .55f)), Offset(x + w / 2, y + h / 2), max(w, h) * .75f), Offset(x, y), Size(w, h))   // vignette
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .35f, endY = y + h), Offset(x, y + h * .35f), Size(w, h * .65f))
-            if (k % 4 == 0 && lt < .55f) {   // a teal splash wipes across on every fourth cut
+            if (k % 4 == 0 && k < 44 && lt < .55f) {   // a teal splash wipes across on every fourth cut
                 val sx0 = x - w * .5f + ease(lt / .55f) * w * 2f
                 drawPath(Path().apply { moveTo(sx0, y); lineTo(sx0 + w * .38f, y); lineTo(sx0 + w * .22f, y + h); lineTo(sx0 - w * .16f, y + h); close() }, TEAL.copy(alpha = .8f * (1f - lt / .55f)))
             }

@@ -100,7 +100,8 @@ internal fun DrawScope.adText(c: Cx, s: String, x: Float, y: Float, w: Float, fs
     drawText(lay, color = col, topLeft = Offset(x, y)); return lay.size.height.toFloat()
 }
 
-internal fun DrawScope.drawAd(s: Slide, x: Float, y: Float, w: Float, h: Float, c: Cx) {
+internal fun DrawScope.drawAd(s: Slide, x: Float, y: Float, w: Float, h: Float, c: Cx, time: Float = 0f) {
+    if (s.headline == TRAILER_TAG) { drawTrailer(c, x, y, w, h, time); return }
     clipRect(x, y, x + w, y + h) {
         val (c1, c2) = tone(s.tone)
         drawRect(Brush.linearGradient(listOf(c1, c2), Offset(x, y), Offset(x + w, y + h)), Offset(x, y), Size(w, h))

@@ -96,7 +96,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
     val navN = remember(spec) { fun f(n: Node): Node? { if (n.fixed || n.fromBottom) { val r = n.r; if (r != null && r.size == 4 && r[0] == 30f && n.h in 60f..90f && n.w > 300f) return n }; for (k in n.ch) f(k)?.let { return it }; return null }; f(spec.root) }
     val reachBar = remember(spec) { fun f(n: Node, p: List<Node>): Node? { if (n.tx?.t == "Your area" && p.size >= 2) return p.lastOrNull { it.w >= 370f && it.bg.isNotEmpty() } ?: p[p.size - 2]; for (k in n.ch) f(k, p + n)?.let { return it }; return null }; f(spec.root, emptyList()) }
     val tkTexts = remember(spec) { ArrayList<Node>().also { l -> fun g(n: Node) { if (n.tx != null) l.add(n); n.ch.forEach { g(it) } }; tkNode?.let { g(it) } } }
-    var ads by remember { mutableStateOf<List<Slide>>(emptyList()) }
+    var ads by remember { mutableStateOf<List<Slide>>(HOUSE_SLIDES) }
     var items by remember { mutableStateOf<List<TickerItem>>(emptyList()) }
     var idx by remember { mutableIntStateOf(0) }
     val tickV = remember { mutableIntStateOf(0) }
@@ -218,6 +218,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
         }
     }
     LaunchedEffect(ads) {
+        if (ads.any { it.headline == TRAILER_TAG }) for ((pp, _) in TRAILER_CUTS) { val k = "asset:$pp"; if (imgs.containsKey(k)) continue; try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open("$pp.webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[k] = it.asImageBitmap() } } catch (e: Exception) { } }
         for (s in ads) { val u = Api.mediaUrl(s.img) ?: continue; if (imgs.containsKey(u)) continue
             if (u.startsWith("asset:")) { try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } } catch (e: Exception) { }; continue }
             try { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1200).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { imgs[u] = it.asImageBitmap() } } catch (e: Exception) { } }
@@ -287,8 +288,9 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
         }
         LaunchedEffect(spec, pages) {
             while (true) { delay(250); val t = track ?: continue
+                if (!trailerPlayed && ads.any { it.headline == TRAILER_TAG }) { trailerPlayed = true; hs[t.id] = HERO_N * spec.w; hclock.page = -1 }
                 val cur = ((((hs[t.id] ?: 0f) / spec.w).roundToInt() % pages) + pages) % pages
-                val dw = if (cur < HERO_N) HERO_DWELL_MS[cur] else 11000L
+                val dw = if (cur < HERO_N) HERO_DWELL_MS[cur] else if (ads.getOrNull(cur - HERO_N)?.headline == TRAILER_TAG) TRAILER_MS else 11000L
                 if (hclock.page == cur && System.nanoTime() / 1_000_000L - hclock.t0 > dw && System.currentTimeMillis() > hold && scroll.value < 420f * s && pages > 1) goPage(((hs[t.id] ?: 0f) / spec.w).roundToInt() + 1) }
         }
         var beat = 0
@@ -424,9 +426,9 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
                                         // the billboard runs up under the status bar: the strip above it is the billboard's own top edge, mirrored, so the clock and icons sit on the picture
                                         withTransform({ scale(1f, -1f, Offset(0f, track.y)) }) { clipRect(track.x, track.y, track.x + track.w, track.y + topShift) {
                                             if (ci < HERO_N) drawHero(ci, track.x, track.y, spec.w, track.h, if (ci == hcur) (System.nanoTime() / 1_000_000L - hclock.t0) / 1000f else 0f, cx)
-                                            else drawAd(ads[j], track.x, track.y, spec.w, track.h, cx) } }
+                                            else drawAd(ads[j], track.x, track.y, spec.w, track.h, cx, if (ci == hcur) (System.nanoTime() / 1_000_000L - hclock.t0) / 1000f else 0f) } }
                                         if (ci < HERO_N) drawHero(ci, track.x, track.y, spec.w, track.h, if (ci == hcur) (System.nanoTime() / 1_000_000L - hclock.t0) / 1000f else 0f, cx)
-                                        else drawAd(ads[j], track.x, track.y, spec.w, track.h, cx)
+                                        else drawAd(ads[j], track.x, track.y, spec.w, track.h, cx, if (ci == hcur) (System.nanoTime() / 1_000_000L - hclock.t0) / 1000f else 0f)
                                     }
                                     drawContext.canvas.restore()
                                 }
@@ -663,16 +665,3 @@ private fun dropGlyphs(n: Node, inBand: Boolean): Node {
     val kids = n.ch.filter { !(band && it.w <= 46f && it.h <= 46f && it.w >= 36f && it.h >= 36f && hasSvg(it)) }.map { dropGlyphs(it, band) }
     return if (kids.size == n.ch.size && kids.indices.all { kids[it] === n.ch[it] }) n else Node(n.id, n.x, n.y, n.w, n.h, n.o, n.fixed, n.fromBottom, n.r, n.bg, n.bd, n.sh, n.clip, n.hs, n.act, n.svg, n.img, n.bgImg, n.cv, n.tx, kids, n.eid, n.an, n.ell, n.rot, n.vs, n.bds)
 }
-
-
-/** WANO's own billboard slides, drawn from the pictures supplied for the app; each opens its real hub. Server ads follow them. */
-internal val HOUSE_SLIDES = listOf(
-    Slide("Fresh from the market", "Food, groceries and the stalls near you.", "Open Food", "../hub-food-groceries/#/H3-001", "teal", "asset:bb/b10", "WANO", true),
-    Slide("Care close to home", "Pharmacies, clinics and dentists around you.", "Open Health", "../hub-health-wellness/#/H2-001", "blue", "asset:bb/b15", "WANO", true),
-    Slide("From the farm to your door", "Farm inputs, produce and services.", "Open Farming", "../hub-farming-production/#/H4-001", "gold", "asset:bb/b31", "WANO", true),
-    Slide("Move, your way", "Boda, taxi, bus and freight in one place.", "Open Mobility", "../hub-mobility-auto/#/H5-001", "teal", "asset:bb/b01", "WANO", true),
-    Slide("Work and money", "Banks, offices and professionals near you.", "Open Work & Money", "../hub-professional-financial/#/H7-001", "blue", "asset:bb/b20", "WANO", true),
-    Slide("Learn nearby", "Schools and training around you.", "Open Education", "../hub-education-support/#/H8-001", "gold", "asset:bb/b25", "WANO", true),
-    Slide("Look your best", "Barbers, salons and beauty.", "Open Fashion & Beauty", "../hub-fashion-beauty/#/H9-001", "coral", "asset:bb/b42", "WANO", true),
-    Slide("Pets and animals", "Vets, supplies and care.", "Open Pets", "../hub-pets-animals/#/H10-001", "teal", "asset:bb/b38", "WANO", true)
-)

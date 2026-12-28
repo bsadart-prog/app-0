@@ -107,3 +107,33 @@ fun FaithLive(kind: String, acc: Color, ink: Color, big: Boolean = false) {
 }
 private fun ms2(d: LocalDate, h: Double) = d.atStartOfDay(ZoneOffset.ofHours(3)).toInstant().toEpochMilli() + (h * 3600000).toLong()
 private fun sunOf(d: LocalDate): Double = Faith.prayer(d, 0)[4].second ?: 18.5
+
+/** Next prayer, live, on the Islam billboard: a glass strip that carries the countdown and all five times, so the page spends no scroll space on it. */
+@Composable
+fun PrayerStrip(acc: Color, modifier: Modifier = Modifier) {
+    var tick by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(15000); tick = System.currentTimeMillis() } }
+    val zone = ZoneOffset.ofHours(3); val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
+    val tt = Faith.prayer(day, 0).filter { it.first != "Sunrise" }
+    val nx = tt.firstOrNull { it.second != null && ms2(day, it.second!!) > tick }
+    val name = nx?.first ?: "Fajr"
+    val left = if (nx != null) Faith.left(ms2(day, nx.second!!) - tick) else Faith.left(ms2(day.plusDays(1), Faith.prayer(day.plusDays(1), 0)[0].second ?: 5.0) - tick)
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "pp").animateFloat(.35f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "pd")
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(Color(0xAA06110D)).androidx_border(shape).padding(14.dp, 10.dp, 14.dp, 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(acc.copy(alpha = pulse)))
+            Text("NEXT PRAYER  ·  " + Faith.hijri(day), style = t(10, 800, Color.White.copy(alpha = .72f), 1.0), modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+        }
+        Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Bottom) {
+            Text(name, style = t(22, 900, Color.White), maxLines = 1)
+            Text("in $left", style = t(22, 900, acc.copy(red = (acc.red + .5f).coerceAtMost(1f), green = (acc.green + .5f).coerceAtMost(1f), blue = (acc.blue + .5f).coerceAtMost(1f))), modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            for ((n, h) in tt) { val on = n == nx?.first
+                Column(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(if (on) acc.copy(alpha = .55f) else Color.White.copy(alpha = .08f)).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(n, style = t(9, 700, Color.White.copy(alpha = .8f)), maxLines = 1); Text(Faith.clock(h), style = t(11, 800, Color.White), maxLines = 1) } }
+        }
+    }
+}
+private fun Modifier.androidx_border(shape: androidx.compose.ui.graphics.Shape) = this.then(Modifier.border(1.dp, Color.White.copy(alpha = .18f), shape))

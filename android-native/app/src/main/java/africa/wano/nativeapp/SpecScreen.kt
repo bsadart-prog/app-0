@@ -218,7 +218,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
         }
     }
     LaunchedEffect(ads) {
-        if (ads.any { it.headline == TRAILER_TAG }) for ((pp, _) in TRAILER_CUTS) { val k = "asset:$pp"; if (imgs.containsKey(k)) continue; try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open("$pp.webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[k] = it.asImageBitmap() } } catch (e: Exception) { } }
+        if (ads.any { it.headline == TRAILER_TAG }) for (cu in TRAILER_CUTS) { val pp = cu.path; val k = "asset:$pp"; if (imgs.containsKey(k)) continue; try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open("$pp.webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[k] = it.asImageBitmap() } } catch (e: Exception) { } }
         for (s in ads) { val u = Api.mediaUrl(s.img) ?: continue; if (imgs.containsKey(u)) continue
             if (u.startsWith("asset:")) { try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } } catch (e: Exception) { }; continue }
             try { val r = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(u).allowHardware(false).size(1200).build()); (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { imgs[u] = it.asImageBitmap() } } catch (e: Exception) { } }

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -131,20 +132,13 @@ fun GoSheet(visible: Boolean, bottomPx: Float, village: String?, onOpen: (String
                 Slider(km, { km = (Math.round(it * 2f) / 2f) }, valueRange = .5f..25f, colors = SliderDefaults.colors(thumbColor = mc, activeTrackColor = mc, inactiveTrackColor = c.line))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Home", "Work", "+ Save a place").forEach { Box(Modifier.clip(RoundedCornerShape(20.dp)).border(1.dp, c.line, RoundedCornerShape(20.dp)).clickable { onOpen(G + "001-pickup.html", "Pickup") }.padding(horizontal = 12.dp, vertical = 6.dp)) { Text(it, style = t(12, 700, c.muted)) } } }
             }
+            MoreWays(onOpen)
             Sec("Move me", c); Grid(MOVE_ME, onOpen)
             Sec("Move stuff", c); Grid(MOVE_STUFF, onOpen)
             Row(Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFFF3B30).copy(alpha = .12f)).border(1.dp, Color(0xFFFF3B30).copy(alpha = .4f), RoundedCornerShape(18.dp)).clickable { onOpen("/go/GoEmergency/GE-003-goemergency-home.html", "GoEmergency") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 GoIco("go-emergency", "GoEmergency", Color(0xFFFF3B30), 40); Column(Modifier.padding(start = 12.dp).weight(1f)) { Text("GoEmergency", style = t(16, 800, c.text)); Text("Breakdown, accident or medical. Help is one tap away.", style = t(12, 500, c.muted)) }; Text("›", style = t(22, 700, c.muted))
             }
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple("Tow", "go-tow", "/go/GoEmergency/GE-005-gotow-request.html"), Triple("Roadside help", "go-assist", "/go/GoEmergency/GE-016-goassist-request.html"), Triple("Medical", "go-medical", "/go/GoEmergency/GE-076-gomed-request.html")).forEach { (l, s, u) ->
-                    Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(c.surface).clickable { onOpen(u, l) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { GoIco(s, l, Color(0xFFFF3B30), 22); Text(" $l", style = t(12, 700, c.text)) } }
-            }
-            Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) { Text("More ways to move", style = t(16, 800, c.text), modifier = Modifier.weight(1f)); Text("5 more", style = t(11, 800, c.muted)) }
-            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MORE.forEach { m -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).clickable { onOpen(m.url, m.name) }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GoIco(m.slug, m.name, m.color, 34); Column(Modifier.padding(start = 12.dp)) { Text(m.name, style = t(14, 800, c.text)); Text(m.sub, style = t(11, 500, c.muted)) } } }
-            }
+            EmergencyStrip(onOpen)
             Row(Modifier.padding(top = 18.dp, bottom = 20.dp).clip(RoundedCornerShape(20.dp)).background(c.surface).clickable { onOpen(G + "146-trackme-setup.html", "Track Me") }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { GoIco("go-trackme", "Track me", Color(0xFF2DD6C1), 20); Text(" Track me", style = t(13, 700, c.text)) }
         }
     }
@@ -169,5 +163,46 @@ fun GoSheet(visible: Boolean, bottomPx: Float, village: String?, onOpen: (String
             else { if (v.isEmpty()) Text(hint, style = t(15, 500, c.muted)); BasicTextField(v, on, singleLine = true, textStyle = t(15, 700, c.text), cursorBrush = SolidColor(c.teal), modifier = Modifier.fillMaxWidth()) }
         }
         if (tag.isNotEmpty()) Text(tag, style = t(11, 700, Color(0xFF2DD6C1)))
+    }
+}
+
+
+/** "More ways to move", up under the booking card where it cannot be missed: coaster hire leads (group travel is urgent), then cargo, materials and the ferries; speedboats are last and small. */
+@Composable private fun MoreWays(onOpen: (String, String) -> Unit) {
+    val c = LocalWano.current
+    val pulse = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { repeat(3) { pulse.animateTo(1f, androidx.compose.animation.core.tween(520)); pulse.animateTo(0f, androidx.compose.animation.core.tween(520)) } }
+    val ch = MORE[1]; val sb = MORE[3]
+    Row(Modifier.padding(top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("More ways to move", style = t(17, 800, c.text), modifier = Modifier.weight(1f))
+        Text("5 more", style = t(11, 800, Color(0xFF06110D)), modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(ch.color).padding(horizontal = 8.dp, vertical = 3.dp))
+    }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(ch.color.copy(alpha = .30f), c.surface))).border(1.5.dp, ch.color.copy(alpha = .4f + .5f * pulse.value), RoundedCornerShape(20.dp)).clickable { onOpen(ch.url, ch.name) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        GoIco(ch.slug, ch.name, ch.color, 56)
+        Column(Modifier.padding(start = 14.dp).weight(1f)) { Text("GoCharter", style = t(18, 900, c.text)); Text("Hire a coaster or minibus for your group. Weddings, funerals, trips.", style = t(12, 500, c.muted)) }
+        Text("›", style = t(26, 700, ch.color))
+    }
+    Spacer(Modifier.height(8.dp))
+    Grid(listOf(MORE[0], MORE[4], MORE[2]), onOpen)
+    Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).clickable { onOpen(sb.url, sb.name) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        GoIco(sb.slug, sb.name, sb.color, 28); Text("GoCharter Water", style = t(13, 800, c.text), modifier = Modifier.padding(start = 10.dp)); Text("Speedboats and yachts", style = t(11, 500, c.muted), modifier = Modifier.padding(start = 8.dp).weight(1f)); Text("›", style = t(18, 700, c.muted))
+    }
+}
+            MoreWays(onOpen)
+
+
+/** The four emergency modules as the same sliding pill the booking card uses for GoBoda, GoCab and GoHitch. */
+@Composable private fun EmergencyStrip(onOpen: (String, String) -> Unit) {
+    val c = LocalWano.current; val ctx = androidx.compose.ui.platform.LocalContext.current; val red = Color(0xFFFF3B30)
+    var sel by remember { mutableIntStateOf(-1) }
+    val arts = remember { listOf("gomed", "gotow", "goassistroad", "gofire").map { a -> try { ctx.assets.open("goico/$a.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (x: Exception) { null } } }
+    val names = listOf("Ambulance", "Tow", "Roadside", "Fire")
+    Box(Modifier.padding(top = 10.dp)) {
+        GlidePill(4, sel.coerceAtLeast(0), if (sel < 0) Color.Transparent else red.copy(alpha = .9f), Color.White.copy(alpha = .07f), height = 72.dp, onSel = { sel = it; emergPick = it; onOpen("/go/GoEmergency/GE-001.html", "GoEmergency") }) { i, on ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                arts[i]?.let { bm -> val ar = bm.width.toFloat() / bm.height; val bw = minOf(Math.sqrt(900.0 * ar).toFloat(), 28f * ar); androidx.compose.foundation.Image(bm, null, Modifier.size(bw.dp, (bw / ar).dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                Text(names[i], style = t(11, if (on && sel >= 0) 700 else 500, if (on && sel >= 0) Color.White else c.text), maxLines = 1)
+            }
+        }
     }
 }

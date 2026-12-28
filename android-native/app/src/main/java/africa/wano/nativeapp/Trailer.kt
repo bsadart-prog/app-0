@@ -27,12 +27,13 @@ internal const val TRAILER_MS = 7600L
 private const val T_LOGO = .7f; private const val T_CUT = .3375f; private const val T_OUT = T_LOGO + 16 * T_CUT
 private const val T_END = 7.5f
 
-/** picture (asset path) and the word that slams over it */
+/** Every cut knows where its subject is: fx, fy = the subject's centre in the picture (0..1); mode A fills the billboard around that point, mode B shows the whole picture full-height (tall subjects: a bike with two riders, a person with a dog) beside a huge word. */
+internal class Cut(val path: String, val word: String, val fx: Float, val fy: Float, val full: Boolean = false)
 internal val TRAILER_CUTS = listOf(
-    "story/s00" to "STREETS", "bb/b01" to "BODA", "story/s05" to "BUS", "bb/b10" to "FOOD",
-    "story/s12" to "MEALS", "bb/b15" to "PHARMACY", "story/s17" to "CARE", "bb/b20" to "MONEY",
-    "bb/b25" to "SCHOOL", "story/s26" to "CIVIC", "bb/b31" to "FARMING", "story/s33" to "LIVESTOCK",
-    "bb/b38" to "PETS", "bb/b42" to "STYLE", "story/s44" to "SPORT", "story/s48" to "RALLY")
+    Cut("story/s00", "STREETS", .45f, .70f), Cut("bb/b01", "BODA", .5f, .6f, true), Cut("story/s05", "BUS", .55f, .60f), Cut("bb/b10", "FOOD", .55f, .66f),
+    Cut("story/s12", "MEALS", .45f, .72f), Cut("bb/b15", "PHARMACY", .5f, .62f), Cut("story/s17", "CARE", .55f, .62f), Cut("bb/b20", "MONEY", .55f, .62f),
+    Cut("bb/b25", "SCHOOL", .45f, .76f), Cut("story/s26", "CIVIC", .55f, .62f), Cut("bb/b31", "FARMING", .5f, .78f), Cut("story/s33", "LIVESTOCK", .55f, .72f),
+    Cut("bb/b38", "PETS", .5f, .6f, true), Cut("bb/b42", "STYLE", .5f, .6f), Cut("story/s44", "SPORT", .58f, .68f), Cut("story/s48", "RALLY", .55f, .72f))
 
 private val TEAL = Color(0xFF2DD6C1); private val INK = Color(0xFF06110D)
 private fun ease(x: Float): Float { val k = 1f - x.coerceIn(0f, 1f); return 1f - k * k * k }
@@ -56,26 +57,37 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             if (p > .78f) drawRect(Color.White.copy(alpha = (p - .78f) / .22f * .5f), Offset(x, y), Size(w, h))
         } else if (t < T_OUT) {
             val tt = t - T_LOGO; val k = min(15, (tt / T_CUT).toInt()); val lt = (tt - k * T_CUT) / T_CUT
-            val (path, label) = TRAILER_CUTS[k]
-            val img = c.imgs["asset:$path"]
+            val cut = TRAILER_CUTS[k]; val label = cut.word
+            val img = c.imgs["asset:${cut.path}"]
+            val shake = if (lt < .22f) (1f - lt / .22f) * 5f * (if (k % 2 == 0) 1f else -1f) else 0f   // the camera jolts on the cut
             if (img != null) {
                 val iw = img.width.toFloat(); val ih = img.height.toFloat(); val kb = max(w / iw, h / ih)
-                val z = 1.28f - .24f * ease(lt * 1.3f)
-                val sw = w / (kb * z); val sh = h / (kb * z)
-                val dir = if (k % 2 == 0) 1f else -1f
-                val sx = ((iw - sw) / 2f + dir * (1f - lt) * (iw - sw) * .45f).coerceIn(0f, iw - sw)
-                val sy = ((ih - sh) * (.28f + .12f * lt)).coerceIn(0f, ih - sh)
-                drawImage(img, IntOffset(sx.toInt(), sy.toInt()), IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), IntOffset(x.toInt(), y.toInt()), IntSize(w.toInt(), h.toInt()))
+                if (!cut.full) {
+                    val z = 1.02f + .1f * lt
+                    val sw = w / (kb * z); val sh = h / (kb * z)
+                    val sx = (cut.fx * iw - sw / 2f + (if (k % 2 == 0) 1f else -1f) * (lt - .5f) * (iw - sw) * .25f).coerceIn(0f, iw - sw)
+                    val sy = (cut.fy * ih - sh / 2f).coerceIn(0f, ih - sh)
+                    withTransform({ translate(shake, 0f) }) { drawImage(img, IntOffset(sx.toInt(), sy.toInt()), IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)), IntOffset(x.toInt(), y.toInt()), IntSize(w.toInt(), h.toInt())) }
+                } else {
+                    // the dim backdrop is the same picture; the whole picture stands full height on the right
+                    val z0 = 1.5f; val bw = w / (kb * z0); val bh = h / (kb * z0)
+                    drawImage(img, IntOffset(((iw - bw) / 2f).toInt(), ((cut.fy * ih - bh / 2f).coerceIn(0f, ih - bh)).toInt()), IntSize(bw.toInt(), bh.toInt()), IntOffset(x.toInt(), y.toInt()), IntSize(w.toInt(), h.toInt()))
+                    drawRect(INK.copy(alpha = .72f), Offset(x, y), Size(w, h))
+                    val pz = 1.07f - .07f * ease(lt * 1.5f); val ph = h * pz; val pw = ph * iw / ih; val px = x + w - pw + (1f - ease(lt * 1.6f)) * 40f
+                    drawImage(img, IntOffset.Zero, IntSize(iw.toInt(), ih.toInt()), IntOffset(px.toInt(), (y + (h - ph) / 2f).toInt()), IntSize(pw.toInt(), ph.toInt()))
+                    drawRect(Brush.horizontalGradient(listOf(INK.copy(alpha = .95f), Color.Transparent), startX = px - 6f, endX = px + pw * .35f), Offset(px - 6f, y), Size(pw * .35f + 6f, h))
+                }
             }
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .3f, endY = y + h), Offset(x, y + h * .3f), Size(w, h * .7f))
+            drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .55f)), Offset(x + w / 2, y + h / 2), max(w, h) * .75f), Offset(x, y), Size(w, h))   // vignette
+            drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .35f, endY = y + h), Offset(x, y + h * .35f), Size(w, h * .65f))
             if (k % 4 == 0 && lt < .55f) {   // a teal splash wipes across on every fourth cut
                 val sx0 = x - w * .5f + ease(lt / .55f) * w * 2f
                 drawPath(Path().apply { moveTo(sx0, y); lineTo(sx0 + w * .38f, y); lineTo(sx0 + w * .22f, y + h); lineTo(sx0 - w * .16f, y + h); close() }, TEAL.copy(alpha = .8f * (1f - lt / .55f)))
             }
             if (lt < .16f) drawRect(Color.White.copy(alpha = .42f * (1f - lt / .16f)), Offset(x, y), Size(w, h))
             val slam = ease(lt / .3f)
-            word(c, label, x + 20f, y + h - 92f, 50f, 900, Color.White, scale = 1.55f - .55f * slam, a = slam)
-            drawRect(TEAL, Offset(x + 22f, y + h - 30f), Size(80f * slam, 5f))
+            word(c, label, x + 20f, if (cut.full) y + h * .36f else y + h - 96f, if (cut.full) 58f else 54f, 900, Color.White, scale = 1.7f - .7f * slam, a = slam)
+            drawRect(TEAL, Offset(x + 22f, if (cut.full) y + h * .36f + 72f else y + h - 30f), Size(90f * slam, 5f))
             word(c, "WANO", x, y + h - 32f, 13f, 800, Color.White, a = .75f, centerW = w - 22f)
         } else {
             val p = ease((t - T_OUT) / .5f)

@@ -37,7 +37,7 @@ private val EMS = listOf(
 internal fun GoEmergencyScreen(onBack: () -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current
     BackHandler { onBack() }
-    var sel by remember { mutableIntStateOf(0) }
+    var sel by remember { mutableIntStateOf(emergPick.coerceIn(0, 3)) }
     val e = EMS[sel]; val red = Color(0xFFFF3B30)
     val arts = remember { EMS.map { m -> try { ctx.assets.open("goico/${m.art}.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (x: Exception) { null } } }
     Column(Modifier.fillMaxSize().background(c.bg)) {
@@ -73,3 +73,5 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
 }
 
 private fun Color.luminance(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
+
+internal var emergPick = 0

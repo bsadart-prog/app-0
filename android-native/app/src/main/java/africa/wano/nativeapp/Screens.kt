@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -127,18 +128,26 @@ fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBa
     val c = LocalWano.current; val accent = Color(d.hub.color or 0xFF000000L)
     var list by remember { mutableStateOf<List<Biz>?>(null) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(d) { val r = loadList(d.hub.id, d.catId); list = r; failed = r == null }
+    var form by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(d, tick) { val r = loadList(d.hub.id, d.catId); list = r; failed = r == null }
+    if (form) { BizFormScreen(d.hub.id, d.hub.name, d.catId, d.name, accent) { added -> form = false; if (added) { list = null; tick++ } }; return }
+    val canList = d.catId.isNotBlank()
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Top(d.name, d.hub.name, accent, onBack)
         val l = list
         when {
             l == null && !failed -> Box(Modifier.fillMaxWidth().padding(top = 140.dp, bottom = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 84.dp) }
-            l == null -> Text("No connection. Pull back and try again.", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp))
+            l == null -> Column(Modifier.padding(24.dp)) { Text("No connection.", style = t(18, 800, c.text)); Text("Check your data and try again.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
+                Text("Try again", style = t(15, 700, accent), modifier = Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, accent, RoundedCornerShape(16.dp)).clickable { failed = false; tick++ }.padding(20.dp, 11.dp)) }
             l.isEmpty() -> Column(Modifier.padding(24.dp)) {
-                Text("Nobody is listed here yet.", style = t(18, 800, c.text)); Text("Businesses show up here once a WANO ambassador or the owner lists them and they are checked.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
-
+                Text("Be the first in ${d.name}", style = t(20, 800, c.text))
+                Text("Nobody has listed here yet. Listing takes a minute, it is free, and customers nearby will find you.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+                if (canList) Text("List my business", style = t(16, 700, Color(0xFF06110D)), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(accent).clickable { form = true }.padding(vertical = 16.dp))
             }
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp)) { items(l) { BizRow(it, accent, onOpen) } }
+            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp)) {
+                items(l) { BizRow(it, accent, onOpen) }
+                if (canList) item { Text("Run a business here? List it", style = t(15, 700, accent), modifier = Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 0.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = .14f)).clickable { form = true }.padding(16.dp)) }
+            }
         }
     }
     BackHandler { onBack() }

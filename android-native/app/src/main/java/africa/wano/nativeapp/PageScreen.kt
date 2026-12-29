@@ -203,7 +203,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                 if (bms.isNotEmpty()) { cx.heroPlain = true; cx.heroId = hn.id; cx.heroImgs = bms; heroOn = bms.size > 1; cx.redraw.intValue++ }
             }
             LaunchedEffect(base) {
-                val urls = HashSet<String>(); collect(base.root, urls); if (live != null) urls.addAll(GoLive.DIAL_URLS)
+                val urls = HashSet<String>(); collect(base.root, urls); if (live != null) { urls.addAll(GoLive.DIAL_URLS); urls.addAll(GoLive.EMG_URLS) }
                 for (u in urls) try {
                     if (u.startsWith("asset:")) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.assets.open(u.removePrefix("asset:") + ".webp").use { BitmapFactory.decodeStream(it) } }?.let { imgs[u] = it.asImageBitmap() } }
                     else if (u.startsWith("data:")) { val b = Base64.decode(u.substringAfter("base64,"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { imgs[u.take(80) + u.length] = it.asImageBitmap() } }

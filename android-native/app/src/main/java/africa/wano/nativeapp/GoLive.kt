@@ -217,7 +217,7 @@ internal class GoLive(val greetName: String?) {
     var bk by mutableIntStateOf(0)              // GoBoda: 0 boda, 1 GoTuk, 2 GoRick
     var dialP by mutableFloatStateOf(0f)        // the vehicle dial's position (fractional while it turns)
     var topTick by mutableIntStateOf(0)
-    companion object { @Volatile var wantMode = -1; const val DIAL_X = 66f; val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar", "goboda", "gotuk", "gorick").map { "asset:goico/$it" } }
+    companion object { @Volatile var wantMode = -1; const val DIAL_X = 66f; val EMG_URLS = listOf("gotow", "gomed", "goassistroad", "gofire", "gobus", "goboda", "gocab", "gohitch", "goerrands", "gorelay", "gorunners", "goheavy", "gofreight", "gocharter").map { "asset:goico/$it" }; val DIAL_URLS = listOf("cabpearl", "cabrwenzori", "cabexecutive", "hitchbike", "hitchcar", "goboda", "gotuk", "gorick").map { "asset:goico/$it" } }
     fun dialSel(): Int = if (mode == 1) cls else if (mode == 0) bk else hv
     fun dialN(): Int = if (mode == 1 || mode == 0) 3 else 2
     fun dialStep(by: Int) { val n = dialN(); val v = ((dialSel() + by) % n + n) % n; if (mode == 1) cls = v else if (mode == 0) bk = v else hv = v }
@@ -276,42 +276,29 @@ internal class GoLive(val greetName: String?) {
 
     private fun allTx(n: Node): String { val l = ArrayList<Node>(); txNodes(n, l); return l.joinToString("|") { it.tx!!.t }.lowercase() }
     private fun isEmgGrid(n: Node): Boolean { val s = allTx(n); return n.act == null && s.contains("gomed") && s.contains("gotow") && s.contains("goassist") && s.contains("gofire") && n.ch.none { val z = allTx(it); z.contains("gomed") && z.contains("gotow") && z.contains("goassist") && z.contains("gofire") } && n.w > 200f }
-    private fun emgStrip(n: Node): Node {
-        val ink = firstTx(n)?.tx?.c ?: Color.White
-        val names = listOf("GoMed", "GoTow", "GoAssist", "GoFire"); val arts = listOf("gomed", "gotow", "goassistroad", "gofire")
-        val hrefs = listOf("../GoEmergency/GE-076-x.html", "../GoEmergency/GE-005-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
-        val gap = 8f; val tw = (n.w - gap * 3) / 4f; val th = n.h.coerceAtLeast(96f)
-        val tiles = (0..3).map { k ->
-            val tx0 = n.x + k * (tw + gap)
-            val pic = imgNode(920000 + k * 3, tx0 + (tw - 52f) / 2f, n.y + 12f, 52f, 52f, 1f, "asset:goico/" + arts[k])
-            val lab = txtNode(920001 + k * 3, tx0, n.y + 70f, tw, 18f, Tx(names[k], 12f, 800, ink, 0f, false, false))
-            Node(920002 + k * 3, tx0, n.y, tw, th, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFFFF3B30), .18f, 0f, 0f, 0f, emptyList())), Pair(1.5f, Color(0xFFFF3B30).copy(alpha = .7f)), emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
-        }
-        return n.cp(ch = tiles, h = th)
-    }
-
     private fun findChipRow(n: Node): Node? { if (n.ch.size == 3 && n.ch.map { allTx(it) } == listOf("tow", "roadside help", "medical")) return n; for (c in n.ch) findChipRow(c)?.let { return it }; return null }
     private fun swapNode(n: Node, id: Int, r: Node): Node = if (n.id == id) r else n.cp(ch = n.ch.map { swapNode(it, id, r) })
-    /** four icon buttons in ONE strip (tow, ambulance, roadside assist, fire), the same family as the GoBoda/GoCab/GoHitch strip */
-    private fun emgRow(row: Node): Node {
-        val ink = firstTx(row)?.tx?.c ?: Color.White
+    /** four icon buttons in ONE glass strip (tow, ambulance, roadside assist, fire): the same family as the GoBoda/GoCab/GoHitch strip */
+    private fun emgBuild(n: Node, th: Float): Node {
+        val ink = firstTx(n)?.tx?.c ?: Color.White
         val names = listOf("GoTow", "GoMed", "GoAssist", "GoFire"); val arts = listOf("gotow", "gomed", "goassistroad", "gofire")
         val hrefs = listOf("../GoEmergency/GE-005-x.html", "../GoEmergency/GE-076-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
-        val gap = 6f; val tw = (row.w - gap * 3) / 4f; val th = 92f
-        val tiles = (0..3).map { k ->
-            val x0 = row.x + k * (tw + gap)
-            val pic = imgNode(930000 + k * 3, x0 + (tw - 54f) / 2f, row.y + 8f, 54f, 54f, 1f, "asset:goico/" + arts[k])
-            val lab = txtNode(930001 + k * 3, x0, row.y + 66f, tw, 16f, Tx(names[k], 12f, 800, ink, 0f, false, false))
-            Node(930002 + k * 3, x0, row.y, tw, th, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFFFFC53D), .16f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFFFFC53D).copy(alpha = .55f)), emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
+        val pad = 8f; val tw = (n.w - pad * 2) / 4f
+        val items = (0..3).map { k ->
+            val x0 = n.x + pad + k * tw
+            val pic = imgNode(930000 + k * 3, x0 + (tw - 50f) / 2f, n.y + 9f, 50f, 50f, 1f, "asset:goico/" + arts[k])
+            val lab = txtNode(930001 + k * 3, x0, n.y + 62f, tw, 18f, Tx(names[k], 12.5f, 800, ink, 0f, false, false))
+            Node(930002 + k * 3, x0, n.y + 4f, tw, th - 8f, 1f, false, false, floatArrayOf(26f, 26f, 26f, 26f), emptyList(), null, emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
         }
-        return row.cp(h = th, ch = tiles)
+        return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, items, null)
     }
     private fun ctxToday(n: Node): Node {
-        val (ttl, sub) = ctxCopy() ?: return n
+        val cp = ctxCopy() ?: return n
         val lines = ArrayList<Node>(); txNodes(n, lines)
-        if (lines.size < 3 || lines[0].tx?.t != "Home for Christmas?") return n
+        if (lines.size < 3) return n
+        val ttl = cp.title; val sub = cp.sub
         val subL = lines.subList(1, lines.size - 1)                      // the wrapped sentence under the title; the last line is the button
-        val want = HashMap<Node, String>(); want[lines[0]] = ttl
+        val want = HashMap<Node, String>(); want[lines[0]] = ttl; want[lines.last()] = cp.cta
         var rest = sub
         for ((i, ln) in subL.withIndex()) {
             val cap = (ln.tx?.t?.length ?: 30) + 3
@@ -319,7 +306,12 @@ internal class GoLive(val greetName: String?) {
             val cut = rest.lastIndexOf(' ', cap).let { if (it <= 0) cap else it }
             want[ln] = rest.substring(0, cut); rest = rest.substring(cut).trim()
         }
-        fun walk(m: Node): Node = if (m.tx != null) { val w = want[m]; if (w != null) setTx(m, w) else m } else m.cp(ch = m.ch.map { walk(it) })
+        var iconDone = false
+        fun walk(m: Node): Node {
+            if (m.tx != null) { val w = want[m]; return if (w != null) setTx(m, w) else m }
+            if (!iconDone && m.svg != null && m.w <= 80f) { iconDone = true; return imgNode(m.id, m.x - 2f, m.y - 2f, m.w + 4f, m.h + 4f, 1f, "asset:goico/" + cp.art) }
+            return m.cp(ch = m.ch.map { walk(it) })
+        }
         return walk(n)
     }
     private fun setTx(n: Node, text: String): Node = if (n.tx != null) n.cp(tx = Tx(text, n.tx.fs, n.tx.fw, n.tx.c, n.tx.ls, n.tx.italic, n.tx.underline)) else n.cp(ch = n.ch.map { setTx(it, text) }.let { l -> l })
@@ -365,7 +357,7 @@ internal class GoLive(val greetName: String?) {
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
-        findChipRow(root)?.let { r0 -> val nr = emgRow(r0); root = reflow(root, r0.y + r0.h, nr.h - r0.h); root = swapNode(root, r0.id, nr) }
+        findChipRow(root)?.let { r0 -> val nr = emgBuild(r0, 92f); root = reflow(root, r0.y + r0.h, nr.h - r0.h); root = swapNode(root, r0.id, nr) }
         var row0 = rowFor(root)?.takeIf { it.h > 0f }
         if (row0 != null) root = reflow(root, row0.y + row0.h, DIAL_X)
         else if (mode == 0) { // the compiled page holds no vehicle row for GoBoda: the three bikes get one made here, under the tabs
@@ -405,7 +397,7 @@ internal class GoLive(val greetName: String?) {
                 }
             }
             if (n.eid == "ghCtx") return ctxToday(n)
-            if (isEmgGrid(n)) return emgStrip(n)
+            if (isEmgGrid(n)) return emgBuild(n, 92f)
             if (n.eid == "ghBar") return n.cp(ch = n.ch.map { shiftX(it, -barX) })
             if (n.ch.any { it.eid == "ghAmt" }) {
                 val a = n.ch.first { it.eid == "ghAmt" }; val at = firstTx(a)?.tx; val txt = fare()
@@ -595,11 +587,19 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
 
 
 /** The context card is compiled once, so it froze on "Home for Christmas?". The holiday wording is chosen here by today's date in Kampala instead. */
-internal fun ctxCopy(): Pair<String, String>? {
+internal class CtxCard(val title: String, val sub: String, val cta: String, val art: String)
+/** the context card walks through every Go module through the day; after the holidays it leads with the coaches */
+internal fun ctxCopy(): CtxCard? {
     val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Kampala")); val md = (cal.get(java.util.Calendar.MONTH) + 1) * 100 + cal.get(java.util.Calendar.DAY_OF_MONTH)
-    return when {
-        md in 1218..1226 -> null                                                       // Christmas travel: the compiled wording is right
-        md >= 1227 || md <= 104 -> "Back after the holidays?" to "Return coaches fill both ways. Pick your seat now."
-        else -> "Travelling upcountry?" to "Evening coaches fill early. Pick your seat now."
-    }
+    val all = listOf(
+        CtxCard(if (md >= 1227 || md <= 104) "Back after the holidays?" else "Travelling upcountry?", "Coaches fill both ways. Pick your seat now.", "Pick a seat", "gobus"),
+        CtxCard("Running late?", "A boda is minutes away. Fare by distance.", "Ride now", "goboda"),
+        CtxCard("Going out tonight?", "A cab to your door, fare shown first.", "Book a cab", "gocab"),
+        CtxCard("Heading the same way?", "Share a ride below hail fare.", "Find a hitch", "gohitch"),
+        CtxCard("Too busy to shop?", "Send someone with your list.", "Send an errand", "goerrands"),
+        CtxCard("A parcel to send?", "Tracked from hand to hand.", "Send a parcel", "gorelay"),
+        CtxCard("Need a hand today?", "Abayiribi ready near you.", "Book runners", "gorunners"),
+        CtxCard("Big load to move?", "Operators bid for your job.", "Get bids", "goheavy"),
+        CtxCard("A group to carry?", "Hire a coaster for the day.", "Hire one", "gocharter"))
+    return all[((System.currentTimeMillis() / 90_000L) % all.size).toInt()]
 }

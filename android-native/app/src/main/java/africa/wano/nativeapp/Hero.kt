@@ -24,8 +24,8 @@ import kotlin.math.sin
 
 /* The three billboard heroes, drawn from scratch (no web capture): 1 WANO's three worlds (about 7.5 s), 2 rent from 1,200 UGX a day, 3 advertise on the big billboard. */
 internal class HeroClock { var page = -1; var t0 = 0L }
-internal const val HERO_N = 4
-internal val HERO_DWELL_MS = longArrayOf(1700L, 11500L, 10500L, 11500L)
+internal const val HERO_N = 3
+internal val HERO_DWELL_MS = longArrayOf(11500L, 10500L, 11500L)
 
 private val MINT = Color(0xFF2DD6C1); private val CORAL = Color(0xFFFF7A59); private val GOLD = Color(0xFFF3E6C8); private val LEAF = Color(0xFF4ADE80); private val PALE = Color(0xFFEAFFF5)
 private var LT = false
@@ -249,5 +249,5 @@ private fun DrawScope.heroPound(c: Cx, x: Float, y: Float, w: Float, h: Float, t
 
 internal fun DrawScope.drawHero(i: Int, x: Float, y: Float, w: Float, h: Float, t: Float, c: Cx) {
     LT = c.light
-    clipRect(x, y, x + w, y + h) { when (i) { 0 -> heroPound(c, x, y, w, h, t); 1 -> hero1(c, x, y, w, h, t); 2 -> hero2(c, x, y, w, h, t); else -> hero3(c, x, y, w, h, t) } }
+    clipRect(x, y, x + w, y + h) { when (i + 1) { 0 -> heroPound(c, x, y, w, h, t); 1 -> hero1(c, x, y, w, h, t); 2 -> hero2(c, x, y, w, h, t); else -> hero3(c, x, y, w, h, t) } }
 }

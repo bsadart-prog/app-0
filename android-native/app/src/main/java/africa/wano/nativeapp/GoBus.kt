@@ -158,12 +158,13 @@ fun GoBusScreen(onBack: () -> Unit) {
             when (step) {
                 "search" -> {
                     BusCard {
-                        BusPlace("From", fromQ, { fromQ = it; fromE = null }, active == 1, { active = if (it) 1 else if (active == 1) 0 else active }, gla, glo) { e -> fromE = e; fromQ = e.n; active = 0 }
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(34.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BUS_MID, BUS_DEEP))).clickable { val q = fromQ; val e = fromE; fromQ = toQ; fromE = toE; toQ = q; toE = e }, contentAlignment = Alignment.Center) { Text("⇅", style = t(16, 800, Color.White)) }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                BusPlace("From", fromQ, { fromQ = it; fromE = null }, active == 1, { active = if (it) 1 else if (active == 1) 0 else active }, gla, glo) { e -> fromE = e; fromQ = e.n; active = 0 }
+                                BusPlace("To", toQ, { toQ = it; toE = null }, active == 2, { active = if (it) 2 else if (active == 2) 0 else active }, gla, glo) { e -> toE = e; toQ = e.n; active = 0 }
+                            }
+                            Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BUS_MID, BUS_DEEP))).clickable { val q = fromQ; val e = fromE; fromQ = toQ; fromE = toE; toQ = q; toE = e }, contentAlignment = Alignment.Center) { Text("⇅", style = t(17, 800, Color.White)) }
                         }
-                        BusPlace("To", toQ, { toQ = it; toE = null }, active == 2, { active = if (it) 2 else if (active == 2) 0 else active }, gla, glo) { e -> toE = e; toQ = e.n; active = 0 }
-                        Text("When", style = t(12, 800, c.muted))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             days.forEachIndexed { k, ms ->
                                 val on = k == dayIx
@@ -217,7 +218,29 @@ fun GoBusScreen(onBack: () -> Unit) {
                         }
                     }
                     if (results.isEmpty()) BusCard { Text("No coaches on this route that day", style = t(15, 800, c.text)); Text("Try another date, or a nearby town the coaches stop at.", style = t(13, 500, c.muted)) }
-                    results.forEach { x ->
+                    val cos = results.map { it.optString("co") }.filter { it.isNotBlank() }.distinct()
+                    val bctx = LocalContext.current
+                    var coF by remember { mutableStateOf(try { bctx.getSharedPreferences("wano_bus", 0).getString("favco", "") ?: "" } catch (e: Exception) { "" }) }
+                    var sortBy by remember { mutableStateOf("time") }
+                    if (coF.isNotEmpty() && coF !in cos) coF = ""
+                    if (results.size > 1) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (o in listOf("" to "All companies") + cos.map { it to it }) {
+                                val on = coF == o.first
+                                Text((if (o.first.isNotEmpty() && o.first == (try { bctx.getSharedPreferences("wano_bus", 0).getString("favco", "") } catch (e: Exception) { "" })) "★ " else "") + o.second, style = t(13, 800, if (on) Color.White else c.text), modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) Brush.linearGradient(listOf(BUS_MID, BUS_DEEP)) else Brush.linearGradient(listOf(c.surface2, c.surface2))).clickable { coF = o.first }.padding(14.dp, 9.dp))
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (o in listOf("time" to "Earliest", "price" to "Cheapest", "stars" to "Best rated")) {
+                                val on = sortBy == o.first
+                                Text(o.second, style = t(12, 700, if (on) BUS_MID else c.muted), modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, if (on) BUS_MID else c.line, RoundedCornerShape(12.dp)).clickable { sortBy = o.first }.padding(11.dp, 6.dp))
+                            }
+                            Spacer(Modifier.weight(1f))
+                            if (coF.isNotEmpty()) Text("☆ My usual", style = t(12, 700, BUS_GOLD), modifier = Modifier.clickable { try { bctx.getSharedPreferences("wano_bus", 0).edit().putString("favco", coF).apply() } catch (e: Exception) { } }.padding(6.dp))
+                        }
+                    }
+                    val shown = results.filter { coF.isEmpty() || it.optString("co") == coF }.let { l -> when (sortBy) { "price" -> l.sortedBy { it.optLong("fare") }; "stars" -> l.sortedByDescending { it.optDouble("stars", 0.0) }; else -> l.sortedBy { it.optLong("dep") } } }
+                    shown.forEach { x ->
                         val dep = x.optLong("dep"); val arr = x.optLong("arr"); val left = x.optInt("left"); val stars = x.optDouble("stars", 0.0)
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(22.dp)).clickable(enabled = left > 0) {
                             scope.launch {
@@ -431,7 +454,6 @@ private fun BusPlace(label: String, q: String, onQ: (String) -> Unit, open: Bool
         delay(150)
         sugg = withContext(Dispatchers.Default) { Geo.search(q, gla, glo) }
     }
-    Text(label, style = t(12, 800, c.muted))
     BusField(q, if (label == "From") "Town or village you leave from" else "Town or village you go to", onQ, onFocus = onFocus)
     if (open && sugg.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.line, RoundedCornerShape(14.dp))) {
         sugg.forEach { e ->

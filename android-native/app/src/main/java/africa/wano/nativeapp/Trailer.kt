@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -50,10 +51,10 @@ internal val TRAILER_CUTS = listOf(
     Cut("story/s29", "LAKE", 0.55f, 0.55f, false, 1.3f), Cut("story/s30", "LAND", 0.45f, 0.66f, false, 1.3f), Cut("story/s33", "FARM", 0.55f, 0.7f, false, 1.3f),
     Cut("story/s35", "HERD", 0.5f, 0.72f, false, 1.3f), Cut("story/s36", "EGGS", 0.45f, 0.6f, false, 1.3f), Cut("story/s43", "SALON", 0.6f, 0.62f, false, 1.3f),
     Cut("story/s44", "MATCH", 0.6f, 0.68f, false, 1.3f), Cut("story/s45", "GAME", 0.5f, 0.64f, false, 1.3f), Cut("story/s46", "SPORT", 0.5f, 0.58f, false, 1.3f),
-    Cut("story/s47", "SAND", 0.6f, 0.62f, false, 1.3f), Cut("story/s48", "FAST", 0.55f, 0.72f, false, 1.3f), Cut("story/s49", "WANO", 0.55f, 0.72f, false, 1.3f))
+    Cut("story/s47", "SAND", 0.6f, 0.62f, false, 1.3f), Cut("story/s48", "FAST", 0.55f, 0.72f, false, 1.3f), Cut("story/s49", "HERE", 0.55f, 0.72f, false, 1.3f))
 
 /** The rhythm: the first cuts are unhurried (about 3 a second), then it accelerates like a deck of cards being flipped, ending near 6 a second. */
-private val CUT_DUR = FloatArray(TRAILER_CUTS.size) { k -> val q = k / (TRAILER_CUTS.size - 1f); .36f - (.36f - .165f) * Math.pow(q.toDouble(), 1.6).toFloat() }
+private val CUT_DUR = FloatArray(TRAILER_CUTS.size) { k -> val q = k / (TRAILER_CUTS.size - 1f); .25f - (.25f - .07f) * Math.pow(q.toDouble(), 2.2).toFloat() }
 private val CUT_AT = FloatArray(TRAILER_CUTS.size + 1).also { a -> for (k in TRAILER_CUTS.indices) a[k + 1] = a[k] + CUT_DUR[k] }
 private val T_OUT = T_LOGO + CUT_AT[TRAILER_CUTS.size]
 private val T_END = T_OUT + 1.4f
@@ -69,6 +70,24 @@ private fun DrawScope.word(c: Cx, s: String, x: Float, y: Float, fs: Float, fw: 
     withTransform({ scale(scale, scale, Offset(px + lay.size.width / 2f, y + lay.size.height / 2f)) }) { drawText(lay, color = col.copy(alpha = a.coerceIn(0f, 1f)), topLeft = Offset(px, y)) }
 }
 
+/** the WANO word-logo: light WAN with its own pin standing as the O (never plain "WANO" text) */
+private fun DrawScope.logo(c: Cx, x: Float, y: Float, fs: Float, col: Color, scale: Float = 1f, a: Float = 1f, centerW: Float = 0f) {
+    if (a <= 0f) return
+    val lay = c.tm.measure(AnnotatedString("WAN"), TextStyle(fontFamily = Figtree, fontSize = (fs / c.fontScalePx).sp, fontWeight = FontWeight(300), letterSpacing = (fs * .04f / c.fontScalePx).sp), maxLines = 1)
+    val ps = fs * 1.5f; val vis = ps * .5f; val gap = fs * .06f
+    val tot = lay.size.width + gap + vis
+    val px = if (centerW > 0f) x + (centerW - tot) / 2f else x
+    val al = a.coerceIn(0f, 1f)
+    withTransform({ scale(scale, scale, Offset(px + tot / 2f, y + lay.size.height / 2f)) }) {
+        drawText(lay, color = col.copy(alpha = al), topLeft = Offset(px, y))
+        val bx = px + lay.size.width + gap - ps * .26f; val by = y + lay.size.height * .52f - ps * .47f; val u = ps / 100f
+        val path = Path().apply { moveTo(bx + 50f * u, by + 75f * u); lineTo(bx + 66.77f * u, by + 55.24f * u); arcTo(androidx.compose.ui.geometry.Rect(bx + 28f * u, by + 19f * u, bx + 72f * u, by + 63f * u), 40.3f, -260.6f, false); close() }
+        val pc = Color(0xFFF27D6B).copy(alpha = al)
+        drawPath(path, pc, style = Stroke(7f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawCircle(pc, 6.5f * u, Offset(bx + 50f * u, by + 41f * u))
+    }
+}
+
 internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float, t0: Float) {
     val t = t0.coerceIn(0f, T_END)
     clipRect(x, y, x + w, y + h) {
@@ -77,7 +96,7 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             val p = t / T_LOGO
             val r = ease(p * 1.6f) * w * .9f
             drawCircle(Brush.radialGradient(listOf(TEAL.copy(alpha = .85f), TEAL.copy(alpha = 0f)), Offset(x + w / 2, y + h / 2), max(r, 1f)), r, Offset(x + w / 2, y + h / 2))
-            word(c, "WANO", x, y + h / 2 - 40f, 66f, 900, Color.White, scale = 1.7f - .7f * ease(p * 1.8f), a = ease(p * 3f), centerW = w)
+            logo(c, x, y + h / 2 - 40f, 66f, Color.White, scale = 1.7f - .7f * ease(p * 1.8f), a = ease(p * 3f), centerW = w)
             if (p > .78f) drawRect(Color.White.copy(alpha = (p - .78f) / .22f * .5f), Offset(x, y), Size(w, h))
         } else if (t < T_OUT) {
             val tt = t - T_LOGO; var k = 0; while (k < TRAILER_CUTS.size - 1 && tt >= CUT_AT[k + 1]) k++; val lt = ((tt - CUT_AT[k]) / CUT_DUR[k]).coerceIn(0f, 1f)
@@ -111,12 +130,12 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             val slam = ease(lt / .3f)
             word(c, label, x + 20f, if (cut.full) y + h * .36f else y + h - 96f, if (cut.full) 58f else 54f, 900, Color.White, scale = 1.7f - .7f * slam, a = slam)
             drawRect(TEAL, Offset(x + 22f, if (cut.full) y + h * .36f + 72f else y + h - 30f), Size(90f * slam, 5f))
-            word(c, "WANO", x, y + h - 32f, 13f, 800, Color.White, a = .75f, centerW = w - 22f)
+            logo(c, x, y + h - 36f, 13f, Color.White, a = .8f, centerW = w - 22f)
         } else {
             val p = ease((t - T_OUT) / .5f)
             drawRect(Brush.radialGradient(listOf(TEAL.copy(alpha = .35f * p), Color.Transparent), Offset(x + w / 2, y + h * .45f), w * .75f), Offset(x, y), Size(w, h))
-            word(c, "WANO", x, y + h * .34f, 70f, 900, Color.White, scale = .9f + .1f * p, a = p, centerW = w)
-            word(c, "Everything near you.", x, y + h * .34f + 92f, 19f, 700, TEAL, a = p, centerW = w)
+            logo(c, x, y + h * .34f, 70f, Color.White, scale = .9f + .1f * p, a = p, centerW = w)
+            word(c, "Your ultimate hero.", x, y + h * .34f + 92f, 19f, 700, TEAL, a = p, centerW = w)
         }
         drawRect(TEAL, Offset(x, y + h - 3f), Size(w * (t / T_END), 3f))
     }

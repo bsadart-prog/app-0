@@ -375,7 +375,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
                                     }
                                     if (!done && inBb && track != null) {
                                         val p = (((hs[track.id] ?: 0f) + px) / spec.w).toInt()
-                                        if (p == 3) { done = true; onAct(Act(null, null, "Advertise")) } else if (p >= HERO_N && p - HERO_N < ads.size) { val a = ads[p - HERO_N]; done = true; if (a.route.isNotBlank()) onAct(Act(a.route, null, a.cta)) }
+                                        if (p == 2) { done = true; onAct(Act(null, null, "Advertise")) } else if (p >= HERO_N && p - HERO_N < ads.size) { val a = ads[p - HERO_N]; done = true; if (a.route.isNotBlank()) onAct(Act(a.route, null, a.cta)) }
                                     }
                                     if (!done) { hit(spec.root, px, py, 0f, cx, false)?.let { route(it) } }
                                 }

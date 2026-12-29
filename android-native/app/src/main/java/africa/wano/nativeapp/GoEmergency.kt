@@ -55,19 +55,8 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
                     Text(EMS[i].name, style = t(12, if (on) 800 else 600, if (on) Color.White else c.text), maxLines = 1)
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(e.name, style = t(20, 700, c.text)); Text(e.say, style = t(14, 400, c.muted))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(red).clickable { try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + e.line)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (x: Exception) { } }.padding(vertical = 15.dp), contentAlignment = Alignment.Center) { Text(e.lineLabel, style = t(16, 700, Color.White)) }
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface2).clickable {
-                    val l = Locate.last(ctx)
-                    val msg = if (l != null) "I need ${e.name.lowercase()} help. My position: https://maps.google.com/?q=${l.latitude},${l.longitude}" else "I need ${e.name.lowercase()} help. Please call me."
-                    val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, msg)
-                    ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) { Text("Send my position", style = t(15, 600, c.text)) }
-            }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("While you wait", style = t(16, 700, c.text)); e.steps.forEach { Text("•  $it", style = t(14, 400, c.muted)) }
-            }
-            Text("These are the national emergency lines. Call, and send your position so help can find you.", style = t(12, 400, c.muted))
+            key(e.key) { GoEmFlow(e.key, red) }
+            Text("The numbers here are the national emergency lines. Calls go straight to them, and your request is shared by the app you choose.", style = t(12, 400, c.muted))
         }
     }
 }

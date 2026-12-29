@@ -220,73 +220,30 @@ private fun DrawScope.hero3(c: Cx, x: Float, y: Float, w: Float, h: Float, t0: F
 
 /* ---------- hero 0: the hook. Four pillars, each slammed onto the screen: Work. Community. Faith. Mobility. ---------- */
 private fun DrawScope.heroPound(c: Cx, x: Float, y: Float, w: Float, h: Float, t0: Float) {
-    val tt = t0 % 8.4f
-    val words = listOf("WORK", "Community", "Faith", "Mobility")
-    val cols = listOf(CORAL, MINT, Color(0xFFE9C46A), LEAF)
-    val fams = listOf(androidx.compose.ui.text.font.FontFamily.Monospace, Figtree, androidx.compose.ui.text.font.FontFamily.Serif, androidx.compose.ui.text.font.FontFamily.SansSerif)
-    val wts = listOf(androidx.compose.ui.text.font.FontWeight.W900, androidx.compose.ui.text.font.FontWeight.W900, androidx.compose.ui.text.font.FontWeight.W600, androidx.compose.ui.text.font.FontWeight.W900)
-    val sizes = listOf(104f, 60f, 100f, 66f)
-    val k = min(3, (tt / 1.75f).toInt()); val u = tt - k * 1.75f
-    val col = cols[k]
-    bg(x, y, w, h, tt, col)
-    val cx = x + w / 2f; val cy = y + 214f
-    val hit = .2f; val post = (u - hit).coerceAtLeast(0f)
-    val fin = tt >= 7.0f
-    if (!fin) {
-        // pounding: huge and late, then slams in to size with a bounce, a shake and a flash
-        val scl = if (u < hit) 1f + 1.7f * (1f - sm(u, 0f, hit)) else 1f + .07f * sin(post * 26f) * max(0f, 1f - post * 3.2f)
-        val amp = if (u >= hit) 15f * max(0f, 1f - post / .38f) else 0f
-        val shx = sin(u * 95f) * amp; val shy = cos(u * 71f) * amp * .6f
-        val aIn = sm(u, 0f, .05f) * (1f - sm(u, 1.52f, 1.74f))
-        val fam = fams[k]
-        val st = androidx.compose.ui.text.TextStyle(fontFamily = fam, fontSize = (sizes[k] / c.fontScalePx).sp, fontWeight = wts[k],
-            fontStyle = if (k == 2) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
-            letterSpacing = if (k == 0) 4.sp else if (k == 3) (-1).sp else 0.sp,
-            shadow = androidx.compose.ui.graphics.Shadow(col.copy(alpha = if (LT) .55f else .9f), Offset.Zero, 34f))
-        var lay = c.tm.measure(androidx.compose.ui.text.AnnotatedString(words[k]), st, maxLines = 1)
-        val fit = min(1f, (w - 40f) / lay.size.width)
-        // effects, per word
-        val ec = Offset(cx, cy)
-        if (u >= hit) {
-            val ring = post / .9f
-            if (ring < 1f) drawCircle(col.copy(alpha = .7f * (1f - ring)), 30f + 330f * ring, ec, style = Stroke(3f * (1f - ring) + 1f))
-            if (k == 1) for (q in 1..3) { val r2 = ((post - q * .12f) / .9f); if (r2 in 0f..1f) drawCircle(col.copy(alpha = .5f * (1f - r2)), 20f + 280f * r2, ec, style = Stroke(2f)) }
-            val flash = 1f - sm(post, 0f, .16f); if (flash > 0f) drawRect(Color.White.copy(alpha = .45f * flash), Offset(x, y), Size(w, h))
-            for (i in 0 until 22) {
-                val ang = i * 0.2856f + k; val rr = .55f + .45f * fr(sin(i * 12.9898f + k) * 43758.5f)
-                val d0 = 70f + 250f * sm(post, 0f, .8f) * rr; val len = 20f * (1f - sm(post, .2f, .9f))
-                val sa = (1f - sm(post, .25f, .9f)) * aIn
-                drawLine((if (i % 3 == 0) Color.White else if (k == 2) GOLD else col).copy(alpha = sa), Offset(ec.x + cos(ang) * d0, ec.y + sin(ang) * d0), Offset(ec.x + cos(ang) * (d0 + len), ec.y + sin(ang) * (d0 + len)), 2.6f, StrokeCap.Round)
-            }
-        }
-        when (k) {
-            0 -> { // lightning from the top onto the word
-                val lf = sm(u, .02f, .12f) * (1f - sm(u, .16f, .34f))
-                if (lf > 0f) { val pth = Path().apply { var px2 = cx + 30f; var py2 = y; moveTo(px2, py2); for (j in 1..7) { px2 += (fr(sin(j * 7.1f) * 999f) - .5f) * 80f; py2 = y + (cy - y) * j / 7f; lineTo(px2, py2) } }
-                    drawPath(pth, Color.White.copy(alpha = lf), style = Stroke(4f, cap = StrokeCap.Round)); drawPath(pth, col.copy(alpha = lf * .6f), style = Stroke(12f, cap = StrokeCap.Round)) }
-            }
-            2 -> { // light rays turning behind the word
-                val ra = aIn * sm(u, hit, hit + .4f)
-                for (i in 0 until 14) { val a0 = i * (2f * Math.PI.toFloat() / 14f) + tt * .5f; val p = Path().apply { moveTo(cx, cy); lineTo(cx + cos(a0 - .06f) * 340f, cy + sin(a0 - .06f) * 340f); lineTo(cx + cos(a0 + .06f) * 340f, cy + sin(a0 + .06f) * 340f); close() }
-                    drawPath(p, col.copy(alpha = .13f * ra)) }
-            }
-            3 -> { // speed streaks racing past
-                for (i in 0 until 9) { val yy = y + 110f + i * 30f; val sx = ((tt * 900f * (0.7f + i % 3 * .25f)) % (w + 240f)) - 120f; drawLine(Color.White.copy(alpha = .35f * aIn), Offset(x + w - sx, yy), Offset(x + w - sx + 90f, yy), 3f, StrokeCap.Round) }
-            }
-        }
-        withTransform({ translate(shx, shy); scale(scl * fit, scl * fit, ec) }) {
-            if (k == 3) { for (g in 3 downTo 1) drawText(lay, color = col.copy(alpha = .14f * aIn * (if (u < hit + .6f) 1f else 0f)), topLeft = Offset(cx - lay.size.width / 2f - g * 16f, cy - lay.size.height / 2f)) }
-            drawText(lay, color = (if (LT) (if (k == 2) Color(0xFF6B4E0B) else Color(0xFF0B2A22)) else (if (k == 2) Color(0xFFFFF3CF) else Color.White)).copy(alpha = aIn), topLeft = Offset(cx - lay.size.width / 2f, cy - lay.size.height / 2f))
-        }
-    } else {
-        // the four pillars together
-        val f = sm(tt, 7.0f, 7.5f)
-        for (i in 0..3) {
-            val st = androidx.compose.ui.text.TextStyle(fontFamily = fams[i], fontSize = (30f / c.fontScalePx).sp, fontWeight = wts[i], fontStyle = if (i == 2) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal)
-            val lay = c.tm.measure(androidx.compose.ui.text.AnnotatedString(if (i == 0) "Work" else words[i]), st, maxLines = 1)
-            drawText(lay, color = (if (LT) listOf(Color(0xFFC2432A), Color(0xFF0B7D70), Color(0xFF9A6F08), Color(0xFF1E8F4A))[i] else cols[i]).copy(alpha = f), topLeft = Offset(cx - lay.size.width / 2f, y + 128f + i * 44f + (1f - f) * 20f))
+    // a dial of every category name turning downward, about six names a second; the one on the line is lit
+    val n = DIAL_NAMES.size; val rowH = 66f; val pos = t0 * 6f
+    val cy = y + h * .46f; val base = pos.toInt(); val fr0 = pos - base
+    val head = DIAL_COLS[base % n]
+    bg(x, y, w, h, t0 % 8.4f, Color(head))
+    for (r in -4..4) {
+        val idx = ((base - r) % n + n) % n
+        val off = (r + fr0) * rowH
+        val dist = kotlin.math.abs(r + fr0)
+        val a = (1f - dist / 4.6f).coerceIn(0f, 1f)
+        val sc = 1f - .09f * dist
+        val col = Color(DIAL_COLS[idx])
+        val lit = dist < .5f
+        val st = androidx.compose.ui.text.TextStyle(fontFamily = Figtree, fontSize = (34f / c.fontScalePx).sp, fontWeight = if (lit) androidx.compose.ui.text.font.FontWeight.W900 else androidx.compose.ui.text.font.FontWeight.W700,
+            shadow = if (lit) androidx.compose.ui.graphics.Shadow(col.copy(alpha = .8f), Offset.Zero, 28f) else null)
+        val lay = c.tm.measure(androidx.compose.ui.text.AnnotatedString(DIAL_NAMES[idx]), st, maxLines = 1)
+        val fit = min(1f, (w - 48f) / lay.size.width)
+        val px = x + w / 2f; val py = cy + off
+        val ink = if (LT) Color(0xFF0B2A22) else Color.White
+        withTransform({ scale(sc * fit, sc * fit * (1f - .25f * (dist / 4.6f)), Offset(px, py)) }) {
+            drawText(lay, color = (if (lit) (if (LT) ink else Color.White) else col).copy(alpha = a * (if (lit) 1f else .85f)), topLeft = Offset(px - lay.size.width / 2f, py - lay.size.height / 2f))
         }
     }
+    drawRect(Color.White.copy(alpha = .06f), Offset(x, cy - rowH / 2f), Size(w, rowH))
 }
 
 internal fun DrawScope.drawHero(i: Int, x: Float, y: Float, w: Float, h: Float, t: Float, c: Cx) {

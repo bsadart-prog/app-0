@@ -76,7 +76,11 @@ fun App() {
     val hubList = remember { Api.hubs(ctx) }
     var perfOn by remember { mutableStateOf(false) }
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
-    fun push(d: Dest) { stack = stack + d }
+    // a business category opens its own compiled screen (card roulette, per-category layout, toolkits); only hubs with no compiled screens keep the plain native list
+    fun push(d: Dest) {
+        if (d is Dest.DCat && d.catId.isNotBlank() && d.hub.id != "H13" && !nativeListingHub(d.hub.id)) { pages = pages + ("${Cfg.SITE}/hub-${d.hub.slug}/#/${d.catId}" to d.name); return }
+        stack = stack + d
+    }
     var bus by remember { mutableStateOf(false) }
     var homeTick by remember { mutableIntStateOf(0) }
     var gomod by remember { mutableStateOf<String?>(null) }; var emerg by remember { mutableStateOf(false) }

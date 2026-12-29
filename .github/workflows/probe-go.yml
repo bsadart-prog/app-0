@@ -40,4 +40,6 @@ jobs:
               if r.stdout=='200':
                   d=json.load(open('/tmp/p.json')); out.write('KEYS %s\n'%list(d.keys())[:20] if isinstance(d,dict) else 'LIST\n'); walk(d.get('nodes') or d.get('root') or d.get('n') or d,0)
           PY
+          U=https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/go__Go__go-sheet.html%40m%3Dboda.dark.json
+          curl -sI -m 30 "$U" > /tmp/out/hdr.txt; curl -s -m 60 --compressed "$U?cb=$(date +%s)" | python3 -c "import sys;d=sys.stdin.read();print('cachebust len',len(d),'gh-more3?', 'GoMaterials' in d, 'Roadside help' in d, 'GoFire' in d)" >> /tmp/out/hdr.txt
           cd /tmp/out && git init -q -b probego && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm probego && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probego

@@ -49,10 +49,10 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 16.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlidePill(4, sel, red.copy(alpha = .9f), (if (c.bg.luminance() < .5f) Color.White else Color.Black).copy(alpha = .07f), height = 72.dp, onSel = { sel = it }) { i, on ->
+            GlidePill(4, sel, red.copy(alpha = .9f), (if (c.bg.luminance() < .5f) Color.White else Color.Black).copy(alpha = .07f), height = 104.dp, onSel = { sel = it }) { i, on ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    arts[i]?.let { bm -> val ar = bm.width.toFloat() / bm.height; val bw = minOf(Math.sqrt(900.0 * ar).toFloat(), 28f * ar); Image(bm, null, Modifier.size(bw.dp, (bw / ar).dp), contentScale = ContentScale.Fit) }
-                    Text(EMS[i].name, style = t(11, if (on) 700 else 500, if (on) Color.White else c.text), maxLines = 1)
+                    arts[i]?.let { bm -> val ar = bm.width.toFloat() / bm.height; val bw = minOf(Math.sqrt(2500.0 * ar).toFloat(), 56f * ar); Image(bm, null, Modifier.size(bw.dp, (bw / ar).dp), contentScale = ContentScale.Fit) }
+                    Text(EMS[i].name, style = t(12, if (on) 800 else 600, if (on) Color.White else c.text), maxLines = 1)
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

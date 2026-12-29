@@ -67,7 +67,7 @@ object Favs {
     }
 }
 
-private suspend fun loadList(hub: String, cat: String): List<Biz>? {
+internal suspend fun loadList(hub: String, cat: String): List<Biz>? {
     val body = Api.get("/v1/businesses?hub=" + hub + (if (cat.isBlank()) "" else "&cat=$cat"), 30_000) ?: return null
     return try { val a = JSONObject(body).optJSONArray("businesses"); if (a == null) emptyList() else (0 until a.length()).map { parseBiz(a.getJSONObject(it)) } } catch (e: Exception) { null }
 }
@@ -92,7 +92,7 @@ private fun Logo(b: Biz, size: Int, accent: Color) {
 }
 
 @Composable
-private fun BizRow(b: Biz, accent: Color, onOpen: (Biz) -> Unit) {
+internal fun BizRow(b: Biz, accent: Color, onOpen: (Biz) -> Unit) {
     val c = LocalWano.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(c.surface).clickable { onOpen(b) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Logo(b, 56, accent)

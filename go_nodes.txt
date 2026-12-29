@@ -1,0 +1,296 @@
+## https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/go__Go__go-sheet.html%40m%3Dboda.dark.json -> 200
+KEYS ['ac', 'tkY', 'tkH', 'w', 'vh', 'h', 'bg', 'root']
+1 x0 y0 w412 h1919
+  2 x0 y0 w412 h1919
+    3 x0 y0 w412 h54
+      4 x20 y14 w40 h40
+        5 x31 y25 w18 h18
+      6 x112 y14 w188 h40
+        7 x126 y24 w95 h21
+          8 x142 y24 w63 h21
+            9 x142 y24 w63 h21
+        10 x231 y25 w1 h18
+        11 x242 y26 w42 h17
+          12 x242 y24 w23 h20 TX=Go
+      13 x352 y14 w40 h40
+        14 x362 y24 w19 h19
+    15 x0 y64 w412 h1727 EID=gh
+      16 x18 y68 w376 h645 EID=ghHero
+        95 x176 y-190 w293 h580
+        17 x34 y84 w344 h28
+          18 x34 y90 w101 h15
+            19 x34 y90 w95 h15 EID=ghHi
+              20 x34 y90 w95 h15 TX=Good afternoon
+          22 x251 y84 w127 h28 EID=ghLive
+            23 x262 y94 w8 h8
+            24 x276 y91 w91 h14
+              25 x276 y91 w7 h14 EID=ghRiders
+                26 x276 y91 w7 h14 TX=6
+              27 x286 y91 w81 h14 TX=riders near you
+        28 x34 y114 w185 h37
+          29 x38 y118 w58 h29
+            30 x54 y125 w26 h15 TX=Ride
+          31 x98 y118 w117 h29 EID=ghDrive
+            32 x114 y125 w85 h15 TX=Drive and earn
+        33 x34 y165 w344 h31 EID=ghQ
+          34 x34 y161 w130 h37 TX=Where to?
+        35 x34 y198 w344 h16 EID=ghSub
+          36 x34 y198 w181 h16 TX=Fair rides, priced by distance.
+        37 x34 y224 w344 h84
+        38 x34 y316 w344 h49 EID=ghFrom
+          39 x49 y334 w34 h13
+            40 x49 y334 w36 h13 TX=FROM
+          41 x93 y331 w219 h18 TX=None
+          42 x322 y329 w41 h23
+            43 x332 y334 w21 h13 TX=now
+        44 x34 y373 w344 h46 EID=ghTo
+          45 x49 y389 w34 h13
+            46 x49 y389 w18 h13 TX=TO
+          47 x93 y386 w270 h20 TX=None
+        48 x34 y427 w344 h42 EID=ghPk
+          49 x47 y437 w22 h22
+            50 x47 y437 w22 h22
+          51 x79 y440 w203 h15
+            52 x79 y440 w115 h15 EID=ghPkT
+              53 x79 y440 w115 h15 TX=No riders available?
+            54 x197 y440 w85 h15 TX=Try Peak Mode
+          55 x349 y440 w16 h16
+            56 x349 y440 w16 h16
+        57 x34 y481 w344 h39
+          58 x34 y481 w109 h39
+            59 x50 y491 w19 h19
+              60 x50 y491 w19 h19
+            61 x76 y492 w51 h16 TX=GoBoda
+          62 x151 y481 w109 h39
+            63 x171 y491 w19 h19
+              64 x171 y491 w19 h19
+            65 x197 y492 w44 h16 TX=GoCab
+          66 x269 y481 w109 h39
+            67 x283 y491 w19 h19
+              68 x283 y491 w19 h19
+            69 x309 y492 w54 h16 TX=GoHitch
+        70 x34 y530 w344 h75
+          71 x34 y530 w200 h75
+            72 x34 y530 w200 h34
+              73 x34 y530 w90 h34 EID=ghAmt
+                74 x34 y526 w90 h41 TX=4,500
+              75 x130 y546 w27 h15
+                76 x130 y546 w27 h15 TX=UGX
+            77 x34 y570 w200 h35 EID=ghNote
+              78 x34 y571 w199 h15 TX=GoBoda, 7 km. Priced by distance,
+              79 x34 y588 w88 h15 TX=not guesswork.
+          80 x282 y549 w96 h56 EID=ghGo
+            81 x318 y565 w25 h23 TX=Go
+        82 x34 y617 w344 h43
+          83 x34 y617 w308 h14
+            84 x34 y617 w75 h14 TX=Try a distance
+          85 x350 y617 w28 h15 EID=ghKm
+            86 x350 y617 w28 h15 TX=7 km
+          87 x34 y634 w344 h26 TX=None
+        88 x34 y668 w344 h31
+          89 x34 y668 w62 h31
+            90 x47 y676 w36 h15 TX=Home
+          91 x104 y668 w58 h31
+            92 x117 y676 w32 h15 TX=Work
+          93 x170 y668 w111 h31
+            94 x183 y676 w85 h15 TX=+ Save a place
+      96 x18 y727 w376 h84 EID=ghCtx
+        97 x18 y727 w376 h84
+          98 x33 y748 w40 h40
+            99 x42 y758 w22 h22
+          100 x85 y742 w213 h54
+            101 x85 y742 w213 h18
+              102 x85 y742 w133 h18 TX=A parcel upcountry?
+            103 x85 y762 w213 h34
+              104 x85 y762 w181 h15 TX=Boda to taxi to bus, scanned at
+              105 x85 y778 w85 h15 TX=every handoff.
+          106 x310 y752 w69 h33
+            107 x324 y761 w41 h15 TX=Send it
+      108 x18 y824 w376 h325 EID=ghMore
+        109 x33 y839 w346 h24
+          110 x33 y841 w151 h20
+            111 x33 y841 w151 h20 TX=More ways to move
+          112 x318 y836 w65 h31
+            113 x329 y845 w42 h16 TX=5 more
+        114 x33 y873 w346 h90
+          115 x48 y888 w56 h56
+            116 x48 y888 w56 h56
+          117 x118 y897 w173 h43
+            118 x118 y897 w173 h23
+              119 x118 y897 w89 h23 TX=GoCharter
+            120 x118 y923 w173 h15
+              121 x118 y923 w173 h15 TX=Hire a coaster for your group
+          122 x342 y905 w22 h22
+            123 x350 y913 w6 h6
+        124 x33 y971 w346 h103
+          125 x33 y971 w110 h103
+            126 x42 y984 w36 h36
+              127 x42 y984 w36 h36
+            128 x42 y1028 w92 h16
+              129 x42 y1028 w63 h16 TX=GoFreight
+            130 x42 y1048 w92 h14
+              131 x42 y1048 w80 h13 TX=Long-haul cargo
+          132 x151 y971 w110 h103
+            133 x160 y984 w36 h36
+              134 x160 y984 w36 h36
+            135 x160 y1028 w92 h16
+              136 x160 y1028 w56 h16 TX=GoWater
+            137 x160 y1048 w92 h14
+              138 x160 y1048 w72 h13 TX=Ferries, islands
+          139 x269 y971 w110 h103
+            140 x278 y984 w36 h36
+              141 x278 y984 w36 h36
+            142 x278 y1028 w92 h16
+              143 x278 y1028 w74 h16 TX=GoMaterials
+            144 x278 y1048 w92 h14
+              145 x278 y1048 w67 h13 TX=Sand, cement
+        146 x33 y1082 w346 h52
+          147 x46 y1091 w30 h30
+            148 x46 y1091 w30 h30
+          149 x86 y1100 w106 h16
+            150 x86 y1100 w106 h16 TX=GoCharter Water
+          151 x202 y1101 w66 h14
+            152 x202 y1101 w66 h14 TX=Speedboats
+          153 x348 y1097 w18 h18
+            154 x356 y1105 w2 h2
+      155 x20 y1179 w372 h14
+        156 x20 y1179 w66 h14 TX=MOVE ME
+      157 x18 y1203 w376 h116
+        158 x18 y1203 w88 h116
+          159 x27 y1216 w36 h36
+            160 x27 y1216 w36 h36
+          161 x27 y1260 w70 h16
+            162 x27 y1260 w50 h16 TX=GoBoda
+          163 x27 y1280 w70 h28
+            164 x27 y1280 w37 h13 TX=Fare by
+            165 x27 y1294 w42 h13 TX=distance
+        166 x114 y1203 w88 h116
+          167 x123 y1216 w36 h36
+            168 x123 y1216 w36 h36
+          169 x123 y1260 w70 h16
+            170 x123 y1260 w43 h16 TX=GoCab
+          171 x123 y1280 w70 h28
+            172 x123 y1280 w37 h13 TX=Fare by
+            173 x123 y1294 w42 h13 TX=distance
+        174 x210 y1203 w88 h116
+          175 x219 y1216 w36 h36
+            176 x219 y1216 w36 h36
+          177 x219 y1260 w70 h16
+            178 x219 y1260 w53 h16 TX=GoHitch
+          179 x219 y1280 w70 h28
+            180 x219 y1280 w50 h13 TX=Below hail
+            181 x219 y1294 w20 h13 TX=fare
+        182 x306 y1203 w88 h116
+          183 x315 y1216 w36 h36
+            184 x315 y1216 w36 h36
+          185 x315 y1260 w70 h16
+            186 x315 y1260 w42 h16 TX=GoBus
+          187 x315 y1280 w70 h14
+            188 x315 y1280 w69 h13 TX=Pick your seat
+      189 x20 y1350 w372 h14
+        190 x20 y1350 w90 h14 TX=MOVE STUFF
+      191 x18 y1374 w376 h116
+        192 x18 y1374 w88 h116
+          193 x27 y1387 w36 h36
+            194 x27 y1387 w36 h36
+          195 x27 y1431 w70 h16
+            196 x27 y1431 w66 h16 TX=GoErrands
+          197 x27 y1451 w70 h28
+            198 x27 y1451 w42 h13 TX=List, live,
+            199 x27 y1464 w30 h13 TX=heavy
+        200 x114 y1374 w88 h116
+          201 x123 y1387 w36 h36
+            202 x123 y1387 w36 h36
+          203 x123 y1431 w70 h16
+            204 x123 y1431 w53 h16 TX=GoRelay
+          205 x123 y1451 w70 h28
+            206 x123 y1451 w37 h13 TX=Parcels,
+            207 x123 y1464 w37 h13 TX=tracked
+        208 x210 y1374 w88 h116
+          209 x219 y1387 w36 h36
+            210 x219 y1387 w36 h36
+          211 x219 y1431 w70 h16
+            212 x219 y1431 w71 h16 TX=GoRunners
+          213 x219 y1451 w70 h14
+            214 x219 y1451 w44 h13 TX=Abayiribi
+        215 x306 y1374 w88 h116
+          216 x315 y1387 w36 h36
+            217 x315 y1387 w36 h36
+          218 x315 y1431 w70 h16
+            219 x315 y1431 w59 h16 TX=GoHeavy
+          220 x315 y1451 w70 h14
+            221 x315 y1451 w69 h13 TX=Operators bid
+      222 x18 y1504 w376 h203
+        223 x18 y1504 w376 h92
+          224 x33 y1524 w52 h52
+            225 x45 y1536 w28 h28
+              226 x45 y1536 w28 h28
+          227 x99 y1519 w250 h62
+            228 x99 y1519 w250 h23
+              229 x99 y1519 w121 h23 TX=GoEmergency
+            230 x99 y1545 w235 h34
+              231 x99 y1545 w235 h15 TX=Breakdown, accident or medical. Help is
+              232 x99 y1565 w82 h15 TX=one tap away.
+          233 x363 y1542 w16 h16
+            234 x363 y1542 w16 h16
+        235 x18 y1604 w376 h103
+          236 x18 y1604 w88 h103
+            237 x27 y1617 w36 h36
+              238 x27 y1617 w36 h36
+            239 x27 y1661 w70 h16
+              240 x27 y1661 w46 h16 TX=GoMed
+            241 x27 y1681 w70 h14
+              242 x27 y1681 w54 h13 TX=Ambulance
+          243 x114 y1604 w88 h103
+            244 x123 y1617 w36 h36
+              245 x123 y1617 w36 h36
+            246 x123 y1661 w70 h16
+              247 x123 y1661 w44 h16 TX=GoTow
+            248 x123 y1681 w70 h14
+              249 x123 y1681 w48 h13 TX=Tow truck
+          250 x210 y1604 w88 h103
+            251 x219 y1617 w36 h36
+              252 x219 y1617 w36 h36
+            253 x219 y1661 w70 h16
+              254 x219 y1661 w57 h16 TX=GoAssist
+            255 x219 y1681 w70 h14
+              256 x219 y1681 w45 h13 TX=Roadside
+          257 x306 y1604 w88 h103
+            258 x315 y1617 w36 h36
+              259 x315 y1617 w36 h36
+            260 x315 y1661 w70 h16
+              261 x315 y1661 w42 h16 TX=GoFire
+            262 x315 y1681 w70 h14
+              263 x315 y1681 w55 h13 TX=Fire engine
+      264 x18 y1723 w376 h50
+        265 x18 y1723 w376 h50
+          266 x164 y1738 w19 h19
+            267 x164 y1738 w19 h19
+          268 x191 y1739 w57 h17 TX=Track me
+    269 x0 y818 w412 h82
+    270 x12 y813 w388 h77
+      271 x44 y832 w29 h40
+        272 x47 y832 w22 h22
+        273 x44 y858 w29 h13
+          274 x44 y858 w29 h13 TX=Home
+      275 x112 y830 w40 h44
+        276 x119 y830 w26 h26
+          277 x120 y830 w24 h24
+        278 x112 y860 w40 h13
+          279 x112 y860 w40 h13 TX=Activity
+      280 x169 y787 w74 h93
+        281 x169 y787 w74 h74
+          282 x188 y806 w37 h37
+            283 x188 y806 w37 h37
+        284 x198 y866 w16 h14
+          285 x198 y866 w16 h14 TX=Go
+      286 x257 y830 w46 h44
+        287 x267 y830 w26 h26
+          288 x268 y830 w24 h24
+        289 x257 y860 w46 h13
+          290 x257 y860 w46 h13 TX=Track me
+      291 x333 y830 w42 h44
+        292 x341 y830 w26 h26
+          293 x342 y830 w24 h24
+        294 x333 y860 w42 h13
+          295 x333 y860 w42 h13 TX=Account

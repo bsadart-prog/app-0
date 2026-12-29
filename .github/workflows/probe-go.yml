@@ -18,7 +18,7 @@ jobs:
           import json,urllib.parse,subprocess
           ks=json.load(open('/tmp/index.json'))
           site="https://wano-preview.wanoapp.workers.dev"
-          g=[site+"/go/Go/go-sheet.html?m=boda"]
+          g=["go__Go__go-sheet.html@m=boda"]
           open('/tmp/out/keys.txt','w').write(json.dumps(ks)[:1500] if not isinstance(ks,list) else '\n'.join(map(str,ks[:40])))
           out=open('/tmp/out/go_nodes.txt','w')
           def walk(n,d):

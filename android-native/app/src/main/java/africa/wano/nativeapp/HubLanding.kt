@@ -72,7 +72,7 @@ internal fun WanoWord(color: Color, size: Int = 18) {
 }
 
 @Composable
-fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: (Biz) -> Unit = {}) {
+fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: (Biz) -> Unit = {}, startCat: String = "") {
     val c = LocalWano.current; val ctx = LocalContext.current; val view = LocalView.current
     val accent = Color(hub.color or 0xFF000000L)
     val def = remember(hub.id) { loadHubDef(ctx, hub.id) }
@@ -94,8 +94,10 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     val pos by remember { derivedStateOf { dial.firstVisibleItemIndex + dial.firstVisibleItemScrollOffset / rowPx } }
     val selIdx = pos.let { Math.round(it) }.coerceIn(0, (cats.size - 1).coerceAtLeast(0))
     val sel = cats.getOrNull(selIdx)
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(cats.size) { val i = cats.indexOfFirst { it.id == startCat }; if (i > 0 && !ready) dial.scrollToItem(i); if (cats.isNotEmpty()) ready = true }
     LaunchedEffect(selIdx) { if (cats.isNotEmpty()) Haptic.tick(ctx, view) }
-    LaunchedEffect(dial.isScrollInProgress, cats) { if (!dial.isScrollInProgress && cats.isNotEmpty()) dial.animateScrollToItem(selIdx) }
+    LaunchedEffect(dial.isScrollInProgress, cats, ready) { if (ready && !dial.isScrollInProgress && cats.isNotEmpty()) dial.animateScrollToItem(selIdx) }
     var list by remember { mutableStateOf<List<Biz>?>(null) }; var failed by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(sel?.id, tick) { list = null; failed = false; val id = sel?.id ?: return@LaunchedEffect; val r = loadList(hub.id, id); if (sel?.id == id) { list = r; failed = r == null } }
     val cdef = remember(sel?.id) { sel?.let { loadCatDef(ctx, it.id) } }

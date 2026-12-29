@@ -77,8 +77,12 @@ fun App() {
     var perfOn by remember { mutableStateOf(false) }
     SideEffect { HubColors.byName = hubList.associate { it.name to it.color } }
     // a business category opens its own compiled screen (card roulette, per-category layout, toolkits); only hubs with no compiled screens keep the plain native list
+    fun openTools(d: Dest.DCat) { pages = pages + ("${Cfg.SITE}/hub-${d.hub.slug}/#/${d.catId}" to d.name) }
     fun push(d: Dest) {
-        if (d is Dest.DCat && d.catId.isNotBlank() && d.hub.id != "H13" && !nativeListingHub(d.hub.id)) { pages = pages + ("${Cfg.SITE}/hub-${d.hub.slug}/#/${d.catId}" to d.name); return }
+        if (d is Dest.DCat && d.catId.isNotBlank() && d.hub.id != "H13" && !nativeListingHub(d.hub.id)) {
+            if (nativeHubLanding(d.hub.id)) stack = stack + Dest.DHub(d.hub, d.catId) else openTools(d)
+            return
+        }
         stack = stack + d
     }
     var bus by remember { mutableStateOf(false) }
@@ -191,7 +195,7 @@ fun App() {
             val back = { stack = stack.dropLast(1) }
             val hubOf = { id: String -> hubList.firstOrNull { it.id == id } }
             when (d) {
-                is Dest.DHub -> if (nativeListingHub(d.hub.id)) ListingsHub(d.hub, back) else HubLanding(d.hub, { push(it) }, back, { push(Dest.DBiz(it)) })
+                is Dest.DHub -> if (nativeListingHub(d.hub.id)) ListingsHub(d.hub, back) else HubLanding(d.hub, { openTools(it) }, back, { push(Dest.DBiz(it)) }, d.cat)
                 is Dest.DCat -> CategoryScreen(d, { push(Dest.DBiz(it)) }, { openUrl(d.hub.url, d.hub.name) }, back, { push(it) })
                 is Dest.DBiz -> BizScreen(d.biz, hubOf(d.biz.hub)?.let { androidx.compose.ui.graphics.Color(it.color or 0xFF000000L) } ?: c.teal, back)
                 is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)

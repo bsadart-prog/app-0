@@ -273,6 +273,22 @@ internal class GoLive(val greetName: String?) {
     private fun hasPicNear(n: Node, t: Node): Boolean = (n.img?.startsWith("asset:goico/") == true && Math.abs(n.y + n.h / 2f - (t.y + t.h / 2f)) < 24f && n.x + n.w > t.x - 80f && n.x < t.x) || n.ch.any { hasPicNear(it, t) }
     private fun firstTx(n: Node): Node? = if (n.tx != null) n else n.ch.firstNotNullOfOrNull { firstTx(it) }
     private fun txNodes(n: Node, out: MutableList<Node>) { if (n.tx != null) out.add(n); n.ch.forEach { txNodes(it, out) } }
+
+    private fun allTx(n: Node): String { val l = ArrayList<Node>(); txNodes(n, l); return l.joinToString("|") { it.tx!!.t }.lowercase() }
+    private fun isEmgGrid(n: Node): Boolean { val s = allTx(n); return n.act == null && s.contains("gomed") && s.contains("gotow") && s.contains("goassist") && s.contains("gofire") && n.ch.none { val z = allTx(it); z.contains("gomed") && z.contains("gotow") && z.contains("goassist") && z.contains("gofire") } && n.w > 200f }
+    private fun emgStrip(n: Node): Node {
+        val ink = firstTx(n)?.tx?.c ?: Color.White
+        val names = listOf("GoMed", "GoTow", "GoAssist", "GoFire"); val arts = listOf("gomed", "gotow", "goassistroad", "gofire")
+        val hrefs = listOf("../GoEmergency/GE-076-x.html", "../GoEmergency/GE-005-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
+        val gap = 8f; val tw = (n.w - gap * 3) / 4f; val th = n.h.coerceAtLeast(96f)
+        val tiles = (0..3).map { k ->
+            val tx0 = n.x + k * (tw + gap)
+            val pic = imgNode(920000 + k * 3, tx0 + (tw - 52f) / 2f, n.y + 12f, 52f, 52f, 1f, "asset:goico/" + arts[k])
+            val lab = txtNode(920001 + k * 3, tx0, n.y + 70f, tw, 18f, Tx(names[k], 12f, 800, ink, 0f, false, false))
+            Node(920002 + k * 3, tx0, n.y, tw, th, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFFFF3B30), .18f, 0f, 0f, 0f, emptyList())), Pair(1.5f, Color(0xFFFF3B30).copy(alpha = .7f)), emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
+        }
+        return n.cp(ch = tiles, h = th)
+    }
     private fun ctxToday(n: Node): Node {
         val (ttl, sub) = ctxCopy() ?: return n
         val lines = ArrayList<Node>(); txNodes(n, lines)
@@ -371,6 +387,7 @@ internal class GoLive(val greetName: String?) {
                 }
             }
             if (n.eid == "ghCtx") return ctxToday(n)
+            if (isEmgGrid(n)) return emgStrip(n)
             if (n.eid == "ghBar") return n.cp(ch = n.ch.map { shiftX(it, -barX) })
             if (n.ch.any { it.eid == "ghAmt" }) {
                 val a = n.ch.first { it.eid == "ghAmt" }; val at = firstTx(a)?.tx; val txt = fare()

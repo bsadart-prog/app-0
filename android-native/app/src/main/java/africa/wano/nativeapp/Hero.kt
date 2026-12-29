@@ -25,7 +25,7 @@ import kotlin.math.sin
 /* The three billboard heroes, drawn from scratch (no web capture): 1 WANO's three worlds (about 7.5 s), 2 rent from 1,200 UGX a day, 3 advertise on the big billboard. */
 internal class HeroClock { var page = -1; var t0 = 0L }
 internal const val HERO_N = 4
-internal val HERO_DWELL_MS = longArrayOf(8600L, 11500L, 10500L, 11500L)
+internal val HERO_DWELL_MS = longArrayOf(1700L, 11500L, 10500L, 11500L)
 
 private val MINT = Color(0xFF2DD6C1); private val CORAL = Color(0xFFFF7A59); private val GOLD = Color(0xFFF3E6C8); private val LEAF = Color(0xFF4ADE80); private val PALE = Color(0xFFEAFFF5)
 private var LT = false
@@ -221,10 +221,11 @@ private fun DrawScope.hero3(c: Cx, x: Float, y: Float, w: Float, h: Float, t0: F
 /* ---------- hero 0: the hook. Four pillars, each slammed onto the screen: Work. Community. Faith. Mobility. ---------- */
 private fun DrawScope.heroPound(c: Cx, x: Float, y: Float, w: Float, h: Float, t0: Float) {
     // a dial of every category name turning downward, about six names a second; the one on the line is lit
-    val n = DIAL_NAMES.size; val rowH = 66f; val pos = t0 * 6f
-    val cy = y + h * .46f; val base = pos.toInt(); val fr0 = pos - base
-    val head = DIAL_COLS[base % n]
+    val n = DIAL_NAMES.size; val rowH = 66f; val tq = t0.coerceAtMost(1.6f); val pos = 10f * tq + 3.9f * tq * tq * tq
+    val cy = y + h * .46f
+    val head = DIAL_COLS[pos.toInt() % n]
     bg(x, y, w, h, t0 % 8.4f, Color(head))
+    for (gh in 2 downTo 0) { val posg = pos - gh * .22f; val base = posg.toInt(); val fr0 = posg - base; val ga = if (gh == 0) 1f else .3f
     for (r in -4..4) {
         val idx = ((base - r) % n + n) % n
         val off = (r + fr0) * rowH
@@ -240,9 +241,9 @@ private fun DrawScope.heroPound(c: Cx, x: Float, y: Float, w: Float, h: Float, t
         val px = x + w / 2f; val py = cy + off
         val ink = if (LT) Color(0xFF0B2A22) else Color.White
         withTransform({ scale(sc * fit, sc * fit * (1f - .25f * (dist / 4.6f)), Offset(px, py)) }) {
-            drawText(lay, color = (if (lit) (if (LT) ink else Color.White) else col).copy(alpha = a * (if (lit) 1f else .85f)), topLeft = Offset(px - lay.size.width / 2f, py - lay.size.height / 2f))
+            drawText(lay, color = (if (lit) (if (LT) ink else Color.White) else col).copy(alpha = ga * a * (if (lit) 1f else .85f)), topLeft = Offset(px - lay.size.width / 2f, py - lay.size.height / 2f))
         }
-    }
+    } }
     drawRect(Color.White.copy(alpha = .06f), Offset(x, cy - rowH / 2f), Size(w, rowH))
 }
 

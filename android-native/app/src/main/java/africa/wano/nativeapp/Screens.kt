@@ -41,7 +41,7 @@ fun parseBiz(o: JSONObject): Biz {
 }
 
 sealed class Dest {
-    class DHub(val hub: Hub) : Dest()
+    class DHub(val hub: Hub, val cat: String = "") : Dest()
     class DCat(val hub: Hub, val catId: String, val name: String) : Dest()
     class DBiz(val biz: Biz) : Dest()
     object DFavs : Dest()

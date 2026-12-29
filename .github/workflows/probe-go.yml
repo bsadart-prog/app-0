@@ -16,9 +16,10 @@ jobs:
           mkdir -p /tmp/out; curl -s -m 60 --compressed "$B/index.json" -o /tmp/index.json
           python3 - <<'PY'
           import json,urllib.parse,subprocess
-          ks=json.load(open('/tmp/index.json'))['pages']
-          g=[k for k in ks if 'go-sheet' in k.lower()]
-          open('/tmp/out/keys.txt','w').write('\n'.join(g)+'\n\nTOTAL %d\n'%len(ks))
+          ks=json.load(open('/tmp/index.json'))
+          site="https://wano-preview.wanoapp.workers.dev"
+          g=[site+"/go/Go/go-sheet.html?m=boda"]
+          open('/tmp/out/keys.txt','w').write(json.dumps(ks)[:1500] if not isinstance(ks,list) else '\n'.join(map(str,ks[:40])))
           out=open('/tmp/out/go_nodes.txt','w')
           def walk(n,d):
               if isinstance(n,dict):
@@ -32,15 +33,11 @@ jobs:
                   for c in n.get('ch') or []: walk(c,d+1)
               elif isinstance(n,list):
                   for c in n: walk(c,d)
-          for k in g[:2]:
-              for th in ('dark',):
-                  e=urllib.parse.quote(k,safe='')
-                  for url in ('%s/%s.%s.json'%('https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages',e,th),'https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/%s.json'%e):
-                      r=subprocess.run(['curl','-s','-m','60','--compressed','-w','%{http_code}',url,'-o','/tmp/p.json'],capture_output=True,text=True)
-                      out.write('## %s -> %s\n'%(url,r.stdout))
-                      if r.stdout=='200':
-                          try:
-                              d=json.load(open('/tmp/p.json')); out.write('KEYS %s\n'%list(d.keys())[:20]); walk(d.get('nodes') or d.get('root') or d,0); break
-                          except Exception as ex: out.write('ERR %s\n'%ex)
+          for k in g:
+              url='https://pub-8243243eb88b405e888bf03fed715ff9.r2.dev/pages/'+urllib.parse.quote(k,safe='').replace('+','%20')+'.dark.json'
+              r=subprocess.run(['curl','-s','-m','60','--compressed','-w','%{http_code}',url,'-o','/tmp/p.json'],capture_output=True,text=True)
+              out.write('## %s -> %s\n'%(url,r.stdout))
+              if r.stdout=='200':
+                  d=json.load(open('/tmp/p.json')); out.write('KEYS %s\n'%list(d.keys())[:20] if isinstance(d,dict) else 'LIST\n'); walk(d.get('nodes') or d.get('root') or d.get('n') or d,0)
           PY
           cd /tmp/out && git init -q -b probego && git config user.name wano-ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm probego && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probego

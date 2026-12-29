@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -89,7 +91,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     val ql = q.trim().lowercase()
     val cats = remember(def, ql) { (def?.groups ?: emptyList()).flatMap { it.cats }.filter { ql.isEmpty() || it.name.lowercase().contains(ql) || it.tag.lowercase().contains(ql) } }
     // the vertical dial: whichever category sits on the line is the one listed below
-    val rowDp = 70.dp; val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { rowDp.toPx() }
+    val rowDp = 52.dp; val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { rowDp.toPx() }
     val dial = androidx.compose.foundation.lazy.rememberLazyListState(); val scope = rememberCoroutineScope()
     val pos by remember { derivedStateOf { dial.firstVisibleItemIndex + dial.firstVisibleItemScrollOffset / rowPx } }
     val selIdx = pos.let { Math.round(it) }.coerceIn(0, (cats.size - 1).coerceAtLeast(0))
@@ -101,89 +103,78 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     var list by remember { mutableStateOf<List<Biz>?>(null) }; var failed by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(sel?.id, tick) { list = null; failed = false; val id = sel?.id ?: return@LaunchedEffect; val r = loadList(hub.id, id); if (sel?.id == id) { list = r; failed = r == null } }
     val cdef = remember(sel?.id) { sel?.let { loadCatDef(ctx, it.id) } }
-    Box(Modifier.fillMaxSize().background(c.bg)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 150.dp)) {
-            item { // hero: top edge to side edges, carousel rolls, header + search sit inside it
-                Box(Modifier.fillMaxWidth().height(380.dp).clip(RoundedCornerShape(0.dp, 0.dp, 38.dp, 38.dp)).background(Brush.linearGradient(listOf(accent.copy(alpha = .95f), accent.copy(alpha = .35f), c.surface2)))) {
-                    HorizontalPager(st, Modifier.fillMaxSize()) { p ->
-                        val bm = pics.takeIf { it.isNotEmpty() }?.get(p % pics.size)
-                        Box(Modifier.fillMaxSize()) {
-                            if (bm != null) Image(bm, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -.35f))
-                            else Text(hub.short.take(1), style = t(190, 800, Color.White.copy(alpha = .16f)), modifier = Modifier.align(Alignment.CenterEnd).padding(end = 24.dp))
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .45f), Color.Transparent, Color.Black.copy(alpha = .8f)))))
-                        }
-                    }
-                    slides.getOrNull(st.currentPage)?.let { s ->
-                        Column(Modifier.align(Alignment.BottomStart).padding(22.dp, 0.dp, 22.dp, 26.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (s.tag.isNotBlank()) Text(s.tag.uppercase(), style = t(11, 700, Color.White.copy(alpha = .85f)))
-                            Text(s.title, style = t(27, 800, Color.White), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            if (s.sub.isNotBlank()) Text(s.sub, style = t(13, 400, Color.White.copy(alpha = .9f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    Column(Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding().padding(14.dp, 8.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Box(Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(26, 700, Color.White)) }
-                            Row(Modifier.clip(RoundedCornerShape(26.dp)).background(Color.Black.copy(alpha = .35f)).border(1.dp, Color.White.copy(alpha = .35f), RoundedCornerShape(26.dp)).padding(18.dp, 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                WanoWord(Color.White, 16); Box(Modifier.width(1.dp).height(18.dp).background(accent)); Text(hub.short, style = t(16, 700, accent))
-                            }
-                            Box(Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)).clickable { Haptic.tick(ctx, view); ThemePref.set(ctx, !c.dark) }, contentAlignment = Alignment.Center) { Text(if (c.dark) "☀" else "☾", style = t(20, 700, Color.White)) }
-                        }
-                        Row(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.Black.copy(alpha = .38f)).border(1.dp, Color.White.copy(alpha = .35f), RoundedCornerShape(26.dp)).padding(18.dp, 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("⌕", style = t(20, 600, Color.White.copy(alpha = .85f))); Spacer(Modifier.width(10.dp))
-                            Box(Modifier.weight(1f)) {
-                                if (q.isEmpty()) Text("Search ${hub.short}", style = t(15, 400, Color.White.copy(alpha = .75f)))
-                                BasicTextField(q, { q = it }, singleLine = true, textStyle = t(15, 500, Color.White), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth())
-                            }
-                            if (q.isNotEmpty()) Text("✕", style = t(16, 600, Color.White), modifier = Modifier.clickable { q = "" }.padding(start = 8.dp))
-                        }
-                    }
-                    if (slides.size > 1) Row(Modifier.align(Alignment.BottomEnd).padding(22.dp, 0.dp, 22.dp, 30.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        for (k in slides.indices) Box(Modifier.size(if (k == st.currentPage) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = if (k == st.currentPage) .95f else .5f)))
-                    }
+    val kits = remember(sel?.id) { sel?.let { KitData.forRoute(ctx, it.id) } }
+    val adm by produceState(emptyList<String>(), hub.id) { value = Api.heroPics(hub.id) }   // pictures the admin attached to this hub; none = the placeholder
+    val admBm by produceState(emptyList<androidx.compose.ui.graphics.ImageBitmap?>(), adm) { value = adm.take(5).map { u -> withContext(Dispatchers.IO) { try { java.net.URL(u).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } } } }
+    val st2 = rememberPagerState { admBm.size.coerceAtLeast(1) }
+    LaunchedEffect(admBm.size) { while (admBm.size > 1) { delay(5000); st2.animateScrollToPage((st2.currentPage + 1) % admBm.size) } }
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        // one block: the compact billboard with the dial attached to its foot
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.dp, 0.dp, 32.dp, 32.dp)).background(Brush.linearGradient(listOf(accent.copy(alpha = .92f), accent.copy(alpha = .45f), Color(0xFF0C1714))))) {
+            HorizontalPager(st2, Modifier.matchParentSize()) { p ->
+                val bm = admBm.getOrNull(p)
+                Box(Modifier.fillMaxSize()) {
+                    if (bm != null) Image(bm, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Text(hub.short.take(1), style = t(220, 900, Color.White.copy(alpha = .10f)), modifier = Modifier.align(Alignment.TopEnd).offset(x = 24.dp, y = (-30).dp))
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .40f), Color.Black.copy(alpha = .25f), Color.Black.copy(alpha = .65f)))))
                 }
             }
-            if (def == null) item { Text("Could not load this section. Check your data and open it again.", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp)) }
-            else if (cats.isEmpty()) item { Text("Nothing in ${hub.short} matches \"$q\".", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp)) }
-            else {
-                item { Text("Pick one", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 20.dp, 22.dp, 0.dp)) }
-                item { // the dial
-                    Box(Modifier.padding(16.dp, 6.dp).fillMaxWidth().height(rowDp * 5).clip(RoundedCornerShape(28.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(28.dp))) {
-                        Box(Modifier.align(Alignment.Center).padding(horizontal = 8.dp).fillMaxWidth().height(rowDp).clip(RoundedCornerShape(22.dp)).background(accent.copy(alpha = .20f)).border(1.5.dp, accent.copy(alpha = .8f), RoundedCornerShape(22.dp)))
-                        LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp * 2)) {
-                            itemsIndexed(cats) { i, cat ->
-                                val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2.5f)
-                                val ic = iconFor(cat)
-                                Row(Modifier.fillMaxWidth().height(rowDp).padding(horizontal = 22.dp).graphicsLayer { rotationX = (-d * 26f).coerceIn(-60f, 60f); cameraDistance = 14f * density; scaleX = 1f - .07f * ad; scaleY = 1f - .07f * ad; alpha = 1f - .28f * ad }
-                                    .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Box(Modifier.size(50.dp), contentAlignment = Alignment.Center) {
-                                        if (ic != null) { val ar = ic.width.toFloat() / ic.height; val w = (46f * ar).coerceAtMost(50f).coerceAtLeast(30f); Image(ic, null, Modifier.size(w.dp, (w / ar).dp), contentScale = ContentScale.Fit) }
-                                        else Text(cat.name.take(1), style = t(26, 800, accent))
-                                    }
-                                    Column(Modifier.weight(1f)) {
-                                        Text(cat.name, style = t(20, 800, c.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        if (cat.tag.isNotBlank()) Text(cat.tag, style = t(12, 400, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(14.dp, 6.dp, 14.dp, 14.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 700, Color.White)) }
+                    Row(Modifier.clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = .35f)).border(1.dp, Color.White.copy(alpha = .35f), RoundedCornerShape(24.dp)).padding(16.dp, 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        WanoWord(Color.White, 15); Box(Modifier.width(1.dp).height(16.dp).background(accent)); Text(hub.short, style = t(15, 700, accent))
+                    }
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)).clickable { Haptic.tick(ctx, view); ThemePref.set(ctx, !c.dark) }, contentAlignment = Alignment.Center) { Text(if (c.dark) "☀" else "☾", style = t(18, 700, Color.White)) }
+                }
+                Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = .38f)).border(1.dp, Color.White.copy(alpha = .35f), RoundedCornerShape(24.dp)).padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("⌕", style = t(18, 600, Color.White.copy(alpha = .85f))); Spacer(Modifier.width(9.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (q.isEmpty()) Text("Search ${hub.short}", style = t(14, 400, Color.White.copy(alpha = .75f)))
+                        BasicTextField(q, { q = it }, singleLine = true, textStyle = t(14, 500, Color.White), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth())
+                    }
+                    if (q.isNotEmpty()) Text("✕", style = t(15, 600, Color.White), modifier = Modifier.clickable { q = "" }.padding(start = 8.dp))
+                }
+                if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, Color.White), modifier = Modifier.padding(top = 14.dp))
+                else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, Color.White), modifier = Modifier.padding(top = 14.dp))
+                else Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(rowDp * 3)) {
+                    // glass highlight on the line
+                    Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .10f)))).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .75f), Color.White.copy(alpha = .15f))), RoundedCornerShape(20.dp)))
+                    LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
+                        itemsIndexed(cats) { i, cat ->
+                            val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
+                            val ic = iconFor(cat)
+                            Row(Modifier.fillMaxWidth().height(rowDp).padding(horizontal = 16.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad }
+                                .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                                    if (ic != null) { val ar = ic.width.toFloat() / ic.height; val w = (34f * ar).coerceAtMost(38f).coerceAtLeast(22f); Image(ic, null, Modifier.size(w.dp, (w / ar).dp), contentScale = ContentScale.Fit) }
+                                    else Text(cat.name.take(1), style = t(20, 800, Color.White))
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (cat.tag.isNotBlank()) Text(cat.tag, style = t(11, 400, Color.White.copy(alpha = .8f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
                     }
                 }
-                if (sel != null) {
-                    item { Column(Modifier.padding(22.dp, 22.dp, 22.dp, 4.dp)) {
-                        Text(sel.name, style = t(24, 800, c.text))
-                        cdef?.pro?.takeIf { it.isNotEmpty() }?.let { Text(it.first(), style = t(13, 500, c.muted), modifier = Modifier.padding(top = 2.dp)) }
-                        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Tools and more", style = t(14, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(18.dp, 11.dp))
-                        }
-                    } }
-                    val l = list
-                    when {
-                        l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 64.dp) } }
-                        l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
-                        l.isEmpty() -> item { Text("Nothing listed under ${sel.name} near you yet.", style = t(14, 500, c.muted), modifier = Modifier.padding(22.dp, 10.dp)) }
-                        else -> items(l) { BizRow(it, accent, onBiz) }
-                    }
+            }
+        }
+        if (sel != null) LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 130.dp)) {
+            item { Row(Modifier.fillMaxWidth().padding(20.dp, 14.dp, 20.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(sel.name, style = t(20, 800, c.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    cdef?.pro?.firstOrNull()?.let { Text(it, style = t(12, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
+                Text("All tools", style = t(13, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(14.dp, 9.dp))
+            } }
+            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(206.dp)) { KitRoulette(kits, accent) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+            val l = list
+            when {
+                l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }
+                l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
+                l.isEmpty() -> item { Text("Nothing listed under ${sel.name} near you yet.", style = t(14, 500, c.muted), modifier = Modifier.padding(22.dp, 10.dp)) }
+                else -> { item { Text("Near you", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 6.dp, 22.dp, 0.dp)) }; items(l) { BizRow(it, accent, onBiz) } }
             }
         }
     }

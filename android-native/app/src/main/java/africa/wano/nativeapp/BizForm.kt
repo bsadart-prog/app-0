@@ -62,7 +62,7 @@ fun BizFormScreen(hubId: String, hubName: String, catId: String, catName: String
             BField("Phone (customers call this)", phone, "07XX XXX XXX", KeyboardType.Phone) { phone = it.take(20) }
             BField("Village or area", area, "Where customers find you") { area = it.take(60) }
             BField("Opening hours", hours, "e.g. Mon to Sat, 8am to 7pm") { hours = it.take(120) }
-            Text("Listed businesses show as unverified until a WANO ambassador checks them. You can add pictures from the business page afterwards.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 14.dp))
+            Text("New listings show as unverified until WANO checks them. You can add pictures from the business page afterwards.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 14.dp))
             Text(if (busy) "Listing…" else "List my business", style = t(16, 700, Color(0xFF06110D)), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (signed) accent else c.muted.copy(alpha = .4f)).clickable(enabled = !busy) {
                     if (!signed) { toast("Sign in from Profile first"); return@clickable }

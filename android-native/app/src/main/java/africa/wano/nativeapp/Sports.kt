@@ -182,7 +182,6 @@ fun SportsScreen(slug0: String, onBack: () -> Unit) {
                         if (open) tools.filter { league || it.first !in listOf("avail", "select", "scores") }.forEach { (k, nm) -> SpBtn(nm, acc, false) { tool = k } } }
                 }
                 SpCard { Text("Players under 18 stay private to their team. Report any concern about a child through the safeguarding link in any team.", style = t(11, 500, c.muted)) }
-                SpCard { Text("Not built yet: chat rooms, other teams' real rosters, National and World layers, venue booking.", style = t(11, 600, c.muted)) }
             } else when (tl) {
                 "fixtures" -> FixturesTool(d, acc)
                 "scores" -> ScoresTool(slug, d, acc) { rev++ }

@@ -103,7 +103,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
                     } else {
                         Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text((if (calling == "video") "Video calling " else "Calling ") + b, style = t(18, 800, c.text))
-                            Text("Preview. Live calls connect once both sides have accounts.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text("Calls connect once both sides are on WANO.", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                         Go("End") { onClose() }
                     }
@@ -113,7 +113,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
                     Field("Hello, I would like to...")
                     Go("Send", text.isNotBlank()) {
                         pushList(ctx, "wa.threads", JSONObject().put("n", b).put("x", text.trim()).put("t", System.currentTimeMillis()), 60)
-                        finish("Saved in Chats", "This is a sample business, so replies start once it joins WANO. Your message waits for it in Chats.")
+                        finish("Saved in Chats", "This business has not joined WANO yet, so replies start once it does. Your message waits in Chats.")
                     }
                 }
                 "book" -> {
@@ -155,7 +155,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
                     Go(if (open) "Post request" else "Request a quote", text.trim().length >= 8) {
                         val how = listOf("Visit the site first", "Quote from description")[sel[0] ?: 0]
                         pushList(ctx, "wa.rfq", JSONObject().put("id", System.currentTimeMillis()).put("c", cat).put("n", text.trim()).put("h", how).put("to", if (open) "Up to 5 nearby" else b).put("t", System.currentTimeMillis()), 30)
-                        finish(if (open) "Request posted" else "Quote requested", if (open) "Up to 5 nearby businesses are alerted now. Quotes land here in minutes, and the request stays open for 2 hours. If nobody replies, we widen the search for you. Preview: replies start once businesses are live in your area." else "They reply with a price, usually within minutes. $how.")
+                        finish(if (open) "Request posted" else "Quote requested", if (open) "Up to 5 nearby businesses are alerted now. Quotes land here in minutes, and the request stays open for 2 hours. If nobody replies, we widen the search for you." else "They reply with a price, usually within minutes. $how.")
                     }
                 }
                 "myrfq" -> {
@@ -186,7 +186,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
                         }
                         Go("Submit report", text.trim().length >= 15 && truth) {
                             pushList(ctx, "wa.reports", JSONObject().put("n", b).put("c", r.cat).put("r", R[sel[0] ?: 0]).put("x", text.trim()).put("t", System.currentTimeMillis()), 40)
-                            finish("Report received", "Thank you. Our team reviews every report. Preview: it is saved on this device until accounts are connected.")
+                            finish("Report received", "Thank you. Our team reviews every report.")
                         }
                     }
                 }

@@ -74,18 +74,18 @@ internal fun TriviaPage(slug: String, onBack: () -> Unit, onChats: () -> Unit) {
                 }
                 "mod" -> {
                     card { h("How moderating works"); p("There are no permanent moderators. You ask for a session, finish the course, get moderator rights for that session, and are rated afterwards. That keeps any one person from owning a room.") }
-                    card { h("What a moderator can do"); listOf("Mute or warn a member", "Remove a message or a thread", "Ban a member for the session", "Pin a topic, close a thread, open a new topic", "Invite or remove people from the room", "Read the session log", "Escalate to WANO admin").forEach { p("•  $it") }; p("A permanent ban is only requested; WANO admin decides it.") }
+                    card { h("What a moderator can do"); listOf("Mute or warn a member", "Remove a message or a thread", "Ban a member for the session", "Pin a topic, close a thread, open a new topic", "Invite or remove people from the room", "Read the session log", "Escalate to WANO").forEach { p("•  $it") }; p("A permanent ban is only requested; WANO decides it.") }
                     var note by remember { mutableStateOf(pf.getString("mod_note", "") ?: "") }; var saved by remember { mutableStateOf(false) }
                     card { h("Apply to moderate"); field(note, "Why you, and which level you know best") { note = it.take(200); saved = false }; btn("Save my application") { pf.edit().putString("mod_note", note).apply(); saved = true }
-                        p(if (saved) "Saved on this phone." else "Applications, the course and the practice console open with the moderator console. It is not switched on, so nothing is sent from here.") }
+                        p(if (saved) "Saved on this phone." else "Applications and the moderator course open soon. Nothing is sent from here yet.") }
                 }
                 "safety" -> {
                     var blocked by remember { mutableStateOf(pf.getStringSet("blocked", emptySet()) ?: emptySet()) }; var nm by remember { mutableStateOf("") }
-                    card { h("Report"); p("Inside a room, press and hold a message, then Report. The moderators and WANO admin see it. Reports are not shown to the person you reported.") }
+                    card { h("Report"); p("Inside a room, press and hold a message, then Report. The moderators and WANO see it. Reports are not shown to the person you reported.") }
                     card { h("People I blocked"); p("You will not see their messages on this phone.")
                         blocked.sorted().forEach { b -> Row(verticalAlignment = Alignment.CenterVertically) { Text(b, style = t(14, 700, c.text), modifier = Modifier.weight(1f)); Text("Unblock", style = t(13, 800, sk.a), modifier = Modifier.clickable { val s = blocked - b; pf.edit().putStringSet("blocked", s).apply(); blocked = s }.padding(8.dp)) } }
                         field(nm, "Name to block, as shown in the room") { nm = it.take(30) }; btn("Block", false) { if (nm.isNotBlank()) { val s = blocked + nm.trim(); pf.edit().putStringSet("blocked", s).apply(); blocked = s; nm = "" } } }
-                    card { h("Appeal a decision"); p("If you were banned or moderated unfairly, appeals go to WANO admin. The appeal form opens with the moderator console; it is not switched on yet.") }
+                    card { h("Appeal a decision"); p("If you were banned or moderated unfairly, appeals go to WANO. The appeal form opens soon.") }
                     card { h("Room rules"); p("Only registered members, verified by NIN, can enter a room. An alias cannot be one already in use, a prohibited word, or close to a real public figure. Moderators can see who is behind an alias.") }
                 }
                 "name" -> {
@@ -95,7 +95,7 @@ internal fun TriviaPage(slug: String, onBack: () -> Unit, onChats: () -> Unit) {
                         btn("Save") { pf.edit().putString("alias", alias).putBoolean("use_alias", useAlias).apply(); saved = true }
                         p(if (saved) "Saved on this phone. Whether an alias is free is checked when you enter a room." else "Moderators can see the NIN behind an alias. That keeps the room accountable.") }
                     card { h("In Faith and Sports rooms"); p("Others see your first name and the first letter of your second name, for example Aisha N. This is fixed there. It cannot be an alias.") }
-                    card { h("Someone is using my name"); p("Report it from Safety and reports. The report form opens with the moderator console; it is not switched on yet.") }
+                    card { h("Someone is using my name"); p("Report it from Safety and reports. The report form opens soon.") }
                 }
                 "me" -> {
                     card { h("My data on this phone"); p("Your level, alias choice, blocked names, drafts and the rooms you added are kept here, not on a server.")

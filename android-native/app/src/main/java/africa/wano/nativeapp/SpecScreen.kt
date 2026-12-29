@@ -602,7 +602,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
                         withTransform({ scale(s, s, Offset.Zero); translate(-kc.x, -kc.y) }) { drawNode(kc, 0f, 1f, cx, true) }
                     }
                     Spacer(Modifier.height(12.dp))
-                    androidx.compose.foundation.text.BasicText("Sample figures. Live ones appear as people join.", style = androidx.compose.ui.text.TextStyle(color = if (dark) Color(0xFF9AA5AE) else Color(0xFF5B6670), fontSize = 12.sp))
+                    androidx.compose.foundation.text.BasicText("Figures update as more people join.", style = androidx.compose.ui.text.TextStyle(color = if (dark) Color(0xFF9AA5AE) else Color(0xFF5B6670), fontSize = 12.sp))
                     Spacer(Modifier.height(24.dp))
                 }
             }

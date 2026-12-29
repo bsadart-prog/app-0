@@ -67,7 +67,7 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("While you wait", style = t(16, 700, c.text)); e.steps.forEach { Text("•  $it", style = t(14, 400, c.muted)) }
             }
-            Text("These numbers are the national emergency lines. In-app dispatch is not open yet, so WANO does not send anyone for you.", style = t(12, 400, c.muted))
+            Text("These are the national emergency lines. Call, and send your position so help can find you.", style = t(12, 400, c.muted))
         }
     }
 }

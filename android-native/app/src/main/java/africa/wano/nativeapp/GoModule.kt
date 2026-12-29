@@ -173,7 +173,7 @@ internal fun GoMods.urlOf(m: GoMod): String = when (m.key) {
             Box(Modifier.weight(1f)) { GmBtn("Share", m) { val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text); ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
             Box(Modifier.weight(1f)) { GmBtn("Copy", m) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("brief", text)); android.widget.Toast.makeText(ctx, "Copied", android.widget.Toast.LENGTH_SHORT).show() } }
         }
-        Text("Share or copy it to whoever will do the job. In-app ordering for this service is not open yet.", style = t(11, 500, c.muted))
+        Text("Share or copy it to whoever will do the job.", style = t(11, 500, c.muted))
     }
 }
 

@@ -206,7 +206,7 @@ fun KitSheetN(card: KCard, acc: Color, tool: String?, onClose: () -> Unit, onToo
             if (tool != null) { Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).clickable { onTool(tool) }.padding(16.dp), contentAlignment = Alignment.Center) { Text("Open the tool for this", style = t(16, 700, ink)) }; Spacer(Modifier.height(10.dp)) }
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(acc).clickable { onQuotes() }.padding(16.dp), contentAlignment = Alignment.Center) { Text(if (options.size >= 2) "Ask nearby: ${options.getOrElse(pick) { "" }}" else "Get quotes from nearby", style = t(16, 800, Color(0xFF1A1306))) }
             Spacer(Modifier.height(8.dp))
-            Text("Sample figures. Live ones appear as people join.", style = t(12, 500, ink.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("Figures update as more people join.", style = t(12, 500, ink.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }

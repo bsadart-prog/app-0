@@ -142,10 +142,10 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                     }
                 }
             }
-            if (def == null) item { Text("This hub is not available right now.", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp)) }
+            if (def == null) item { Text("Could not load this section. Check your data and open it again.", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp)) }
             else if (cats.isEmpty()) item { Text("Nothing in ${hub.short} matches \"$q\".", style = t(14, 500, c.muted), modifier = Modifier.padding(24.dp)) }
             else {
-                item { Text("Turn the dial", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 20.dp, 22.dp, 0.dp)) }
+                item { Text("Pick one", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 20.dp, 22.dp, 0.dp)) }
                 item { // the dial
                     Box(Modifier.padding(16.dp, 6.dp).fillMaxWidth().height(rowDp * 5).clip(RoundedCornerShape(28.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(28.dp))) {
                         Box(Modifier.align(Alignment.Center).padding(horizontal = 8.dp).fillMaxWidth().height(rowDp).clip(RoundedCornerShape(22.dp)).background(accent.copy(alpha = .20f)).border(1.5.dp, accent.copy(alpha = .8f), RoundedCornerShape(22.dp)))
@@ -180,7 +180,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                     when {
                         l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 64.dp) } }
                         l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
-                        l.isEmpty() -> item { Text("Nobody has listed in ${sel.name} yet. WANO ambassadors are adding businesses village by village.", style = t(14, 500, c.muted), modifier = Modifier.padding(22.dp, 10.dp)) }
+                        l.isEmpty() -> item { Text("Nothing listed under ${sel.name} near you yet.", style = t(14, 500, c.muted), modifier = Modifier.padding(22.dp, 10.dp)) }
                         else -> items(l) { BizRow(it, accent, onBiz) }
                     }
                 }

@@ -139,7 +139,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
             Box(Modifier.fillMaxSize().then(if (failed) Modifier.padding(24.dp) else Modifier), contentAlignment = Alignment.Center) {
                 if (!failed) SkeletonScreen()
                 else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("This screen is not on this phone yet.", style = t(15, 700, c.text))
+                    Text("This screen could not open. Check your data and try again.", style = t(15, 700, c.text))
                     Text("It is built from the live site; if the page is new it appears after the next screen build.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
                     if (Pages.err.isNotBlank()) Text(Pages.err, style = t(11, 500, c.muted), modifier = Modifier.padding(top = 8.dp))
                     Text("Try again", style = t(14, 700, c.teal), modifier = Modifier.padding(top = 14.dp).clickable { tryN++ })
@@ -233,7 +233,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                                 if (home != null) { link(home, title); return }
                                 pill.act?.sheet?.let { cap = it; return }
                             }
-                        } else if (y / s in 9f..53f && x / s in 107f..311f) android.widget.Toast.makeText(ctx, "Updating this screen. Close it and open it again.", android.widget.Toast.LENGTH_SHORT).show()
+                        } else if (y / s in 9f..53f && x / s in 107f..311f) android.widget.Toast.makeText(ctx, "Refreshing. Try again in a moment.", android.widget.Toast.LENGTH_SHORT).show()
                     }
                     val a = if (fixedPass) fixed.asReversed().firstNotNullOfOrNull { n -> hit(n, x / s, (y / s) - (if (n.fromBottom) hPx / s - sp.vh else 0f), 0f, cx, true) }
                             else hit(sp.root, x / s, (y + sc.value) / s, 0f, cx, false)
@@ -485,7 +485,7 @@ private fun KitSheet(cd: Node, cx: Cx, s: Float, tk: String?, onClose: () -> Uni
             if (tool != null) { Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).clickable { onTool(tool) }.padding(16.dp), contentAlignment = Alignment.Center) { Text("Open the tool for this", style = t(16, 700, ink)) }; Spacer(Modifier.height(10.dp)) }
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(acc).clickable { onList() }.padding(16.dp), contentAlignment = Alignment.Center) { Text(if (kind == 2) "Ask nearby: ${pillT.getOrElse(pick) { "" }}" else "Get quotes from nearby", style = t(16, 800, Color(0xFF1A1306))) }
             Spacer(Modifier.height(8.dp))
-            Text("Sample figures. Live ones appear as people join.", style = t(12, 500, ink.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("Figures update as more people join.", style = t(12, 500, ink.copy(alpha = .6f)), modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }

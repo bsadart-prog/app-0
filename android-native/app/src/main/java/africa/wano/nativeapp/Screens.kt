@@ -152,7 +152,7 @@ fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBa
                 l == null -> item { Column(Modifier.padding(20.dp, 4.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, accent, RoundedCornerShape(16.dp)).clickable { failed = false; tick++ }.padding(20.dp, 11.dp)) } }
                 l.isEmpty() -> {
                     val h = hubAll
-                    item { Text(if (h == null || h.isEmpty()) "Nobody has listed in ${d.name} yet. WANO ambassadors are adding businesses village by village." else "Nobody has listed in ${d.name} yet. Here is everything listed in ${d.hub.name}.", style = t(14, 500, c.muted), modifier = Modifier.padding(20.dp, 0.dp)) }
+                    item { Text(if (h == null || h.isEmpty()) "Nothing listed under ${d.name} near you yet." else "Nothing listed under ${d.name} near you yet. Here is everything listed in ${d.hub.name}.", style = t(14, 500, c.muted), modifier = Modifier.padding(20.dp, 0.dp)) }
                     items(h ?: emptyList()) { BizRow(it, accent, onOpen) }
                 }
                 else -> items(l) { BizRow(it, accent, onOpen) }

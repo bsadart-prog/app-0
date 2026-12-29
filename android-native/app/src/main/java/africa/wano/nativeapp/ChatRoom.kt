@@ -98,7 +98,7 @@ internal fun ChatsHome(onOpen: (String) -> Unit, onBack: () -> Unit) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.dp, 0.dp, 26.dp, 26.dp)).background(Brush.linearGradient(listOf(Color(0xFFD9642F), Color(0xFF5A1E0B))))) {
             Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, Color.White)) }
-                Column(Modifier.padding(start = 12.dp)) { Text("Chats", style = t(22, 900, Color.White)); Text("No room is live yet. Rooms open when their moderators open them.", style = t(11, 500, Color.White.copy(alpha = .88f)), maxLines = 2) }
+                Column(Modifier.padding(start = 12.dp)) { Text("Chats", style = t(22, 900, Color.White)); Text("No room is open right now.", style = t(11, 500, Color.White.copy(alpha = .88f)), maxLines = 2) }
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,7 +134,7 @@ internal fun RoomStartScreen(onBack: () -> Unit) {
             field(topic, "Topic, in your own words", 1) { topic = it.take(80) }
             field(rules, "Rules members must follow", 4) { rules = it.take(600) }
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.teal).clickable { pf.edit().putString("d_name", name).putString("d_topic", topic).putString("d_rules", rules).putString("d_level", level).apply(); saved = true }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) { Text("Save draft", style = t(15, 900, Color.White)) }
-            Text(if (saved) "Draft saved on this phone." else "Opening a room needs the moderator console, which is not switched on yet. Nothing is sent to anyone from here.", style = t(12, 600, c.muted))
+            Text(if (saved) "Draft saved on this phone." else "Rooms open when WANO opens them. Nothing is sent to anyone from here.", style = t(12, 600, c.muted))
         }
     }
 }
@@ -173,11 +173,11 @@ internal fun ChatRoomScreen(slug: String, onBack: () -> Unit) {
                 "membership_required" -> { state = if (j.optString("state") == "pending") "pending" else "gate"; return@LaunchedEffect }
                 "banned" -> { state = "blocked"; note = "You cannot join this room."; return@LaunchedEffect }
                 "muted" -> { state = "blocked"; note = "You are muted in this room for now."; return@LaunchedEffect }
-                else -> { state = "practice"; note = "Live chat is not available right now. This is a practice room on your phone."; return@LaunchedEffect }
+                else -> { state = "practice"; note = "Live chat is taking a break. What you write here stays on your phone until it is back."; return@LaunchedEffect }
             }
         }
         myName = j.optString("n", "You")
-        if (!j.optBoolean("on")) { state = "practice"; note = "Live chat is not switched on yet. This is a practice room on your phone."; return@LaunchedEffect }
+        if (!j.optBoolean("on")) { state = "practice"; note = "Live chat is taking a break. What you write here stays on your phone until it is back."; return@LaunchedEffect }
         val url = Cfg.API.replaceFirst("https", "wss") + "/v1/chat/ws?ch=" + java.net.URLEncoder.encode(j.optString("ch"), "UTF-8") + "&k=" + java.net.URLEncoder.encode(j.optString("k"), "UTF-8")
         val ws = CHAT_HTTP.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {

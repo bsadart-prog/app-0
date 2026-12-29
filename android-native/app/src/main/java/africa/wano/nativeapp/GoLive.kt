@@ -289,6 +289,23 @@ internal class GoLive(val greetName: String?) {
         }
         return n.cp(ch = tiles, h = th)
     }
+
+    private fun findChipRow(n: Node): Node? { if (n.ch.size == 3 && n.ch.map { allTx(it) } == listOf("tow", "roadside help", "medical")) return n; for (c in n.ch) findChipRow(c)?.let { return it }; return null }
+    private fun swapNode(n: Node, id: Int, r: Node): Node = if (n.id == id) r else n.cp(ch = n.ch.map { swapNode(it, id, r) })
+    /** four icon buttons in ONE strip (tow, ambulance, roadside assist, fire), the same family as the GoBoda/GoCab/GoHitch strip */
+    private fun emgRow(row: Node): Node {
+        val ink = firstTx(row)?.tx?.c ?: Color.White
+        val names = listOf("GoTow", "GoMed", "GoAssist", "GoFire"); val arts = listOf("gotow", "gomed", "goassistroad", "gofire")
+        val hrefs = listOf("../GoEmergency/GE-005-x.html", "../GoEmergency/GE-076-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
+        val gap = 6f; val tw = (row.w - gap * 3) / 4f; val th = 92f
+        val tiles = (0..3).map { k ->
+            val x0 = row.x + k * (tw + gap)
+            val pic = imgNode(930000 + k * 3, x0 + (tw - 54f) / 2f, row.y + 8f, 54f, 54f, 1f, "asset:goico/" + arts[k])
+            val lab = txtNode(930001 + k * 3, x0, row.y + 66f, tw, 16f, Tx(names[k], 12f, 800, ink, 0f, false, false))
+            Node(930002 + k * 3, x0, row.y, tw, th, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFFFFC53D), .16f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFFFFC53D).copy(alpha = .55f)), emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
+        }
+        return row.cp(h = th, ch = tiles)
+    }
     private fun ctxToday(n: Node): Node {
         val (ttl, sub) = ctxCopy() ?: return n
         val lines = ArrayList<Node>(); txNodes(n, lines)
@@ -348,6 +365,7 @@ internal class GoLive(val greetName: String?) {
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
+        findChipRow(root)?.let { r0 -> val nr = emgRow(r0); root = reflow(root, r0.y + r0.h, nr.h - r0.h); root = swapNode(root, r0.id, nr) }
         var row0 = rowFor(root)?.takeIf { it.h > 0f }
         if (row0 != null) root = reflow(root, row0.y + row0.h, DIAL_X)
         else if (mode == 0) { // the compiled page holds no vehicle row for GoBoda: the three bikes get one made here, under the tabs

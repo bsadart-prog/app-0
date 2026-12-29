@@ -1,1 +1,5 @@
 /go/Go/089-search-routes.html
+/go/Go/go-sheet.html
+/go/Go/go-sheet.html?m=boda
+/go/Go/go-sheet.html?m=cab
+/go/Go/go-sheet.html?m=hitch

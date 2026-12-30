@@ -148,7 +148,7 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                 val img = c.imgs["asset:${cut.path}"]
                 val dirn = if (k % 2 == 0) 1f else -1f
                 val shake = if (lt < .22f) (1f - lt / .22f) * 5f * dirn else 0f
-                val split = if (lt < .3f) (1f - lt / .3f) * 10f else 0f
+                val split = if (lt < .2f) (1f - lt / .2f) * 10f else 0f
                 if (img != null) {
                     val iw = img.width.toFloat(); val ih = img.height.toFloat(); val kb = max(w / iw, h / ih)
                     if (!cut.full) {
@@ -166,7 +166,7 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                         drawRect(Brush.horizontalGradient(listOf(INK.copy(alpha = .95f), Color.Transparent), startX = px - 6f, endX = px + pw * .35f), Offset(px - 6f, y), Size(pw * .35f + 6f, h))
                     }
                 }
-                drawRect(if (k % 2 == 0) TEAL.copy(alpha = .16f) else Color(0xFFFFA860).copy(alpha = .16f), Offset(x, y), Size(w, h), blendMode = BlendMode.Overlay)   // a cool or warm grade, alternating
+                drawRect(if (k % 2 == 0) TEAL.copy(alpha = .07f) else Color(0xFFFFA860).copy(alpha = .07f), Offset(x, y), Size(w, h))   // a cool or warm grade, alternating
                 drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .78f)), Offset(x + w / 2f, y + h * .45f), max(w, h) * .68f), Offset(x, y), Size(w, h))   // vignette
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .35f, endY = y + h), Offset(x, y + h * .35f), Size(w, h * .65f))
                 if (k % 3 == 1 && lt < .45f) {   // blinds: five dark slats close open

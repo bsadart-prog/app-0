@@ -44,7 +44,7 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, c.text)) }
-                Text("GoEmergency", style = t(26, 800, red))
+                Text("GoEmergency", style = t(24, 500, red))
             }
             GlidePill(4, sel, red.copy(alpha = .9f), (if (c.bg.luminance() < .5f) Color.White else Color.Black).copy(alpha = .07f), height = 104.dp, onSel = { sel = it }) { i, on ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

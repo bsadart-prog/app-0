@@ -28,7 +28,7 @@ internal const val TRAILER_TAG = "@trailer"
 internal var trailerPlayed = false
 internal val TRAILER_SLIDE = Slide(TRAILER_TAG, "", "", "", "teal", "", "WANO", true)
 internal val HOUSE_SLIDES = listOf(TRAILER_SLIDE)
-private const val T_LOGO = .55f
+private const val T_LOGO = .8f
 
 /** Every cut knows where its subject is: fx, fy = the subject's centre in the picture (0..1); mode A fills the billboard around that point, mode B shows the whole picture full-height (tall subjects: a bike with two riders, a person with a dog) beside a huge word. */
 internal class Cut(val path: String, val word: String, val fx: Float, val fy: Float, val full: Boolean = false, val zoom: Float = 1f)
@@ -55,13 +55,28 @@ private class Beat(val kind: Int, val ci: Int, val dur: Float)   // kind 0 = cut
 private val LOGO_PAUSE_AFTER = setOf(8, 17, 27)
 private val BEATS: List<Beat> = ArrayList<Beat>().also { l ->
     val n = PHONE_AT
-    for (k in 0 until n) { val q = k / (n - 1f); l.add(Beat(0, k, .17f - (.17f - .07f) * Math.pow(q.toDouble(), 1.6).toFloat())); if ((k + 1) in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .17f)) }
+    for (k in 0 until n) { val q = k / (n - 1f); l.add(Beat(0, k, .06f + .24f * Math.pow((1f - q).toDouble(), 1.7).toFloat())); if ((k + 1) in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .55f)) }
     l.add(Beat(2, PHONE_AT, .5f))
 }
 private val BEAT_AT = FloatArray(BEATS.size + 1).also { a -> for (k in BEATS.indices) a[k + 1] = a[k] + BEATS[k].dur }
 private val T_OUT = T_LOGO + BEAT_AT[BEATS.size]
 private val T_END = T_OUT + 1.1f
 internal val TRAILER_MS = ((T_END) * 1000f).toLong() + 400L
+
+/** The mark hits the screen: it slams in large, the picture shakes and rings roll out; it then rings like struck metal. lt runs 0..1. */
+private fun DrawScope.logoHit(c: Cx, x: Float, y: Float, w: Float, h: Float, lt: Float) {
+    val cx = x + w / 2f; val cy = y + h / 2f
+    val land = ease(lt * 5f)                      // slam in over the first fifth
+    val sc = 1f + 1.5f * (1f - land) + .07f * Math.sin(lt * 42.0).toFloat() * (1f - lt) * (1f - lt) * (if (lt > .18f) 1f else 0f)   // overshoot, then reverberation
+    val shk = if (lt > .16f) (1f - lt) * (1f - lt) * 20f * Math.sin(lt * 95.0).toFloat() else 0f
+    withTransform({ translate(shk, -shk * .5f) }) {
+        drawCircle(Brush.radialGradient(listOf(TEAL.copy(alpha = .6f * (1f - .5f * lt)), Color.Transparent), Offset(cx, cy), w * .8f), w * .8f, Offset(cx, cy))
+        for (i in 0..2) { val q = ((lt - .14f - i * .09f) / .55f).coerceIn(0f, 1f); if (q > 0f && q < 1f) drawCircle(TEAL.copy(alpha = .8f * (1f - q)), w * (.08f + .75f * ease(q)), Offset(cx, cy), style = Stroke(4f - 2f * q)) }
+        if (lt in .16f..0.5f) { val sp = (1f - (lt - .16f) / .34f) * 9f; logo(c, x + sp, cy - 36f, 60f, Color(0xFFFF4D5E), scale = sc, a = .55f, centerW = w); logo(c, x - sp, cy - 36f, 60f, Color(0xFF2DD6F0), scale = sc, a = .55f, centerW = w) }
+        logo(c, x, cy - 36f, 60f, Color.White, scale = sc, a = ease(lt * 12f), centerW = w)
+    }
+    if (lt < .12f) drawRect(Color.White.copy(alpha = .8f * (1f - lt / .12f)), Offset(x, y), Size(w, h))
+}
 
 private val RED_F = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
 private val CYAN_F = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
@@ -107,20 +122,12 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
     clipRect(x, y, x + w, y + h) {
         drawRect(INK, Offset(x, y), Size(w, h))
         if (t < T_LOGO) {
-            val p = t / T_LOGO
-            val r = ease(p * 1.6f) * w * .9f
-            drawCircle(Brush.radialGradient(listOf(TEAL.copy(alpha = .85f), TEAL.copy(alpha = 0f)), Offset(x + w / 2, y + h / 2), max(r, 1f)), r, Offset(x + w / 2, y + h / 2))
-            logo(c, x, y + h / 2 - 40f, 66f, Color.White, scale = 1.7f - .7f * ease(p * 1.8f), a = ease(p * 3f), centerW = w)
-            if (p > .78f) drawRect(Color.White.copy(alpha = (p - .78f) / .22f * .5f), Offset(x, y), Size(w, h))
+            logoHit(c, x, y, w, h, t / T_LOGO)
         } else if (t < T_OUT) {
             val tt = t - T_LOGO; var bi = 0; while (bi < BEATS.size - 1 && tt >= BEAT_AT[bi + 1]) bi++
             val beat = BEATS[bi]; val lt = ((tt - BEAT_AT[bi]) / beat.dur).coerceIn(0f, 1f)
             if (beat.kind == 1) {
-                // a tiny pause on the mark: ring and glow pop, logo settles
-                drawCircle(Brush.radialGradient(listOf(TEAL.copy(alpha = .55f * (1f - .5f * lt)), Color.Transparent), Offset(x + w / 2, y + h / 2), w * .7f), w * .7f, Offset(x + w / 2, y + h / 2))
-                drawCircle(TEAL.copy(alpha = .75f * (1f - lt)), w * (.12f + .5f * ease(lt)), Offset(x + w / 2, y + h / 2), style = Stroke(3f))
-                logo(c, x, y + h / 2 - 34f, 58f, Color.White, scale = 1.35f - .35f * ease(lt * 2.4f), centerW = w)
-                if (lt < .2f) drawRect(Color.White.copy(alpha = .35f * (1f - lt / .2f)), Offset(x, y), Size(w, h))
+                logoHit(c, x, y, w, h, lt)
             } else if (beat.kind == 2) {
                 // the blank phone wakes with the logo on its screen, then flashes into the outro
                 val cut = TRAILER_CUTS[beat.ci]; val img = c.imgs["asset:${cut.path}"]
@@ -159,6 +166,8 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                         drawRect(Brush.horizontalGradient(listOf(INK.copy(alpha = .95f), Color.Transparent), startX = px - 6f, endX = px + pw * .35f), Offset(px - 6f, y), Size(pw * .35f + 6f, h))
                     }
                 }
+                drawRect(if (k % 2 == 0) TEAL.copy(alpha = .16f) else Color(0xFFFFA860).copy(alpha = .16f), Offset(x, y), Size(w, h), blendMode = BlendMode.Overlay)   // a cool or warm grade, alternating
+                drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .78f)), Offset(x + w / 2f, y + h * .45f), max(w, h) * .68f), Offset(x, y), Size(w, h))   // vignette
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .35f, endY = y + h), Offset(x, y + h * .35f), Size(w, h * .65f))
                 if (k % 3 == 1 && lt < .45f) {   // blinds: five dark slats close open
                     val o = 1f - ease(lt / .45f)

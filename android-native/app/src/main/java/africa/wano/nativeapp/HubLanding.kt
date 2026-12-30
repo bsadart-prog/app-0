@@ -167,23 +167,26 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             // the dial, a glass strip inside the billboard's lower part
             if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
             else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
-            else Box(Modifier.align(Alignment.BottomCenter).padding(14.dp, 0.dp, 14.dp, 14.dp).fillMaxWidth().height(rowDp * 3).clip(RoundedCornerShape(24.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .34f)))).border(1.dp, tint.copy(alpha = .65f), RoundedCornerShape(24.dp))) {
-                Box(Modifier.align(Alignment.Center).padding(horizontal = 6.dp).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .26f)))).border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(16.dp)))
-                // the big picture of whichever category sits on the line
-                Box(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(112.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .55f), Color.Transparent))))
-                    androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .8f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) }, label = "bigic") { cs ->
-                        val bi = cs?.let { iconFor(it) }
-                        if (bi != null) Image(bi, null, Modifier.size(104.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(56, 900, Color.White.copy(alpha = .9f)))
+            else Row(Modifier.align(Alignment.BottomCenter).padding(14.dp, 0.dp, 14.dp, 14.dp).fillMaxWidth().height(rowDp * 3).clip(RoundedCornerShape(24.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .06f), tint.copy(alpha = .22f)))).border(1.dp, tint.copy(alpha = .26f), RoundedCornerShape(24.dp)).padding(start = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .50f), tint.copy(alpha = .24f)))).border(1.dp, Color.White.copy(alpha = .34f), RoundedCornerShape(16.dp)))
+                    LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
+                        itemsIndexed(cats) { i, cat ->
+                            val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
+                            Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 16.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f) }
+                                .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically) {
+                                Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
                     }
                 }
-                LazyColumn(Modifier.fillMaxHeight().fillMaxWidth(.62f), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
-                    itemsIndexed(cats) { i, cat ->
-                        val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
-                        Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 22.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f) }
-                            .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically) {
-                            Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                // a thin rod from the highlight to a glass bubble that holds the picture of the selected category
+                Box(Modifier.width(12.dp).height(3.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .9f), tint.copy(alpha = .35f)))))
+                Box(Modifier.size(90.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .26f), tint.copy(alpha = .14f)))).border(1.dp, Color.White.copy(alpha = .5f), CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .45f), Color.Transparent))))
+                    androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .75f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }, label = "bigic") { cs ->
+                        val bi = cs?.let { iconFor(it) }
+                        if (bi != null) Image(bi, null, Modifier.size(62.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(38, 900, Color.White.copy(alpha = .9f)))
                     }
                 }
             }
@@ -196,13 +199,13 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
                 Text("All tools", style = t(13, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(14.dp, 9.dp))
             } }
-            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(206.dp)) { KitRoulette(kits, accent) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(404.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
             val l = list
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }
                 l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
-                l.isEmpty() -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag).chunked(2)) { pr -> BizPair(pr, accent, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
-                else -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(l.chunked(2)) { pr -> BizPair(pr, accent, tint) { b -> if (b != null) onBiz(b) } } }
+                l.isEmpty() -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag).chunked(2)) { pr -> BizPair(pr, accent, tint, sel.id) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+                else -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(l.chunked(2)) { pr -> BizPair(pr, accent, tint, sel.id) { b -> if (b != null) onBiz(b) } } }
             }
         }
     }
@@ -250,25 +253,35 @@ private fun catTint(id: String, hub: String): Color {
 }
 
 @Composable
-private fun BizPair(pr: List<Biz>, accent: Color, tint: Color, onOpen: (Biz?) -> Unit) {
+private fun BizPair(pr: List<Biz>, accent: Color, tint: Color, catId: String, onOpen: (Biz?) -> Unit) {
+    val ctx = LocalContext.current
+    val ic = remember(catId) { try { ctx.assets.list("ico")?.firstOrNull { it.endsWith("-" + catId.lowercase() + ".webp") }?.let { f -> ctx.assets.open("ico/$f").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } } catch (e: Exception) { null } }
     Row(Modifier.fillMaxWidth().padding(16.dp, 6.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        pr.forEach { b -> BizTile(b, tint, Modifier.weight(1f).fillMaxHeight()) { onOpen(if (b.id.startsWith("ex-")) null else b) } }
+        pr.forEach { b -> BizTile(b, tint, ic, Modifier.weight(1f).fillMaxHeight()) { onOpen(if (b.id.startsWith("ex-")) null else b) } }
         if (pr.size == 1) Spacer(Modifier.weight(1f))
     }
 }
 
+/** The same card the main landing uses for a listed business: glass body, tinted picture area, a badge pill, name, category and area, a tinted action button. */
 @Composable
-private fun BizTile(b: Biz, tint: Color, modifier: Modifier, onOpen: () -> Unit) {
-    val c = LocalWano.current; val shape = RoundedCornerShape(22.dp)
-    Column(modifier.clip(shape).background(c.surface).border(1.dp, tint.copy(alpha = .28f), shape).clickable { onOpen() }) {
-        Box(Modifier.fillMaxWidth().height(92.dp).background(Brush.linearGradient(listOf(tint.copy(alpha = .62f), tint.copy(alpha = .16f)))), contentAlignment = Alignment.Center) {
+private fun BizTile(b: Biz, tint: Color, ic: androidx.compose.ui.graphics.ImageBitmap?, modifier: Modifier, onOpen: () -> Unit) {
+    val c = LocalWano.current; val shape = RoundedCornerShape(18.dp); val ink = Color(0xFFEEF7F4)
+    val example = b.id.startsWith("ex-")
+    Column(modifier.clip(shape).background(Color(0x8C0E1614)).border(1.dp, Color.White.copy(alpha = .07f), shape).clickable { onOpen() }) {
+        Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(tint.copy(alpha = .20f), tint.copy(alpha = .06f)))), contentAlignment = Alignment.Center) {
             val u = Api.mediaUrl(b.logo)
-            if (u != null) AsyncImage(u, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Text(b.name.take(1).uppercase(), style = t(44, 900, Color.White.copy(alpha = .85f)))
+            if (u != null) AsyncImage(u, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Box(Modifier.size(64.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .16f), tint.copy(alpha = .10f)))).border(1.dp, Color.White.copy(alpha = .22f), CircleShape), contentAlignment = Alignment.Center) {
+                if (ic != null) Image(ic, null, Modifier.size(44.dp), contentScale = ContentScale.Fit) else Text(b.name.take(1).uppercase(), style = t(26, 800, ink))
+            }
+            Text(if (b.verified) "Verified" else "New", style = t(10, 600, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(CircleShape).background(Color.Black.copy(alpha = .5f)).border(1.dp, Color.White.copy(alpha = .22f), CircleShape).padding(8.dp, 3.dp))
         }
-        Column(Modifier.padding(12.dp, 9.dp, 12.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(b.name, style = t(14, 800, c.text), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(b.where, style = t(11, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (b.verified) Text("Verified", style = t(11, 700, tint), maxLines = 1)
+        Column(Modifier.padding(10.dp, 9.dp, 10.dp, 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(b.name, style = t(15, 500, ink, .07), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (b.where.isNotBlank()) b.where.substringBefore(",") else "Near you", style = t(12, 400, ink.copy(alpha = .8f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(34.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = .12f)).border(1.dp, tint.copy(alpha = .45f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Text(if (example) "See what they offer" else "View", style = t(13, 600, ink), maxLines = 1)
+            }
         }
     }
 }

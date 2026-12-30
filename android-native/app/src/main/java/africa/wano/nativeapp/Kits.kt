@@ -22,6 +22,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,19 +62,20 @@ object KitData {
 /** The roulette: cards you swipe through, the one in front larger and sharp, its neighbours smaller and a touch out of focus. Tapping a neighbour brings it forward; tapping the front card opens it. */
 @Composable
 fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
-    val st = rememberPagerState { cards.size }
+    val st = rememberPagerState(initialPage = cards.size / 2) { cards.size }   // always opens on the middle card
     val scope = rememberCoroutineScope()
     val kctx = androidx.compose.ui.platform.LocalContext.current; val kview = androidx.compose.ui.platform.LocalView.current
     var kSeen by remember { mutableStateOf(false) }
     LaunchedEffect(st.currentPage) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }   // a click for each card that lands in front
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val pad = ((maxWidth - 232.dp) / 2).coerceAtLeast(20.dp)
+        val pad = ((maxWidth - 276.dp) / 2).coerceAtLeast(16.dp)
+        val den = androidx.compose.ui.platform.LocalDensity.current
         Column(Modifier.fillMaxSize()) {
             HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSpacing = 10.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
                 val off = abs((st.currentPage - p) + st.currentPageOffsetFraction).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxWidth().graphicsLayer { val k = 1.04f - .14f * off; scaleX = k; scaleY = k; alpha = 1f - .3f * off }
+                Box(Modifier.fillMaxSize().graphicsLayer { val k = 1f - .12f * off; scaleX = k; scaleY = k; alpha = 1f - .5f * off }
                     .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
-                    KitFace(cards[p], acc, Modifier.fillMaxWidth().heightIn(min = 150.dp))
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(den.density * 1.2f, den.fontScale)) { KitFace(cards[p], acc, Modifier.fillMaxSize().padding(vertical = 6.dp), true) }
                 }
             }
             Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -95,10 +98,10 @@ private fun hex(s: String): Color = try { Color(android.graphics.Color.parseColo
 
 /** One card face, drawn natively from its data. */
 @Composable
-fun KitFace(c: KCard, acc: Color, modifier: Modifier = Modifier) {
+fun KitFace(c: KCard, acc: Color, modifier: Modifier = Modifier, premium: Boolean = false) {
     val w = LocalWano.current; val ink = w.text
-    val shape = RoundedCornerShape(24.dp)
-    Column(modifier.clip(shape).background(Brush.verticalGradient(listOf(w.surface2, w.surface))).border(1.dp, acc.copy(alpha = .28f), shape).padding(16.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val shape = RoundedCornerShape(if (premium) 28.dp else 24.dp)
+    Column(modifier.clip(shape).background(Brush.verticalGradient(if (premium) listOf(acc.copy(alpha = .26f).compositeOver(w.surface2), w.surface2, w.surface) else listOf(w.surface2, w.surface))).border(1.dp, if (premium) Brush.verticalGradient(listOf(acc.copy(alpha = .75f), acc.copy(alpha = .12f))) else SolidColor(acc.copy(alpha = .28f)), shape).padding(18.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
         val T = c.title
         when (c.k) {
             "fw" -> { Eyebrow(c.s(1), acc); FaithLive(c.s(0), acc, ink); if (c.s(2).isNotBlank()) Text(c.s(2), style = t(10, 500, ink.copy(alpha = .55f)), maxLines = 2) }

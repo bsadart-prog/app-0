@@ -41,14 +41,11 @@ internal fun GoEmergencyScreen(onBack: () -> Unit) {
     val e = EMS[sel]; val red = Color(0xFFFF3B30)
     val arts = remember { EMS.map { m -> try { ctx.assets.open("goico/${m.art}.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (x: Exception) { null } } }
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.dp, 0.dp, 36.dp, 36.dp)).background(Brush.linearGradient(listOf(red, Color(0xFF4A0A06)))).statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 22.dp)) {
-            Column {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = .30f)).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, Color.White)) }
-                Text("GoEmergency", style = t(34, 800, Color.White), modifier = Modifier.padding(top = 18.dp))
-                Text("Pick the help you need.", style = t(14, 400, Color.White.copy(alpha = .9f)))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(16.dp, 10.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 800, c.text)) }
+                Text("GoEmergency", style = t(26, 800, red))
             }
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp, 16.dp, 16.dp, 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             GlidePill(4, sel, red.copy(alpha = .9f), (if (c.bg.luminance() < .5f) Color.White else Color.Black).copy(alpha = .07f), height = 104.dp, onSel = { sel = it }) { i, on ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     arts[i]?.let { bm -> val ar = bm.width.toFloat() / bm.height; val bw = minOf(Math.sqrt(2500.0 * ar).toFloat(), 56f * ar); Image(bm, null, Modifier.size(bw.dp, (bw / ar).dp), contentScale = ContentScale.Fit) }

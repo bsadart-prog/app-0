@@ -91,7 +91,8 @@ internal fun GoModuleScreen(key: String, onStart: (String) -> Unit, onBack: () -
     val m = GoMods.byKey(key) ?: return
     val c = LocalWano.current; val ctx = LocalContext.current
     BackHandler { onBack() }
-    val arts = remember(key) { m.arts.map { n -> try { ctx.assets.open("goico/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } } }
+    val artNames = remember(key) { val have = try { ctx.assets.list("goico")?.toSet() ?: emptySet() } catch (e: Exception) { emptySet<String>() }; (m.arts + listOf("b", "c", "d", "e").map { m.arts.first() + it }.filter { have.contains("$it.webp") }).distinct() }
+    val arts = remember(key) { artNames.map { n -> try { ctx.assets.open("goico/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } } }
     var ix by remember { mutableStateOf(0) }
     LaunchedEffect(key) { while (arts.size > 1) { delay(3800); ix = (ix + 1) % arts.size } }
     val tr = rememberInfiniteTransition(label = "gm")

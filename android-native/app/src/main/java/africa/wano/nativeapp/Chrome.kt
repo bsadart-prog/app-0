@@ -34,7 +34,8 @@ fun Glyph(kind: String, color: Color, size: Int = 24) {
         fun p(f: Path.() -> Unit) = drawPath(Path().apply(f), color, style = st)
         fun m(x: Float) = x * s
         when (kind) {
-            "home" -> p { moveTo(m(3.5f), m(11f)); lineTo(m(12f), m(4f)); lineTo(m(20.5f), m(11f)); moveTo(m(5.5f), m(9.5f)); lineTo(m(5.5f), m(20f)); lineTo(m(18.5f), m(20f)); lineTo(m(18.5f), m(9.5f)) }
+            "home" -> { p { moveTo(m(12f), m(21.5f)); cubicTo(m(5.5f), m(15f), m(4.5f), m(11.5f), m(4.5f), m(9.8f)); cubicTo(m(4.5f), m(5.6f), m(7.8f), m(2.8f), m(12f), m(2.8f)); cubicTo(m(16.2f), m(2.8f), m(19.5f), m(5.6f), m(19.5f), m(9.8f)); cubicTo(m(19.5f), m(11.5f), m(18.5f), m(15f), m(12f), m(21.5f)) }
+                p { moveTo(m(8.3f), m(11.2f)); lineTo(m(12f), m(7.4f)); lineTo(m(15.7f), m(11.2f)); moveTo(m(9.6f), m(10.2f)); lineTo(m(9.6f), m(13.4f)); lineTo(m(14.4f), m(13.4f)); lineTo(m(14.4f), m(10.2f)) } }
             "heart" -> p { moveTo(m(12f), m(20f)); cubicTo(m(3f), m(13.5f), m(4.5f), m(5f), m(9.5f), m(5.5f)); cubicTo(m(11f), m(5.7f), m(12f), m(7f), m(12f), m(7f)); cubicTo(m(12f), m(7f), m(13f), m(5.7f), m(14.5f), m(5.5f)); cubicTo(m(19.5f), m(5f), m(21f), m(13.5f), m(12f), m(20f)) }
             "chat" -> p { moveTo(m(4f), m(12f)); cubicTo(m(4f), m(7f), m(8f), m(4f), m(12f), m(4f)); cubicTo(m(16f), m(4f), m(20f), m(7f), m(20f), m(12f)); cubicTo(m(20f), m(17f), m(16f), m(20f), m(12f), m(20f)); cubicTo(m(10.5f), m(20f), m(9f), m(19.7f), m(8f), m(19.2f)); lineTo(m(4f), m(20.5f)); lineTo(m(5.2f), m(16.8f)); cubicTo(m(4.4f), m(15.5f), m(4f), m(13.8f), m(4f), m(12f)) }
             "person" -> { drawCircle(color, radius = m(3.6f), center = Offset(m(12f), m(8.5f)), style = st); p { moveTo(m(4.5f), m(20f)); cubicTo(m(5.5f), m(15f), m(18.5f), m(15f), m(19.5f), m(20f)) } }

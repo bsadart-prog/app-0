@@ -1,5 +1,6 @@
 package africa.wano.nativeapp
 
+import coil.compose.AsyncImage
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.focus.focusRequester
 import androidx.activity.compose.BackHandler
@@ -113,8 +114,12 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     var wi by remember { mutableIntStateOf(0) }
     LaunchedEffect(slides.size) { while (slides.size > 1) { delay(4200); wi++ } }
     LaunchedEffect(admBm.size) { while (admBm.size > 1) { delay(5000); st2.animateScrollToPage((st2.currentPage + 1) % admBm.size) } }
+    var menu by remember { mutableStateOf(false) }
+    val lower = androidx.compose.foundation.lazy.rememberLazyListState()
+    val tint by androidx.compose.animation.animateColorAsState(catTint(sel?.id ?: "", hub.id), androidx.compose.animation.core.tween(380), label = "tint")
     val sbH = with(androidx.compose.ui.platform.LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
     val glass = Color(0xCC0E1512)
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(c.bg)) {
         // the billboard runs to the very top edge of the phone; header floats over it, the dial sits in its lower part
         Box(Modifier.fillMaxWidth().height(sbH + 330.dp).clip(RoundedCornerShape(0.dp, 0.dp, 30.dp, 30.dp)).background(Brush.linearGradient(listOf(accent.copy(alpha = .95f), accent.copy(alpha = .5f), Color(0xFF0C1714))))) {
@@ -135,18 +140,15 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
             }
             // header: back | compact pill (logo = home, hub name = switch hub, search icon grows the pill) | theme
-            var searching by remember { mutableStateOf(false) }; var menu by remember { mutableStateOf(false) }
+            var searching by remember { mutableStateOf(false) }
             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(14.dp, 6.dp)) {
                 Box(Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(glass).border(1.dp, Color.White.copy(alpha = .25f), CircleShape).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 700, Color.White)) }
                 Row(Modifier.align(Alignment.Center).then(if (searching) Modifier.fillMaxWidth().padding(horizontal = 52.dp) else Modifier).animateContentSize().height(38.dp).clip(CircleShape).background(glass).border(1.dp, accent.copy(alpha = .7f), CircleShape).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     if (!searching) {
-                        Box(Modifier.clickable { Haptic.tick(ctx, view); onHome() }) { WanoWord(Color.White, 15) }
+                        Box(Modifier.clickable { Haptic.tick(ctx, view); q = ""; searching = false; scope.launch { dial.animateScrollToItem(0); lower.animateScrollToItem(0) } }) { WanoWord(Color.White, 15) }
                         Box(Modifier.width(1.dp).height(16.dp).background(accent))
                         Box {
                             Row(Modifier.clickable { menu = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) { Text(hub.short, style = t(15, 700, accent)); Text("▾", style = t(11, 700, accent)) }
-                            androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                                hubs.filter { nativeHubLanding(it.id) }.forEach { h -> androidx.compose.material3.DropdownMenuItem(text = { Text(h.name, style = t(14, if (h.id == hub.id) 800 else 500, Color(h.color or 0xFF000000L))) }, onClick = { menu = false; if (h.id != hub.id) onHub(h) }) }
-                            }
                         }
                         Text("⌕", style = t(20, 700, accent), modifier = Modifier.clickable { searching = true })
                     } else {
@@ -164,28 +166,28 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             // the dial, a glass strip inside the billboard's lower part
             if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
             else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
-            else Box(Modifier.align(Alignment.BottomCenter).padding(14.dp, 0.dp, 14.dp, 14.dp).fillMaxWidth().height(rowDp * 3).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, Color.White.copy(alpha = .22f), RoundedCornerShape(24.dp))) {
-                Box(Modifier.align(Alignment.Center).padding(horizontal = 6.dp).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(accent.copy(alpha = .55f), accent.copy(alpha = .30f)))).border(1.dp, Color.White.copy(alpha = .35f), RoundedCornerShape(16.dp)))
-                LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
+            else Box(Modifier.align(Alignment.BottomCenter).padding(14.dp, 0.dp, 14.dp, 14.dp).fillMaxWidth().height(rowDp * 3).clip(RoundedCornerShape(24.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .34f)))).border(1.dp, tint.copy(alpha = .65f), RoundedCornerShape(24.dp))) {
+                Box(Modifier.align(Alignment.Center).padding(horizontal = 6.dp).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .26f)))).border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(16.dp)))
+                // the big picture of whichever category sits on the line
+                Box(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(112.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .55f), Color.Transparent))))
+                    androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .8f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) }, label = "bigic") { cs ->
+                        val bi = cs?.let { iconFor(it) }
+                        if (bi != null) Image(bi, null, Modifier.size(104.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(56, 900, Color.White.copy(alpha = .9f)))
+                    }
+                }
+                LazyColumn(Modifier.fillMaxHeight().fillMaxWidth(.62f), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
                     itemsIndexed(cats) { i, cat ->
                         val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
-                        val ic = iconFor(cat)
-                        Row(Modifier.fillMaxWidth().height(rowDp).padding(horizontal = 16.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad }
-                            .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
-                                if (ic != null) { val ar = ic.width.toFloat() / ic.height; val w = (28f * ar).coerceAtMost(30f).coerceAtLeast(20f); Image(ic, null, Modifier.size(w.dp, (w / ar).dp), contentScale = ContentScale.Fit) }
-                                else Text(cat.name.take(1), style = t(17, 800, Color.White))
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(cat.name, style = t(15, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                if (cat.tag.isNotBlank()) Text(cat.tag, style = t(10, 400, Color.White.copy(alpha = .75f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                        Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 22.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f) }
+                            .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically) {
+                            Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
         }
-        if (sel != null) LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 130.dp)) {
+        if (sel != null) LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lower, contentPadding = PaddingValues(bottom = 130.dp)) {
             item { Row(Modifier.fillMaxWidth().padding(20.dp, 14.dp, 20.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(sel.name, style = t(20, 800, c.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -198,12 +200,32 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }
                 l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
-                l.isEmpty() -> { item { Text("Near you", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 6.dp, 22.dp, 0.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag)) { BizRow(it, accent) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
-                else -> { item { Text("Near you", style = t(13, 700, accent), modifier = Modifier.padding(22.dp, 6.dp, 22.dp, 0.dp)) }; items(l) { BizRow(it, accent, onBiz) } }
+                l.isEmpty() -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag).chunked(2)) { pr -> BizPair(pr, accent, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+                else -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(l.chunked(2)) { pr -> BizPair(pr, accent, tint) { b -> if (b != null) onBiz(b) } } }
             }
         }
     }
-    BackHandler { onBack() }
+    androidx.compose.animation.AnimatedVisibility(menu, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140))) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .6f)).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { menu = false }) {
+            Column(Modifier.align(Alignment.TopCenter).padding(top = sbH + 58.dp).width(300.dp).clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(Color(0xF4172420), Color(0xF40A100E)))).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(28.dp))
+                .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.padding(10.dp)) {
+                Text("SWITCH SECTION", style = t(10, 700, Color.White.copy(alpha = .55f), 1.6), modifier = Modifier.padding(12.dp, 8.dp, 12.dp, 6.dp))
+                Column(Modifier.heightIn(max = 470.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    hubs.filter { nativeHubLanding(it.id) }.forEach { h ->
+                        val hc = Color(h.color or 0xFF000000L); val on = h.id == hub.id
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (on) hc.copy(alpha = .20f) else Color.Transparent).border(1.dp, if (on) hc.copy(alpha = .7f) else Color.Transparent, RoundedCornerShape(18.dp))
+                            .clickable { menu = false; if (!on) onHub(h) }.padding(10.dp, 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.size(34.dp).clip(CircleShape).background(Brush.linearGradient(listOf(hc, hc.copy(alpha = .45f)))), contentAlignment = Alignment.Center) { Text(h.short.take(1), style = t(15, 800, Color(0xFF101410))) }
+                            Text(h.name, style = t(15, if (on) 800 else 600, if (on) Color.White else Color.White.copy(alpha = .86f)), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (on) Box(Modifier.size(8.dp).clip(CircleShape).background(hc))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+    BackHandler { if (menu) menu = false else onBack() }
 }
 
 
@@ -212,9 +234,40 @@ private fun exampleBiz(hubId: String, catId: String, cat: String, tag: String): 
     val areas = listOf("Ntinda", "Kololo", "Bugolobi", "Nakawa", "Kansanga", "Muyenga", "Mengo", "Wandegeya", "Naalya", "Kisaasi")
     val pre = listOf("Sunrise", "Golden", "Pearl", "Lakeview", "Savannah", "Crested")
     var h = (catId.hashCode() and 0x7fffffff)
-    return (0 until 3).map { k ->
+    return (0 until 4).map { k ->
         h = (h * 31 + 7 + k) and 0x7fffffff
         val area = areas[h % areas.size]; val name = pre[(h / 7) % pre.size] + " " + cat
         Biz("{}", "ex-$catId-$k", hubId, catId, name, tag, area, area, "Kampala", "", "", null, null, emptyList(), emptyList(), false, "")
+    }
+}
+
+/** a tint per category: hue walks the colour wheel in golden-angle steps, so neighbours on the dial never look alike */
+private fun catTint(id: String, hub: String): Color {
+    val n = id.substringAfter("-C", "0").toIntOrNull() ?: (id.hashCode() and 0xff)
+    val h = ((n * 137.5f) + (hub.removePrefix("H").toIntOrNull() ?: 0) * 31f) % 360f
+    return Color(android.graphics.Color.HSVToColor(floatArrayOf(h, .55f, .95f)))
+}
+
+@Composable
+private fun BizPair(pr: List<Biz>, accent: Color, tint: Color, onOpen: (Biz?) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(16.dp, 6.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        pr.forEach { b -> BizTile(b, tint, Modifier.weight(1f).fillMaxHeight()) { onOpen(if (b.id.startsWith("ex-")) null else b) } }
+        if (pr.size == 1) Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun BizTile(b: Biz, tint: Color, modifier: Modifier, onOpen: () -> Unit) {
+    val c = LocalWano.current; val shape = RoundedCornerShape(22.dp)
+    Column(modifier.clip(shape).background(c.surface).border(1.dp, tint.copy(alpha = .28f), shape).clickable { onOpen() }) {
+        Box(Modifier.fillMaxWidth().height(92.dp).background(Brush.linearGradient(listOf(tint.copy(alpha = .62f), tint.copy(alpha = .16f)))), contentAlignment = Alignment.Center) {
+            val u = Api.mediaUrl(b.logo)
+            if (u != null) AsyncImage(u, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Text(b.name.take(1).uppercase(), style = t(44, 900, Color.White.copy(alpha = .85f)))
+        }
+        Column(Modifier.padding(12.dp, 9.dp, 12.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(b.name, style = t(14, 800, c.text), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(b.where, style = t(11, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (b.verified) Text("Verified", style = t(11, 700, tint), maxLines = 1)
+        }
     }
 }

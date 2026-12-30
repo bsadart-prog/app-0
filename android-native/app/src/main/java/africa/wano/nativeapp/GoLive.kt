@@ -265,7 +265,7 @@ internal class GoLive(val greetName: String?) {
     /* ---- tree surgery: the compiled web screen, edited in place ---- */
     var dlH by mutableFloatStateOf(0f)
 
-    private fun Node.cp(x: Float = this.x, y: Float = this.y, h: Float = this.h, w: Float = this.w, bg: List<Bg> = this.bg, bd: Pair<Float, Color>? = this.bd, tx: Tx? = this.tx, ch: List<Node> = this.ch, svg: Svg? = this.svg, r: FloatArray? = this.r, img: String? = this.img, eid: String? = this.eid) =
+    private fun Node.cp(x: Float = this.x, y: Float = this.y, h: Float = this.h, w: Float = this.w, bg: List<Bg> = this.bg, bd: Pair<Float, Color>? = this.bd, tx: Tx? = this.tx, ch: List<Node> = this.ch, svg: Svg? = this.svg, r: FloatArray? = this.r, img: String? = this.img, eid: String? = this.eid, act: Act? = this.act) =
         Node(id, x, y, w, h, o, fixed, fromBottom, r, bg, bd, sh, clip, hs, act, svg, img, bgImg, cv, tx, ch, eid, an, ell, rot)
     private fun shiftY(n: Node, dy: Float): Node = n.cp(y = n.y + dy, ch = n.ch.map { shiftY(it, dy) })
     private fun shiftX(n: Node, dx: Float): Node = n.cp(x = n.x + dx, ch = n.ch.map { shiftX(it, dx) })
@@ -279,19 +279,24 @@ internal class GoLive(val greetName: String?) {
     private fun findChipRow(n: Node): Node? { if (n.ch.size == 3 && n.ch.map { allTx(it) } == listOf("tow", "roadside help", "medical")) return n; for (c in n.ch) findChipRow(c)?.let { return it }; return null }
     private fun swapNode(n: Node, id: Int, r: Node): Node = if (n.id == id) r else n.cp(ch = n.ch.map { swapNode(it, id, r) })
     /** four icon buttons in ONE glass strip (tow, ambulance, roadside assist, fire): the same family as the GoBoda/GoCab/GoHitch strip */
-    private fun emgBuild(n: Node, th: Float): Node {
+    private fun emgBuild(n: Node, th0: Float): Node {
         val ink = firstTx(n)?.tx?.c ?: Color.White
         val names = listOf("GoTow", "GoMed", "GoAssist", "GoFire"); val arts = listOf("gotow", "gomed", "goassistroad", "gofire")
         val hrefs = listOf("../GoEmergency/GE-005-x.html", "../GoEmergency/GE-076-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
+        val titleH = 30f; val th = th0 + titleH
         val pad = 8f; val tw = (n.w - pad * 2) / 4f
         val items = (0..3).map { k ->
-            val x0 = n.x + pad + k * tw
-            val pic = imgNode(930000 + k * 3, x0 + (tw - 50f) / 2f, n.y + 9f, 50f, 50f, 1f, "asset:goico/" + arts[k])
-            val lab = txtNode(930001 + k * 3, x0, n.y + 62f, tw, 18f, Tx(names[k], 12.5f, 800, ink, 0f, false, false))
-            Node(930002 + k * 3, x0, n.y + 4f, tw, th - 8f, 1f, false, false, floatArrayOf(26f, 26f, 26f, 26f), emptyList(), null, emptyList(), false, null, Act(hrefs[k], null, names[k]), null, null, null, null, null, listOf(pic, lab), null)
+            val x0 = n.x + pad + k * tw; val a = Act(hrefs[k], null, names[k])
+            val pic = imgNode(930000 + k * 3, x0 + (tw - 50f) / 2f, n.y + titleH + 9f, 50f, 50f, 1f, "asset:goico/" + arts[k]).cp(act = a)
+            val lab = txtNode(930001 + k * 3, x0, n.y + titleH + 62f, tw, 18f, Tx(names[k], 12.5f, 800, ink, 0f, false, false)).cp(act = a)
+            Node(930002 + k * 3, x0, n.y + titleH, tw, th0 - 6f, 1f, false, false, floatArrayOf(26f, 26f, 26f, 26f), emptyList(), null, emptyList(), false, null, a, null, null, null, null, null, listOf(pic, lab), null)
         }
-        return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, items, null)
+        val ttl = txtNode(930120, n.x + 18f, n.y + 8f, n.w - 36f, 20f, Tx("GoEmergency", 15f, 800, ink, 0f, false, false))
+        return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, listOf(ttl) + items, null)
     }
+    private fun findEmg(n: Node): Node? { if (n.ch.size == 3 && n.ch.map { allTx(it) } == listOf("tow", "roadside help", "medical")) return n; if (isEmgGrid(n)) return n; for (c in n.ch) findEmg(c)?.let { return it }; return null }
+    private fun findEmgCard(n: Node): Node? { for (c in n.ch) findEmgCard(c)?.let { return it }; return if (n.act != null && allTx(n).contains("breakdown, accident or medical")) n else null }
+    private fun dropId(n: Node, id: Int): Node = n.cp(ch = n.ch.filter { it.id != id }.map { dropId(it, id) })
     private fun ctxToday(n: Node): Node {
         val cp = ctxCopy() ?: return n
         val lines = ArrayList<Node>(); txNodes(n, lines)
@@ -357,7 +362,13 @@ internal class GoLive(val greetName: String?) {
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
-        findChipRow(root)?.let { r0 -> val nr = emgBuild(r0, 92f); root = reflow(root, r0.y + r0.h, nr.h - r0.h); root = swapNode(root, r0.id, nr) }
+        var emgDelta = 0f
+        findEmg(root)?.let { r0 ->
+            val card = findEmgCard(root)   // the red row card above the strip is redundant: the strip itself carries the GoEmergency name
+            if (card != null && card.y < r0.y) { val dy = -(r0.y - card.y); root = reflow(root, r0.y - .5f, dy); emgDelta += dy; root = dropId(root, card.id) }
+            val r1 = findEmg(root) ?: r0
+            val nr = emgBuild(r1, 92f); root = reflow(root, r1.y + r1.h, nr.h - r1.h); emgDelta += nr.h - r1.h; root = swapNode(root, r1.id, nr)
+        }
         var row0 = rowFor(root)?.takeIf { it.h > 0f }
         if (row0 != null) root = reflow(root, row0.y + row0.h, DIAL_X)
         else if (mode == 0) { // the compiled page holds no vehicle row for GoBoda: the three bikes get one made here, under the tabs
@@ -397,7 +408,6 @@ internal class GoLive(val greetName: String?) {
                 }
             }
             if (n.eid == "ghCtx") return ctxToday(n)
-            if (isEmgGrid(n)) return emgBuild(n, 92f)
             if (n.eid == "ghBar") return n.cp(ch = n.ch.map { shiftX(it, -barX) })
             if (n.ch.any { it.eid == "ghAmt" }) {
                 val a = n.ch.first { it.eid == "ghAmt" }; val at = firstTx(a)?.tx; val txt = fare()
@@ -417,7 +427,7 @@ internal class GoLive(val greetName: String?) {
             return n.cp(ch = n.ch.map { mod(it) })
         }
         val r2 = mod(root)
-        return Spec(sp.w, sp.vh, sp.h + extra, sp.bg, r2, sp.tkY, sp.tkH, sp.ac)
+        return Spec(sp.w, sp.vh, sp.h + extra + emgDelta + 110f, sp.bg, r2, sp.tkY, sp.tkH, sp.ac)
     }
     fun barMax(sp: Spec): Float { val b = findEid(sp.root, "ghBar") ?: return 0f; val end = b.ch.maxOfOrNull { it.x + it.w } ?: return 0f; return (end - (b.x + b.w)).coerceAtLeast(0f) }
     fun mcOf(): Long = when (mode) { 0 -> 0xFFFF7A59; 1 -> 0xFFFFB84C; else -> 0xFF2DD6C1 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -68,14 +69,18 @@ fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
     var kSeen by remember { mutableStateOf(false) }
     LaunchedEffect(st.currentPage) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }   // a click for each card that lands in front
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val pad = ((maxWidth - 276.dp) / 2).coerceAtLeast(16.dp)
+        val cw = 206.dp; val pad = ((maxWidth - cw) / 2).coerceAtLeast(16.dp)
         val den = androidx.compose.ui.platform.LocalDensity.current
         Column(Modifier.fillMaxSize()) {
-            HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSpacing = 10.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
-                val off = abs((st.currentPage - p) + st.currentPageOffsetFraction).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxSize().graphicsLayer { val k = 1f - .12f * off; scaleX = k; scaleY = k; alpha = 1f - .5f * off }
+            // portrait cards fan out: the hero card stands taller in the centre, its neighbours tilt back, shrink and soften
+            HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSize = androidx.compose.foundation.pager.PageSize.Fixed(cw), pageSpacing = (-46).dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
+                val raw = (st.currentPage - p) + st.currentPageOffsetFraction
+                val off = abs(raw).coerceIn(0f, 2f)
+                Box(Modifier.zIndex(3f - off).fillMaxWidth().height(286.dp)
+                    .graphicsLayer { val sc = 1f - .17f * off; scaleX = sc; scaleY = sc; rotationZ = -raw * 7f; translationY = off * off * 10f * density; alpha = 1f - .28f * off.coerceAtMost(1f); shadowElevation = 26f * (1f - off.coerceAtMost(1f)); shape = RoundedCornerShape(28.dp); clip = false }
+                    .then(if (off > .04f) Modifier.blur((3.2f * off.coerceAtMost(1.4f)).dp) else Modifier)
                     .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(den.density * 1.2f, den.fontScale)) { KitFace(cards[p], acc, Modifier.fillMaxSize().padding(vertical = 6.dp), true) }
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(den.density * .9f, den.fontScale)) { KitFace(cards[p], acc, Modifier.fillMaxSize(), true) }
                 }
             }
             Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

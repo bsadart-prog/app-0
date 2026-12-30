@@ -286,11 +286,14 @@ internal class GoLive(val greetName: String?) {
         val hrefs = listOf("../GoEmergency/GE-005-x.html", "../GoEmergency/GE-076-x.html", "../GoEmergency/GE-016-x.html", "../GoEmergency/GE-003-x.html?m=fire")
         val titleH = 30f; val th = th0 + titleH
         val pad = 8f; val tw = (n.w - pad * 2) / 4f
+        val tints = listOf(Color(0xFFFFB020), Color(0xFFFF4D5E), Color(0xFFFF8A3D), Color(0xFFFF3B30))
         val items = (0..3).map { k ->
-            val x0 = n.x + pad + k * tw; val a = Act(hrefs[k], null, names[k])
-            val pic = imgNode(930000 + k * 3, x0 + (tw - 50f) / 2f, n.y + titleH + 9f, 50f, 50f, 1f, "asset:goico/" + arts[k]).cp(act = a)
-            val lab = txtNode(930001 + k * 3, x0, n.y + titleH + 62f, tw, 18f, Tx(names[k], fs, fw, ink, fls, false, false)).cp(act = a)
-            Node(930002 + k * 3, x0, n.y + titleH, tw, th0 - 6f, 1f, false, false, floatArrayOf(26f, 26f, 26f, 26f), emptyList(), null, emptyList(), false, null, a, null, null, null, null, null, listOf(pic, lab), null)
+            val x0 = n.x + pad + k * tw; val a = Act(hrefs[k], null, names[k]); val tc = tints[k]
+            val glow = Node(930200 + k, x0 + (tw - 62f) / 2f, n.y + titleH + 7f, 62f, 62f, 1f, false, false, floatArrayOf(31f, 31f, 31f, 31f), listOf(Bg('c', Color(0xFF3A2321), 1f, 0f, 0f, 0f, emptyList())), Pair(1f, tc.copy(alpha = .55f)), emptyList(), false, null, a, null, null, null, null, null, emptyList(), null)
+            val pic = imgNode(930000 + k * 3, x0 + (tw - 48f) / 2f, n.y + titleH + 14f, 48f, 48f, 1f, "asset:goico/" + arts[k]).cp(act = a)
+            val est = names[k].length * fs * .56f   // label centred under its own vehicle
+            val lab = txtNode(930001 + k * 3, x0 + (tw - est) / 2f, n.y + titleH + 72f, est + 6f, 18f, Tx(names[k], fs, fw, ink, fls, false, false)).cp(act = a)
+            Node(930002 + k * 3, x0 + 2f, n.y + titleH, tw - 4f, th0 - 6f, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFF3A2321), 1f, 0f, 0f, 0f, emptyList())), Pair(1f, tc.copy(alpha = .38f)), emptyList(), false, null, a, null, null, null, null, null, listOf(glow, pic, lab), null)
         }
         val ttl = txtNode(930120, n.x + 18f, n.y + 8f, n.w - 36f, 20f, Tx("GoEmergency", fs + 1f, fw, ink, fls, false, false))
         return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, listOf(ttl) + items, null)

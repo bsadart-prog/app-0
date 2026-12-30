@@ -133,8 +133,8 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
             }
             val sl = slides.takeIf { it.isNotEmpty() }?.get(wi % slides.size)
-            androidx.compose.animation.AnimatedContent(sl, Modifier.align(Alignment.BottomStart).padding(18.dp, 0.dp, 18.dp, rowDp * 3 + 26.dp), transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(450)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300))) }, label = "bill") { s ->
-                if (s != null) Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            androidx.compose.animation.AnimatedContent(sl, Modifier.align(Alignment.BottomStart).padding(14.dp, 0.dp, 14.dp, rowDp * 3 + 26.dp), transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(450)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300))) }, label = "bill") { s ->
+                if (s != null) Column(Modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = .46f)).padding(14.dp, 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     if (s.tag.isNotBlank()) Text(s.tag.uppercase(), style = t(10, 700, Color.White.copy(alpha = .85f), 1.4))
                     Text(s.title, style = t(21, 800, Color.White), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (s.sub.isNotBlank()) Text(s.sub, style = t(12, 400, Color.White.copy(alpha = .9f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -199,7 +199,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
                 Text("All tools", style = t(13, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(14.dp, 9.dp))
             } }
-            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(404.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(322.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
             val l = list
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }

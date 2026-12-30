@@ -47,15 +47,21 @@ internal val TRAILER_CUTS = listOf(
     Cut("story/s45", "HOOPS", 0.5f, 0.62f), Cut("story/s47", "BEACH", 0.6f, 0.6f), Cut("story/s48", "RALLY", 0.55f, 0.72f),
     Cut("story/s28", "", 0.5f, 0.55f))
 private const val PHONE_AT = 33
+private val GRADES = listOf(Color(0xFF14C8B0), Color(0xFFFFA860), Color(0xFFE0478C), Color(0xFF4A7BFF), Color(0xFF7BDC5A), Color(0xFFFF6B5A))
 /** where the blank phone's screen sits inside its picture (fractions of width and height) */
 private const val SCR_X0 = .298f; private const val SCR_X1 = .693f; private const val SCR_Y0 = .333f; private const val SCR_Y1 = .826f
 
-/** The timeline: cuts flip like a deck of cards (about 6 a second at the start, 14 at the end), the logo gets a tiny pause after the 8th, 17th and 27th, then the phone holds half a second. */
+/** The timeline: cuts flip like a deck of cards (about 4 a second at the start of each run, 16 at the end of it; the logo gets a pause after the 8th, 17th and 27th, and each run starts slow again, then the phone holds half a second. */
 private class Beat(val kind: Int, val ci: Int, val dur: Float)   // kind 0 = cut, 1 = logo pause, 2 = phone
 private val LOGO_PAUSE_AFTER = setOf(8, 17, 27)
 private val BEATS: List<Beat> = ArrayList<Beat>().also { l ->
     val n = PHONE_AT
-    for (k in 0 until n) { val q = k / (n - 1f); l.add(Beat(0, k, .06f + .24f * Math.pow((1f - q).toDouble(), 1.7).toFloat())); if ((k + 1) in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .55f)) }
+    // every run of cuts starts unhurried and sprints (about .26 s down to .06 s a cut), then drops into the logo pause; the next run starts slow again
+    val cuts = LOGO_PAUSE_AFTER.sorted() + n
+    var from = 0
+    for (end in cuts) { val len = end - from
+        for (j in 0 until len) { val q = if (len > 1) j / (len - 1f) else 1f; l.add(Beat(0, from + j, .06f + .21f * Math.pow((1f - q).toDouble(), 1.6).toFloat())) }
+        if (end in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .55f)); from = end }
     l.add(Beat(2, PHONE_AT, .5f))
 }
 private val BEAT_AT = FloatArray(BEATS.size + 1).also { a -> for (k in BEATS.indices) a[k + 1] = a[k] + BEATS[k].dur }
@@ -166,7 +172,17 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                         drawRect(Brush.horizontalGradient(listOf(INK.copy(alpha = .95f), Color.Transparent), startX = px - 6f, endX = px + pw * .35f), Offset(px - 6f, y), Size(pw * .35f + 6f, h))
                     }
                 }
-                drawRect(if (k % 2 == 0) TEAL.copy(alpha = .07f) else Color(0xFFFFA860).copy(alpha = .07f), Offset(x, y), Size(w, h))   // a cool or warm grade, alternating
+                // each picture gets its own look: a grade colour, and one of six treatments (iris, side wipe, drawn frame, light sweep, slat flash, corner marks)
+                val gr = GRADES[k % GRADES.size]; drawRect(gr.copy(alpha = .15f), Offset(x, y), Size(w, h))
+                when (k % 6) {
+                    0 -> if (lt < .5f) { val o = ease(lt / .5f); val r = max(w, h) * .75f * o; drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .9f)), Offset(x + w / 2, y + h * .45f), max(r, 1f) * 1.02f, androidx.compose.ui.graphics.TileMode.Clamp), Offset(x, y), Size(w, h)) }
+                    1 -> if (lt < .4f) { val o = 1f - ease(lt / .4f); drawRect(INK, Offset(x, y), Size(w * o, h)) }
+                    2 -> { val e = ease(lt * 2.2f); drawRect(Color.White.copy(alpha = .55f * (1f - e)), Offset(x + 14f, y + 14f), Size(w - 28f, h - 28f), style = Stroke(2.5f)) }
+                    3 -> if (lt < .6f) { val sx1 = x - w * .3f + ease(lt / .6f) * w * 1.6f; drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .3f * (1f - lt / .6f)), Color.Transparent), startX = sx1, endX = sx1 + w * .3f), Offset(sx1, y), Size(w * .3f, h)) }
+                    4 -> if (lt < .3f) { val on = (lt * 40f).toInt() % 2 == 0; if (on) for (i in 0..8) drawRect(gr.copy(alpha = .35f), Offset(x, y + i * h / 9f), Size(w, h / 18f)) }
+                    else -> { val a2 = .8f * (1f - ease(lt * 1.6f)); val L = w * .09f; for (cx in listOf(x + 16f, x + w - 16f)) for (cy in listOf(y + 16f, y + h - 16f)) { val sx2 = if (cx < x + w / 2) 1f else -1f; val sy2 = if (cy < y + h / 2) 1f else -1f
+                        drawLine(Color.White.copy(alpha = a2), Offset(cx, cy), Offset(cx + sx2 * L, cy), 3f); drawLine(Color.White.copy(alpha = a2), Offset(cx, cy), Offset(cx, cy + sy2 * L), 3f) } }
+                }
                 drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .78f)), Offset(x + w / 2f, y + h * .45f), max(w, h) * .68f), Offset(x, y), Size(w, h))   // vignette
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, INK.copy(alpha = .86f)), startY = y + h * .35f, endY = y + h), Offset(x, y + h * .35f), Size(w, h * .65f))
                 if (k % 3 == 1 && lt < .45f) {   // blinds: five dark slats close open

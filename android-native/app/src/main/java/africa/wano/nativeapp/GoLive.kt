@@ -157,8 +157,19 @@ internal object Geo {
             val c5 = (if (a.ap) 1 else 0) - (if (b.ap) 1 else 0); if (c5 != 0) return@Comparator c5
             a.dk.compareTo(b.dk) })
         val seen = HashSet<String>(); val r = ArrayList<GeoE>()
-        for (e in out) { if (r.size >= 8) break; val key = e.n.lowercase() + "|" + e.d + "|" + e.k + "|" + (e.la * 500).roundToInt() + "|" + (e.lo * 500).roundToInt(); if (seen.add(key)) r.add(e) }
-        return r
+        for (e in out) { if (r.size >= 80) break; val key = e.n.lowercase() + "|" + e.d + "|" + e.k + "|" + (e.la * 500).roundToInt() + "|" + (e.lo * 500).roundToInt(); if (seen.add(key)) r.add(e) }
+        return mix(r, 8)
+    }
+
+    /** 0 district, 1 parish, 2 sub-county or town council, 3 village, 4 named place */
+    fun typ(e: GeoE): Int = if (e.pl) 4 else if (e.dist) 0 else if (e.k == 2) 2 else if (e.k == 1) 1 else 3
+    /** The list is already ranked by wording and nearness. Keep that order, but never let one kind crowd out the rest: the best match of each kind that has one gets a seat first, the remaining seats go in rank order. */
+    fun mix(ranked: List<GeoE>, n: Int): List<GeoE> {
+        if (ranked.size <= n) return ranked
+        val pick = LinkedHashSet<GeoE>(); val seenT = HashSet<Int>()
+        for (e in ranked) { if (pick.size >= 5) break; if ((e.s <= 3 || e.pl) && seenT.add(typ(e))) pick.add(e) }
+        for (e in ranked) { if (pick.size >= n) break; pick.add(e) }
+        return ranked.filter { it in pick }
     }
 
     /** the second line is only where it is (the district); what KIND of result it is shows as a small coloured dot, never as words like Village or Place */
@@ -296,7 +307,7 @@ internal class GoLive(val greetName: String?) {
             Node(930002 + k * 3, x0 + 2f, n.y + titleH, tw - 4f, th0 - 6f, 1f, false, false, floatArrayOf(22f, 22f, 22f, 22f), listOf(Bg('c', Color(0xFF3A2321), 1f, 0f, 0f, 0f, emptyList())), Pair(1f, tc.copy(alpha = .38f)), emptyList(), false, null, a, null, null, null, null, null, listOf(glow, pic, lab), null)
         }
         val ttl = txtNode(930120, n.x + 18f, n.y + 8f, n.w - 36f, 20f, Tx("GoEmergency", fs + 1f, fw, ink, fls, false, false))
-        return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, listOf(ttl) + items, null)
+        return Node(930100, n.x, n.y, n.w, th, 1f, false, false, floatArrayOf(34f, 34f, 34f, 34f), listOf(Bg('c', Color(0xFF2B1B19), 1f, 0f, 0f, 0f, emptyList())), Pair(1.2f, Color(0xFF8A4036)), emptyList(), false, null, null, null, null, null, null, null, emptyList(), "goEmg")   // the frame only: the four vehicles are drawn natively over it (GoEmStrip)
     }
     private fun findEmg(n: Node): Node? { if (n.ch.size == 3 && n.ch.map { allTx(it) } == listOf("tow", "roadside help", "medical")) return n; if (isEmgGrid(n)) return n; for (c in n.ch) findEmg(c)?.let { return it }; return null }
     private fun findEmgCard(n: Node): Node? { for (c in n.ch) findEmgCard(c)?.let { return it }; return if (n.act != null && allTx(n).contains("breakdown, accident or medical")) n else null }
@@ -484,7 +495,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         if (Geo.idx == null) { live.sug = emptyList(); live.dlNote = "Loading places"; return@LaunchedEffect }
         var r = if (qq.length < 2 || (withMine && (qq == live.gpsName))) emptyList() else { if (srv == null) delay(90); withContext(Dispatchers.Default) { Geo.search(qq, live.gpsLa, live.gpsLo) } }
         val sv = srv?.takeIf { it.first == Geo.nz(qq) }?.second
-        if (sv != null && sv.isNotEmpty()) r = (sv + r.filter { e -> sv.none { x -> Geo.nz(x.n) == Geo.nz(e.n) && abs(x.la - e.la) < .002 } }).take(8)
+        if (sv != null && sv.isNotEmpty()) r = Geo.mix(sv.take(3) + sv.drop(3) + r.filter { e -> sv.none { x -> Geo.nz(x.n) == Geo.nz(e.n) && abs(x.la - e.la) < .002 } }, 8)
         // "shell kawempe": the name is unknown but its area is
         val g = if (qq.length >= 3 && (sv == null || sv.isEmpty()) && r.none { it.s in 0..2 }) withContext(Dispatchers.Default) { Geo.areaGuess(qq, live.gpsLa, live.gpsLo) } else null
         val gk = g?.let { Geo.nz(it.n) + "|" + it.la.toString().take(7) + "," + it.lo.toString().take(7) }

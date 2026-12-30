@@ -338,6 +338,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         }
                     }
                     if (live != null) GoFields(live, sp, s, c.dark) { onMap() }
+                    if (live != null) GoEmStrip(sp, s, onLink)
                     if (kitNat != null && live == null) findEid(sp.root, "hbKit")?.let { kn ->
                         val dn = findEid(sp.root, "hbDots"); val bot = maxOf(kn.y + kn.h, (dn?.let { it.y + it.h } ?: 0f)) + 6f
                         Box(Modifier.absoluteOffset { androidx.compose.ui.unit.IntOffset(0, (kn.y * s).roundToInt()) }.width(with(d) { (sp.w * s).toDp() }).height(with(d) { ((bot - kn.y) * s).toDp() })) {

@@ -221,7 +221,7 @@ fun App() {
         } }
         sport?.let { sp -> SportsScreen(sp) { sport = null } }
         faithPage?.let { k -> FaithPageScreen(k, { faithPage = null }, { r -> room = r }, { val keys = listOf("islam", "catholic", "anglican", "pentecostal", "sda", "baptist", "presbyterian", "methodist", "salvation-army", "lutheran", "jehovahs-witnesses", "orthodox", "bahai", "hindu", "jewish-abayudaya", "traditional"); val fk = faithPage; val i = keys.indexOf(fk); val hub13 = hubList.firstOrNull { it.id == "H13" }
-                if (i >= 0 && hub13 != null) { faithPage = null; push(Dest.DCat(hub13, "H13-C%02d".format(i + 1), "Near you")) } else android.widget.Toast.makeText(ctx, "Could not open this page", android.widget.Toast.LENGTH_SHORT).show() }) }
+                if (i >= 0 && hub13 != null) { faithPage = null; hubOpen = null; faith = false; push(Dest.DCat(hub13, "H13-C%02d".format(i + 1), "Near you")) } else android.widget.Toast.makeText(ctx, "Could not open this page", android.widget.Toast.LENGTH_SHORT).show() }) }
         trivia?.let { k -> TriviaPage(k, { trivia = null }, { trivia = null; chats = true }) }
         if (startRoom) RoomStartScreen { startRoom = false }
         if (chats) ChatsHome({ r -> room = r }, { chats = false })

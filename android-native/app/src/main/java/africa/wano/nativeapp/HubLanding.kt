@@ -1,6 +1,7 @@
 package africa.wano.nativeapp
 
 import coil.compose.AsyncImage
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.focus.focusRequester
 import androidx.activity.compose.BackHandler

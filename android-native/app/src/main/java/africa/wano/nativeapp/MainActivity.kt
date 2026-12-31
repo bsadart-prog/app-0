@@ -185,7 +185,7 @@ fun App() {
                     a.label.equals("Advertise", true) -> adv = true
                     a.label.equals("Go", true) -> goOpen = !goOpen
                     a.label.equals("Profile", true) || a.label.equals("Account", true) -> profile = true
-                    else -> android.widget.Toast.makeText(ctx, "This opens in the next build", android.widget.Toast.LENGTH_SHORT).show()
+                    else -> { val cd = findCategoryDest(ctx, hubList, a.label); if (cd != null) push(cd) else search = true }
                 }
             }
         }

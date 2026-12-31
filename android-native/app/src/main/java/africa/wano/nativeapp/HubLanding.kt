@@ -66,6 +66,20 @@ private fun loadHubDef(ctx: android.content.Context, id: String): HDef? = try {
     out
 } catch (e: Exception) { null }
 
+/** A tapped label on the main landing (a category, a type) opens that category's own screen. Matches the bundled hub definitions by name, ignoring case and '&' versus 'and'. */
+fun findCategoryDest(ctx: android.content.Context, hubs: List<Hub>, label: String): Dest.DCat? = try {
+    fun nz(x: String) = x.lowercase().replace("&", "and").replace(Regex("[^a-z0-9]+"), " ").trim()
+    val want = nz(label); var out: Dest.DCat? = null
+    if (want.isNotEmpty()) {
+        val a = JSONArray(ctx.assets.open("hubdef.json").bufferedReader().use { it.readText() })
+        loop@ for (i in 0 until a.length()) { val o = a.getJSONObject(i); val hub = hubs.firstOrNull { it.id == o.getString("id") } ?: continue
+            val gs = o.getJSONArray("groups")
+            for (g in 0 until gs.length()) { val cs = gs.getJSONObject(g).getJSONArray("cats")
+                for (k in 0 until cs.length()) { val c = cs.getJSONObject(k); if (nz(c.getString("name")) == want) { out = Dest.DCat(hub, c.getString("id"), c.getString("name")); break@loop } } } }
+    }
+    out
+} catch (e: Exception) { null }
+
 /** the hubs this native landing serves: the twelve business hubs. Faith, Sports, Affairs and Trivia have their own native screens; the listing-style hubs follow. */
 fun nativeHubLanding(hubId: String) = hubId.removePrefix("H").toIntOrNull()?.let { it in 1..12 } == true
 

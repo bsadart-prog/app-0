@@ -190,7 +190,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
                         }
                     }
                 }
-                else -> { Text("This opens in the next build", style = t(14, 500, c.muted), modifier = Modifier.padding(top = 10.dp)); Go("Done") { onClose() } }
+                else -> { LaunchedEffect(Unit) { onClose() } }
             }
         }
     }

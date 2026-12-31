@@ -199,7 +199,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
                 Text("All tools", style = t(13, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(14.dp, 9.dp))
             } }
-            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(322.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(214.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
             val l = list
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }

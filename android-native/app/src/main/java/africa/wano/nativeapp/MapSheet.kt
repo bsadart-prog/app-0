@@ -72,7 +72,8 @@ private enum class Sh { Choose, Search, Match, Ride, Pay, Rate }
 
 private class Who(val n: String, val i: String, val veh: String, val plate: String, val pin: String?)
 
-private val RIDE_MSG = mapOf("offline" to "No connection. Your request was not sent.", "too_far" to "That is too far for this ride. Pick a closer drop-off.", "too_close" to "That is too close to ride. Pick a drop-off further away.", "rate_limited" to "Too many requests. Wait a few minutes and try again.", "bad_places" to "We could not read the pickup or drop-off. Pick them again.", "phone_needed" to "Add your phone number in your account first, so your rider can reach you.")
+private const val RIDE_MAX_KM = 40f
+private val RIDE_MSG = mapOf("offline" to "No connection. Your request was not sent.", "too_far" to "Rides run up to 40 km. Pick a drop-off closer than that, or choose a bus or a charter for a longer trip.", "too_close" to "That is too close to ride. Pick a drop-off further away.", "rate_limited" to "Too many requests. Wait a few minutes and try again.", "bad_places" to "We could not read the pickup or drop-off. Pick them again.", "phone_needed" to "Add your phone number in your account first, so your rider can reach you.")
 
 /** the web's km(): straight line times 1.35 for the roads */
 private fun hv(a: Double, b: Double, c: Double, d: Double): Double { val r = Math.PI / 180; val x = (c - a) * r; val y = (d - b) * r; val h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2); return 12742 * Math.asin(Math.sqrt(h)) * 1.35 }
@@ -197,6 +198,8 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     var lastTrip by remember { mutableStateOf<String?>(null) }
     var lastSt by remember { mutableStateOf("") }; var total by remember { mutableFloatStateOf(0f) }
     var err by remember { mutableStateOf<String?>(null) }
+    // a message about an earlier drop-off or ride type must not outlive it
+    LaunchedEffect(to.la, to.lo, live.mode) { err = null }
     var who by remember { mutableStateOf(Who("Your rider", "R", "", "", null)) }
     var etaMin by remember { mutableIntStateOf(4) }
     var atPickup by remember { mutableStateOf(false) }
@@ -240,6 +243,7 @@ internal fun MapSheet(live: GoLive, dark: Boolean, onOpen: (String, String) -> U
     }
     fun confirm() {
         err = null
+        if (live.mode != 2 && dist > RIDE_MAX_KM) { err = RIDE_MSG["too_far"]; return }
         if (live.mode == 2) { browse = true; return }
         if (Auth.token.isNullOrBlank()) { err = "Sign in first, then tap Confirm ride again."; return }
         val mode = if (live.mode == 1) "cab" else "boda"; tripMode = mode; total = 0f; lastSt = ""

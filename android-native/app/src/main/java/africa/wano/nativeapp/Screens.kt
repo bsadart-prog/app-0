@@ -136,14 +136,16 @@ fun CategoryScreen(d: Dest.DCat, onOpen: (Biz) -> Unit, onList: () -> Unit, onBa
     LaunchedEffect(d, tick) { val r = loadList(d.hub.id, d.catId); list = r; failed = r == null; hubAll = if (r != null && r.isEmpty() && d.catId.isNotBlank()) loadList(d.hub.id, "") else null }
     if (form) { BizFormScreen(d.hub.id, d.hub.name, d.catId, d.name, accent) { added -> form = false; if (added) { list = null; tick++ } }; return }
     val canList = d.catId.isNotBlank()
+    val fk = remember(d) { faithKeyOf(d) }
+    val fAcc = remember(fk) { if (fk != null) try { val p = org.json.JSONObject(ctx.assets.open("faith.json").bufferedReader().use { it.readText() }).getJSONObject(fk).getString("rgb").split(",").map { it.trim().toInt() }; Color(p[0], p[1], p[2]) } catch (e: Exception) { accent } else accent }
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Top(d.name, d.hub.name, accent, onBack)
+        if (fk == null) Top(d.name, d.hub.name, accent, onBack)
         val l = list
         LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 130.dp)) {
-            item { CatHero(d.hub.id, d.catId, d.name, def?.tag ?: "", accent) }
+            if (fk != null) item { FaithHero(fk, onBack) } else item { CatHero(d.hub.id, d.catId, d.name, def?.tag ?: "", accent) }
             if (def != null) {
-                if (def.pro.isNotEmpty()) item { CatPromises(def.pro, accent) }
-                if (def.look.isNotEmpty()) item { CatLooking(def.look, accent) { sc.launch { ls.animateScrollToItem(4) } } }
+                if (def.pro.isNotEmpty()) item { CatPromises(def.pro, fAcc) }
+                if (def.look.isNotEmpty()) item { if (fk != null) FaithLooking(fk, def.look) { sc.launch { ls.animateScrollToItem(4) } } else CatLooking(def.look, accent) { sc.launch { ls.animateScrollToItem(4) } } }
                 item { CatRelated(def.rel, accent) { id, name -> onCat(Dest.DCat(d.hub, id, name)) } }
             }
             item { Text(if (l != null && l.isNotEmpty()) "Listed near you" else "Listed here", style = t(17, 800, c.text), modifier = Modifier.padding(20.dp, 24.dp, 20.dp, 6.dp)) }

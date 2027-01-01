@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -69,18 +70,25 @@ fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
     var kSeen by remember { mutableStateOf(false) }
     LaunchedEffect(st.currentPage) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }   // a click for each card that lands in front
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cw = 132.dp; val pad = ((maxWidth - cw) / 2).coerceAtLeast(16.dp)
+        val cw = 76.dp; val pad = ((maxWidth - cw) / 2).coerceAtLeast(8.dp)
         val den = androidx.compose.ui.platform.LocalDensity.current
         Column(Modifier.fillMaxSize()) {
-            // portrait cards fan out: the hero card stands taller in the centre, its neighbours tilt back, shrink and soften
-            HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSize = androidx.compose.foundation.pager.PageSize.Fixed(cw), pageSpacing = 8.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
+            // five cards in view: the one in front is the tallest, each step out is a fixed step smaller. No blur, no tilt. The front card has a neon white edge, the rest a full even outline.
+            HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSize = androidx.compose.foundation.pager.PageSize.Fixed(cw), pageSpacing = 4.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
                 val raw = (st.currentPage - p) + st.currentPageOffsetFraction
                 val off = abs(raw).coerceIn(0f, 2f)
-                Box(Modifier.zIndex(3f - off).fillMaxWidth().height(190.dp)
-                    .graphicsLayer { val sc = 1f - .13f * off; scaleX = sc; scaleY = sc; rotationZ = 0f; translationY = 0f; alpha = 1f - .28f * off.coerceAtMost(1f); shadowElevation = 26f * (1f - off.coerceAtMost(1f)); shape = RoundedCornerShape(28.dp); clip = false }
-                    .then(if (off > .04f) Modifier.blur((3.2f * off.coerceAtMost(1.4f)).dp) else Modifier)
-                    .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(den.density * .6f, den.fontScale * .9f)) { KitFace(cards[p], acc, Modifier.fillMaxSize(), true) }
+                val front = (1f - off).coerceIn(0f, 1f)
+                val sc = .72f - .18f * off.coerceAtMost(1f) - .18f * (off - 1f).coerceAtLeast(0f)
+                val push = with(den) { (17.dp.toPx() * off.coerceAtMost(1f) - 10.dp.toPx() * (off - 1f).coerceAtLeast(0f)) } * (if (raw > 0f) -1f else 1f)
+                Box(Modifier.zIndex(3f - off).fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.requiredSize(150.dp, 220.dp)
+                        .graphicsLayer { scaleX = sc; scaleY = sc; translationX = push; alpha = 1f - .12f * off.coerceAtMost(2f) }
+                        .drawBehind { if (front > .02f) drawRoundRect(Color.White.copy(alpha = .22f * front), cornerRadius = androidx.compose.ui.geometry.CornerRadius(78f), style = androidx.compose.ui.graphics.drawscope.Stroke(26f)) }
+                        .clip(RoundedCornerShape(26.dp))
+                        .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
+                        KitFace(cards[p], acc, Modifier.fillMaxSize(), false)
+                        Box(Modifier.fillMaxSize().border(if (front > .5f) 4.dp else 2.5.dp, if (front > .5f) Color.White else acc.copy(alpha = .9f), RoundedCornerShape(26.dp)))
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

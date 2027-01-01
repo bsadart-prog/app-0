@@ -43,7 +43,7 @@ object Faith {
     fun prayer(d: LocalDate, m: Int): List<Pair<String, Double?>> {
         val me = METHODS[m]; val s = sun(d); val mg = at(.833, false, s)
         val isha = if (m == 1) mg?.plus(1.5) else at(me.third, false, s)
-        return listOf("Fajr" to at(me.second, true, s), "Sunrise" to at(.833, true, s), "Dhuhr" to (12 + TZ - LON / 15 - s.eqt / 60 + 2 / 60.0), "Asr" to asr(s), "Maghrib" to mg, "Isha" to isha)
+        return listOf("Fajr" to at(me.second, true, s), "Sunrise" to at(.833, true, s), (if (d.dayOfWeek == java.time.DayOfWeek.FRIDAY) "Jumu'ah" else "Dhuhr") to (12 + TZ - LON / 15 - s.eqt / 60 + 2 / 60.0), "Asr" to asr(s), "Maghrib" to mg, "Isha" to isha)
     }
     fun clock(h: Double?): String { if (h == null) return "--:--"; val m = (((h + 24) % 24) * 60).roundToInt(); return "%02d:%02d".format((m / 60) % 24, m % 60) }
     fun left(ms: Long): String { val m = max(0, (ms / 60000.0).roundToInt()); val h = m / 60; return if (h > 0) "$h h ${m % 60} min" else "$m min" }

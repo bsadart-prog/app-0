@@ -470,11 +470,12 @@ private fun DrawScope.drawFabBody(fab: Node, c: Cx, time: Float) {
 
 /** The web's hold / swipe toasts plus the 12 ms buzz. */
 @Composable
-internal fun rememberFabHold(): Modifier {
-    val ctx = androidx.compose.ui.platform.LocalContext.current; val view = androidx.compose.ui.platform.LocalView.current
+internal fun rememberFabHold(onHoldDo: () -> Unit = {}, onSwipeDo: () -> Unit = {}): Modifier {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val h = androidx.compose.runtime.rememberUpdatedState(onHoldDo); val w = androidx.compose.runtime.rememberUpdatedState(onSwipeDo)
     return remember { Modifier.fabHold(
-        onHold = { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); android.widget.Toast.makeText(ctx, "Hold switches cockpit. List your business to get yours.", android.widget.Toast.LENGTH_SHORT).show() },
-        onSwipe = { android.widget.Toast.makeText(ctx, "Swipe moves between your pinned screens", android.widget.Toast.LENGTH_SHORT).show() }) }
+        onHold = { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); h.value() },
+        onSwipe = { view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); w.value() }) }
 }
 
 

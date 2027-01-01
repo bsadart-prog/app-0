@@ -112,7 +112,8 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     // the vertical dial: whichever category sits on the line is the one listed below
     val rowDp = 40.dp; val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { rowDp.toPx() }
     val dial = androidx.compose.foundation.lazy.rememberLazyListState(); val scope = rememberCoroutineScope()
-    val pos by remember { derivedStateOf { dial.firstVisibleItemIndex + dial.firstVisibleItemScrollOffset / rowPx } }
+    var itemPx by remember { mutableFloatStateOf(rowPx * 5f) }
+    val pos by remember { derivedStateOf { dial.firstVisibleItemIndex + dial.firstVisibleItemScrollOffset / itemPx } }
     val selIdx = pos.let { Math.round(it) }.coerceIn(0, (cats.size - 1).coerceAtLeast(0))
     val sel = cats.getOrNull(selIdx)
     var ready by remember { mutableStateOf(false) }
@@ -147,7 +148,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
             }
             val sl = slides.takeIf { it.isNotEmpty() }?.get(wi % slides.size)
-            androidx.compose.animation.AnimatedContent(sl, Modifier.align(Alignment.BottomStart).padding(14.dp, 0.dp, 14.dp, rowDp * 3 + 26.dp), transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(450)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300))) }, label = "bill") { s ->
+            androidx.compose.animation.AnimatedContent(sl, Modifier.align(Alignment.BottomStart).padding(14.dp, 0.dp, 14.dp, 40.dp), transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(450)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300))) }, label = "bill") { s ->
                 if (s != null) Column(Modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = .46f)).padding(14.dp, 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     if (s.tag.isNotBlank()) Text(s.tag.uppercase(), style = t(10, 700, Color.White.copy(alpha = .85f), 1.4))
                     Text(s.title, style = t(21, 800, Color.White), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -181,32 +182,9 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             // the dial, a glass strip inside the billboard's lower part
             if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
             else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
-            else Row(Modifier.align(Alignment.BottomCenter).padding(14.dp, 0.dp, 14.dp, 14.dp).fillMaxWidth().height(rowDp * 3).clip(RoundedCornerShape(24.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .06f), tint.copy(alpha = .22f)))).border(1.dp, tint.copy(alpha = .26f), RoundedCornerShape(24.dp)).padding(start = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).fillMaxHeight()) {
-                    Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .50f), tint.copy(alpha = .24f)))).border(1.dp, Color.White.copy(alpha = .34f), RoundedCornerShape(16.dp)))
-                    LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp)) {
-                        itemsIndexed(cats) { i, cat ->
-                            val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
-                            Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 16.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 24f).coerceIn(-50f, 50f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .38f * ad; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f) }
-                                .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically) {
-                                Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-                // a thin rod from the highlight to a glass bubble that holds the picture of the selected category
-                Box(Modifier.width(12.dp).height(3.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .9f), tint.copy(alpha = .35f)))))
-                Box(Modifier.size(90.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .26f), tint.copy(alpha = .14f)))).border(1.dp, Color.White.copy(alpha = .5f), CircleShape), contentAlignment = Alignment.Center) {
-                    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .45f), Color.Transparent))))
-                    androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .75f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }, label = "bigic") { cs ->
-                        val bi = cs?.let { iconFor(it) }
-                        if (bi != null) Image(bi, null, Modifier.size(62.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(38, 900, Color.White.copy(alpha = .9f)))
-                    }
-                }
-            }
         }
         if (sel != null) LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lower, contentPadding = PaddingValues(bottom = 130.dp)) {
-            item { Row(Modifier.fillMaxWidth().padding(20.dp, 14.dp, 20.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            item { Row(Modifier.fillMaxWidth().padding(20.dp, 40.dp, 20.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(sel.name, style = t(20, 800, c.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     cdef?.pro?.firstOrNull()?.let { Text(it, style = t(12, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -222,6 +200,28 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 else -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(l.chunked(2)) { pr -> BizPair(pr, accent, tint, sel.id) { b -> if (b != null) onBiz(b) } } }
             }
         }
+    }
+    if (def != null && cats.isNotEmpty()) Row(Modifier.align(Alignment.TopCenter).offset(y = sbH + 330.dp - 27.dp).width(300.dp).height(54.dp).clip(RoundedCornerShape(27.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .32f)))).border(1.5.dp, Color.White.copy(alpha = .55f), RoundedCornerShape(27.dp)).padding(start = 7.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .28f), tint.copy(alpha = .3f)))).border(1.dp, Color.White.copy(alpha = .5f), CircleShape), contentAlignment = Alignment.Center) {
+            androidx.compose.animation.AnimatedContent(sel, transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) }, label = "pillic") { cs ->
+                val bi = cs?.let { iconFor(it) }
+                if (bi != null) Image(bi, null, Modifier.size(30.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(20, 900, Color.White))
+            }
+        }
+        Text("‹", style = t(24, 700, Color.White.copy(alpha = if (selIdx > 0) .9f else .3f)), modifier = Modifier.clickable { if (selIdx > 0) scope.launch { dial.animateScrollToItem(selIdx - 1) } }.padding(horizontal = 8.dp))
+        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+            val iw = maxWidth; val pxw = with(androidx.compose.ui.platform.LocalDensity.current) { iw.toPx() }
+            SideEffect { if (pxw > 0f && kotlin.math.abs(pxw - itemPx) > .5f) itemPx = pxw }
+            LazyRow(Modifier.fillMaxSize(), state = dial, flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(dial)) {
+                itemsIndexed(cats) { i, cat ->
+                    val ad = kotlin.math.abs(i - pos).coerceAtMost(1f)
+                    Box(Modifier.width(iw).fillMaxHeight().graphicsLayer { alpha = 1f - .7f * ad }.clickable { scope.launch { dial.animateScrollToItem(i) } }, contentAlignment = Alignment.Center) {
+                        Text(cat.name, style = t(16, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        Text("›", style = t(24, 700, Color.White.copy(alpha = if (selIdx < cats.size - 1) .9f else .3f)), modifier = Modifier.clickable { if (selIdx < cats.size - 1) scope.launch { dial.animateScrollToItem(selIdx + 1) } }.padding(horizontal = 8.dp))
     }
     androidx.compose.animation.AnimatedVisibility(menu, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140))) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .6f)).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { menu = false }) {

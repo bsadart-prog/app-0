@@ -535,10 +535,10 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
     }
     // From input
     if (from != null) Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((from.y + (from.h - 20f) / 2f) * s).roundToInt()) }.size(px(219f), px(20f)), contentAlignment = Alignment.CenterStart) {
-        BasicTextField(live.fromTxt, { live.fromTxt = it; live.hereManual = true }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(15f), fontWeight = FontWeight.SemiBold, color = ink),
+        BasicTextField(live.fromTxt, { live.fromTxt = it }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(15f), fontWeight = FontWeight.SemiBold, color = ink),
             cursorBrush = SolidColor(c.teal), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search, autoCorrect = false),
             keyboardActions = KeyboardActions(onSearch = { live.sug.firstOrNull()?.let { live.pickFrom(it) } }),
-            modifier = Modifier.fillMaxWidth().focusRequester(fReq).onFocusChanged { if (it.isFocused) { live.focus = 1; if (!live.hereManual || live.fromTxt == live.hereName) live.fromTxt = live.fromTxt } else if (live.focus == 1) live.focus = 0 })
+            modifier = Modifier.fillMaxWidth().focusRequester(fReq).onFocusChanged { if (it.isFocused) { live.focus = 1; live.fromTxt = "" } else if (live.focus == 1) { live.focus = 0; live.fromTxt = live.hereName } })
     }
     // To input
     Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((to.y + (to.h - 20f) / 2f) * s).roundToInt()) }.size(px(270f), px(20f)), contentAlignment = Alignment.CenterStart) {
@@ -587,7 +587,12 @@ internal fun GoPage(visible: Boolean, village: String?, onOpen: (String, String)
     LaunchedEffect(Unit) { Geo.load(ctx) }
     LaunchedEffect(visible) { if (visible && GoLive.wantMode >= 0) { live.mode = GoLive.wantMode; GoLive.wantMode = -1; live.topTick++ } }
     LaunchedEffect(Unit) { live.fares = Fares.load() }
-    LaunchedEffect(village) { if (village != null) { val l = Locate.last(ctx); live.setHere(village, l?.latitude ?: 0.3476, l?.longitude ?: 32.5825) } }
+    LaunchedEffect(village) { if (village != null) { val l = Locate.last(ctx); val la = l?.latitude ?: 0.3476; val lo = l?.longitude ?: 32.5825; live.setHere(village, la, lo)
+        // the label is the named place the person is standing at (a shop, a stage, a building) when one is within 250 m; the pickup point itself is always the exact fix
+        if (l != null) withContext(Dispatchers.IO) { try { val body = Api.get("/v1/geo/places?lat=$la&lng=$lo", 30_000, 25_000)
+            if (body != null) { val a = JSONObject(body).optJSONArray("places"); var best: JSONObject? = null; var bk = 9.0
+                if (a != null) for (i in 0 until a.length()) { val o = a.getJSONObject(i); val k = if (o.has("km") && !o.isNull("km")) o.optDouble("km") else Geo.hav(la, lo, o.optDouble("lat"), o.optDouble("lng")); if (k < bk) { bk = k; best = o } }
+                val nm = best?.optString("name").orEmpty(); if (best != null && bk <= .25 && nm.isNotBlank()) withContext(Dispatchers.Main) { live.setHere(nm, la, lo) } } } catch (e: Exception) { } } } }
     val dk = LocalWano.current.dark
     LaunchedEffect(dk) { for (m in listOf("boda", "cab", "hitch")) Pages.load(Cfg.SITE + "/go/Go/go-sheet.html?m=$m", dk) }
     var showMap by remember { mutableStateOf(false) }

@@ -60,8 +60,13 @@ private val BEATS: List<Beat> = ArrayList<Beat>().also { l ->
     val cuts = LOGO_PAUSE_AFTER.sorted() + n
     var from = 0
     for (end in cuts) { val len = end - from
-        for (j in 0 until len) { val q = if (len > 1) j / (len - 1f) else 1f; l.add(Beat(0, from + j, .06f + .21f * Math.pow((1f - q).toDouble(), 1.6).toFloat())) }
-        if (end in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .55f)); from = end }
+        for (j in 0 until len) { val q = if (len > 1) j / (len - 1f) else 1f
+            // slow start, gradual pick-up to a peak in the middle of the run, then it eases off again on the way into the logo
+            val base = .095f + .21f * Math.pow(Math.abs(2.0 * q - 1.0), 1.6).toFloat()
+            val pic = TRAILER_CUTS[from + j].path
+            val hold = if (pic == "story/s45" || pic == "story/s47") 1.9f else if (pic == "story/s44" || pic == "story/s48") 1.35f else 1f   // the netball, volleyball, football and rally cuts stay up longer
+            l.add(Beat(0, from + j, base * hold)) }
+        if (end in LOGO_PAUSE_AFTER) l.add(Beat(1, -1, .7f)); from = end }
     l.add(Beat(2, PHONE_AT, .5f))
 }
 private val BEAT_AT = FloatArray(BEATS.size + 1).also { a -> for (k in BEATS.indices) a[k + 1] = a[k] + BEATS[k].dur }
@@ -80,6 +85,7 @@ private fun DrawScope.logoHit(c: Cx, x: Float, y: Float, w: Float, h: Float, lt:
         for (i in 0..2) { val q = ((lt - .14f - i * .09f) / .55f).coerceIn(0f, 1f); if (q > 0f && q < 1f) drawCircle(TEAL.copy(alpha = .8f * (1f - q)), w * (.08f + .75f * ease(q)), Offset(cx, cy), style = Stroke(4f - 2f * q)) }
         if (lt in .16f..0.5f) { val sp = (1f - (lt - .16f) / .34f) * 9f; logo(c, x + sp, cy - 36f, 60f, Color(0xFFFF4D5E), scale = sc, a = .55f, centerW = w); logo(c, x - sp, cy - 36f, 60f, Color(0xFF2DD6F0), scale = sc, a = .55f, centerW = w) }
         logo(c, x, cy - 36f, 60f, Color.White, scale = sc, a = ease(lt * 12f), centerW = w)
+        word(c, "Get It", x + w * .5f + 4f, cy + 30f, 19f, 500, TEAL, a = ease((lt - .3f) * 4f), centerW = w * .5f - 4f)
     }
     if (lt < .12f) drawRect(Color.White.copy(alpha = .8f * (1f - lt / .12f)), Offset(x, y), Size(w, h))
 }
@@ -174,6 +180,7 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
                 }
                 // each picture gets its own look: a grade colour, and one of six treatments (iris, side wipe, drawn frame, light sweep, slat flash, corner marks)
                 val gr = GRADES[k % GRADES.size]; drawRect(gr.copy(alpha = .15f), Offset(x, y), Size(w, h))
+                run { val lx = x - w * .4f + (lt * 1.8f) * w; drawRect(Brush.horizontalGradient(listOf(Color.Transparent, gr.copy(alpha = .26f * Math.sin(Math.PI * lt).toFloat()), Color.Transparent), startX = lx, endX = lx + w * .55f), Offset(x, y), Size(w, h)) }   // a slow light leak drifts across each picture
                 when (k % 6) {
                     0 -> if (lt < .5f) { val o = ease(lt / .5f); val r = max(w, h) * .75f * o; drawRect(Brush.radialGradient(listOf(Color.Transparent, INK.copy(alpha = .9f)), Offset(x + w / 2, y + h * .45f), max(r, 1f) * 1.02f, androidx.compose.ui.graphics.TileMode.Clamp), Offset(x, y), Size(w, h)) }
                     1 -> if (lt < .4f) { val o = 1f - ease(lt / .4f); drawRect(INK, Offset(x, y), Size(w * o, h)) }
@@ -205,7 +212,7 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             val p = ease((t - T_OUT) / .5f)
             drawRect(Brush.radialGradient(listOf(TEAL.copy(alpha = .35f * p), Color.Transparent), Offset(x + w / 2, y + h * .45f), w * .75f), Offset(x, y), Size(w, h))
             logo(c, x, y + h * .34f, 70f, Color.White, scale = .9f + .1f * p, a = p, centerW = w)
-            word(c, "Your ultimate hero.", x, y + h * .34f + 92f, 19f, 700, TEAL, a = p, centerW = w)
+            word(c, "Get It", x + w * .5f + 6f, y + h * .34f + 84f, 22f, 500, TEAL, a = p, centerW = w * .5f - 6f)
         }
         drawRect(TEAL, Offset(x, y + h - 3f), Size(w * (t / T_END), 3f))
     }

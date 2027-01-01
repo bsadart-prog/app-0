@@ -8,6 +8,7 @@ import org.json.JSONObject
 import kotlinx.coroutines.launch
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -64,6 +65,7 @@ fun App() {
     var adv by remember { mutableStateOf(false) }
     var goOpen by remember { mutableStateOf(false) }
     var toolkit by remember { mutableStateOf<String?>(null) }
+    var hasBiz by remember { mutableStateOf<Boolean?>(null) }; var ctxTray by remember { mutableStateOf(false) }; var recents by remember { mutableStateOf(listOf("Home")) }
     var mybiz by remember { mutableStateOf(false) }; var cockpitBiz by remember { mutableStateOf<JSONObject?>(null) }
     var tkRole by remember { mutableIntStateOf(-1) }
     var kitOpen by remember { mutableStateOf(false) }
@@ -108,6 +110,8 @@ fun App() {
     }
     var hubmap by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(Unit) { hubmap = HubMap.load() }
+    // whether this person owns a business decides if the FAB hold has a second shell to switch to
+    LaunchedEffect(Auth.token, homeTick) { if (Auth.token.isNullOrBlank()) hasBiz = false else { val (st, tx) = Api.call("GET", "/v1/businesses/mine"); hasBiz = st == 200 && (try { JSONObject(tx).getJSONArray("businesses").length() > 0 } catch (e: Exception) { false }) } }
     // the landing is drawn from the theme the person is in: the web build writes a dark and a light copy
     val dark = c.dark
     // both themes are parsed once in the background (the current one first), so flipping the theme is a swap, not a load
@@ -240,20 +244,35 @@ fun App() {
         if (tkHere != null && toolkit == null && !kitOpen) Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 128.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF3C969)).clickable { toolkit = tkHere }.padding(18.dp, 12.dp)) { Text("Open toolkit", style = t(14, 800, Color(0xFF1A1306))) }
         toolkit?.let { tk -> Toolkits.load(ctx, tk)?.let { spec0 -> ToolkitScreen(spec0, tkRole, tkTool) { toolkit = null; tkRole = -1; tkTool = null } } }
         // the landing's own bottom bar and Go button sit over every screen that covers the landing (the WANO admin is the only exception)
+        // FAB gestures (locked spec): tap opens or closes Go, hold alternates between the shells you have, swipe opens the tray of recent screens
+        val doNav: (String) -> Unit = { label ->
+            Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
+            fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; trivia = null; sport = null; bus = false; gomod = null; emerg = false; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false; mybiz = false; cockpitBiz = null; ctxTray = false }
+            fun rec(l: String) { recents = (listOf(l) + recents.filter { it != l }).take(4) }
+            when {
+                label == "FabHold" -> {
+                    if (hasBiz == true) { if (mybiz) { clear(); homeTick++; android.widget.Toast.makeText(ctx, "Home", android.widget.Toast.LENGTH_SHORT).show() } else { clear(); mybiz = true; rec("Business"); android.widget.Toast.makeText(ctx, "Business", android.widget.Toast.LENGTH_SHORT).show() } }
+                    else android.widget.Toast.makeText(ctx, "You have one shell. List your business and hold here to switch to your business cockpit.", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                label == "FabSwipe" -> { if (recents.size < 2 && hasBiz != true) android.widget.Toast.makeText(ctx, "Nothing recent yet. Screens you visit appear here.", android.widget.Toast.LENGTH_SHORT).show() else ctxTray = !ctxTray }
+                label.equals("Business", true) -> { clear(); mybiz = true; rec("Business") }
+                label.equals("Home", true) -> { clear(); homeTick++; rec("Home") }
+                label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs); rec("Favorites") }
+                label.equals("Go", true) -> { val was = goOpen && stack.isEmpty() && pages.isEmpty() && !profile; clear(); goOpen = !was; rec("Go") }
+                label.equals("Profile", true) || label.equals("Account", true) -> { clear(); profile = true; rec("Profile") }
+                label.equals("Chats", true) -> { clear(); chats = true; rec("Chats") }
+                else -> clear()
+            }
+        }
         val cover = goOpen || chats || startRoom || stack.isNotEmpty() || profile || pages.isNotEmpty() || adv || notes
         val adminUp = pages.lastOrNull()?.first?.contains("admin", true) == true
         if (!adminUp && !splash && !search) spec?.let { sp ->
-            NavLayer(sp, bottom) { label ->
-                Dbg.i("NAV onNav label=$label stack=${stack.size} pages=${pages.size} goOpen=$goOpen")
-                fun clear() { stack = emptyList(); profile = false; adv = false; notes = false; pages = emptyList(); goOpen = false; chats = false; room = null; faithPage = null; startRoom = false; trivia = null; sport = null; bus = false; gomod = null; emerg = false; hubOpen = null; faith = false; toolkit = null; kitOpen = false; tkTool = null; search = false; menu = false; qr = false }
-                when {
-                    label.equals("Home", true) -> { clear(); homeTick++ }
-                    label.equals("Favorites", true) || label.equals("Favourites", true) -> { clear(); push(Dest.DFavs) }
-                    label.equals("Go", true) -> { val was = goOpen && stack.isEmpty() && pages.isEmpty() && !profile; clear(); goOpen = !was }
-                    label.equals("Profile", true) || label.equals("Account", true) -> { clear(); profile = true }
-                    label.equals("Chats", true) -> { clear(); chats = true }
-                    else -> clear()
-                }
+            NavLayer(sp, bottom, doNav)
+        }
+        if (ctxTray) Box(Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { ctxTray = false }) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 150.dp).clip(RoundedCornerShape(28.dp)).background(Color(0xF2101814)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(28.dp)).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val opts = (recents + (if (hasBiz == true) listOf("Business") else emptyList())).distinct().take(4)
+                opts.forEachIndexed { i, l -> Text(l, style = t(14, if (i == 0) 800 else 600, if (i == 0) Color(0xFF101814) else Color.White), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (i == 0) Color(0xFF2DD6C1) else Color(0x1FFFFFFF)).clickable { ctxTray = false; doNav(l) }.padding(16.dp, 10.dp)) }
             }
         }
         if (perfOn) PerfCheck { perfOn = false }

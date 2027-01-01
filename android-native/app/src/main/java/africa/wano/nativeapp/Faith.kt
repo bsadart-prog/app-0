@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -154,7 +155,9 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
     val nowH = now.hour + now.minute / 60.0 + now.second / 3600.0
     val order = intArrayOf(0, 2, 3, 4, 5)   // the five prayers (sunrise only marks the end of Fajr)
     val nextIdx = order.firstOrNull { tm[it] > nowH }
-    val nextName = if (nextIdx != null) NAMES[nextIdx] else "Fajr"
+    val fri = today.dayOfWeek == java.time.DayOfWeek.FRIDAY
+    val pn = NAMES.toMutableList().also { if (fri) it[2] = "Jumu'ah" }
+    val nextName = if (nextIdx != null) pn[nextIdx] else "Fajr"
     val nextAt = if (nextIdx != null) tm[nextIdx] else tomorrow[0] + 24.0
     val left = ((nextAt - nowH) * 3600).toInt().coerceAtLeast(0)
     Card {
@@ -169,7 +172,7 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
         for (i in 0..5) {
             val isNext = nextIdx == i
             Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).then(if (isNext) Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface2).padding(10.dp, 6.dp) else Modifier), verticalAlignment = Alignment.CenterVertically) {
-                Text(NAMES[i], style = t(16, if (isNext) 700 else 500, if (i == 1) c.muted else c.text), modifier = Modifier.weight(1f))
+                Text(pn[i], style = t(16, if (isNext) 700 else 500, if (i == 1) c.muted else c.text), modifier = Modifier.weight(1f))
                 Text(FaithCalc.hm(tm[i]), style = t(17, if (isNext) 800 else 600, if (isNext) c.teal else c.text))
             }
         }
@@ -179,6 +182,19 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
         Row2("Qibla", "%d° from north".format(FaithCalc.qibla(lat, lon).roundToInt()))
         Text(if (loc != null) "Using your phone's last position." else "Using Kampala until your location is known.", style = t(12, 500, c.muted))
     }
+    // Friday prayer: the weekly congregational prayer that replaces Dhuhr on Fridays
+    val jumDay = if (fri && nowH < tm[2] + 1.5) today else today.plusDays(((5 - today.dayOfWeek.value + 7) % 7).let { if (it == 0) 7 else it }.toLong())
+    val jumAt = if (jumDay == today) tm[2] else FaithCalc.times(jumDay, lat, lon, tz, m)[2]
+    Card {
+        Text("Jumu'ah (Friday prayer)", style = t(15, 700, c.text))
+        Row2(if (jumDay == today) "Today" else jumDay.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() } + " " + jumDay.dayOfMonth + " " + jumDay.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3), "from " + FaithCalc.hm(jumAt))
+        Text("The khutbah starts each mosque's own Jumu'ah, usually soon after Dhuhr time. Ask your mosque for its exact time. Before going: ghusl, clean clothes, Surat al-Kahf, and come early.", style = t(12, 500, c.muted))
+    }
+    val night = (tomorrow[0] + 24.0) - tm[4]
+    Card {
+        Row2("Islamic midnight", FaithCalc.hm(tm[4] + night / 2)); Row2("Last third of the night (Tahajjud)", FaithCalc.hm(tm[4] + night * 2 / 3)); Row2("Duha begins", FaithCalc.hm(tm[1] + 0.33))
+    }
+    FastingDays()
     Text("Method", style = t(13, 500, c.muted), modifier = Modifier.padding(bottom = 6.dp))
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FaithCalc.methods.forEachIndexed { i, mm -> Pill(mm.name, mi == i) { mi = i; ctx.getSharedPreferences("wano", 0).edit().putInt("faith_method", i).apply() } }
@@ -261,4 +277,61 @@ fun FaithScreen(onBack: () -> Unit, openHub: () -> Unit) {
         }
     }
     if (items.isEmpty()) Text("Nothing recorded yet. Gifts stay on this phone.", style = t(13, 500, c.muted))
+}
+
+
+/** Fasting days from the Hijri calendar on the phone: what is obligatory, what is sunnah, and the days on which fasting is not allowed. */
+@Composable internal fun FastingDays() {
+    val c = LocalWano.current; val ctx = LocalContext.current
+    val today = remember { LocalDate.now() }
+    fun hj(d: LocalDate): Pair<Int, Int> = try { val h = java.time.chrono.HijrahDate.from(d); h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR) to h.get(java.time.temporal.ChronoField.DAY_OF_MONTH) } catch (e: Exception) { 0 to 0 }
+    // kind: 0 obligatory, 1 sunnah, 2 not allowed
+    fun info(d: LocalDate): Triple<Int, String, String>? {
+        val (mo, dy) = hj(d); val dow = d.dayOfWeek.value
+        return when {
+            mo == 10 && dy == 1 -> Triple(2, "Eid al-Fitr", "Fasting is forbidden today")
+            mo == 12 && dy == 10 -> Triple(2, "Eid al-Adha", "Fasting is forbidden today")
+            mo == 12 && dy in 11..13 -> Triple(2, "Days of Tashriq", "Days of eating and remembrance; fasting is not allowed")
+            mo == 9 -> Triple(0, "Ramadan", "Obligatory for every adult Muslim who is well and not travelling")
+            mo == 12 && dy == 9 -> Triple(1, "Day of Arafah", "Strongly recommended, unless you are at Arafah on Hajj")
+            mo == 12 && dy in 1..8 -> Triple(1, "First days of Dhul Hijjah", "Good deeds are most loved in these days, and fasting is one of them")
+            mo == 1 && dy == 10 -> Triple(1, "Ashura", "Recommended; fast the 9th or the 11th with it")
+            mo == 1 && dy == 9 -> Triple(1, "Tasu'a", "The 9th of Muharram, fasted with Ashura")
+            dy in 13..15 -> Triple(1, "White day", "The three white days of the month, 13th, 14th and 15th")
+            mo == 10 -> Triple(1, "Shawwal", "Six days of Shawwal after Ramadan, together or spread out")
+            dow == 1 -> Triple(1, "Monday", "The Prophet (peace be upon him) used to fast on Mondays")
+            dow == 4 -> Triple(1, "Thursday", "The Prophet (peace be upon him) used to fast on Thursdays")
+            else -> null
+        }
+    }
+    val upcoming = remember(today) { (0..20).mapNotNull { k -> val d = today.plusDays(k.toLong()); info(d)?.let { Triple(d, it.first, it) } }.take(8) }
+    val ramadanIn = remember(today) { (1..420).firstOrNull { k -> hj(today.plusDays(k.toLong())).let { it.first == 9 && it.second == 1 } } }
+    val inRamadan = hj(today).first == 9
+    var qada by remember { mutableIntStateOf(ctx.getSharedPreferences("wano", 0).getInt("faith_qada", 0)) }
+    fun setQ(v: Int) { qada = v.coerceIn(0, 60); ctx.getSharedPreferences("wano", 0).edit().putInt("faith_qada", qada).apply() }
+    val red = Color(0xFFE2625B); val grn = Color(0xFF3FB984)
+    Card {
+        Text("Fasting days", style = t(15, 700, c.text))
+        val now = info(today)
+        Text(if (now == null) "Today: no set fast" else "Today: " + now.second + (if (now.first == 1) " (sunnah)" else if (now.first == 0) " (obligatory)" else " (not allowed)"), style = t(13, 600, c.teal), modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        if (inRamadan) Text("It is Ramadan now. Suhoor ends at Fajr and you break your fast at Maghrib; the times are above.", style = t(12, 500, c.muted), modifier = Modifier.padding(bottom = 8.dp))
+        else if (ramadanIn != null) Text("Ramadan begins in about $ramadanIn days (" + today.plusDays(ramadanIn.toLong()).let { it.dayOfMonth.toString() + " " + it.month.name.lowercase().replaceFirstChar { x -> x.uppercase() } } + "), subject to the moon.", style = t(12, 500, c.muted), modifier = Modifier.padding(bottom = 8.dp))
+        for ((d, kind, inf) in upcoming) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.width(62.dp)) { Text(d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }, style = t(11, 600, c.muted)); Text(d.dayOfMonth.toString() + " " + d.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }, style = t(14, 700, c.text)) }
+                Column(Modifier.weight(1f)) { Text(inf.second, style = t(14, 600, c.text), maxLines = 1); Text(inf.third, style = t(11, 500, c.muted), maxLines = 2) }
+                Text(when (kind) { 0 -> "Obligatory"; 1 -> "Sunnah"; else -> "Not allowed" }, style = t(11, 800, when (kind) { 0 -> red; 1 -> grn; else -> c.muted }))
+            }
+        }
+        Text("Dates come from the Hijri calendar on your phone and can differ by a day from your local moon sighting. Ask your mosque to confirm Ramadan and the two Eids.", style = t(11, 500, c.muted), modifier = Modifier.padding(top = 6.dp))
+    }
+    Card {
+        Text("Missed Ramadan days to make up", style = t(15, 700, c.text))
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).background(c.surface2).clickable { setQ(qada - 1) }, contentAlignment = Alignment.Center) { Text("-", style = t(22, 700, c.text)) }
+            Text(qada.toString(), style = t(28, 800, c.text))
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).background(c.teal).clickable { setQ(qada + 1) }, contentAlignment = Alignment.Center) { Text("+", style = t(22, 700, c.bg)) }
+            Text("Tap + for each missed day, - when you make one up.", style = t(11, 500, c.muted), modifier = Modifier.weight(1f))
+        }
+    }
 }

@@ -64,7 +64,7 @@ internal fun NavLayer(spec: Spec, bottomInsetPx: Int, onNav: (String) -> Unit) {
     val navN = remember(spec) { findNav(spec.root) }
     val tick = remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(33); tick.intValue++ } }
-    val hold = rememberFabHold()
+    val hold = rememberFabHold({ onNav("FabHold") }, { onNav("FabSwipe") })
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wPx = with(d) { maxWidth.toPx() }; val hPx = with(d) { maxHeight.toPx() }
         val s = wPx / spec.w

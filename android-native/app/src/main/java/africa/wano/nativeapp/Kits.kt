@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.CornerRadius
@@ -61,39 +63,41 @@ object KitData {
     }
 }
 
-/** The roulette: cards you swipe through, the one in front larger and sharp, its neighbours smaller and a touch out of focus. Tapping a neighbour brings it forward; tapping the front card opens it. */
+/** The roulette: five cards in a row, the one in the middle the tallest, each step out a fixed step smaller. No blur, no tilt. The middle card has a neon white edge, the rest a full even outline. Drag to move, tap a side card to bring it forward, tap the middle one to open it. */
 @Composable
 fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
-    val st = rememberPagerState(initialPage = cards.size / 2) { cards.size }   // always opens on the middle card
+    val pos = remember(cards) { androidx.compose.animation.core.Animatable((cards.size / 2).toFloat()) }
     val scope = rememberCoroutineScope()
     val kctx = androidx.compose.ui.platform.LocalContext.current; val kview = androidx.compose.ui.platform.LocalView.current
+    val mid = Math.round(pos.value).coerceIn(0, (cards.size - 1).coerceAtLeast(0))
     var kSeen by remember { mutableStateOf(false) }
-    LaunchedEffect(st.currentPage) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }   // a click for each card that lands in front
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cw = 76.dp; val pad = ((maxWidth - cw) / 2).coerceAtLeast(8.dp)
-        val den = androidx.compose.ui.platform.LocalDensity.current
-        Column(Modifier.fillMaxSize()) {
-            // five cards in view: the one in front is the tallest, each step out is a fixed step smaller. No blur, no tilt. The front card has a neon white edge, the rest a full even outline.
-            HorizontalPager(st, contentPadding = PaddingValues(horizontal = pad), pageSize = androidx.compose.foundation.pager.PageSize.Fixed(cw), pageSpacing = 4.dp, modifier = Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) { p ->
-                val raw = (st.currentPage - p) + st.currentPageOffsetFraction
-                val off = abs(raw).coerceIn(0f, 2f)
-                val front = (1f - off).coerceIn(0f, 1f)
-                val sc = .72f - .18f * off.coerceAtMost(1f) - .18f * (off - 1f).coerceAtLeast(0f)
-                val push = with(den) { (17.dp.toPx() * off.coerceAtMost(1f) - 10.dp.toPx() * (off - 1f).coerceAtLeast(0f)) } * (if (raw > 0f) -1f else 1f)
-                Box(Modifier.zIndex(3f - off).fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.requiredSize(150.dp, 220.dp)
-                        .graphicsLayer { scaleX = sc; scaleY = sc; translationX = push; alpha = 1f - .12f * off.coerceAtMost(2f) }
-                        .drawBehind { if (front > .02f) drawRoundRect(Color.White.copy(alpha = .22f * front), cornerRadius = androidx.compose.ui.geometry.CornerRadius(78f), style = androidx.compose.ui.graphics.drawscope.Stroke(26f)) }
-                        .clip(RoundedCornerShape(26.dp))
-                        .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (p == st.currentPage) onOpen(cards[p]) else scope.launch { st.animateScrollToPage(p) } }) {
-                        KitFace(cards[p], acc, Modifier.fillMaxSize(), false)
-                        Box(Modifier.fillMaxSize().border(if (front > .5f) 4.dp else 2.5.dp, if (front > .5f) Color.White else acc.copy(alpha = .9f), RoundedCornerShape(26.dp)))
-                    }
+    LaunchedEffect(mid) { if (!kSeen) kSeen = true else Haptic.tick(kctx, kview) }
+    val den = androidx.compose.ui.platform.LocalDensity.current
+    val stepPx = with(den) { 92.dp.toPx() }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f).pointerInput(cards) {
+            detectHorizontalDragGestures(
+                onDragEnd = { scope.launch { pos.animateTo(Math.round(pos.value).toFloat().coerceIn(0f, (cards.size - 1).toFloat())) } },
+                onDragCancel = { scope.launch { pos.animateTo(Math.round(pos.value).toFloat().coerceIn(0f, (cards.size - 1).toFloat())) } }
+            ) { ch, dx -> ch.consume(); scope.launch { pos.snapTo((pos.value - dx / stepPx).coerceIn(0f, (cards.size - 1).toFloat())) } }
+        }, contentAlignment = Alignment.Center) {
+            val order = cards.indices.filter { abs(it - pos.value) < 2.7f }.sortedByDescending { abs(it - pos.value) }
+            for (i in order) {
+                val o = i - pos.value; val ao = abs(o); val front = (1f - ao).coerceIn(0f, 1f)
+                val sc = .78f - .17f * ao.coerceAtMost(1f) - .17f * (ao - 1f).coerceIn(0f, 1f)
+                val dist = (if (ao <= 1f) 100f * ao else 100f + 72f * (ao - 1f)) * (if (o < 0) -1f else 1f)
+                Box(Modifier.requiredSize(150.dp, 220.dp)
+                    .graphicsLayer { scaleX = sc; scaleY = sc; translationX = with(den) { dist.dp.toPx() }; alpha = (1f - .35f * (ao - 1.6f).coerceAtLeast(0f)).coerceIn(0f, 1f) }
+                    .drawBehind { if (front > .02f) drawRoundRect(Color.White.copy(alpha = .22f * front), cornerRadius = androidx.compose.ui.geometry.CornerRadius(78f), style = androidx.compose.ui.graphics.drawscope.Stroke(26f)) }
+                    .clip(RoundedCornerShape(26.dp))
+                    .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (i == mid) onOpen(cards[i]) else scope.launch { pos.animateTo(i.toFloat()) } }) {
+                    KitFace(cards[i], acc, Modifier.fillMaxSize(), false)
+                    Box(Modifier.fillMaxSize().border(if (front > .5f) 4.dp else 2.5.dp, if (front > .5f) Color.White else acc.copy(alpha = .9f), RoundedCornerShape(26.dp)))
                 }
             }
-            Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                for (i in cards.indices) Box(Modifier.padding(horizontal = 3.dp).height(6.dp).width(if (i == st.currentPage) 22.dp else 6.dp).clip(CircleShape).background(if (i == st.currentPage) acc else LocalWano.current.text.copy(alpha = .25f)))
-            }
+        }
+        Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            for (i in cards.indices) Box(Modifier.padding(horizontal = 3.dp).height(6.dp).width(if (i == mid) 22.dp else 6.dp).clip(CircleShape).background(if (i == mid) acc else LocalWano.current.text.copy(alpha = .25f)))
         }
     }
 }

@@ -1,6 +1,7 @@
 package africa.wano.nativeapp
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -16,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
@@ -519,7 +521,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
     val rows = live.sug.size + if (withMine) 1 else 0
     val noteOn = live.dlNote != null && rows == 0
     LaunchedEffect(rows, noteOn, live.focus) { live.dlH = if (live.focus == 0) 0f else if (rows > 0) rows * 55f else if (noteOn) (if (live.dlNote!!.startsWith("Not")) 74f else 41f) else 0f }
-    val ps = if (dark) 255 else 20; val dlBg = Color(if (dark) 0x0FFFFFFF else 0x0F14100A)
+    val ps = if (dark) 255 else 20; val dlBg = Color(if (dark) 0xFF211C17 else 0xFFF6F1E8)
     val sep = if (dark) Color(0x0FFFFFFF) else Color(0x0F14100A)
     // the ride-type tabs: one wrapper, one gliding highlight, exactly the map screen's
     findEid(sp.root, "ghTabs")?.let { tb ->
@@ -541,7 +543,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
             modifier = Modifier.fillMaxWidth().focusRequester(fReq).onFocusChanged { if (it.isFocused) { live.focus = 1; live.fromTxt = "" } else if (live.focus == 1) { live.focus = 0; live.fromTxt = live.hereName } })
     }
     // To input
-    Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((to.y + (to.h - 20f) / 2f) * s).roundToInt()) }.size(px(270f), px(20f)), contentAlignment = Alignment.CenterStart) {
+    Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((to.y + (to.h - 20f) / 2f) * s).roundToInt()) }.size(px(270f), px(20f)).graphicsLayer { alpha = if (live.focus == 1 && (rows > 0 || noteOn)) 0f else 1f }, contentAlignment = Alignment.CenterStart) {
         if (live.toTxt.isEmpty()) Text(live.placeholder, style = TextStyle(fontFamily = Figtree, fontSize = sz(16.5f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1)
         BasicTextField(live.toTxt, { live.toTxt = it; live.dest = null }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(16.5f), fontWeight = FontWeight.Bold, color = ink),
             cursorBrush = SolidColor(c.teal), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Go, autoCorrect = false),
@@ -554,7 +556,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
     // the dropdown under the field being typed in
     val anchor = if (live.focus == 1 && from != null) from else to
     if (live.focus != 0 && (rows > 0 || noteOn)) {
-        Column(Modifier.offset { IntOffset((34f * s).roundToInt(), ((anchor.y + anchor.h + 6f) * s).roundToInt()) }.width(px(344f)).clip(RoundedCornerShape(px(16f))).background(dlBg)) {
+        Column(Modifier.offset { IntOffset((34f * s).roundToInt(), ((anchor.y + anchor.h + 6f) * s).roundToInt()) }.width(px(344f)).shadow(8.dp, RoundedCornerShape(px(16f))).clip(RoundedCornerShape(px(16f))).background(dlBg).border(1.dp, (if (dark) Color.White else Color.Black).copy(alpha = .14f), RoundedCornerShape(px(16f)))) {
             var idx = 0
             if (withMine) { Row(Modifier.fillMaxWidth().height(px(55f)).clickable { live.pickFrom(null) }.padding(horizontal = px(14f)), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text("My location", style = TextStyle(fontFamily = Figtree, fontSize = sz(14.5f), fontWeight = FontWeight.SemiBold, color = ink)); Text(live.gpsName, style = TextStyle(fontFamily = Figtree, fontSize = sz(11.5f), color = faint)) }

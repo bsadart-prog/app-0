@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,6 +34,13 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
+/** what this kind of business lives on: Order, Book or Shop */
+internal fun bizVerb(text: String): String { val k = text.lowercase(); return when {
+    Regex("restaurant|cafe|caf\u00e9|kitchen|bakery|pizza|grill|eatery|juice|food|catering|meal").containsMatchIn(k) -> "order"
+    Regex("salon|barber|clinic|doctor|dental|mechanic|garage|repair|hotel|lodge|spa|gym|school|lawyer|studio|guest|hire|rental").containsMatchIn(k) -> "book"
+    else -> "buy" } }
+internal fun bizVerbLabel(v: String) = when (v) { "order" -> "Order"; "book" -> "Book"; else -> "Shop" }
+
 /* A business's own page, native: a premium picture hero, the actions, the tour, what it does and where it is.
  * Not on this page because the server holds no such data yet: a product list and video (business records carry
  * name, about, hours, services, logo, pictures, hero and phone only). Nothing is faked in their place. */
@@ -44,6 +52,8 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
     LaunchedEffect(seed.id) { Api.get("/v1/businesses/${seed.id}", 30_000)?.let { try { b = parseBiz(JSONObject(it)) } catch (e: Exception) { } } }
     var mine by remember { mutableStateOf(false) }; var managing by remember { mutableStateOf(false) }
     var viewer by remember { mutableStateOf(-1) }
+    var wa by remember { mutableStateOf<WaReq?>(null) }; var msgPick by remember { mutableStateOf(false) }
+    val lz = androidx.compose.foundation.lazy.rememberLazyListState(); val scope = rememberCoroutineScope()
     LaunchedEffect(seed.id) { if (Auth.token?.isNotEmpty() == true) { val (st, tx) = Api.call("GET", "/v1/businesses/mine"); if (st == 200) mine = try { val a = JSONObject(tx).getJSONArray("businesses"); (0 until a.length()).any { a.getJSONObject(it).optString("id") == seed.id } } catch (e: Exception) { false } } }
     if (managing) { HeroManage(seed.id, accent) { managing = false }; BackHandler { managing = false }; return }
     fun toast(m: String) = android.widget.Toast.makeText(ctx, m, android.widget.Toast.LENGTH_SHORT).show()
@@ -54,23 +64,45 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
     val digits = b.phone.filter { it.isDigit() }.let { if (it.startsWith("0")) "256" + it.drop(1) else it }
     val share = "${b.name}${if (b.where.isNotBlank()) ", " + b.where else ""} on WANO"
 
+    val kind = (b.name + " " + b.about + " " + b.services.joinToString(" ")).lowercase()
+    val heroVerb = bizVerb(kind); val heroLabel = bizVerbLabel(heroVerb)
     if (viewer >= 0) PicViewer(pics, viewer) { viewer = -1 }
+    wa?.let { r -> WaSheet(r, { wa = null }, { _, _ -> wa = null }) }
+    if (msgPick) Dialog(onDismissRequest = { msgPick = false }) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(26.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Message ${b.name}", style = t(18, 800, c.text))
+            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(accent).clickable { msgPick = false; wa = WaReq("msg", b.name, b.cat) }, contentAlignment = Alignment.Center) { Text("In WANO", style = t(16, 800, Color.White)) }
+            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).border(1.5.dp, accent, RoundedCornerShape(27.dp)).clickable { msgPick = false; if (digits.isNotBlank()) go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=" + Uri.encode("Hello ${b.name}, I found you on WANO.")))) else toast("This business has not listed a WhatsApp number") }, contentAlignment = Alignment.Center) { Text("On WhatsApp", style = t(16, 800, accent)) }
+        }
+    }
     Box(Modifier.fillMaxSize().background(c.bg)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 140.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = lz, contentPadding = PaddingValues(bottom = 140.dp)) {
             item { BizHeroPremium(b, top, accent, saved, onBack, { saved = Favs.toggle(ctx, b); Haptic.tick(ctx, view) }) }
             if (mine) item { Text("Manage pictures", style = t(13, 700, accent), modifier = Modifier.padding(20.dp, 12.dp, 20.dp, 0.dp).clickable { managing = true }) }
             item {
-                Row(Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    @Composable fun Act(label: String, primary: Boolean, on: Boolean, why: String, click: () -> Unit) {
-                        Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (primary && on) accent else c.surface).border(1.dp, if (primary && on) accent else c.line, RoundedCornerShape(20.dp))
-                            .clickable { Haptic.tick(ctx, view); if (on) click() else toast(why) }.padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
-                            Text(label, style = t(14, 700, if (primary && on) c.bg else if (on) c.text else c.muted))
+                Column(Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // the two big buttons: Explore, and the one this kind of business lives on (Shop, Order or Book)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(27.dp)).border(1.5.dp, accent, RoundedCornerShape(27.dp)).clickable { Haptic.tick(ctx, view); scope.launch { lz.animateScrollBy(if (pics.isNotEmpty()) 700f else 420f) } }, contentAlignment = Alignment.Center) { Text("Explore", style = t(16, 800, accent)) }
+                        Box(Modifier.weight(1.4f).height(54.dp).clip(RoundedCornerShape(27.dp)).background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = .78f)))).clickable { Haptic.tick(ctx, view); wa = WaReq(heroVerb, b.name, b.cat) }, contentAlignment = Alignment.Center) { Text(heroLabel, style = t(17, 800, Color.White)) }
+                    }
+                    // the essentials, always visible, always doing something
+                    @Composable fun Tool(glyph: String, label: String, click: () -> Unit) {
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp)).clickable { Haptic.tick(ctx, view); click() }.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = .18f)).border(1.dp, accent.copy(alpha = .5f), CircleShape), contentAlignment = Alignment.Center) { Text(glyph, style = t(18, 700, accent)) }
+                            Text(label, style = t(12, 700, c.text), maxLines = 1)
                         }
                     }
-                    Act("Call", true, b.phone.isNotBlank(), "No phone number listed") { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + b.phone))) }
-                    Act("Message", false, b.phone.isNotBlank(), "No phone number listed") { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=" + Uri.encode("Hello ${b.name}, I found you on WANO.")))) }
-                    Act("Directions", false, b.lat != null && b.lng != null, "No location listed") { go(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${b.lat},${b.lng}?q=${b.lat},${b.lng}(" + Uri.encode(b.name) + ")"))) }
-                    Act("Share", false, true, "") { go(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, share), null)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Tool("\u260E", "Call") { if (b.phone.isNotBlank()) go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + b.phone))) else wa = WaReq("call", b.name, b.cat) }
+                        Tool("\u2709", "Message") { msgPick = true }
+                        Tool("\u27A4", "Take me there") { if (b.lat != null && b.lng != null) go(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${b.lat},${b.lng}?q=${b.lat},${b.lng}(" + Uri.encode(b.name) + ")"))) else go(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(b.name + " " + b.where)))) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Tool(if (saved) "\u2665" else "\u2661", if (saved) "Saved" else "Save") { saved = Favs.toggle(ctx, b) }
+                        Tool("\u2197", "Share") { go(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, share), null)) }
+                        Tool("\u2691", "Report") { wa = WaReq("flag", b.name, b.cat) }
+                    }
                 }
             }
             if (pics.isNotEmpty()) {

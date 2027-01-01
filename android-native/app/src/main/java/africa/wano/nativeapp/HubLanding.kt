@@ -200,23 +200,25 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             }
         }
     }
-    if (def != null && cats.isNotEmpty()) Row(Modifier.align(Alignment.TopCenter).offset(y = sbH + 236.dp - rowDp * 1.5f).width(270.dp).height(rowDp * 3).clip(RoundedCornerShape(30.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .32f)))).border(1.5.dp, Color.White.copy(alpha = .55f), RoundedCornerShape(30.dp)).padding(start = 8.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .28f), tint.copy(alpha = .3f)))).border(1.dp, Color.White.copy(alpha = .5f), CircleShape), contentAlignment = Alignment.Center) {
-            androidx.compose.animation.AnimatedContent(sel, transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) }, label = "pillic") { cs ->
-                val bi = cs?.let { iconFor(it) }
-                if (bi != null) Image(bi, null, Modifier.size(38.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(22, 900, Color.White))
-            }
-        }
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .50f), tint.copy(alpha = .24f)))).border(1.dp, Color.White.copy(alpha = .34f), RoundedCornerShape(16.dp)))
+    if (def != null && cats.isNotEmpty()) Box(Modifier.align(Alignment.TopCenter).offset(y = sbH + 236.dp - rowDp * 1.5f).padding(horizontal = 14.dp).fillMaxWidth().height(rowDp * 3)) {
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(30.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .34f)))).border(1.5.dp, Color.White.copy(alpha = .5f), RoundedCornerShape(30.dp)).padding(start = 10.dp, end = 104.dp)) {
+            Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .26f)))).border(1.dp, Color.White.copy(alpha = .4f), RoundedCornerShape(16.dp)))
             LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp), flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(dial)) {
                 itemsIndexed(cats) { i, cat ->
                     val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
-                    Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 12.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 26f).coerceIn(-55f, 55f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .4f * ad }
+                    Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 14.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 26f).coerceIn(-55f, 55f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .4f * ad }
                         .clickable { scope.launch { dial.animateScrollToItem(i) } }, verticalAlignment = Alignment.CenterVertically) {
-                        Text(cat.name, style = t(16, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(cat.name, style = t(17, 800, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+            }
+        }
+        // the picture bubble is part of the dial: same glass, ring fused to the panel's right end
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp).size(118.dp).clip(CircleShape).background(glass).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), tint.copy(alpha = .40f)))).border(2.dp, Color.White.copy(alpha = .7f), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .5f), Color.Transparent))))
+            androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .75f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }, label = "bigic") { cs ->
+                val bi = cs?.let { iconFor(it) }
+                if (bi != null) Image(bi, null, Modifier.size(88.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(48, 900, Color.White.copy(alpha = .9f)))
             }
         }
     }
@@ -273,25 +275,26 @@ private fun BizPair(pr: List<Biz>, accent: Color, tint: Color, catId: String, on
     }
 }
 
-/** The same card the main landing uses for a listed business: glass body, tinted picture area, a badge pill, name, category and area, a tinted action button. */
+/** A listed business: its picture on a tinted field, name, area, and one button that says what you do there (Shop, Order or Book). */
 @Composable
 private fun BizTile(b: Biz, tint: Color, ic: androidx.compose.ui.graphics.ImageBitmap?, modifier: Modifier, onOpen: () -> Unit) {
-    val c = LocalWano.current; val shape = RoundedCornerShape(18.dp); val ink = Color(0xFFEEF7F4)
+    val c = LocalWano.current; val shape = RoundedCornerShape(22.dp)
     val example = b.id.startsWith("ex-")
-    Column(modifier.clip(shape).background(Color(0x8C0E1614)).border(1.dp, Color.White.copy(alpha = .07f), shape).clickable { onOpen() }) {
-        Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(tint.copy(alpha = .20f), tint.copy(alpha = .06f)))), contentAlignment = Alignment.Center) {
+    val verb = bizVerbLabel(bizVerb(b.name + " " + b.about + " " + b.services.joinToString(" ")))
+    Column(modifier.clip(shape).background(c.surface).border(1.dp, tint.copy(alpha = .35f), shape).clickable { onOpen() }) {
+        Box(Modifier.fillMaxWidth().height(118.dp).background(Brush.verticalGradient(listOf(tint.copy(alpha = .34f), tint.copy(alpha = .08f)))), contentAlignment = Alignment.Center) {
             val u = Api.mediaUrl(b.logo)
             if (u != null) AsyncImage(u, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Box(Modifier.size(64.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .16f), tint.copy(alpha = .10f)))).border(1.dp, Color.White.copy(alpha = .22f), CircleShape), contentAlignment = Alignment.Center) {
-                if (ic != null) Image(ic, null, Modifier.size(44.dp), contentScale = ContentScale.Fit) else Text(b.name.take(1).uppercase(), style = t(26, 800, ink))
+            else Box(Modifier.size(72.dp).clip(CircleShape).background(Brush.linearGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .2f)))).border(1.5.dp, Color.White.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
+                if (ic != null) Image(ic, null, Modifier.size(50.dp), contentScale = ContentScale.Fit) else Text(b.name.take(1).uppercase(), style = t(28, 800, Color.White))
             }
-            Text(if (b.verified) "Verified" else "New", style = t(10, 600, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(CircleShape).background(Color.Black.copy(alpha = .5f)).border(1.dp, Color.White.copy(alpha = .22f), CircleShape).padding(8.dp, 3.dp))
+            if (b.verified) Text("Verified", style = t(10, 700, Color.White), modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(CircleShape).background(tint).padding(8.dp, 3.dp))
         }
-        Column(Modifier.padding(10.dp, 9.dp, 10.dp, 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(b.name, style = t(15, 500, ink, .07), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(if (b.where.isNotBlank()) b.where.substringBefore(",") else "Near you", style = t(12, 400, ink.copy(alpha = .8f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(34.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = .12f)).border(1.dp, tint.copy(alpha = .45f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                Text(if (example) "See what they offer" else "View", style = t(13, 600, ink), maxLines = 1)
+        Column(Modifier.padding(12.dp, 10.dp, 12.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(b.name, style = t(15, 700, c.text), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (b.where.isNotBlank()) b.where.substringBefore(",") else "Near you", style = t(12, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(38.dp).clip(RoundedCornerShape(19.dp)).background(tint), contentAlignment = Alignment.Center) {
+                Text(if (example) "Browse" else verb, style = t(14, 800, Color.White), maxLines = 1)
             }
         }
     }

@@ -4,6 +4,7 @@ import android.os.Bundle
 import kotlin.math.max
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import org.json.JSONObject
 import kotlinx.coroutines.launch
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
@@ -63,6 +64,7 @@ fun App() {
     var adv by remember { mutableStateOf(false) }
     var goOpen by remember { mutableStateOf(false) }
     var toolkit by remember { mutableStateOf<String?>(null) }
+    var mybiz by remember { mutableStateOf(false) }; var cockpitBiz by remember { mutableStateOf<JSONObject?>(null) }
     var tkRole by remember { mutableIntStateOf(-1) }
     var kitOpen by remember { mutableStateOf(false) }
     var tkTool by remember { mutableStateOf<String?>(null) }
@@ -201,7 +203,7 @@ fun App() {
                 is Dest.DFavs -> FavsScreen({ push(Dest.DBiz(it)) }, back)
             }
         }
-        if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f)) { }; BackDot(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)) { profile = false } }
+        if (profile) Box(Modifier.fillMaxSize().background(c.bg)) { ProfileScreen(androidx.compose.ui.unit.Dp(0f), { mybiz = true }) { }; BackDot(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)) { profile = false } }
         if (menu) MenuDrawer(village, { menu = false }, { perfOn = true }) { r, title ->
             menu = false
             when {
@@ -214,6 +216,7 @@ fun App() {
             }
         }
         if (qr) QrScreen { qr = false }
+        if (mybiz) { if (cockpitBiz == null) MyBusinessesScreen({ mybiz = false }) { cockpitBiz = it } else CockpitScreen(cockpitBiz!!, { cockpitBiz = null }) { adv = true } }
         if (adv) AdvertiseScreen(village) { adv = false }
         if (faith) FaithScreen({ faith = false }) { faith = false; openUrl(java.net.URI(Cfg.SITE + "/home/").resolve(faithHub).toString(), "Faith") }
         hubOpen?.let { id -> Quattro.load(androidx.compose.ui.platform.LocalContext.current)[id]?.let { hd ->

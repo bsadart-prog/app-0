@@ -19,7 +19,7 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
 @Composable
-fun ProfileScreen(headerDp: androidx.compose.ui.unit.Dp, onChange: () -> Unit) {
+fun ProfileScreen(headerDp: androidx.compose.ui.unit.Dp, onBiz: () -> Unit = {}, onChange: () -> Unit) {
     val c = LocalWano.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -33,6 +33,7 @@ fun ProfileScreen(headerDp: androidx.compose.ui.unit.Dp, onChange: () -> Unit) {
             else Box(Modifier.size(84.dp).clip(CircleShape).background(c.surface2), contentAlignment = Alignment.Center) { Text(u!!.optString("name", "?").take(1).uppercase(), style = t(32, 700, c.text)) }
             Text(u!!.optString("name"), style = t(22, 700, c.text))
             Text(u!!.optString("email"), style = t(14, 400, c.muted))
+            Text("My businesses", style = t(15, 700, androidx.compose.ui.graphics.Color(0xFF14201A)), modifier = Modifier.clip(RoundedCornerShape(50)).background(c.accent).clickable { onBiz() }.padding(horizontal = 28.dp, vertical = 12.dp))
             Text("Sign out", style = t(15, 700, c.text), modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, c.line, RoundedCornerShape(50)).clickable { Auth.signOut(ctx); u = null; onChange() }.padding(horizontal = 24.dp, vertical = 12.dp))
         } else {
             Text("Sign in to WANO", style = t(24, 700, c.text))

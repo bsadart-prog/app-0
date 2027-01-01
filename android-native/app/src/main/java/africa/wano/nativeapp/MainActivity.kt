@@ -268,7 +268,9 @@ fun App() {
 fun quattroHexa(label: String, hubmap: Map<String, String>): Pair<String, String>? {
     val names = listOf("News & Announcements", "State of Affairs", "Barter Trade", "Free Stuff", "Classifieds", "MealShare", "Sports", "Faith", "Civic", "UID")
     val n = names.firstOrNull { label.startsWith(it) } ?: return null
-    val r = hubmap["hub:$n"] ?: hubmap[n] ?: return null
+    // the hub id is known from the app's own hub list, so these tiles open with no network at all; the downloaded map is only a fallback for names not listed here
+    val local = mapOf("News & Announcements" to "H21", "State of Affairs" to "H15", "Barter Trade" to "H17", "Free Stuff" to "H20", "Classifieds" to "H22", "MealShare" to "H18", "Sports" to "H14", "Faith" to "H13", "Civic" to "H19")
+    val r = local[n] ?: hubmap["hub:$n"] ?: hubmap[n] ?: return null
     return n to r
 }
 

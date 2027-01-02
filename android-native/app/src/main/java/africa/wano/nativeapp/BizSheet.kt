@@ -128,7 +128,7 @@ internal fun BizSheet(info: BizInfo, cx: Cx, origin: Offset, page: Boolean, onPa
                 if (page || full) BackDot(Modifier.padding(end = 12.dp)) { if (full) full = false else onPage(false) }
                 Spacer(Modifier.weight(1f))
                 info.acts["flag"]?.let { a -> Text("Report", style = t(12, 600, c.muted), modifier = Modifier.clickable { onAct(a) }.padding(8.dp)) }
-                Text("×", style = t(26, 500, c.muted), modifier = Modifier.clip(CircleShape).clickable { onClose() }.padding(horizontal = 12.dp))
+                VistaClose({ onClose() })
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Box(Modifier.padding(horizontal = if (full) 0.dp else 12.dp)) {

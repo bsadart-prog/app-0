@@ -515,7 +515,7 @@ private fun HitchList(live: GoLive, to: GeoE, dark: Boolean, mc: Color, onClose:
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }.verticalScrollCompat().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Text("Rides leaving near you", style = t(20, 500, ink), modifier = Modifier.padding(top = 6.dp))
-                Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0x33808080)).clickable { onClose() }, contentAlignment = Alignment.Center) { Text("✕", style = t(14, 500, ink)) }
+                VistaClose({ onClose() })
             }
             Text(to.n + " · drivers post these ahead of time. Book a seat and pay cash when you board.", style = t(14, 400, ink.copy(alpha = .7f)), modifier = Modifier.padding(bottom = 10.dp, top = 2.dp))
             if (err.isNotBlank()) Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x29FF7864)).padding(12.dp, 10.dp)) { Text(err, style = t(14, 400, ink)) }

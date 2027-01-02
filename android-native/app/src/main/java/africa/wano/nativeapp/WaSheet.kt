@@ -85,7 +85,7 @@ internal fun WaSheet(r: WaReq, onClose: () -> Unit, onGo: (String, String) -> Un
             val title = when (v) { "call" -> "Call $b"; "msg" -> "Message $b"; "flag" -> "Report $b"; "book" -> "Book $b"; "reserve" -> "Reserve at $b"; "order", "buy" -> "Order from $b"; "rfq" -> "Get quotes: " + r.cat.ifBlank { b }; "quote" -> "Request a quote from $b"; "myrfq" -> "My requests"; else -> b }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (step == 1) "" else title, style = t(19, 800, c.text), modifier = Modifier.weight(1f))
-                Text("×", style = t(26, 500, c.muted), modifier = Modifier.clickable { onClose() }.padding(horizontal = 8.dp))
+                VistaClose({ onClose() })
             }
             if (step == 1) {
                 Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -217,7 +217,7 @@ internal fun ExpertSheet(r: XReq, onClose: () -> Unit) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 680.dp).background(c.surface, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Select your expertise", style = t(19, 800, c.text), modifier = Modifier.weight(1f))
-                Text("×", style = t(26, 500, c.muted), modifier = Modifier.clickable { onClose() }.padding(horizontal = 8.dp))
+                VistaClose({ onClose() })
             }
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(c.surface2, RoundedCornerShape(14.dp)).padding(14.dp)) {
                 if (q.isEmpty()) Text("Search expertise", style = t(15, 500, c.muted))

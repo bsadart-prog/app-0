@@ -28,10 +28,10 @@ private fun num(s: String): Double = s.replace(",", "").trim().toDoubleOrNull() 
  * food businesses get a per-head estimate, service businesses get a quote with deposit and a list of what to ask.
  */
 @Composable
-fun InlineTools(verb: String, cat: String, tint: Color, modifier: Modifier = Modifier) {
+fun InlineTools(verb: String, cat: String, tint: Color, modifier: Modifier = Modifier, start: Int = 0) {
     val c = LocalWano.current
     val tools = when (verb) { "order" -> listOf("Per head", "Price per unit"); "book" -> listOf("Quote", "Ask before you book"); else -> listOf("Basket", "Price per unit") }
-    var on by remember(cat, verb) { mutableIntStateOf(0) }
+    var on by remember(cat, verb, start) { mutableIntStateOf(start % tools.size) }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface).border(1.dp, tint.copy(alpha = .4f), RoundedCornerShape(24.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Tools for $cat", style = t(16, 800, c.text))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

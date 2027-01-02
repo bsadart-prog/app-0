@@ -577,7 +577,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
                     Text((if (e.ap || e.k != 0 || e.dist) "~" else "") + (if (km < 10) "%.1f".format(km) else Math.round(km).toString()) + " km", style = TextStyle(fontFamily = Figtree, fontSize = sz(12f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1) }
                 idx++ }
             if (rows == 0 && noteOn) { if (live.dlNote == "Loading places" || live.dlNote == "Looking") Box(Modifier.fillMaxWidth().padding(px(8f)), contentAlignment = Alignment.Center) { WanoLoader(size = 28.dp) } else Text(live.dlNote!!, style = TextStyle(fontFamily = Figtree, fontSize = sz(12.5f), color = faint), modifier = Modifier.padding(px(14f))) }
-            Box(Modifier.fillMaxWidth().height(px(44f)).clickable { fman.clearFocus(); live.focus = 0 }, contentAlignment = Alignment.Center) { Text("Close", style = TextStyle(fontFamily = Figtree, fontSize = sz(13f), fontWeight = FontWeight.SemiBold, color = faint)) }
+            Box(Modifier.fillMaxWidth().padding(vertical = px(6f)), contentAlignment = Alignment.Center) { VistaClose({ fman.clearFocus(); live.focus = 0 }) }
         }
     }
     LaunchedEffect(live.wantTo) { if (live.wantTo > 0) try { tReq.requestFocus() } catch (e: Exception) { } }

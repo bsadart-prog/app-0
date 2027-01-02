@@ -65,7 +65,7 @@ fun HeroManage(bizId: String, accent: Color, onClose: () -> Unit) {
         }
     }
     Column(Modifier.fillMaxSize().background(c.bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Text("Pictures at the top of your page", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); Text("Close", style = t(14, 700, accent), modifier = Modifier.clickable { onClose() }.padding(8.dp)) }
+        Row(verticalAlignment = Alignment.CenterVertically) { Text("Pictures at the top of your page", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); VistaClose({ onClose() }) }
         Text(when (state) { "pending" -> "A person at WANO is checking these before they show."; "rejected" -> "Taken down: " + note.ifBlank { "Not accepted." } + " New pictures will be checked by a person first."; "approved" -> "Live on your page."; "draft" -> "Not sent yet."; else -> "Up to 5 pictures of your own work, shop or products. They go live straight away. If people report them, WANO checks." }, style = t(13, 500, c.muted))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until 5) {

@@ -58,7 +58,7 @@ fun PerfCheck(onClose: () -> Unit) {
                 Text("Speed check", style = t(20, 800, c.text))
                 r.forEach { Text(it, style = t(14, 500, c.text), modifier = Modifier.padding(top = 8.dp)) }
                 Text("Screenshot this and send it to me.", style = t(12, 500, c.muted), modifier = Modifier.padding(top = 12.dp))
-                Text("Close", style = t(15, 800, c.teal), modifier = Modifier.padding(top = 14.dp).clickable { onClose() })
+                VistaClose({ onClose() }, Modifier.padding(top = 14.dp))
             }
         }
     }

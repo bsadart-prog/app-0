@@ -96,14 +96,14 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
     wa?.let { r -> WaSheet(r, { wa = null }, { _, _ -> wa = null }) }
     if (callPick) Dialog(onDismissRequest = { callPick = false }) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(26.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Call ${b.name}", style = t(18, 800, c.text))
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Call ${b.name}", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); VistaClose({ callPick = false }) }
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(accent).clickable { callPick = false; go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + b.phone))) }, contentAlignment = Alignment.Center) { Text("Phone call", style = t(16, 800, Color.White)) }
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Color(0xFF25D366)).clickable { callPick = false; go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits"))) }, contentAlignment = Alignment.Center) { Text("On WhatsApp", style = t(16, 800, Color.White)) }
         }
     }
     if (msgPick) Dialog(onDismissRequest = { msgPick = false }) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(26.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Message ${b.name}", style = t(18, 800, c.text))
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Message ${b.name}", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); VistaClose({ msgPick = false }) }
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(accent).clickable { msgPick = false; wa = WaReq("msg", b.name, b.cat) }, contentAlignment = Alignment.Center) { Text("In WANO", style = t(16, 800, Color.White)) }
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).border(1.5.dp, accent, RoundedCornerShape(27.dp)).clickable { msgPick = false; if (digits.isNotBlank()) go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=" + Uri.encode("Hello ${b.name}, I found you on WANO.")))) else toast("This business has not listed a WhatsApp number") }, contentAlignment = Alignment.Center) { Text("On WhatsApp", style = t(16, 800, accent)) }
         }
@@ -202,7 +202,7 @@ private fun PicViewer(pics: List<String>, start: Int, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             HorizontalPager(st, Modifier.fillMaxSize()) { p -> AsyncImage(pics[p], null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-            Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(14.dp).size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = .18f)).clickable { onClose() }, contentAlignment = Alignment.Center) { Text("✕", style = t(18, 700, Color.White)) }
+            VistaClose({ onClose() }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp))
             Text("${st.currentPage + 1} / ${pics.size}", style = t(13, 600, Color.White.copy(alpha = .85f)), modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(18.dp))
         }
     }

@@ -143,7 +143,7 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
                     }
                 }
             }
-            val socials = remember(b.raw) { try { val so = JSONObject(b.raw).optJSONObject("socials"); listOf("instagram" to "Instagram", "facebook" to "Facebook", "tiktok" to "TikTok", "website" to "Website").mapNotNull { (k2, nm) -> so?.optString(k2, "")?.trim()?.takeIf { it.isNotEmpty() }?.let { v -> nm to socialUrl(k2, v) } } } catch (e: Exception) { emptyList() } }
+            val socials = run { try { val so = JSONObject(b.raw).optJSONObject("socials"); listOf("instagram" to "Instagram", "facebook" to "Facebook", "tiktok" to "TikTok", "website" to "Website").mapNotNull { (k2, nm) -> so?.optString(k2, "")?.trim()?.takeIf { it.isNotEmpty() }?.let { v -> nm to socialUrl(k2, v) } } } catch (e: Exception) { emptyList() } }
             if (socials.isNotEmpty()) {
                 item { Text("Find them on", style = t(16, 700, c.text), modifier = Modifier.padding(20.dp, 18.dp, 20.dp, 8.dp)) }
                 item { LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

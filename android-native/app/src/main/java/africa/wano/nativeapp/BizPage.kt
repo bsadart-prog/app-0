@@ -4,6 +4,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,8 +58,8 @@ internal fun Modifier.glimmer(radius: androidx.compose.ui.unit.Dp, base: Color):
             addRoundRect(androidx.compose.ui.geometry.RoundRect(sw, sw, size.width - sw, size.height - sw, androidx.compose.ui.geometry.CornerRadius(maxOf(r - sw, 0f))))
             fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
         drawPath(ring, base.copy(alpha = .55f))
-        androidx.compose.ui.graphics.drawscope.clipPath(ring) {
-            androidx.compose.ui.graphics.drawscope.rotate(a.value, androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)) {
+        clipPath(ring) {
+            rotate(a.value, androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)) {
                 val big = maxOf(size.width, size.height) * 1.6f; val c0 = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
                 drawRect(Brush.sweepGradient(listOf(Color.Transparent, Color.Transparent, Color.White.copy(alpha = .95f), Color.Transparent, Color.Transparent), c0), androidx.compose.ui.geometry.Offset(c0.x - big, c0.y - big), androidx.compose.ui.geometry.Size(big * 2f, big * 2f))
             }

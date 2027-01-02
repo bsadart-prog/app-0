@@ -374,8 +374,12 @@ internal class GoLive(val greetName: String?) {
 
     /** The vehicle row for the open tab. GoBoda borrows whichever of the two compiled rows is there, so its three bikes get the same dial. */
     fun rowFor(root: Node): Node? = when (mode) { 1 -> findEid(root, "ghCls"); 2 -> findEid(root, "ghHv"); else -> (findEid(root, "ghCls")?.takeIf { it.h > 0f } ?: findEid(root, "ghHv")) }
+    var mapRect: FloatArray? = null
+    private fun mapNode(root: Node): Node? { val fy = findEid(root, "ghFrom")?.y ?: findEid(root, "ghTo")?.y ?: return null; var o: Node? = null
+        fun w(n: Node) { if (o == null && n.svg != null && n.w in 300f..380f && n.h in 60f..120f && n.y < fy && n.y + n.h > fy - 34f) o = n; n.ch.forEach { w(it) } }; w(root); return o }
     fun view(sp: Spec, tm: TextMeasurer, px: Float, light: Boolean): Spec {
         var root = sp.root; val sp0 = root
+        mapNode(root)?.let { m -> mapRect = floatArrayOf(m.x, m.y, m.w, m.h); root = dropId(root, m.id) }
         val to = findEid(root, "ghTo")
         var extra = 0f
         if (to != null && dlH > 0f) { extra = dlH + 7f; root = reflow(root, to.y + to.h, extra) }
@@ -536,6 +540,9 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
             }
         }
     }
+    // the little map on the landing, alive
+    val mr = live.mapRect
+    if (mr != null) LiveMiniMap(Modifier.offset { IntOffset((mr[0] * s).roundToInt(), (mr[1] * s).roundToInt()) }.size(px(mr[2]), px(mr[3])), Color(live.mcOf()), dark, live.riders, live.dest != null)
     // From input
     if (from != null) Box(Modifier.offset { IntOffset((93f * s).roundToInt(), ((from.y + (from.h - 20f) / 2f) * s).roundToInt()) }.size(px(219f), px(20f)), contentAlignment = Alignment.CenterStart) {
         BasicTextField(live.fromTxt, { live.fromTxt = it }, singleLine = true, textStyle = TextStyle(fontFamily = Figtree, fontSize = sz(15f), fontWeight = FontWeight.SemiBold, color = ink),

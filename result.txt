@@ -1,0 +1,4 @@
+hard=0
+location: village=East Nsooba at 0.3476,32.5825
+search: geo names=99506 fallback=false
+soft:

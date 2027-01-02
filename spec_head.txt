@@ -1,0 +1,68 @@
+{'ac': 'rgb(243,201,105)', 'tkY': -1, 'tkH': 0, 'w': 412, 'vh': 900, 'h': 2323, 'bg': 'rgb(246, 244, 239)', 'root': 'dict'}
+id=1 eid=None x=0 y=0 w=412 h=2323 fixed=None tx= img=False bgImg=False svg=False act=False
+  id=3 eid=None x=0 y=0 w=412 h=2323 fixed=None tx= img=False bgImg=False svg=False act=False
+    id=4 eid=None x=0 y=0 w=412 h=62 fixed=None tx= img=False bgImg=False svg=False act=False
+      id=5 eid=backBtn x=14 y=9 w=84 h=44 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=6 eid=None x=24 y=19 w=24 h=24 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=7 eid=None x=50 y=22 w=32 h=17 fixed=None tx= img=False bgImg=False svg=False act=False
+          id=8 eid=None x=50 y=22 w=32 h=17 fixed=None tx=Back img=False bgImg=False svg=False act=False
+      id=9 eid=None x=108 y=9 w=264 h=44 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=10 eid=None x=122 y=22 w=54 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+          id=11 eid=None x=122 y=22 w=54 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+            id=12 eid=None x=122 y=22 w=54 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=13 eid=None x=184 y=22 w=1 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=14 eid=None x=193 y=24 w=133 h=14 fixed=None tx= img=False bgImg=False svg=False act=False
+          id=15 eid=None x=193 y=22 w=133 h=17 fixed=None tx=Fabrication & Welding img=False bgImg=False svg=False act=False
+        id=16 eid=None x=342 y=22 w=16 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+      id=17 eid=hbThm x=352 y=9 w=44 h=44 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=18 eid=None x=365 y=22 w=18 h=18 fixed=None tx= img=False bgImg=False svg=False act=False
+    id=19 eid=app-content x=0 y=0 w=412 h=2323 fixed=None tx= img=False bgImg=False svg=False act=False
+      id=20 eid=None x=0 y=78 w=412 h=2135 fixed=None tx= img=False bgImg=False svg=False act=False
+        id=21 eid=None x=16 y=84 w=380 h=2101 fixed=None tx= img=False bgImg=False svg=False act=False
+          id=22 eid=None x=16 y=84 w=380 h=250 fixed=None tx= img=False bgImg=False svg=False act=False
+            id=23 eid=None x=34 y=193 w=220 h=71 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=24 eid=None x=34 y=193 w=167 h=35 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=25 eid=None x=34 y=190 w=167 h=41 fixed=None tx=Fabrication img=False bgImg=False svg=False act=False
+              id=26 eid=None x=34 y=228 w=22 h=35 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=27 eid=None x=34 y=226 w=22 h=41 fixed=None tx=& img=False bgImg=False svg=False act=False
+              id=28 eid=None x=63 y=228 w=122 h=35 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=29 eid=None x=63 y=226 w=122 h=41 fixed=None tx=Welding img=False bgImg=False svg=False act=False
+            id=30 eid=None x=34 y=273 w=171 h=39 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=31 eid=None x=34 y=274 w=156 h=16 fixed=None tx=Gates, grills, windows a img=False bgImg=False svg=False act=False
+              id=32 eid=None x=34 y=293 w=168 h=16 fixed=None tx=steel work made to measu img=False bgImg=False svg=False act=False
+            id=33 eid=None x=264 y=87 w=120 h=120 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=35 eid=None x=264 y=87 w=120 h=120 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=34 eid=None x=278 y=101 w=92 h=92 fixed=None tx= img=False bgImg=False svg=False act=False
+          id=36 eid=None x=16 y=352 w=380 h=232 fixed=None tx= img=False bgImg=False svg=False act=False
+            id=37 eid=None x=16 y=352 w=380 h=14 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=38 eid=None x=16 y=352 w=151 h=14 fixed=None tx=For Fabrication & Weldin img=False bgImg=False svg=False act=False
+            id=39 eid=hbKit x=16 y=366 w=380 h=187 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=40 eid=None x=94 y=373 w=225 h=166 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=41 eid=None x=108 y=388 w=195 h=14 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=43 eid=None x=108 y=416 w=195 h=109 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=60 eid=None x=339 y=392 w=161 h=106 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=61 eid=None x=349 y=403 w=139 h=15 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=63 eid=None x=349 y=419 w=139 h=24 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=65 eid=None x=349 y=448 w=139 h=12 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=68 eid=None x=550 y=391 w=162 h=135 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=69 eid=None x=559 y=404 w=140 h=20 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=71 eid=None x=559 y=420 w=140 h=36 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=79 eid=None x=559 y=461 w=140 h=24 fixed=None tx= img=False bgImg=False svg=False act=False
+              id=94 eid=None x=761 y=386 w=163 h=117 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=95 eid=None x=768 y=410 w=32 h=36 fixed=None tx= img=False bgImg=False svg=False act=False
+                id=97 eid=None x=808 y=399 w=101 h=46 fixed=None tx= img=False bgImg=False svg=False act=False
+NODE 0 {"id": 22, "x": 16, "y": 84, "w": 380, "h": 250, "r": [34, 34, 8, 34], "bg": [{"k": "c", "c": "rgb(255, 255, 255)"}, {"k": "lin", "a": 165, "st": [[0, "rgba(226, 210, 90, 0.5)"], [0.72, "rgba(226, 210, 90, 0.12)"]]}], "sh": [{"x": 0, "y": 20, "b": 40, "s": -18, "c": "rgba(226, 210, 90, 0.8)", "i": 0}], "cl": 1}
+NODE 1 {"id": 23, "x": 34, "y": 193.2, "w": 220, "h": 70.7}
+NODE 2 {"id": 24, "x": 34, "y": 193.2, "w": 167.4, "h": 35.4}
+NODE 3 {"id": 25, "x": 34, "y": 190.2, "w": 167.4, "h": 41, "tx": {"t": "Fabrication", "fs": 34, "fw": 500, "c": "rgb(16, 32, 27)", "ls": -0.51, "f": 1, "it": 0, "td": 0}}
+NODE 2 {"id": 26, "x": 34, "y": 228.5, "w": 21.5, "h": 35.4}
+NODE 3 {"id": 27, "x": 34, "y": 225.5, "w": 21.5, "h": 41, "tx": {"t": "&", "fs": 34, "fw": 500, "c": "rgb(16, 32, 27)", "ls": -0.51, "f": 1, "it": 0, "td": 0}}
+NODE 2 {"id": 28, "x": 63, "y": 228.5, "w": 122.4, "h": 35.4}
+NODE 3 {"id": 29, "x": 63, "y": 225.5, "w": 122.4, "h": 41, "tx": {"t": "Welding", "fs": 34, "fw": 500, "c": "rgb(16, 32, 27)", "ls": -0.51, "f": 1, "it": 0, "td": 0}}
+NODE 1 {"id": 30, "x": 34, "y": 272.9, "w": 171, "h": 39.1}
+NODE 2 {"id": 31, "x": 34, "y": 273.9, "w": 156, "h": 16, "tx": {"t": "Gates, grills, windows and", "fs": 13.5, "fw": 400, "c": "rgba(16, 32, 27, 0.68)", "ls": 0, "f": 1, "it": 0, "td": 0}}
+NODE 2 {"id": 32, "x": 34, "y": 293.4, "w": 168, "h": 16, "tx": {"t": "steel work made to measure", "fs": 13.5, "fw": 400, "c": "rgba(16, 32, 27, 0.68)", "ls": 0, "f": 1, "it": 0, "td": 0}}
+NODE 1 {"id": 33, "x": 264, "y": 87.1, "w": 120, "h": 120, "r": [60, 60, 60, 60]}
+NODE 2 {"id": 35, "x": 264, "y": 87.1, "w": 120, "h": 120, "pe": "::before", "o": 0.9, "r": [60, 60, 60, 60], "bg": [{"k": "lin", "a": 145, "st": [[0, "rgb(131, 138, 124)"], [1, "rgb(106, 109, 84)"]]}]}
+NODE 2 {"id": 34, "x": 278, "y": 101.1, "w": 92, "h": 92, "cl": 1, "s": {"vb": [0, 0, 100, 100], "par": "xMidYMid meet", "sh": [{"d": "M48 30h4a4 4 0 0 1 4 4v52a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-52a4 4 0 0 1 4 -4z", "m": [0.819, 0.574, -0.574, 0.819, 37.721, -19.636], "f": "rgb(200, 85, 61)", "s": null, "sw": 1, "o": 1, "fo": 1, "so": 1, "cap": "butt", "join": "miter", "eo": 0}, {"d": "M22 16h50q8 0 8 8v10H30q-12 0-8-18z", "m": [0.819, 0.574, -0.574, 0.819, 37.721, -19.636], "f": "rgb(169, 180, 191)", "s": null, "sw": 1, "o": 1, "fo": 1, "so": 1, "cap": "butt", "join": "miter", "eo": 0}]}}
+ROOTCH [(2, None, 0), (3, None, 2322.9)]

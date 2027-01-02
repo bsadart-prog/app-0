@@ -1,0 +1,92 @@
+--------- beginning of main
+01-02 13:11:23.564  4569  4569 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:11:23.975  4569  4569 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:11:27.249  4569  4594 I WANO    : geo names=99506 fallback=false
+01-02 13:13:39.863  6356  6356 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:13:42.821  6356  6380 I WANO    : geo names=99506 fallback=false
+01-02 13:13:43.893  6356  6356 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:13:44.373  6356  6356 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:11.913  6486  6486 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:11.933  6486  6486 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:14:12.253  6486  6486 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:14.330  6486  6509 I WANO    : geo names=99506 fallback=false
+01-02 13:14:22.959  6574  6574 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:25.658  6574  6598 I WANO    : geo names=99506 fallback=false
+01-02 13:14:27.202  6574  6574 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:14:27.768  6574  6574 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:33.773  6665  6665 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:33.777  6665  6665 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:14:34.099  6665  6665 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:37.173  6665  6686 I WANO    : geo names=99506 fallback=false
+01-02 13:14:45.377  6750  6750 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:45.388  6750  6750 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:14:45.642  6750  6750 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:48.360  6750  6772 I WANO    : geo names=99506 fallback=false
+01-02 13:14:56.807  6841  6841 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:14:59.338  6841  6865 I WANO    : geo names=99506 fallback=false
+01-02 13:15:01.185  6841  6841 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:01.586  6841  6841 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:07.496  6924  6924 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:07.509  6924  6924 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:07.844  6924  6924 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:11.106  6924  6945 I WANO    : geo names=99506 fallback=false
+01-02 13:15:18.410  7031  7031 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:18.416  7031  7031 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:18.639  7031  7031 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:21.797  7031  7054 I WANO    : geo names=99506 fallback=false
+01-02 13:15:29.660  7123  7123 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:29.666  7123  7123 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:29.897  7123  7123 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:32.530  7123  7147 I WANO    : geo names=99506 fallback=false
+01-02 13:15:40.544  7204  7204 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:44.740  7204  7226 I WANO    : geo names=99506 fallback=false
+01-02 13:15:45.355  7204  7204 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:45.766  7204  7204 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:52.041  7292  7292 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:52.061  7292  7292 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:15:52.248  7292  7292 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:15:57.516  7292  7314 I WANO    : geo names=99506 fallback=false
+01-02 13:16:03.996  7394  7394 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:04.000  7394  7394 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:16:04.195  7394  7394 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:06.931  7394  7419 I WANO    : geo names=99506 fallback=false
+01-02 13:16:14.749  7480  7480 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:18.206  7480  7502 I WANO    : geo names=99506 fallback=false
+01-02 13:16:19.196  7480  7480 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:16:19.567  7480  7480 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:26.298  7557  7557 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:26.304  7557  7557 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:16:26.531  7557  7557 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:29.920  7557  7582 I WANO    : geo names=99506 fallback=false
+01-02 13:16:37.066  7661  7661 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:37.079  7661  7661 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:16:37.362  7661  7661 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:40.064  7661  7684 I WANO    : geo names=99506 fallback=false
+01-02 13:16:48.506  7744  7744 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:48.510  7744  7744 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:16:48.708  7744  7744 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:16:50.923  7744  7766 I WANO    : geo names=99506 fallback=false
+01-02 13:16:59.579  7826  7826 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:01.721  7826  7847 I WANO    : geo names=99506 fallback=false
+01-02 13:17:04.400  7826  7826 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:17:04.807  7826  7826 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:10.504  7914  7914 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:10.548  7914  7914 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:17:10.775  7914  7914 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:13.987  7914  7935 I WANO    : geo names=99506 fallback=false
+01-02 13:17:21.688  7997  7997 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:21.697  7997  7997 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:17:21.893  7997  7997 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:25.692  7997  8021 I WANO    : geo names=99506 fallback=false
+01-02 13:17:34.499  8082  8082 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:37.439  8082  8105 I WANO    : geo names=99506 fallback=false
+01-02 13:17:39.416  8082  8082 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:17:39.952  8082  8082 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:49.533  8205  8205 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:49.542  8205  8205 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:17:49.731  8205  8205 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:17:52.867  8205  8228 I WANO    : geo names=99506 fallback=false
+01-02 13:18:49.891  8370  8370 I WANO    : village=East Nsooba at 0.3476,32.5825
+01-02 13:18:52.963  8370  8394 I WANO    : geo names=99506 fallback=false
+01-02 13:18:54.600  8370  8370 I WANO    : locate try=1 fix=true acc=5.0
+01-02 13:18:55.065  8370  8370 I WANO    : village=East Nsooba at 0.3476,32.5825

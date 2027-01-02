@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -142,6 +143,12 @@ fun BizScreen(seed: Biz, accent: Color, onBack: () -> Unit) {
                     }
                 }
             }
+            val socials = remember(b.raw) { try { val so = JSONObject(b.raw).optJSONObject("socials"); listOf("instagram" to "Instagram", "facebook" to "Facebook", "tiktok" to "TikTok", "website" to "Website").mapNotNull { (k2, nm) -> so?.optString(k2, "")?.trim()?.takeIf { it.isNotEmpty() }?.let { v -> nm to socialUrl(k2, v) } } } catch (e: Exception) { emptyList() } }
+            if (socials.isNotEmpty()) {
+                item { Text("Find them on", style = t(16, 700, c.text), modifier = Modifier.padding(20.dp, 18.dp, 20.dp, 8.dp)) }
+                item { LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(socials) { (nm, u) -> Text(nm, style = t(13, 700, c.text), modifier = Modifier.clip(RoundedCornerShape(18.dp)).border(1.dp, accent.copy(alpha = .6f), RoundedCornerShape(18.dp)).clickable { go(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }.padding(16.dp, 10.dp)) } } }
+            }
             if (pics.isNotEmpty()) {
                 item { Text("Take a look", style = t(16, 700, c.text), modifier = Modifier.padding(20.dp, 18.dp, 20.dp, 8.dp)) }
                 item { LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -206,4 +213,10 @@ private fun PicViewer(pics: List<String>, start: Int, onClose: () -> Unit) {
             Text("${st.currentPage + 1} / ${pics.size}", style = t(13, 600, Color.White.copy(alpha = .85f)), modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(18.dp))
         }
     }
+}
+
+internal fun socialUrl(kind: String, v: String): String {
+    if (v.startsWith("http://") || v.startsWith("https://")) return v
+    val h = v.trim().trimStart('@')
+    return when (kind) { "instagram" -> "https://instagram.com/$h"; "facebook" -> "https://facebook.com/$h"; "tiktok" -> "https://tiktok.com/@$h"; else -> "https://" + h }
 }

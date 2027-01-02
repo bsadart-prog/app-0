@@ -140,7 +140,8 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     val lower = androidx.compose.foundation.lazy.rememberLazyListState()
     val tint by androidx.compose.animation.animateColorAsState(catTint(sel?.id ?: "", hub.id), androidx.compose.animation.core.tween(380), label = "tint")
     val sbH = with(androidx.compose.ui.platform.LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
-    val glass = Color(0xCC0E1512)
+    val hInk = if (c.dark) Color.White else Color(0xFF101410)
+    val glass = if (c.dark) Color(0xCC0E1512) else Color(0xE6FFFFFF)
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(c.bg)) {
         // the billboard runs to the very top edge of the phone; header floats over it, the dial sits in its lower part
@@ -164,30 +165,30 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             // header: back | compact pill (logo = home, hub name = switch hub, search icon grows the pill) | theme
             var searching by remember { mutableStateOf(false) }
             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(14.dp, 6.dp)) {
-                Box(Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(glass).border(1.dp, Color.White.copy(alpha = .25f), CircleShape).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 700, Color.White)) }
-                Row(Modifier.align(Alignment.Center).then(if (searching) Modifier.fillMaxWidth().padding(horizontal = 52.dp) else Modifier).animateContentSize().height(38.dp).clip(CircleShape).background(glass).border(1.dp, accent.copy(alpha = .7f), CircleShape).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(glass).border(1.dp, hInk.copy(alpha = .25f), CircleShape).clickable { onBack() }, contentAlignment = Alignment.Center) { Text("‹", style = t(24, 700, hInk)) }
+                Row(Modifier.align(Alignment.Center).then(if (searching) Modifier.fillMaxWidth().padding(horizontal = 52.dp) else Modifier).animateContentSize().height(38.dp).clip(CircleShape).background(glass).border(1.dp, accent.copy(alpha = .7f), CircleShape).padding(start = 14.dp, end = if (searching) 14.dp else 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     if (!searching) {
-                        Box(Modifier.clickable { Haptic.tick(ctx, view); q = ""; searching = false; scope.launch { dial.animateScrollToItem(0); lower.animateScrollToItem(0) } }) { WanoWord(Color.White, 15) }
+                        Box(Modifier.clickable { Haptic.tick(ctx, view); q = ""; searching = false; scope.launch { dial.animateScrollToItem(0); lower.animateScrollToItem(0) } }) { WanoWord(hInk, 15) }
                         Box(Modifier.width(1.dp).height(16.dp).background(accent))
                         Box {
                             Row(Modifier.clickable { menu = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) { Text(hub.short, style = t(15, 300, accent)); Text("▾", style = t(11, 300, accent)) }
                         }
-                        Spacer(Modifier.width(10.dp)); Box(Modifier.size(30.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .96f), Color(0xFFD9DEE2)))).border(1.dp, Color.White.copy(alpha = .8f), CircleShape).clickable { searching = true }, contentAlignment = Alignment.Center) { magBm?.let { Image(it, "Search", Modifier.size(22.dp), contentScale = ContentScale.Fit) } }
+                        Box(Modifier.size(30.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .96f), Color(0xFFD9DEE2)))).border(1.dp, Color.White.copy(alpha = .8f), CircleShape).clickable { searching = true }, contentAlignment = Alignment.Center) { magBm?.let { Image(it, "Search", Modifier.size(22.dp), contentScale = ContentScale.Fit) } }
                     } else {
                         Box(Modifier.weight(1f)) {
-                            if (q.isEmpty()) Text("Search ${hub.short}", style = t(14, 400, Color.White.copy(alpha = .6f)))
+                            if (q.isEmpty()) Text("Search ${hub.short}", style = t(14, 400, hInk.copy(alpha = .6f)))
                             val fr = remember { androidx.compose.ui.focus.FocusRequester() }
                             LaunchedEffect(Unit) { try { fr.requestFocus() } catch (e: Exception) { } }
-                            BasicTextField(q, { q = it }, singleLine = true, textStyle = t(14, 500, Color.White), cursorBrush = SolidColor(accent), modifier = Modifier.fillMaxWidth().focusRequester(fr))
+                            BasicTextField(q, { q = it }, singleLine = true, textStyle = t(14, 500, hInk), cursorBrush = SolidColor(accent), modifier = Modifier.fillMaxWidth().focusRequester(fr))
                         }
-                        Text("✕", style = t(15, 600, Color.White.copy(alpha = .7f)), modifier = Modifier.clickable { q = ""; searching = false })
+                        Text("✕", style = t(15, 600, hInk.copy(alpha = .7f)), modifier = Modifier.clickable { q = ""; searching = false })
                     }
                 }
-                Box(Modifier.align(Alignment.CenterEnd).size(40.dp).clip(CircleShape).background(glass).border(1.dp, Color.White.copy(alpha = .25f), CircleShape).clickable { Haptic.tick(ctx, view); ThemePref.set(ctx, !c.dark) }, contentAlignment = Alignment.Center) { Text(if (c.dark) "☀" else "☾", style = t(18, 700, Color.White)) }
+                Box(Modifier.align(Alignment.CenterEnd).size(40.dp).clip(CircleShape).background(glass).border(1.dp, hInk.copy(alpha = .25f), CircleShape).clickable { Haptic.tick(ctx, view); ThemePref.set(ctx, !c.dark) }, contentAlignment = Alignment.Center) { Text(if (c.dark) "☀" else "☾", style = t(18, 700, hInk)) }
             }
             // the dial, a glass strip inside the billboard's lower part
-            if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
-            else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
+            if (def == null) Text("Could not load this section. Check your data and open it again.", style = t(13, 500, hInk), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
+            else if (cats.isEmpty()) Text("Nothing in ${hub.short} matches \"$q\".", style = t(13, 500, hInk), modifier = Modifier.align(Alignment.BottomStart).padding(20.dp))
         }
         if (sel != null) LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lower, contentPadding = PaddingValues(bottom = 130.dp)) {
             item { Row(Modifier.fillMaxWidth().padding(20.dp, 62.dp, 20.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {

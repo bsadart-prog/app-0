@@ -44,7 +44,7 @@ private fun BField(label: String, value: String, hint: String, kb: KeyboardType 
 fun BizFormScreen(hubId: String, hubName: String, catId: String, catName: String, accent: Color, onDone: (Boolean) -> Unit) {
     val c = LocalWano.current; val ctx = LocalContext.current; val view = LocalView.current; val scope = rememberCoroutineScope()
     val signed = !Auth.token.isNullOrBlank()
-    var name by remember { mutableStateOf("") }; var about by remember { mutableStateOf("") }; var phone by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }; var about by remember { mutableStateOf("") }; var phone by remember { mutableStateOf("") }; var ig by remember { mutableStateOf("") }; var fb by remember { mutableStateOf("") }; var tt by remember { mutableStateOf("") }; var web by remember { mutableStateOf("") }
     var hours by remember { mutableStateOf("") }
     var area by remember { mutableStateOf(ctx.getSharedPreferences("wano", 0).getString("village", "") ?: "") }
     var busy by remember { mutableStateOf(false) }
@@ -66,6 +66,11 @@ fun BizFormScreen(hubId: String, hubName: String, catId: String, catName: String
             BField("Business name", name, "e.g. Kato Fresh Greens") { name = it.take(60) }
             BField("What you do", about, "A few lines customers will read", lines = 3) { about = it.take(600) }
             BField("Phone (customers call this)", phone, "07XX XXX XXX", KeyboardType.Phone) { phone = it.take(20) }
+            Text("Social links (optional, customers tap these to find you)", style = t(12, 600, c.muted), modifier = Modifier.padding(top = 14.dp))
+            BField("Instagram", ig, "@yourname") { ig = it.take(80) }
+            BField("Facebook", fb, "Page name or link") { fb = it.take(120) }
+            BField("TikTok", tt, "@yourname") { tt = it.take(80) }
+            BField("Website", web, "yoursite.com") { web = it.take(120) }
             BField("Village or area", area, "Where customers find you") { area = it.take(60) }
             BField("Opening hours", hours, "e.g. Mon to Sat, 8am to 7pm") { hours = it.take(120) }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,9 +87,11 @@ fun BizFormScreen(hubId: String, hubName: String, catId: String, catName: String
                             busy = true; prog = 0f; phase = 1; Haptic.tick(ctx, view)
                             scope.launch {
                                 val b = JSONObject().put("hub", hubId).put("cat", catId).put("name", name.trim()).put("about", about.trim()).put("area", area.trim()).put("village", area.trim()).put("hours", hours.trim())
+                                val so = JSONObject().put("instagram", ig.trim()).put("facebook", fb.trim()).put("tiktok", tt.trim()).put("website", web.trim()); if (so.keys().asSequence().any { so.getString(it).isNotEmpty() }) b.put("socials", so)
+                                if (p.isNotEmpty()) b.put("phone", p)
                                 Locate.last(ctx)?.let { b.put("lat", it.latitude).put("lng", it.longitude) }
                                 var (st, _) = Api.call("POST", "/v1/businesses", b, "biz-" + System.currentTimeMillis())
-                                if (st == 422 || st == 400) { b.remove("lat"); b.remove("lng"); st = Api.call("POST", "/v1/businesses", b, "biz2-" + System.currentTimeMillis()).first }
+                                if (st == 422 || st == 400) { b.remove("lat"); b.remove("lng"); b.remove("socials"); b.remove("phone"); st = Api.call("POST", "/v1/businesses", b, "biz2-" + System.currentTimeMillis()).first }
                                 busy = false
                                 if (st in 200..299) { prog = 1f; delay(350); phase = 2; delay(750); onDone(true) }
                                 else { phase = 0; prog = 0f

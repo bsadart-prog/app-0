@@ -198,6 +198,7 @@ fun SpecScreen(spec0: Spec, orbit: Orbit?, topInsetPx: Int, bottomInsetPx: Int, 
             }
         }
     }
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { try { ctx.assets.open("ico/search-glass.webp").use { BitmapFactory.decodeStream(it) }?.let { imgs["srch"] = it.asImageBitmap() } } catch (e: Exception) { } } }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             for (slug in CAT_ICO.values.toSet()) {

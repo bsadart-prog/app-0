@@ -188,6 +188,7 @@ internal fun DrawScope.drawNode(n: Node, ox: Float, a0: Float, c: Cx, fixedPass:
         a *= ((.5f - dd) / .15f).coerceIn(0f, 1f)
     }
     if (n.w <= 0f && n.h <= 0f && n.tx == null && n.ch.isEmpty()) return
+    if (n.svg != null && n.eid == "srchG") { val im = c.imgs["srch"]; if (im != null) { val r = n.w * .86f; val cc = Offset(n.x + ox + n.w / 2f, n.y + n.h / 2f); drawCircle(Brush.linearGradient(listOf(Color.White.copy(alpha = .96f * a), Color(0xFFD9DEE2).copy(alpha = a)), Offset(cc.x - r, cc.y - r), Offset(cc.x + r, cc.y + r)), r, cc); val side = r * 1.5f; val sc = min(side / im.width, side / im.height); val dw = (im.width * sc).toInt().coerceAtLeast(1); val dh = (im.height * sc).toInt().coerceAtLeast(1); drawImage(im, dstOffset = IntOffset((cc.x - dw / 2f).toInt(), (cc.y - dh / 2f).toInt()), dstSize = androidx.compose.ui.unit.IntSize(dw, dh), alpha = a, filterQuality = androidx.compose.ui.graphics.FilterQuality.High); return } }
     if (n.svg != null && n.id >= 1000000) c.imgs["ico:" + n.id]?.let { im -> if (!c.icoDefer) drawIco(n, im, ox, a, 1.7f, .12f); return }
     // soft shadows / glows: a few widening translucent layers. The header sheet casts none (CnB: no shadow under the top nav, ever).
     val shs = if (n.eid == "hdrBg" || n.eid == "menuBtn" || n.eid == "hmSheet") emptyList() else n.sh

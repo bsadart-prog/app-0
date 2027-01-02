@@ -122,7 +122,6 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     LaunchedEffect(selIdx) { if (cats.isNotEmpty()) Haptic.tick(ctx, view) }
     LaunchedEffect(dial.isScrollInProgress, cats, ready) { if (ready && !dial.isScrollInProgress && cats.isNotEmpty()) dial.animateScrollToItem(selIdx) }
     var list by remember { mutableStateOf<List<Biz>?>(null) }; var failed by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(sel?.id) { fSeg = null; fMode = null; fArea = null }
     LaunchedEffect(sel?.id, tick) { list = null; failed = false; val id = sel?.id ?: return@LaunchedEffect; val r = loadList(hub.id, id); if (sel?.id == id) { list = r; failed = r == null } }
     val cdef = remember(sel?.id) { sel?.let { loadCatDef(ctx, it.id) } }
     val kits = remember(sel?.id) { sel?.let { KitData.forRoute(ctx, it.id) } }
@@ -135,6 +134,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     var menu by remember { mutableStateOf(false) }
     val magBm = remember { try { ctx.assets.open("ico/search-glass.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (e: Exception) { null } }
     var kitIx by remember { mutableIntStateOf(0) }; var fSeg by remember { mutableStateOf<String?>(null) }; var fMode by remember { mutableStateOf<String?>(null) }; var fArea by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sel?.id) { fSeg = null; fMode = null; fArea = null }
     var kitOpen by remember { mutableStateOf<KCard?>(null) }; var kitShown by remember { mutableStateOf<KCard?>(null) }
     LaunchedEffect(kitOpen) { if (kitOpen != null) kitShown = kitOpen }
     val lower = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -209,7 +209,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }
                 l == null -> item { Column(Modifier.padding(22.dp, 10.dp)) { Text("No connection. Check your data.", style = t(14, 500, c.muted)); Text("Try again", style = t(15, 700, accent), modifier = Modifier.padding(top = 10.dp).clickable { tick++ }) } }
-                l.isEmpty() -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag, fSeg, fMode, fArea).chunked(2)) { pr -> BizPair(pr, accent, tint, sel.id) { b -> if (b != null) onBiz(b) else kitOpen = kits.firstOrNull() } } }
+                l.isEmpty() -> { item { Text("${sel.name} near you", style = t(15, 800, c.text), modifier = Modifier.padding(22.dp, 8.dp, 22.dp, 4.dp)) }; items(exampleBiz(hub.id, sel.id, sel.name, sel.tag, fSeg, fMode, fArea).chunked(2)) { pr -> BizPair(pr, accent, tint, sel.id) { b -> if (b != null) onBiz(b) else kitOpen = kits?.firstOrNull() } } }
                 else -> {
                     val shown = l.filter { b -> val tx = (b.name + " " + b.about + " " + b.services.joinToString(" ")).lowercase()
                         (fSeg == null || tx.contains(fSeg!!.lowercase())) && (fMode == null || tx.contains(fMode!!.lowercase().substringBefore(" "))) && (fArea == null || b.where.lowercase().contains(fArea!!.lowercase())) }

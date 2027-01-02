@@ -42,7 +42,8 @@ fun HubGlyph(hubId: String, ink: Color, modifier: Modifier = Modifier) {
     Canvas(modifier.size(22.dp)) {
         val u = size.width / 24f; val sw = Stroke(1.8f * u, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
         fun P(b: Path.() -> Unit) = drawPath(Path().apply(b), ink, style = sw)
-        fun Path.m(x: Float, y: Float) = moveTo(x * u, y * u); fun Path.l(x: Float, y: Float) = lineTo(x * u, y * u)
+        fun Path.m(x: Float, y: Float) = moveTo(x * u, y * u)
+        fun Path.l(x: Float, y: Float) = lineTo(x * u, y * u)
         fun Path.q(a: Float, b: Float, c: Float, d: Float) = quadraticBezierTo(a * u, b * u, c * u, d * u)
         fun rr(x: Float, y: Float, w: Float, h: Float, r: Float) = drawRoundRect(ink, Offset(x * u, y * u), androidx.compose.ui.geometry.Size(w * u, h * u), androidx.compose.ui.geometry.CornerRadius(r * u), style = sw)
         fun dot(x: Float, y: Float, r: Float, fill: Boolean = false) = drawCircle(ink, r * u, Offset(x * u, y * u), style = if (fill) androidx.compose.ui.graphics.drawscope.Fill else sw)

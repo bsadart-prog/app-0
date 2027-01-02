@@ -88,11 +88,11 @@ fun KitRoulette(cards: List<KCard>, acc: Color, onOpen: (KCard) -> Unit) {
                 val dist = (if (ao <= 1f) 100f * ao else 100f + 72f * (ao - 1f)) * (if (o < 0) -1f else 1f)
                 Box(Modifier.requiredSize(150.dp, 220.dp)
                     .graphicsLayer { scaleX = sc; scaleY = sc; translationX = with(den) { dist.dp.toPx() }; alpha = (1f - .35f * (ao - 1.6f).coerceAtLeast(0f)).coerceIn(0f, 1f) }
-                    .drawBehind { if (front > .02f) drawRoundRect(Color.White.copy(alpha = .22f * front), cornerRadius = androidx.compose.ui.geometry.CornerRadius(78f), style = androidx.compose.ui.graphics.drawscope.Stroke(26f)) }
+                    .drawBehind { if (front > .02f) drawRoundRect(Color.White.copy(alpha = .16f * front), cornerRadius = androidx.compose.ui.geometry.CornerRadius(78f), style = androidx.compose.ui.graphics.drawscope.Stroke(14f)) }
                     .clip(RoundedCornerShape(26.dp))
                     .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { if (i == mid) onOpen(cards[i]) else scope.launch { pos.animateTo(i.toFloat()) } }) {
-                    KitFace(cards[i], acc, Modifier.fillMaxSize(), false)
-                    Box(Modifier.fillMaxSize().border(if (front > .5f) 4.dp else 2.5.dp, if (front > .5f) Color.White else acc.copy(alpha = .9f), RoundedCornerShape(26.dp)))
+                    KitFace(cards[i], acc, Modifier.fillMaxSize(), true)
+                    Box(Modifier.fillMaxSize().border(if (front > .5f) 1.5.dp else .8.dp, if (front > .5f) Color.White else acc.copy(alpha = .55f), RoundedCornerShape(26.dp)))
                 }
             }
         }

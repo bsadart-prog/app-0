@@ -42,7 +42,7 @@ top = ('<header class="hdr2"><div class="hdr-bg"></div><div class="r1">' + _menu
        '<input id="sbFile" type="file" accept="image/*" hidden></label>'
        '<span class="tools" id="tools" aria-label="Tools">' + _cam + _qr2 + '<button class="tl thm" id="thm" type="button" aria-label="Switch between light and dark"><em>Light or dark</em><span class="ti">' + _sun + _moon + '</span></button>' + _bell4 + '</span></div>'
        '<div class="sg" role="listbox" aria-label="Search suggestions"></div></header><div class="sg-scrim"></div>')
-ICON = {'home': '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ICON = {'home': '<path fill="currentColor" stroke="none" d="M5.5 3h3A2.5 2.5 0 0 1 11 5.5v13A2.5 2.5 0 0 1 8.5 21h-3A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3z"/><path fill="currentColor" stroke="none" d="M15.5 3h3A2.5 2.5 0 0 1 21 5.5v2A2.5 2.5 0 0 1 18.5 10h-3A2.5 2.5 0 0 1 13 7.5v-2A2.5 2.5 0 0 1 15.5 3z"/><path fill="currentColor" stroke="none" d="M15.5 12.5h3A2.5 2.5 0 0 1 21 15v3.5A2.5 2.5 0 0 1 18.5 21h-3A2.5 2.5 0 0 1 13 18.5V15A2.5 2.5 0 0 1 15.5 12.5z"/>',
         'heart': '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/>',
         'chat': '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
         'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'}

@@ -71,7 +71,7 @@ private val BEATS: List<Beat> = ArrayList<Beat>().also { l ->
 }
 private val BEAT_AT = FloatArray(BEATS.size + 1).also { a -> for (k in BEATS.indices) a[k + 1] = a[k] + BEATS[k].dur }
 private val T_OUT = T_LOGO + BEAT_AT[BEATS.size]
-private val T_END = T_OUT + 1.1f
+private val T_END = T_OUT + 2.3f
 internal val TRAILER_MS = ((T_END) * 1000f).toLong() + 400L
 
 /** The mark hits the screen: it slams in large, the picture shakes and rings roll out; it then rings like struck metal. lt runs 0..1. */
@@ -85,7 +85,6 @@ private fun DrawScope.logoHit(c: Cx, x: Float, y: Float, w: Float, h: Float, lt:
         for (i in 0..2) { val q = ((lt - .14f - i * .09f) / .55f).coerceIn(0f, 1f); if (q > 0f && q < 1f) drawCircle(TEAL.copy(alpha = .8f * (1f - q)), w * (.08f + .75f * ease(q)), Offset(cx, cy), style = Stroke(4f - 2f * q)) }
         if (lt in .16f..0.5f) { val sp = (1f - (lt - .16f) / .34f) * 9f; logo(c, x + sp, cy - 36f, 60f, Color(0xFFFF4D5E), scale = sc, a = .55f, centerW = w); logo(c, x - sp, cy - 36f, 60f, Color(0xFF2DD6F0), scale = sc, a = .55f, centerW = w) }
         logo(c, x, cy - 36f, 60f, Color.White, scale = sc, a = ease(lt * 12f), centerW = w)
-        word(c, "Get It", x + w * .5f + 4f, cy + 30f, 19f, 500, TEAL, a = ease((lt - .3f) * 4f), centerW = w * .5f - 4f)
     }
     if (lt < .12f) drawRect(Color.White.copy(alpha = .8f * (1f - lt / .12f)), Offset(x, y), Size(w, h))
 }
@@ -210,9 +209,17 @@ internal fun DrawScope.drawTrailer(c: Cx, x: Float, y: Float, w: Float, h: Float
             drawRect(INK, Offset(x, y), Size(w, bar)); drawRect(INK, Offset(x, y + h - bar), Size(w, bar))
         } else {
             val p = ease((t - T_OUT) / .5f)
+            // the mark lands alone; only after it has rung does it lift, and "Get It" arrives on its own: a teal wipe reveals it, then it settles
+            val q = ease((t - T_OUT - .9f) / .55f)
+            val lift = ease((t - T_OUT - .8f) / .5f)
             drawRect(Brush.radialGradient(listOf(TEAL.copy(alpha = .35f * p), Color.Transparent), Offset(x + w / 2, y + h * .45f), w * .75f), Offset(x, y), Size(w, h))
-            logo(c, x, y + h * .34f, 70f, Color.White, scale = .9f + .1f * p, a = p, centerW = w)
-            word(c, "Get It", x + w * .5f + 6f, y + h * .34f + 84f, 22f, 500, TEAL, a = p, centerW = w * .5f - 6f)
+            logo(c, x, y + h * (.40f - .11f * lift), 70f, Color.White, scale = (.9f + .1f * p) * (1f - .12f * lift), a = p, centerW = w)
+            if (q > 0f) {
+                val gy = y + h * .5f
+                clipRect(x, gy - 20f, x + w * q, gy + 120f) { word(c, "Get It", x, gy + 10f * (1f - q), 62f, 900, Color.White, scale = 1f + .18f * (1f - q), a = 1f, centerW = w) }
+                drawRect(TEAL, Offset(x + w * .5f - 46f * q, gy + 86f), Size(92f * q, 5f))
+                val sw = ease((t - T_OUT - 1.5f) / .5f); if (sw in .01f..0.99f) drawRect(Color.White.copy(alpha = .5f * Math.sin(sw * Math.PI).toFloat()), Offset(x + w * sw - 20f, gy - 6f), Size(26f, 92f))
+            }
         }
         drawRect(TEAL, Offset(x, y + h - 3f), Size(w * (t / T_END), 3f))
     }

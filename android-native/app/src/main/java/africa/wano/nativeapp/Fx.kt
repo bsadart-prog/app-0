@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +51,10 @@ object Fx {
 @Composable
 fun GlidePill(n: Int, sel: Int, hl: Color, track: Color, modifier: Modifier = Modifier, height: Dp = 46.dp, onSel: (Int) -> Unit, item: @Composable BoxScope.(Int, Boolean) -> Unit) {
     val motion = Fx.motion(); val hctx = androidx.compose.ui.platform.LocalContext.current; val hview = androidx.compose.ui.platform.LocalView.current
-    BoxWithConstraints(modifier.fillMaxWidth().height(height).clip(CircleShape).background(track)) {
+    var wPx by remember { mutableFloatStateOf(1f) }; val selNow by rememberUpdatedState(sel)
+    BoxWithConstraints(modifier.fillMaxWidth().height(height).clip(CircleShape).background(track).onSizeChanged { wPx = it.width.toFloat().coerceAtLeast(1f) }.pointerInput(n) {
+        detectHorizontalDragGestures { ch, _ -> val i = (ch.position.x / wPx * n).toInt().coerceIn(0, n - 1); if (i != selNow) { Haptic.tick(hctx, hview); onSel(i) }; ch.consume() }
+    }) {
         val seg = (maxWidth - 6.dp) / n
         val x by animateDpAsState(seg * sel + 3.dp, if (motion) spring(dampingRatio = .72f, stiffness = 420f) else snap(), label = "glide")
         Box(Modifier.offset(x = x, y = 3.dp).width(seg).height(height - 6.dp).clip(CircleShape).background(hl))

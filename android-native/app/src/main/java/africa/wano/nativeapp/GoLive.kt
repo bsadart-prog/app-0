@@ -373,7 +373,7 @@ internal class GoLive(val greetName: String?) {
     }
 
     /** The vehicle row for the open tab. GoBoda borrows whichever of the two compiled rows is there, so its three bikes get the same dial. */
-    private fun rowFor(root: Node): Node? = when (mode) { 1 -> findEid(root, "ghCls"); 2 -> findEid(root, "ghHv"); else -> (findEid(root, "ghCls")?.takeIf { it.h > 0f } ?: findEid(root, "ghHv")) }
+    fun rowFor(root: Node): Node? = when (mode) { 1 -> findEid(root, "ghCls"); 2 -> findEid(root, "ghHv"); else -> (findEid(root, "ghCls")?.takeIf { it.h > 0f } ?: findEid(root, "ghHv")) }
     fun view(sp: Spec, tm: TextMeasurer, px: Float, light: Boolean): Spec {
         var root = sp.root; val sp0 = root
         val to = findEid(root, "ghTo")
@@ -480,7 +480,8 @@ internal class GoLive(val greetName: String?) {
 internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: () -> Unit) {
     val d = LocalDensity.current; val ctx = androidx.compose.ui.platform.LocalContext.current; val c = LocalWano.current
     val from = findEid(sp.root, "ghFrom"); val to = findEid(sp.root, "ghTo") ?: return
-    val fReq = remember { FocusRequester() }; val tReq = remember { FocusRequester() }
+    val fReq = remember { FocusRequester() }; val tReq = remember { FocusRequester() }; val fman = androidx.compose.ui.platform.LocalFocusManager.current
+    androidx.activity.compose.BackHandler(enabled = live.focus != 0) { fman.clearFocus(); live.focus = 0 }
     val ink = if (dark) Color(0xFFEEF7F4) else Color(0xFF1B1812); val faint = c.muted
     fun px(v: Float) = with(d) { (v * s).toDp() }
     fun sz(v: Float) = with(d) { (v * s).toSp() }
@@ -506,8 +507,8 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
         else if (g != null) r = (r + g).sortedBy { if (it.pl && it.ap) 1 else 0 }.take(8)
         live.sug = r; live.dlNote = null
         if (g != null && gk != null && nearR?.first != gk) { delay(260); nearR = gk to Geo.near(g, g.d, live.gpsLa, live.gpsLo); return@LaunchedEffect }
-        if (qq.length >= 3 && sv == null) {   // server search from 3 letters; the on-phone village search starts at 2
-            delay(if (qq.length == 3) 1400L else 700L)   // a 3-letter query only goes out if the person stops there (typing on cancels it), so every 3-letter place stays reachable at low cost; one server search only after typing pauses: each uncached search scans a latitude strip of the places table, so a query per keystroke burned the daily D1 read allowance
+        if (qq.length >= 2 && sv == null) {   // server search from 3 letters; the on-phone village search starts at 2
+            delay(if (qq.length == 2) 220L else 140L)   // a 3-letter query only goes out if the person stops there (typing on cancels it), so every 3-letter place stays reachable at low cost; one server search only after typing pauses: each uncached search scans a latitude strip of the places table, so a query per keystroke burned the daily D1 read allowance
             val got = Geo.server(qq, live.gpsLa, live.gpsLo) ?: run { delay(1200); Geo.server(qq, live.gpsLa, live.gpsLo) }
             if (got == null) { if (r.isEmpty()) live.dlNote = "Could not reach the map. Check your connection and keep typing."; return@LaunchedEffect }   // a failed call is not "not in our map": nothing is cached and no miss is logged
             srv = Geo.nz(qq) to got; return@LaunchedEffect
@@ -569,6 +570,7 @@ internal fun GoFields(live: GoLive, sp: Spec, s: Float, dark: Boolean, onMap: ()
                     Text((if (e.ap || e.k != 0 || e.dist) "~" else "") + (if (km < 10) "%.1f".format(km) else Math.round(km).toString()) + " km", style = TextStyle(fontFamily = Figtree, fontSize = sz(12f), fontWeight = FontWeight.Medium, color = faint), maxLines = 1) }
                 idx++ }
             if (rows == 0 && noteOn) { if (live.dlNote == "Loading places" || live.dlNote == "Looking") Box(Modifier.fillMaxWidth().padding(px(8f)), contentAlignment = Alignment.Center) { WanoLoader(size = 28.dp) } else Text(live.dlNote!!, style = TextStyle(fontFamily = Figtree, fontSize = sz(12.5f), color = faint), modifier = Modifier.padding(px(14f))) }
+            Box(Modifier.fillMaxWidth().height(px(44f)).clickable { fman.clearFocus(); live.focus = 0 }, contentAlignment = Alignment.Center) { Text("Close", style = TextStyle(fontFamily = Figtree, fontSize = sz(13f), fontWeight = FontWeight.SemiBold, color = faint)) }
         }
     }
     LaunchedEffect(live.wantTo) { if (live.wantTo > 0) try { tReq.requestFocus() } catch (e: Exception) { } }

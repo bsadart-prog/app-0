@@ -277,7 +277,7 @@ internal fun PageScreen(url: String, title: String, onLink: (String, String) -> 
                         var inBar = false; var inDial = false; var acc = 0f
                         if (live != null) detectHorizontalDragGestures(
                             onDragStart = { o -> val b = findEid(spNow.root, "ghBar"); val x = o.x / s; val y = o.y / s; inBar = b != null && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
-                                val dl = findEid(spNow.root, "ghCls")?.takeIf { it.h > 0f && live.mode != 2 } ?: findEid(spNow.root, "ghHv")?.takeIf { it.h > 0f && live.mode == 2 }; inDial = dl != null && x >= dl.x && x <= dl.x + dl.w && y >= dl.y - 6f && y <= dl.y + dl.h; acc = 0f },
+                                val dl = live.rowFor(spNow.root)?.takeIf { it.h > 0f }; inDial = dl != null && x >= dl.x && x <= dl.x + dl.w && y >= dl.y - 6f && y <= dl.y + dl.h + 40f; acc = 0f },
                             onDragEnd = { if (inDial && Math.abs(acc / s) > 28f) live.dialStep(if (acc < 0) 1 else -1); inBar = false; inDial = false }, onDragCancel = { inBar = false; inDial = false },
                             onHorizontalDrag = { ch, dx -> if (inDial) { ch.consume(); acc += dx }; if (inBar) { ch.consume(); live.barX = (live.barX - dx / s).coerceIn(0f, live.barMax(spNow)) } })
                     }.pointerInput(base) {

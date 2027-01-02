@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -130,6 +132,8 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
     LaunchedEffect(slides.size) { while (slides.size > 1) { delay(4200); wi++ } }
     LaunchedEffect(admBm.size) { while (admBm.size > 1) { delay(5000); st2.animateScrollToPage((st2.currentPage + 1) % admBm.size) } }
     var menu by remember { mutableStateOf(false) }
+    var kitOpen by remember { mutableStateOf<KCard?>(null) }; var kitShown by remember { mutableStateOf<KCard?>(null) }
+    LaunchedEffect(kitOpen) { if (kitOpen != null) kitShown = kitOpen }
     val lower = androidx.compose.foundation.lazy.rememberLazyListState()
     val tint by androidx.compose.animation.animateColorAsState(catTint(sel?.id ?: "", hub.id), androidx.compose.animation.core.tween(380), label = "tint")
     val sbH = with(androidx.compose.ui.platform.LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
@@ -163,9 +167,9 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                         Box(Modifier.clickable { Haptic.tick(ctx, view); q = ""; searching = false; scope.launch { dial.animateScrollToItem(0); lower.animateScrollToItem(0) } }) { WanoWord(Color.White, 15) }
                         Box(Modifier.width(1.dp).height(16.dp).background(accent))
                         Box {
-                            Row(Modifier.clickable { menu = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) { Text(hub.short, style = t(15, 700, accent)); Text("▾", style = t(11, 700, accent)) }
+                            Row(Modifier.clickable { menu = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) { Text(hub.short, style = t(15, 300, accent)); Text("▾", style = t(11, 300, accent)) }
                         }
-                        Text("⌕", style = t(20, 700, accent), modifier = Modifier.clickable { searching = true })
+                        Spacer(Modifier.width(9.dp)); androidx.compose.foundation.Canvas(Modifier.size(20.dp).clickable { searching = true }) { val sw = 1.9.dp.toPx(); val r = size.width * .33f; val ctr = androidx.compose.ui.geometry.Offset(size.width * .42f, size.height * .42f); drawCircle(accent, r, ctr, style = androidx.compose.ui.graphics.drawscope.Stroke(sw)); drawLine(accent, androidx.compose.ui.geometry.Offset(ctr.x + r * .72f, ctr.y + r * .72f), androidx.compose.ui.geometry.Offset(size.width * .92f, size.height * .92f), sw, androidx.compose.ui.graphics.StrokeCap.Round) }
                     } else {
                         Box(Modifier.weight(1f)) {
                             if (q.isEmpty()) Text("Search ${hub.short}", style = t(14, 400, Color.White.copy(alpha = .6f)))
@@ -188,9 +192,9 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                     Text(sel.name, style = t(20, 800, c.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     cdef?.pro?.firstOrNull()?.let { Text(it, style = t(12, 500, c.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
-                Text("All tools", style = t(13, 700, c.bg), modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(accent).clickable { Haptic.tick(ctx, view); onCat(Dest.DCat(hub, sel.id, sel.name)) }.padding(14.dp, 9.dp))
             } }
-            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(214.dp)) { KitRoulette(kits, tint) { onCat(Dest.DCat(hub, sel.id, sel.name)) } } }
+            if (kits != null) item(key = "kits-" + sel.id) { Box(Modifier.fillMaxWidth().height(214.dp)) { KitRoulette(kits, tint) { kitOpen = it } } }
+            item(key = "tools-" + sel.id) { InlineTools(bizVerb(sel.name + " " + sel.tag), sel.name, tint, Modifier.padding(16.dp, 8.dp)) }
             val l = list
             when {
                 l == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) { WanoLoader(size = 56.dp) } }
@@ -201,9 +205,9 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
         }
     }
     if (def != null && cats.isNotEmpty()) Box(Modifier.align(Alignment.TopCenter).offset(y = sbH + 236.dp - rowDp * 1.5f).padding(horizontal = 14.dp).fillMaxWidth().height(rowDp * 3)) {
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(30.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .34f)))).border(1.5.dp, Color.White.copy(alpha = .5f), RoundedCornerShape(30.dp)).padding(start = 10.dp, end = 104.dp)) {
-            Box(Modifier.align(Alignment.Center).fillMaxWidth().height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .26f)))).border(1.dp, Color.White.copy(alpha = .4f), RoundedCornerShape(16.dp)))
-            LazyColumn(Modifier.fillMaxSize(), state = dial, contentPadding = PaddingValues(vertical = rowDp), flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(dial)) {
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(30.dp)).background(glass).background(Brush.horizontalGradient(listOf(tint.copy(alpha = .10f), tint.copy(alpha = .34f)))).border(.8.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(30.dp))) {
+            Box(Modifier.align(Alignment.Center).fillMaxWidth().padding(start = 10.dp, end = 50.dp).height(rowDp - 4.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .55f), tint.copy(alpha = .26f)))).border(.6.dp, Color.White.copy(alpha = .3f), RoundedCornerShape(16.dp)))
+            LazyColumn(Modifier.fillMaxSize().padding(start = 10.dp, end = 104.dp), state = dial, contentPadding = PaddingValues(vertical = rowDp), flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(dial)) {
                 itemsIndexed(cats) { i, cat ->
                     val d = i - pos; val ad = kotlin.math.abs(d).coerceAtMost(2f)
                     Row(Modifier.fillMaxWidth().height(rowDp).padding(start = 14.dp, end = 4.dp).graphicsLayer { rotationX = (-d * 26f).coerceIn(-55f, 55f); cameraDistance = 14f * density; scaleX = 1f - .06f * ad; scaleY = 1f - .06f * ad; alpha = 1f - .4f * ad }
@@ -213,12 +217,27 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
                 }
             }
         }
-        // the picture bubble is part of the dial: same glass, ring fused to the panel's right end
-        Box(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp).size(118.dp).clip(CircleShape).background(glass).background(Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), tint.copy(alpha = .40f)))).border(2.dp, Color.White.copy(alpha = .7f), CircleShape), contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(tint.copy(alpha = .5f), Color.Transparent))))
+        // the picture bubble: light glass, bevelled, melted into the wheel's highlight and hanging free off the panel's right and lower edge
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = 8.dp, y = 16.dp).size(120.dp).clip(CircleShape)
+            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .42f), tint.copy(alpha = .34f), Color.White.copy(alpha = .16f))))
+            .drawBehind { drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .35f), Color.Transparent), androidx.compose.ui.geometry.Offset(size.width * .32f, size.height * .26f), size.width * .5f)) }
+            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .75f), Color.White.copy(alpha = .06f), Color.White.copy(alpha = .4f))), CircleShape), contentAlignment = Alignment.Center) {
             androidx.compose.animation.AnimatedContent(sel, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(initialScale = .75f, animationSpec = androidx.compose.animation.core.tween(260))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }, label = "bigic") { cs ->
                 val bi = cs?.let { iconFor(it) }
-                if (bi != null) Image(bi, null, Modifier.size(88.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(48, 900, Color.White.copy(alpha = .9f)))
+                if (bi != null) Image(bi, null, Modifier.size(90.dp), contentScale = ContentScale.Fit) else Text((cs?.name ?: "").take(1), style = t(48, 900, Color.White.copy(alpha = .9f)))
+            }
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(kitOpen != null, enter = androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing), .3f, androidx.compose.ui.graphics.TransformOrigin(.5f, .66f)) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)), exit = androidx.compose.animation.scaleOut(androidx.compose.animation.core.tween(220), .3f, androidx.compose.ui.graphics.TransformOrigin(.5f, .66f)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180))) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .6f)).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { kitOpen = null }) {
+            kitShown?.let { kc ->
+                Column(Modifier.align(Alignment.Center).padding(horizontal = 16.dp).fillMaxWidth().heightIn(max = 620.dp).clip(RoundedCornerShape(30.dp)).background(Brush.verticalGradient(listOf(tint.copy(alpha = .30f).compositeOver(c.surface), c.surface))).border(1.dp, tint.copy(alpha = .55f), RoundedCornerShape(30.dp))
+                    .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { }.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text(sel?.name ?: "", style = t(18, 800, c.text), modifier = Modifier.weight(1f)); Text("✕", style = t(18, 700, c.muted), modifier = Modifier.clickable { kitOpen = null }.padding(8.dp)) }
+                    KitFace(kc, tint, Modifier.fillMaxWidth().heightIn(min = 170.dp), true)
+                    InlineTools(bizVerb((sel?.name ?: "") + " " + (sel?.tag ?: "")), sel?.name ?: "", tint)
+                    Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(tint).clickable { kitOpen = null; scope.launch { lower.animateScrollToItem(3) } }, contentAlignment = Alignment.Center) { Text("See businesses", style = t(15, 800, Color.White)) }
+                }
             }
         }
     }
@@ -242,7 +261,7 @@ fun HubLanding(hub: Hub, onCat: (Dest.DCat) -> Unit, onBack: () -> Unit, onBiz: 
         }
     }
     }
-    BackHandler { if (menu) menu = false else onBack() }
+    BackHandler { if (kitOpen != null) kitOpen = null else if (menu) menu = false else onBack() }
 }
 
 
